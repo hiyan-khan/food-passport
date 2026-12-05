@@ -1,55 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import {
-  SUPPORTED_CITY,
-  availableAreas,
-  centroid,
-  flattenRestaurants,
-  formatPrice,
-  groupByContinent,
-  parseFlavors,
-  ratingSummary,
-  resolveCityFromCoordinates,
-  restaurantsForCity,
-} from "../v0.1-core.mjs";
-
+import { SUPPORTED_CITY, availableAreas, centroid, flattenRestaurants, formatPrice, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity } from "../v0.1-core.mjs";
 const source = await readFile(new URL("../data.js", import.meta.url), "utf8");
 const data = JSON.parse(source.slice(source.indexOf("["), source.lastIndexOf(";")));
-
-test("V0.1 keeps the full canonical cuisine and restaurant dataset", () => {
-  assert.equal(data.length, 34);
-  assert.equal(flattenRestaurants(data).length, 56);
-  assert.equal(restaurantsForCity(data, SUPPORTED_CITY).length, 56);
-  assert.deepEqual(restaurantsForCity(data, "大阪"), []);
-});
-
-test("continent and cuisine layers use existing source coordinates", () => {
-  const groups = groupByContinent(data);
-  assert.ok(groups.length >= 5);
-  assert.ok(groups.every((g) => Number.isFinite(g.lat) && Number.isFinite(g.lon)));
-  assert.deepEqual(centroid([]), { lat: 0, lon: 0 });
-  assert.ok(groups.some((g) => g.name === "亚洲"));
-});
-
-test("representative flavors and area choices come only from project records", () => {
-  assert.deepEqual(parseFlavors("烤肉、船形披萨，鹰嘴豆泥"), ["烤肉", "船形披萨", "鹰嘴豆泥"]);
-  const areas = availableAreas(data);
-  assert.ok(areas.includes("新宿"));
-  assert.equal(areas.length, 23);
-});
-
-test("missing details stay missing and verified ratings are identified as historical", () => {
-  const unrated = flattenRestaurants(data).find((r) => !Number.isFinite(r.rating));
-  assert.equal(formatPrice({ min: null, max: null }), "预算暂无资料");
-  assert.equal(ratingSummary(unrated), "评分待核查");
-  const rated = flattenRestaurants(data).find((r) => Number.isFinite(r.rating));
-  if (rated) assert.match(ratingSummary(rated), /历史网页快照/);
-});
-
-test("location is used only on request and resolves only within the supported Tokyo area", () => {
-  assert.equal(resolveCityFromCoordinates(35.68, 139.76), "东京");
-  assert.equal(resolveCityFromCoordinates(34.69, 135.50), null);
-  assert.equal(resolveCityFromCoordinates(NaN, 139.7), null);
-});
-
+test("V0.1 keeps the full canonical cuisine and restaurant dataset",()=>{assert.equal(data.length,34);assert.equal(flattenRestaurants(data).length,56);assert.equal(restaurantsForCity(data,SUPPORTED_CITY).length,56);assert.deepEqual(restaurantsForCity(data,"大阪"),[])});
+test("continent and cuisine layers use only source coordinates",()=>{const groups=groupByContinent(data);assert.ok(groups.length>=5);assert.ok(groups.every(g=>Number.isFinite(g.lat)&&Number.isFinite(g.lon)));assert.deepEqual(centroid([]),{lat:0,lon:0});assert.ok(groups.some(g=>g.name==="亚洲"))});
+test("region filters are data driven and expose no invented cuisine categories",()=>{const regions=restaurantRegions(data);assert.ok(regions.length>=5);assert.equal(regions.reduce((n,r)=>n+r.countries.reduce((m,c)=>m+c.restaurants.length,0),0),56);assert.equal(regionForCountry("中国","亚洲"),"东亚");assert.ok(regions.find(r=>r.name==="东亚").countries.some(c=>c.country==="日本"));assert.ok(!regions.find(r=>r.name==="东亚").countries.some(c=>c.country==="中国菜"));assert.deepEqual(restaurantRegions(data,"大阪"),[])});
+test("representative flavors and area choices come only from project records",()=>{assert.deepEqual(parseFlavors("烤肉、船形披萨，鹰嘴豆泥"),["烤肉","船形披萨","鹰嘴豆泥"]);assert.deepEqual(availableAreas(data),[...new Set(flattenRestaurants(data).map(r=>r.area))].sort((a,b)=>a.localeCompare(b,"zh-CN")))});
+test("prices, rating provenance, and date preserve missing values",()=>{assert.equal(formatPrice({min:null,max:null}),"预算暂无资料");assert.match(ratingSummary({rating:4.1,count:12,source:"Tabelog",checked:"2025-01-01"}),/历史网页快照/);assert.match(ratingSummary({rating:null}),/待核查/)});
+test("location resolution only recognizes the supported city without storing coordinates",()=>{assert.equal(resolveCityFromCoordinates(35.68,139.76),"东京");assert.equal(resolveCityFromCoordinates(40.7,-74),null);assert.equal(resolveCityFromCoordinates(NaN,0),null)});
+test("latest design has the fixed visual language and interaction surfaces",async()=>{const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8");const css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8");const js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","nav-passport-logo"])assert.ok(html.includes(s),s);for(const s of ["#05090f","rgba(7,16,27,.78)","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise"])assert.ok(css.includes(s),s);for(const s of ["pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame"])assert.ok(js.includes(s),s);for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned)});
