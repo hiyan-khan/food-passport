@@ -108,6 +108,47 @@
             },
             "status": {
               "type": "string"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^tokyo-[a-z0-9-]+$"
+            },
+            "country_id": {
+              "type": "string"
+            },
+            "cuisine_country_ids": {
+              "type": "array",
+              "items": { "type": "string" },
+              "uniqueItems": true
+            },
+            "cuisine_region_ids": {
+              "type": "array",
+              "items": { "type": "string" },
+              "uniqueItems": true
+            },
+            "city": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "official_source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "source_links": {
+              "type": "array",
+              "items": { "type": "string", "format": "uri" },
+              "uniqueItems": true
+            },
+            "operating_status": {
+              "enum": ["confirmed_open", "closed", "relocated", "unknown"]
+            },
+            "verification_level": {
+              "type": "string"
+            },
+            "verification_note": {
+              "type": ["string", "null"]
             }
           }
         }

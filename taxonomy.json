@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "countries": [
+    {
+      "id": "cn",
+      "name": "中国",
+      "continent": "亚洲"
+    },
+    {
+      "id": "mn",
+      "name": "蒙古国",
+      "continent": "亚洲"
+    },
+    {
+      "id": "bt",
+      "name": "不丹",
+      "continent": "亚洲"
+    },
+    {
+      "id": "lk",
+      "name": "斯里兰卡",
+      "continent": "亚洲"
+    },
+    {
+      "id": "hu",
+      "name": "匈牙利",
+      "continent": "欧洲"
+    },
+    {
+      "id": "mx",
+      "name": "墨西哥",
+      "continent": "北美洲"
+    },
+    {
+      "id": "se",
+      "name": "瑞典",
+      "continent": "欧洲"
+    },
+    {
+      "id": "ir",
+      "name": "伊朗",
+      "continent": "亚洲"
+    },
+    {
+      "id": "bd",
+      "name": "孟加拉国",
+      "continent": "亚洲"
+    },
+    {
+      "id": "jp",
+      "name": "日本",
+      "continent": "亚洲"
+    },
+    {
+      "id": "uz",
+      "name": "乌兹别克斯坦",
+      "continent": "亚洲"
+    },
+    {
+      "id": "ru",
+      "name": "俄罗斯",
+      "continent": "欧洲"
+    },
+    {
+      "id": "ua",
+      "name": "乌克兰",
+      "continent": "欧洲"
+    },
+    {
+      "id": "ge",
+      "name": "格鲁吉亚",
+      "continent": "亚洲"
+    },
+    {
+      "id": "kh",
+      "name": "柬埔寨",
+      "continent": "亚洲"
+    },
+    {
+      "id": "hr",
+      "name": "克罗地亚",
+      "continent": "欧洲"
+    },
+    {
+      "id": "pl",
+      "name": "波兰",
+      "continent": "欧洲"
+    }
+  ],
+  "cuisineRegions": [
+    {
+      "id": "cn.inner-mongolia",
+      "countryId": "cn",
+      "name": "内蒙古"
+    },
+    {
+      "id": "cn.northeast",
+      "countryId": "cn",
+      "name": "中国东北"
+    },
+    {
+      "id": "cn.qiqihar",
+      "countryId": "cn",
+      "name": "齐齐哈尔"
+    },
+    {
+      "id": "cn.beijing",
+      "countryId": "cn",
+      "name": "北京"
+    },
+    {
+      "id": "cn.sichuan",
+      "countryId": "cn",
+      "name": "四川"
+    },
+    {
+      "id": "cn.hunan",
+      "countryId": "cn",
+      "name": "湖南"
+    },
+    {
+      "id": "cn.yunnan",
+      "countryId": "cn",
+      "name": "云南"
+    },
+    {
+      "id": "cn.shanxi",
+      "countryId": "cn",
+      "name": "山西"
+    },
+    {
+      "id": "cn.yanbian",
+      "countryId": "cn",
+      "name": "延边"
+    },
+    {
+      "id": "cn.lanzhou",
+      "countryId": "cn",
+      "name": "兰州"
+    },
+    {
+      "id": "cn.tibet",
+      "countryId": "cn",
+      "name": "西藏"
+    },
+    {
+      "id": "bd.bengal",
+      "countryId": "bd",
+      "name": "孟加拉／孟加拉地区"
+    },
+    {
+      "id": "se.nordic",
+      "countryId": "se",
+      "name": "北欧（瑞典风味）"
+    },
+    {
+      "id": "jp.miyazaki",
+      "countryId": "jp",
+      "name": "宫崎"
+    },
+    {
+      "id": "jp.fukuoka",
+      "countryId": "jp",
+      "name": "福冈"
+    }
+  ]
+}

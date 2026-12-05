@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const data = JSON.parse(await readFile(new URL("../restaurants.json", import.meta.url), "utf8"));
 const browserData = await readFile(new URL("../data.js", import.meta.url), "utf8");
+const taxonomy = JSON.parse(await readFile(new URL("../taxonomy.json", import.meta.url), "utf8"));
 
 test("records have required fields and sourced ratings", () => {
  assert.ok(Array.isArray(data) && data.length > 0);
@@ -23,4 +24,28 @@ test("records have required fields and sourced ratings", () => {
 test("generated browser data matches canonical JSON", () => {
  assert.ok(browserData.startsWith("const D=")); assert.ok(browserData.endsWith(";"));
  assert.deepEqual(JSON.parse(browserData.slice(8,-1)),data);
+});
+
+test("country and regional cuisine identifiers are stable and valid",()=>{
+ const countries=new Map(taxonomy.countries.map(x=>[x.id,x]));
+ const regions=new Map(taxonomy.cuisineRegions.map(x=>[x.id,x]));
+ assert.equal(countries.size,taxonomy.countries.length,"duplicate country ID");
+ assert.equal(regions.size,taxonomy.cuisineRegions.length,"duplicate region ID");
+ const seenIds=new Set();
+ for(const c of data) for(const r of c.restaurants){
+  if(r.id){assert.ok(!seenIds.has(r.id),"duplicate restaurant ID "+r.id);seenIds.add(r.id)}
+  if(r.country_id) assert.ok(countries.has(r.country_id),"unknown country ID "+r.country_id);
+  for(const id of r.cuisine_country_ids||[]) assert.ok(countries.has(id),"unknown cuisine country ID "+id);
+  for(const id of r.cuisine_region_ids||[]){assert.ok(regions.has(id),"unknown cuisine region ID "+id);if(r.country_id)assert.equal(regions.get(id).countryId,r.country_id,"region belongs to another country: "+id)}
+  if(r.verification_level==="店铺与菜系已核实"){
+   assert.ok(r.id&&r.country_id&&r.city&&r.address&&r.source&&r.official_source&&r.checked,"incomplete verified record: "+r.name);
+   assert.equal(r.operating_status,"confirmed_open");
+   assert.ok(Array.isArray(r.source_links));
+  }
+ }
+ const ice=data.flatMap(c=>c.restaurants).find(r=>r.name==="SAINUU冰煮羊炉");
+ assert.equal(ice.country_id,"cn");assert.ok(ice.cuisine_region_ids.includes("cn.inner-mongolia"));
+ const innerMongolia=regions.get("cn.inner-mongolia");assert.equal(innerMongolia.countryId,"cn");
+ const mongolia=data.find(c=>c.country==="蒙古").restaurants;
+ assert.ok(mongolia.length>0&&mongolia.every(r=>r.country_id==="mn"));
 });

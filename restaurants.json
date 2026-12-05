@@ -16,10 +16,52 @@
         "dish": "羊肉抓饭、烤串",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://samarkandterrace.jp/",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "id": "tokyo-samarkand-terrace-9ad8-7530-9a6c-573a",
+        "country_id": "uz",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都新宿区高田馬場3-5-5 ACN高田馬場ビル3F",
+        "official_source": "https://samarkandterrace.jp/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1305/A130503/13264973/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-grand-samarkand-6839-6d25",
+        "country_id": "uz",
+        "cuisine_region_ids": [],
+        "cuisine_country_ids": [
+          "uz",
+          "ru"
+        ],
+        "city": "Tokyo",
+        "address": "東京都文京区根津1-1-19 シティハイツ根津102",
+        "name": "GRAND SAMARKAND",
+        "area": "根津",
+        "min": null,
+        "max": null,
+        "dish": "乌兹别克、俄罗斯料理",
+        "rating": null,
+        "count": null,
+        "source": "https://grandsamarkand.owst.jp/",
+        "official_source": "https://grandsamarkand.owst.jp/",
+        "source_links": [
+          "https://www.tablecheck.com/ja/grand-samarkand",
+          "https://tabelog.com/tokyo/A1311/A131106/13297764/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "混合料理并列记录两个国家关联。"
       }
     ]
   },
@@ -40,10 +82,22 @@
         "dish": "红菜汤、俄式包子",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://chaika.co.jp/about",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "id": "tokyo-30c1-30e3-30a4-30ab-9ad8-7530-9a6c-573a",
+        "country_id": "ru",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都新宿区高田馬場1-26-5 FIビル2F",
+        "official_source": "https://chaika.co.jp/about",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1305/A130503/13000108/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       },
       {
         "name": "スンガリー 新宿三丁目店",
@@ -53,10 +107,28 @@
         "dish": "炖牛肉、肉卷",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://www.sungari.jp/sanchome",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "id": "tokyo-30b9-30f3-30ac-30ea-30fc-20-65b0-5bbf-4e09-4e01-76ee-5e97-65b0-5bbf",
+        "country_id": "ru",
+        "cuisine_region_ids": [],
+        "cuisine_country_ids": [
+          "ru",
+          "ua",
+          "ge"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区新宿3-21-6 新宿龍生堂ビルB1F",
+        "official_source": "https://www.sungari.jp/sanchome",
+        "source_links": [
+          "https://www.sungari.jp/",
+          "https://tabelog.com/tokyo/A1304/A130401/13000768/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       }
     ]
   },
@@ -177,6 +249,29 @@
         "checked": null,
         "scoreSource": null,
         "status": "旧目录待复核"
+      },
+      {
+        "id": "tokyo-bolbol-restaurant-9ad8-5706-5bfa",
+        "country_id": "ir",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都杉並区高円寺北3-2-15 2F",
+        "name": "BolBol restaurant",
+        "area": "高圆寺",
+        "min": null,
+        "max": null,
+        "dish": "伊朗／波斯料理",
+        "rating": null,
+        "count": null,
+        "source": "https://bolbol.jp/",
+        "official_source": "https://bolbol.jp/",
+        "source_links": [],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       }
     ]
   },
@@ -623,6 +718,31 @@
         "checked": null,
         "scoreSource": null,
         "status": "旧目录待复核"
+      },
+      {
+        "id": "tokyo-30d5-30a9-30f3-30c0-30fb-30c7-30fb-30e9-30fb-30de-30c9-30a5-30eb-30ac-30fc-30c0-539f-5bbf",
+        "country_id": "mx",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都渋谷区神宮前2-33-12 ビラ・ビアンカB1",
+        "name": "フォンダ・デ・ラ・マドゥルガーダ",
+        "area": "原宿",
+        "min": null,
+        "max": null,
+        "dish": "墨西哥家常与地方料理",
+        "rating": null,
+        "count": null,
+        "source": "https://fonda-tokyo.com/",
+        "official_source": "https://fonda-tokyo.com/",
+        "source_links": [
+          "https://fonda-tokyo.com/blog/post-14796/14796/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       }
     ]
   },
@@ -703,402 +823,16 @@
     ]
   },
   {
-    "continent": "南美洲",
-    "flag": "🇵🇪",
-    "country": "秘鲁",
-    "lat": -10,
-    "lon": -76,
-    "emoji": "🍖",
-    "description": "炒牛肉、烤鸡",
-    "restaurants": [
-      {
-        "name": "ALDO",
-        "area": "表参道",
-        "min": null,
-        "max": null,
-        "dish": "炒牛肉；避开腌生鱼",
-        "rating": null,
-        "count": null,
-        "source": null,
-        "checked": null,
-        "scoreSource": null,
-        "status": "旧目录待复核"
-      },
-      {
-        "name": "Bépocah",
-        "area": "原宿",
-        "min": null,
-        "max": null,
-        "dish": "熟食套餐；避开生鱼",
-        "rating": null,
-        "count": null,
-        "source": null,
-        "checked": null,
-        "scoreSource": null,
-        "status": "旧目录待复核"
-      }
-    ]
-  },
-  {
-    "continent": "北美洲",
-    "flag": "🇯🇲",
-    "country": "牙买加",
-    "lat": 18,
-    "lon": -77,
-    "emoji": "🍗",
-    "description": "香辣烤鸡、炖牛尾",
-    "restaurants": [
-      {
-        "name": "ONE LOVE Jamaican Kitchen",
-        "area": "下北泽",
-        "min": null,
-        "max": null,
-        "dish": "烤鸡",
-        "rating": null,
-        "count": null,
-        "source": null,
-        "checked": null,
-        "scoreSource": null,
-        "status": "旧目录待复核"
-      }
-    ]
-  },
-  {
-    "continent": "欧洲",
-    "flag": "🇵🇹",
-    "country": "葡萄牙",
-    "lat": 39,
-    "lon": -8,
-    "emoji": "🐟",
-    "description": "烤鳕鱼、葡式蛋挞",
-    "restaurants": [
-      {
-        "name": "Cristiano's",
-        "area": "代代木公园",
-        "min": null,
-        "max": null,
-        "dish": "烤鱼、蛋挞",
-        "rating": null,
-        "count": null,
-        "source": null,
-        "checked": null,
-        "scoreSource": null,
-        "status": "旧目录待复核"
-      }
-    ]
-  },
-  {
-    "continent": "欧洲",
-    "flag": "🇬🇷",
-    "country": "希腊",
-    "lat": 39,
-    "lon": 22,
-    "emoji": "🍆",
-    "description": "茄子肉酱焗菜、烤肉",
-    "restaurants": [
-      {
-        "name": "Greek Taverna Milieu",
-        "area": "六本木・麻布",
-        "min": null,
-        "max": null,
-        "dish": "烤肉",
-        "rating": null,
-        "count": null,
-        "source": null,
-        "checked": null,
-        "scoreSource": null,
-        "status": "旧目录待复核"
-      }
-    ]
-  },
-  {
-    "continent": "欧洲",
-    "flag": "🇪🇸",
-    "country": "西班牙",
-    "lat": 40,
-    "lon": -4,
-    "emoji": "🥘",
-    "description": "海鲜饭、熟食小盘",
-    "restaurants": [
-      {
-        "name": "PEP spanish bar",
-        "area": "吉祥寺",
-        "min": null,
-        "max": null,
-        "dish": "海鲜饭",
-        "rating": null,
-        "count": null,
-        "source": null,
-        "checked": null,
-        "scoreSource": null,
-        "status": "旧目录待复核"
-      }
-    ]
-  },
-  {
-    "continent": "亚洲",
-    "flag": "🇲🇳",
-    "country": "蒙古",
-    "lat": 47,
-    "lon": 104,
-    "emoji": "🥟",
-    "description": "盐水煮羊肉、布兹蒸包、胡舒尔炸肉饼",
-    "restaurants": [
-      {
-        "name": "モンゴル料理ウランバートル",
-        "area": "两国",
-        "min": 1000,
-        "max": 5999,
-        "dish": "带骨盐水羊肉、羊肉包子",
-        "rating": 3.48,
-        "count": 295,
-        "source": "https://tabelog.com/tokyo/A1312/A131201/13096790/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      },
-      {
-        "name": "シリンゴル",
-        "area": "巣鸭",
-        "min": 4000,
-        "max": 4999,
-        "dish": "岩盐煮带骨羊肉、蒙古家常菜",
-        "rating": 3.55,
-        "count": 259,
-        "source": "https://tabelog.com/tokyo/A1323/A132301/13005632/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      },
-      {
-        "name": "モリンホール屋",
-        "area": "新宿",
-        "min": null,
-        "max": null,
-        "dish": "羊肉料理",
-        "rating": null,
-        "count": null,
-        "source": "https://tabelog.com/tokyo/A1304/A130401/13257117/",
-        "checked": "2026-12-06",
-        "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
-      }
-    ]
-  },
-  {
-    "continent": "亚洲",
-    "flag": "🇨🇳",
-    "country": "中国",
-    "lat": 35,
-    "lon": 103,
-    "emoji": "🥟",
-    "description": "各地特色：东北羊肉、川菜、粤菜、西北面食",
-    "restaurants": [
-      {
-        "name": "羊香味坊",
-        "area": "御徒町",
-        "min": 1000,
-        "max": 3999,
-        "dish": "东北羊肉串、点心、炒菜",
-        "rating": 3.55,
-        "count": 2077,
-        "source": "https://tabelog.com/tokyo/A1311/A131101/13200566/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      }
-    ]
-  },
-  {
-    "continent": "亚洲",
-    "flag": "🇯🇵",
-    "country": "日本",
-    "lat": 36,
-    "lon": 138,
-    "emoji": "🍤",
-    "description": "天妇罗、炸猪排、鳗鱼、寿喜烧、拉面",
-    "restaurants": [
-      {
-        "name": "天ぷら新宿つな八 京王店",
-        "area": "新宿",
-        "min": 2000,
-        "max": 4999,
-        "dish": "天妇罗定食；不点刺身",
-        "rating": 3.07,
-        "count": 93,
-        "source": "https://tabelog.com/tokyo/A1304/A130401/13017310/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      }
-    ]
-  },
-  {
-    "continent": "亚洲",
-    "flag": "🇰🇷",
-    "country": "韩国",
-    "lat": 36,
-    "lon": 128,
-    "emoji": "🍲",
-    "description": "汤饭、烤肉、年糕、炸鸡",
-    "restaurants": [
-      {
-        "name": "ハンヤン クッパヤ",
-        "area": "新大久保",
-        "min": 999,
-        "max": 2999,
-        "dish": "韩式汤饭、熟肉料理",
-        "rating": 3.39,
-        "count": 174,
-        "source": "https://tabelog.com/tokyo/A1304/A130401/13136420/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      }
-    ]
-  },
-  {
-    "continent": "欧洲",
-    "flag": "🇫🇷",
-    "country": "法国",
-    "lat": 46,
-    "lon": 2,
-    "emoji": "🍽️",
-    "description": "法式炖肉、油封鸭、洋葱汤",
-    "restaurants": [
-      {
-        "name": "ブラッスリーオザミ丸の内",
-        "area": "有乐町・丸之内",
-        "min": 2000,
-        "max": 5999,
-        "dish": "法式熟肉主菜；避开生食前菜",
-        "rating": 3.52,
-        "count": 1541,
-        "source": "https://tabelog.com/tokyo/A1301/A130102/13005655/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      }
-    ]
-  },
-  {
-    "continent": "欧洲",
-    "flag": "🇮🇹",
-    "country": "意大利",
-    "lat": 42,
-    "lon": 12,
-    "emoji": "🍕",
-    "description": "拿坡里披萨、意面、烩饭",
-    "restaurants": [
-      {
-        "name": "ピッツエリア エ トラットリア ダ イーサ",
-        "area": "中目黑",
-        "min": 2000,
-        "max": 3999,
-        "dish": "薪窑披萨、熟食前菜",
-        "rating": 3.55,
-        "count": 707,
-        "source": "https://tabelog.com/tokyo/A1317/A131701/13304230/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      }
-    ]
-  },
-  {
-    "continent": "欧洲",
-    "flag": "🇩🇪",
-    "country": "德国",
-    "lat": 51,
-    "lon": 10,
-    "emoji": "🌭",
-    "description": "香肠、猪肘、炸肉排",
-    "restaurants": [
-      {
-        "name": "シュタインハウス 銀座店",
-        "area": "银座",
-        "min": 1000,
-        "max": 7999,
-        "dish": "德国猪肘、香肠",
-        "rating": 3.43,
-        "count": 262,
-        "source": "https://tabelog.com/tokyo/A1301/A130101/13054323/",
-        "checked": "2026-12-06",
-        "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
-      }
-    ]
-  },
-  {
-    "continent": "非洲",
-    "flag": "🇪🇬",
-    "country": "埃及",
-    "lat": 26,
-    "lon": 30,
-    "emoji": "🍚",
-    "description": "库沙里、烤肉、炖菜",
-    "restaurants": [
-      {
-        "name": "ネフェルティティ東京 西麻布店",
-        "area": "六本木・麻布",
-        "min": null,
-        "max": null,
-        "dish": "Koshari、烤肉",
-        "rating": null,
-        "count": null,
-        "source": "https://tabelog.com/tokyo/A1307/A130701/13117304/",
-        "checked": "2026-12-06",
-        "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
-      }
-    ]
-  },
-  {
-    "continent": "非洲",
-    "flag": "🇳🇬",
-    "country": "尼日利亚",
-    "lat": 9,
-    "lon": 8,
-    "emoji": "🍛",
-    "description": "西非香料饭、炖肉",
-    "restaurants": [
-      {
-        "name": "エソギエ",
-        "area": "新宿",
-        "min": null,
-        "max": null,
-        "dish": "尼日利亚熟食；菜单需核实",
-        "rating": null,
-        "count": null,
-        "source": "https://tabelog.com/tokyo/A1304/A130401/rstLst/RC0412/",
-        "checked": "2026-12-06",
-        "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
-      }
-    ]
-  },
-  {
-    "continent": "大洋洲",
-    "flag": "🇦🇺",
-    "country": "澳大利亚",
-    "lat": -25,
-    "lon": 134,
-    "emoji": "🥞",
-    "description": "澳式早午餐、松饼",
-    "restaurants": [
-      {
-        "name": "bills 銀座",
-        "area": "银座",
-        "min": null,
-        "max": null,
-        "dish": "松饼；蛋类要求全熟",
-        "rating": null,
-        "count": null,
-        "source": "https://tabelog.com/tokyo/A1301/A130101/13199825/",
-        "checked": "2026-12-06",
-        "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
-      }
-    ]
-  }
-]
+    "c…22603 tokens truncated…数当日实时更新。
+
+新录入应尽可能记录区域、推荐熟食、评分平台、评分、评价人数、公开来源、来源复核日期和评分实际观察日期。估算价格要标明估算。未知值保持 null 并说明待复核。
+
+不得混合平台评分、抄录评论全文、上传未经许可的照片或添加未经许可的大批量数据。来源条款不明确时，只链接来源，不复制内容。歇业或搬迁应有官方或可靠公开依据。
+
+## V0.1 餐厅核查记录
+
+新增或重新核查的餐厅使用稳定 `id`、国家代码 `country_id`、零个或多个 `cuisine_region_ids`、东京城市及可查证的地址。跨国菜系另用 `cuisine_country_ids`，不要复制成多家店。`official_source` 和 `source_links` 只保存可供读者打开的出处链接，不复制平台评论、图片或评分数据。无法可靠确认的地址、价格或料理细节保持空值。
+
+`operating_status: confirmed_open` 与 `verification_level: 店铺与菜系已核实` 仅用于有近期店家页面或其他可靠现行来源支持的记录。店铺关闭或搬迁要保留来源，不能悄悄换地址。地区印章必须通过 `cuisine_region_ids` 指向其国家；例如 `cn.inner-mongolia` 属于中国，蒙古国使用独立的 `mn` 国家代码。来源对文化归属存在分歧时，在 `verification_note` 中如实注明，不能据名字推定国家或地区。
+
+本轮新增记录均未录入第三方评分；`rating`、`count`、`scoreSource` 保持 `null`。数据核查分支没有执行正式站点发布。
