@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "continent",
+      "flag",
+      "country",
+      "lat",
+      "lon",
+      "emoji",
+      "description",
+      "restaurants"
+    ],
+    "properties": {
+      "country": {
+        "type": "string"
+      },
+      "continent": {
+        "type": "string"
+      },
+      "flag": {
+        "type": "string"
+      },
+      "lat": {
+        "type": "number"
+      },
+      "lon": {
+        "type": "number"
+      },
+      "emoji": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "restaurants": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "area",
+            "min",
+            "max",
+            "dish",
+            "rating",
+            "count",
+            "source",
+            "checked",
+            "scoreSource",
+            "status"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "area": {
+              "type": "string"
+            },
+            "min": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "dish": {
+              "type": "string"
+            },
+            "rating": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5
+            },
+            "count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "checked": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scoreSource": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
