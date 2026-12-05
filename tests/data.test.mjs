@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const data = JSON.parse(await readFile(new URL("../restaurants.json", import.meta.url), "utf8"));
 const browserData = await readFile(new URL("../data.js", import.meta.url), "utf8");
+const taxonomy = JSON.parse(await readFile(new URL("../taxonomy.json", import.meta.url), "utf8"));
 
 test("records have required fields and sourced ratings", () => {
  assert.ok(Array.isArray(data) && data.length > 0);
  const seen = new Set();
  for (const c of data) {
-  for (const k of ["continent","flag","country","lat","lon","emoji","description","restaurants"]) assert.ok(k in c, "missing cuisine field: "+k);
+  for (const k of ["continent","flag","country","lat","lon","emoji","description","region_id","restaurants"]) assert.ok(k in c, "missing cuisine field: "+k);
   for (const r of c.restaurants) {
    for (const k of ["name","area","min","max","dish","rating","count","source","checked","scoreSource","status"]) assert.ok(k in r, "missing restaurant field: "+k);
    assert.equal(typeof r.name,"string"); assert.equal(typeof r.area,"string");
@@ -22,5 +23,47 @@ test("records have required fields and sourced ratings", () => {
 
 test("generated browser data matches canonical JSON", () => {
  assert.ok(browserData.startsWith("const D=")); assert.ok(browserData.endsWith(";"));
- assert.deepEqual(JSON.parse(browserData.slice(8,-1)),data);
+ const dStart=browserData.indexOf("const D=")+8,dEnd=browserData.indexOf(";const T=");
+ const generatedData=JSON.parse(browserData.slice(dStart,dEnd));
+ const generatedTaxonomy=JSON.parse(browserData.slice(dEnd+9,-1));
+ const expected=data.map(c=>({...c,region_name:taxonomy.culturalRegions.find(r=>r.id===c.region_id)?.name||"其他"}));
+ assert.deepEqual(generatedData,expected);
+ assert.deepEqual(generatedTaxonomy,taxonomy);
+});
+
+test("country and regional cuisine identifiers are stable and valid",()=>{
+ const countries=new Map(taxonomy.countries.map(x=>[x.id,x]));
+ const regions=new Map(taxonomy.cuisineRegions.map(x=>[x.id,x]));
+ const culturalRegions=new Map(taxonomy.culturalRegions.map(x=>[x.id,x]));
+ assert.equal(countries.size,taxonomy.countries.length,"duplicate country ID");
+ assert.equal(regions.size,taxonomy.cuisineRegions.length,"duplicate region ID");
+ assert.equal(culturalRegions.size,taxonomy.culturalRegions.length,"duplicate cultural region ID");
+ const seenIds=new Set();
+ for(const c of data) for(const r of c.restaurants){
+  assert.ok(r.id,"missing stable restaurant ID: "+r.name);assert.ok(!seenIds.has(r.id),"duplicate restaurant ID "+r.id);seenIds.add(r.id)
+  if(r.country_id) assert.ok(countries.has(r.country_id),"unknown country ID "+r.country_id);
+  for(const id of r.cuisine_country_ids||[]) assert.ok(countries.has(id),"unknown cuisine country ID "+id);
+  for(const id of r.cuisine_region_ids||[]){assert.ok(regions.has(id),"unknown cuisine region ID "+id);if(r.country_id)assert.equal(regions.get(id).countryId,r.country_id,"region belongs to another country: "+id)}
+  if(r.verification_level==="店铺与菜系已核实"){
+   assert.ok(r.id&&r.country_id&&r.city&&r.address&&r.source&&r.official_source&&r.checked,"incomplete verified record: "+r.name);
+   assert.equal(r.operating_status,"confirmed_open");
+   assert.ok(Array.isArray(r.source_links));
+  }
+ }
+ const ice=data.flatMap(c=>c.restaurants).find(r=>r.name==="SAINUU冰煮羊炉");
+ assert.equal(ice.country_id,"cn");assert.ok(ice.cuisine_region_ids.includes("cn.inner-mongolia"));
+ const innerMongolia=regions.get("cn.inner-mongolia");assert.equal(innerMongolia.countryId,"cn");
+ const mongolia=data.find(c=>c.country==="蒙古").restaurants;
+ assert.ok(mongolia.length>0&&mongolia.every(r=>r.country_id==="mn"));
+ for(const group of data){assert.ok(culturalRegions.has(group.region_id),"unknown cultural region: "+group.country);assert.equal(countries.get(group.country_id||group.cuisine_country_ids?.[0])?.regionId,group.region_id,"cuisine group and country taxonomy disagree: "+group.country)}
+});
+
+test("every restaurant remains reachable through the shared cultural taxonomy",()=>{
+ const ids=data.flatMap(g=>g.restaurants.map(r=>r.id)).sort();
+ const reachable=data.flatMap(g=>g.restaurants.filter(r=>{
+  const region=taxonomy.culturalRegions.find(x=>x.id===g.region_id);
+  return Boolean(region&&taxonomy.countries.some(c=>c.id===r.country_id||((r.cuisine_country_ids||[]).includes(c.id)&&c.regionId===region.id)));
+ }).map(r=>r.id)).sort();
+ assert.deepEqual(reachable,ids);
+ assert.ok(taxonomy.culturalRegions.every(r=>Number.isInteger(r.order)));
 });

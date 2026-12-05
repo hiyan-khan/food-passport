@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "culturalRegions", "countries", "cuisineRegions"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "culturalRegions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "parentContinent", "order"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "parentContinent": { "type": "string" },
+          "order": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "countries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "continent", "regionId"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]{2,3}$" },
+          "name": { "type": "string" },
+          "continent": { "type": "string" },
+          "regionId": { "type": "string" },
+          "flag": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+        }
+      }
+    },
+    "cuisineRegions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "countryId", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "countryId": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      }
+    }
+  }
+}

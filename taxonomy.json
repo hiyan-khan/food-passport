@@ -1,0 +1,518 @@
+{
+  "version": 2,
+  "culturalRegions": [
+    {
+      "id": "东亚",
+      "name": "东亚",
+      "parentContinent": "亚洲",
+      "order": 0
+    },
+    {
+      "id": "东南亚",
+      "name": "东南亚",
+      "parentContinent": "亚洲",
+      "order": 1
+    },
+    {
+      "id": "南亚",
+      "name": "南亚",
+      "parentContinent": "亚洲",
+      "order": 2
+    },
+    {
+      "id": "中东",
+      "name": "中东",
+      "parentContinent": "亚洲",
+      "order": 3
+    },
+    {
+      "id": "中亚",
+      "name": "中亚",
+      "parentContinent": "亚洲",
+      "order": 4
+    },
+    {
+      "id": "高加索",
+      "name": "高加索",
+      "parentContinent": "亚洲",
+      "order": 5
+    },
+    {
+      "id": "东欧",
+      "name": "东欧",
+      "parentContinent": "欧洲",
+      "order": 6
+    },
+    {
+      "id": "西欧",
+      "name": "西欧",
+      "parentContinent": "欧洲",
+      "order": 7
+    },
+    {
+      "id": "北欧",
+      "name": "北欧",
+      "parentContinent": "欧洲",
+      "order": 8
+    },
+    {
+      "id": "南欧",
+      "name": "南欧",
+      "parentContinent": "欧洲",
+      "order": 9
+    },
+    {
+      "id": "北美",
+      "name": "北美",
+      "parentContinent": "北美洲",
+      "order": 10
+    },
+    {
+      "id": "中美洲",
+      "name": "中美洲",
+      "parentContinent": "北美洲",
+      "order": 11
+    },
+    {
+      "id": "加勒比",
+      "name": "加勒比",
+      "parentContinent": "北美洲",
+      "order": 12
+    },
+    {
+      "id": "南美",
+      "name": "南美",
+      "parentContinent": "南美洲",
+      "order": 13
+    },
+    {
+      "id": "非洲",
+      "name": "非洲",
+      "parentContinent": "非洲",
+      "order": 14
+    },
+    {
+      "id": "大洋洲",
+      "name": "大洋洲",
+      "parentContinent": "大洋洲",
+      "order": 15
+    },
+    {
+      "id": "亚洲其他",
+      "name": "亚洲其他",
+      "parentContinent": "亚洲",
+      "order": 16
+    },
+    {
+      "id": "欧洲其他",
+      "name": "欧洲其他",
+      "parentContinent": "欧洲",
+      "order": 17
+    },
+    {
+      "id": "美洲其他",
+      "name": "美洲其他",
+      "parentContinent": "美洲",
+      "order": 18
+    },
+    {
+      "id": "其他",
+      "name": "其他",
+      "parentContinent": "其他",
+      "order": 19
+    }
+  ],
+  "countries": [
+    {
+      "id": "au",
+      "name": "澳大利亚",
+      "continent": "大洋洲",
+      "regionId": "大洋洲",
+      "flag": "🇦🇺"
+    },
+    {
+      "id": "bd",
+      "name": "孟加拉国",
+      "continent": "亚洲",
+      "regionId": "南亚",
+      "flag": "🇧🇩"
+    },
+    {
+      "id": "br",
+      "name": "巴西",
+      "continent": "南美洲",
+      "regionId": "南美",
+      "flag": "🇧🇷"
+    },
+    {
+      "id": "bt",
+      "name": "不丹",
+      "continent": "亚洲",
+      "regionId": "南亚",
+      "flag": "🇧🇹"
+    },
+    {
+      "id": "cn",
+      "name": "中国",
+      "continent": "亚洲",
+      "regionId": "东亚",
+      "flag": "🇨🇳"
+    },
+    {
+      "id": "de",
+      "name": "德国",
+      "continent": "欧洲",
+      "regionId": "西欧",
+      "flag": "🇩🇪"
+    },
+    {
+      "id": "eg",
+      "name": "埃及",
+      "continent": "非洲",
+      "regionId": "非洲",
+      "flag": "🇪🇬"
+    },
+    {
+      "id": "es",
+      "name": "西班牙",
+      "continent": "欧洲",
+      "regionId": "南欧",
+      "flag": "🇪🇸"
+    },
+    {
+      "id": "et",
+      "name": "埃塞俄比亚",
+      "continent": "非洲",
+      "regionId": "非洲",
+      "flag": "🇪🇹"
+    },
+    {
+      "id": "fr",
+      "name": "法国",
+      "continent": "欧洲",
+      "regionId": "西欧",
+      "flag": "🇫🇷"
+    },
+    {
+      "id": "ge",
+      "name": "格鲁吉亚",
+      "continent": "亚洲",
+      "regionId": "高加索",
+      "flag": "🇬🇪"
+    },
+    {
+      "id": "gr",
+      "name": "希腊",
+      "continent": "欧洲",
+      "regionId": "南欧",
+      "flag": "🇬🇷"
+    },
+    {
+      "id": "hr",
+      "name": "克罗地亚",
+      "continent": "欧洲",
+      "regionId": "东欧",
+      "flag": "🇭🇷"
+    },
+    {
+      "id": "hu",
+      "name": "匈牙利",
+      "continent": "欧洲",
+      "regionId": "东欧",
+      "flag": "🇭🇺"
+    },
+    {
+      "id": "id",
+      "name": "印度尼西亚",
+      "continent": "亚洲",
+      "regionId": "东南亚",
+      "flag": "🇮🇩"
+    },
+    {
+      "id": "in",
+      "name": "印度",
+      "continent": "亚洲",
+      "regionId": "南亚",
+      "flag": "🇮🇳"
+    },
+    {
+      "id": "ir",
+      "name": "伊朗",
+      "continent": "亚洲",
+      "regionId": "中东",
+      "flag": "🇮🇷"
+    },
+    {
+      "id": "it",
+      "name": "意大利",
+      "continent": "欧洲",
+      "regionId": "南欧",
+      "flag": "🇮🇹"
+    },
+    {
+      "id": "jm",
+      "name": "牙买加",
+      "continent": "北美洲",
+      "regionId": "加勒比",
+      "flag": "🇯🇲"
+    },
+    {
+      "id": "jo",
+      "name": "约旦",
+      "continent": "亚洲",
+      "regionId": "中东",
+      "flag": "🇯🇴"
+    },
+    {
+      "id": "jp",
+      "name": "日本",
+      "continent": "亚洲",
+      "regionId": "东亚",
+      "flag": "🇯🇵"
+    },
+    {
+      "id": "kh",
+      "name": "柬埔寨",
+      "continent": "亚洲",
+      "regionId": "东南亚",
+      "flag": "🇰🇭"
+    },
+    {
+      "id": "kr",
+      "name": "韩国",
+      "continent": "亚洲",
+      "regionId": "东亚",
+      "flag": "🇰🇷"
+    },
+    {
+      "id": "lb",
+      "name": "黎巴嫩",
+      "aliases": [
+        "黎巴嫩 / 叙利亚"
+      ],
+      "continent": "亚洲",
+      "regionId": "中东",
+      "flag": "🇱🇧"
+    },
+    {
+      "id": "lk",
+      "name": "斯里兰卡",
+      "continent": "亚洲",
+      "regionId": "南亚",
+      "flag": "🇱🇰"
+    },
+    {
+      "id": "ma",
+      "name": "摩洛哥",
+      "continent": "非洲",
+      "regionId": "非洲",
+      "flag": "🇲🇦"
+    },
+    {
+      "id": "mm",
+      "name": "缅甸",
+      "continent": "亚洲",
+      "regionId": "东南亚",
+      "flag": "🇲🇲"
+    },
+    {
+      "id": "mn",
+      "name": "蒙古国",
+      "aliases": [
+        "蒙古"
+      ],
+      "continent": "亚洲",
+      "regionId": "东亚",
+      "flag": "🇲🇳"
+    },
+    {
+      "id": "mx",
+      "name": "墨西哥",
+      "continent": "北美洲",
+      "regionId": "中美洲",
+      "flag": "🇲🇽"
+    },
+    {
+      "id": "ng",
+      "name": "尼日利亚",
+      "continent": "非洲",
+      "regionId": "非洲",
+      "flag": "🇳🇬"
+    },
+    {
+      "id": "np",
+      "name": "尼泊尔",
+      "continent": "亚洲",
+      "regionId": "南亚",
+      "flag": "🇳🇵"
+    },
+    {
+      "id": "pe",
+      "name": "秘鲁",
+      "continent": "南美洲",
+      "regionId": "南美",
+      "flag": "🇵🇪"
+    },
+    {
+      "id": "pl",
+      "name": "波兰",
+      "continent": "欧洲",
+      "regionId": "东欧",
+      "flag": "🇵🇱"
+    },
+    {
+      "id": "pt",
+      "name": "葡萄牙",
+      "continent": "欧洲",
+      "regionId": "南欧",
+      "flag": "🇵🇹"
+    },
+    {
+      "id": "ru",
+      "name": "俄罗斯",
+      "continent": "欧洲",
+      "regionId": "东欧",
+      "flag": "🇷🇺"
+    },
+    {
+      "id": "se",
+      "name": "瑞典",
+      "continent": "欧洲",
+      "regionId": "北欧",
+      "flag": "🇸🇪"
+    },
+    {
+      "id": "sg",
+      "name": "新加坡",
+      "continent": "亚洲",
+      "regionId": "东南亚",
+      "flag": "🇸🇬"
+    },
+    {
+      "id": "sy",
+      "name": "叙利亚",
+      "continent": "亚洲",
+      "regionId": "中东",
+      "flag": "🇸🇾"
+    },
+    {
+      "id": "th",
+      "name": "泰国",
+      "continent": "亚洲",
+      "regionId": "东南亚",
+      "flag": "🇹🇭"
+    },
+    {
+      "id": "tr",
+      "name": "土耳其",
+      "continent": "亚洲",
+      "regionId": "中东",
+      "flag": "🇹🇷"
+    },
+    {
+      "id": "ua",
+      "name": "乌克兰",
+      "continent": "欧洲",
+      "regionId": "东欧",
+      "flag": "🇺🇦"
+    },
+    {
+      "id": "us",
+      "name": "美国",
+      "continent": "北美洲",
+      "regionId": "北美",
+      "flag": "🇺🇸"
+    },
+    {
+      "id": "uz",
+      "name": "乌兹别克斯坦",
+      "continent": "亚洲",
+      "regionId": "中亚",
+      "flag": "🇺🇿"
+    },
+    {
+      "id": "vn",
+      "name": "越南",
+      "continent": "亚洲",
+      "regionId": "东南亚",
+      "flag": "🇻🇳"
+    }
+  ],
+  "cuisineRegions": [
+    {
+      "id": "cn.inner-mongolia",
+      "countryId": "cn",
+      "name": "内蒙古"
+    },
+    {
+      "id": "cn.northeast",
+      "countryId": "cn",
+      "name": "中国东北"
+    },
+    {
+      "id": "cn.qiqihar",
+      "countryId": "cn",
+      "name": "齐齐哈尔"
+    },
+    {
+      "id": "cn.beijing",
+      "countryId": "cn",
+      "name": "北京"
+    },
+    {
+      "id": "cn.sichuan",
+      "countryId": "cn",
+      "name": "四川"
+    },
+    {
+      "id": "cn.hunan",
+      "countryId": "cn",
+      "name": "湖南"
+    },
+    {
+      "id": "cn.yunnan",
+      "countryId": "cn",
+      "name": "云南"
+    },
+    {
+      "id": "cn.shanxi",
+      "countryId": "cn",
+      "name": "山西"
+    },
+    {
+      "id": "cn.yanbian",
+      "countryId": "cn",
+      "name": "延边"
+    },
+    {
+      "id": "cn.lanzhou",
+      "countryId": "cn",
+      "name": "兰州"
+    },
+    {
+      "id": "cn.tibet",
+      "countryId": "cn",
+      "name": "西藏"
+    },
+    {
+      "id": "bd.bengal",
+      "countryId": "bd",
+      "name": "孟加拉／孟加拉地区"
+    },
+    {
+      "id": "se.nordic",
+      "countryId": "se",
+      "name": "北欧（瑞典风味）"
+    },
+    {
+      "id": "jp.miyazaki",
+      "countryId": "jp",
+      "name": "宫崎"
+    },
+    {
+      "id": "jp.fukuoka",
+      "countryId": "jp",
+      "name": "福冈"
+    }
+  ]
+}

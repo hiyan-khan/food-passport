@@ -16,12 +16,56 @@
         "dish": "羊肉抓饭、烤串",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://samarkandterrace.jp/",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "id": "tokyo-samarkand-terrace-9ad8-7530-9a6c-573a",
+        "country_id": "uz",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都新宿区高田馬場3-5-5 ACN高田馬場ビル3F",
+        "official_source": "https://samarkandterrace.jp/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1305/A130503/13264973/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-grand-samarkand-6839-6d25",
+        "country_id": "uz",
+        "cuisine_region_ids": [],
+        "cuisine_country_ids": [
+          "uz",
+          "ru"
+        ],
+        "city": "Tokyo",
+        "address": "東京都文京区根津1-1-19 シティハイツ根津102",
+        "name": "GRAND SAMARKAND",
+        "area": "根津",
+        "min": null,
+        "max": null,
+        "dish": "乌兹别克、俄罗斯料理",
+        "rating": null,
+        "count": null,
+        "source": "https://grandsamarkand.owst.jp/",
+        "official_source": "https://grandsamarkand.owst.jp/",
+        "source_links": [
+          "https://www.tablecheck.com/ja/grand-samarkand",
+          "https://tabelog.com/tokyo/A1311/A131106/13297764/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "混合料理并列记录两个国家关联。"
       }
-    ]
+    ],
+    "region_id": "中亚",
+    "country_id": "uz"
   },
   {
     "continent": "欧洲",
@@ -40,10 +84,22 @@
         "dish": "红菜汤、俄式包子",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://chaika.co.jp/about",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "id": "tokyo-30c1-30e3-30a4-30ab-9ad8-7530-9a6c-573a",
+        "country_id": "ru",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都新宿区高田馬場1-26-5 FIビル2F",
+        "official_source": "https://chaika.co.jp/about",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1305/A130503/13000108/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       },
       {
         "name": "スンガリー 新宿三丁目店",
@@ -53,12 +109,32 @@
         "dish": "炖牛肉、肉卷",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://www.sungari.jp/sanchome",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "id": "tokyo-30b9-30f3-30ac-30ea-30fc-20-65b0-5bbf-4e09-4e01-76ee-5e97-65b0-5bbf",
+        "country_id": "ru",
+        "cuisine_region_ids": [],
+        "cuisine_country_ids": [
+          "ru",
+          "ua",
+          "ge"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区新宿3-21-6 新宿龍生堂ビルB1F",
+        "official_source": "https://www.sungari.jp/sanchome",
+        "source_links": [
+          "https://www.sungari.jp/",
+          "https://tabelog.com/tokyo/A1304/A130401/13000768/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       }
-    ]
+    ],
+    "region_id": "东欧",
+    "country_id": "ru"
   },
   {
     "continent": "亚洲",
@@ -80,9 +156,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "ge",
+        "id": "tokyo-ge-e4f4e7d9a831bfd6",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "高加索",
+    "country_id": "ge"
   },
   {
     "continent": "亚洲",
@@ -104,13 +187,20 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "tr",
+        "id": "tokyo-tr-e9053c68857f485c",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "中东",
+    "country_id": "tr"
   },
   {
     "continent": "亚洲",
-    "flag": "🇱🇧",
+    "flag": "",
     "country": "黎巴嫩 / 叙利亚",
     "lat": 34,
     "lon": 36,
@@ -128,8 +218,21 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "cuisine_country_ids": [
+          "lb",
+          "sy"
+        ],
+        "id": "tokyo-lb-sy-edcb70a48fe7bf0a",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
+    ],
+    "region_id": "中东",
+    "cuisine_country_ids": [
+      "lb",
+      "sy"
     ]
   },
   {
@@ -152,9 +255,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "jo",
+        "id": "tokyo-jo-3d7ccaf31b430d33",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "中东",
+    "country_id": "jo"
   },
   {
     "continent": "亚洲",
@@ -176,9 +286,39 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "ir",
+        "id": "tokyo-ir-931740bc8f24ba64",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+      },
+      {
+        "id": "tokyo-bolbol-restaurant-9ad8-5706-5bfa",
+        "country_id": "ir",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都杉並区高円寺北3-2-15 2F",
+        "name": "BolBol restaurant",
+        "area": "高圆寺",
+        "min": null,
+        "max": null,
+        "dish": "伊朗／波斯料理",
+        "rating": null,
+        "count": null,
+        "source": "https://bolbol.jp/",
+        "official_source": "https://bolbol.jp/",
+        "source_links": [],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       }
-    ]
+    ],
+    "region_id": "中东",
+    "country_id": "ir"
   },
   {
     "continent": "非洲",
@@ -197,10 +337,21 @@
         "dish": "塔吉锅",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://visit-chiyoda.tokyo/app/spot/detail/789",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "country_id": "ma",
+        "id": "tokyo-ma-93bf519abf71e280",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "千代田区官方观光页列出门店地址、营业信息、摩洛哥菜及塔吉锅和库斯库斯。",
+        "address": "東京都千代田区内神田1-5-9",
+        "official_source": "https://visit-chiyoda.tokyo/app/spot/detail/789",
+        "source_links": [
+          "https://visit-chiyoda.tokyo/app/en/spot/detail/789"
+        ],
+        "verification_level": "店铺与菜系已核实"
       },
       {
         "name": "Dar Roiseau",
@@ -213,9 +364,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "ma",
+        "id": "tokyo-ma-5e325da912ed2c5d",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "非洲",
+    "country_id": "ma"
   },
   {
     "continent": "非洲",
@@ -237,7 +395,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "et",
+        "id": "tokyo-et-8e28833befd72bbd",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "Little Ethiopia",
@@ -247,12 +410,25 @@
         "dish": "炖羊肉、酸面饼",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://little-ethiopia.net/contact/",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "country_id": "et",
+        "id": "tokyo-et-d4bfe8ff6db5ad80",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "店家官网列出餐厅地址、当前营业日时段及埃塞俄比亚料理。",
+        "address": "東京都葛飾区東四つ木3-23-6",
+        "official_source": "https://little-ethiopia.net/contact/",
+        "source_links": [
+          "https://little-ethiopia.net/"
+        ],
+        "verification_level": "店铺与菜系已核实"
       }
-    ]
+    ],
+    "region_id": "非洲",
+    "country_id": "et"
   },
   {
     "continent": "亚洲",
@@ -271,10 +447,21 @@
         "dish": "鸡肉河粉",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://saigon.tokyo/",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "country_id": "vn",
+        "id": "tokyo-vn-cb76181f2b552660",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "餐厅官网与门店资料页确认池袋东口门店、地址及越南料理。",
+        "address": "東京都豊島区東池袋1-7-10 鳥駒第一ビル3F",
+        "official_source": "https://saigon.tokyo/",
+        "source_links": [
+          "https://saigon-ikebukuro.owst.jp/"
+        ],
+        "verification_level": "店铺与菜系已核实"
       },
       {
         "name": "Pho Quyet",
@@ -287,7 +474,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "vn",
+        "id": "tokyo-vn-a7a1277c8ecba1ad",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "ベトナム シンチャオ",
@@ -300,7 +492,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "vn",
+        "id": "tokyo-vn-70005435c367c2fb",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "コムサイゴン",
@@ -313,7 +510,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "vn",
+        "id": "tokyo-vn-79fddbf5df2f847e",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "Chopsticks",
@@ -326,9 +528,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "vn",
+        "id": "tokyo-vn-12a5bfddeacadc81",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "东南亚",
+    "country_id": "vn"
   },
   {
     "continent": "亚洲",
@@ -350,9 +559,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "mm",
+        "id": "tokyo-mm-028eb2dbd0f66d98",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "东南亚",
+    "country_id": "mm"
   },
   {
     "continent": "亚洲",
@@ -374,9 +590,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "np",
+        "id": "tokyo-np-45b6c563c3986b02",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南亚",
+    "country_id": "np"
   },
   {
     "continent": "亚洲",
@@ -398,7 +621,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "in",
+        "id": "tokyo-in-26541f4af6f61c9b",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "マユール",
@@ -411,9 +639,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "in",
+        "id": "tokyo-in-eb6ab2f6868dd53d",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南亚",
+    "country_id": "in"
   },
   {
     "continent": "亚洲",
@@ -435,7 +670,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "th",
+        "id": "tokyo-th-2f6075834b02a10e",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "カオマンガイ 立川南口店",
@@ -448,7 +688,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "th",
+        "id": "tokyo-th-f0a9d7c989ec9c46",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "Thai Lanna",
@@ -461,7 +706,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "th",
+        "id": "tokyo-th-a0b94b1ad1febbd0",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "クルン・サイアム 吉祥寺店",
@@ -471,12 +721,23 @@
         "dish": "炒粉",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://www.sscy.co.jp/business_restaurant/krungsiam/",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "country_id": "th",
+        "id": "tokyo-th-1d41669ab406bb20",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "运营公司门店页列出吉祥寺店现址、泰国料理与营业信息。",
+        "address": "東京都武蔵野市吉祥寺本町1-7-1 吉祥寺SHORAKU1階",
+        "official_source": "https://www.sscy.co.jp/business_restaurant/krungsiam/",
+        "source_links": [],
+        "verification_level": "店铺与菜系已核实"
       }
-    ]
+    ],
+    "region_id": "东南亚",
+    "country_id": "th"
   },
   {
     "continent": "亚洲",
@@ -498,7 +759,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "id",
+        "id": "tokyo-id-d0974a9ad557e7f7",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "Kuta Bali Cafe",
@@ -508,12 +774,25 @@
         "dish": "炒饭、沙嗲",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://kutabalicafe.jp/info/",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "country_id": "id",
+        "id": "tokyo-id-f4e416cd6caa15cc",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "店家官网列出八王子店、现址及印度尼西亚料理。",
+        "address": "東京都八王子市横山町5-8",
+        "official_source": "https://kutabalicafe.jp/info/",
+        "source_links": [
+          "https://kutabalicafe.jp/"
+        ],
+        "verification_level": "店铺与菜系已核实"
       }
-    ]
+    ],
+    "region_id": "东南亚",
+    "country_id": "id"
   },
   {
     "continent": "亚洲",
@@ -535,7 +814,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "sg",
+        "id": "tokyo-sg-a180d6180a5a1e54",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "アジアンビストロDai",
@@ -548,9 +832,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "sg",
+        "id": "tokyo-sg-bfeef2283bafdabc",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "东南亚",
+    "country_id": "sg"
   },
   {
     "continent": "北美洲",
@@ -572,7 +863,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "us",
+        "id": "tokyo-us-c351a9056ab59b2d",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "CHATTY CHATTY",
@@ -585,9 +881,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "us",
+        "id": "tokyo-us-77f3e0358d5aadf8",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "北美",
+    "country_id": "us"
   },
   {
     "continent": "北美洲",
@@ -609,7 +912,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "mx",
+        "id": "tokyo-mx-63695bb52dbc143b",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "Los Tacos Azules",
@@ -622,9 +930,41 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "mx",
+        "id": "tokyo-mx-2c5af99572251891",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+      },
+      {
+        "id": "tokyo-30d5-30a9-30f3-30c0-30fb-30c7-30fb-30e9-30fb-30de-30c9-30a5-30eb-30ac-30fc-30c0-539f-5bbf",
+        "country_id": "mx",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都渋谷区神宮前2-33-12 ビラ・ビアンカB1",
+        "name": "フォンダ・デ・ラ・マドゥルガーダ",
+        "area": "原宿",
+        "min": null,
+        "max": null,
+        "dish": "墨西哥家常与地方料理",
+        "rating": null,
+        "count": null,
+        "source": "https://fonda-tokyo.com/",
+        "official_source": "https://fonda-tokyo.com/",
+        "source_links": [
+          "https://fonda-tokyo.com/blog/post-14796/14796/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
       }
-    ]
+    ],
+    "region_id": "中美洲",
+    "country_id": "mx"
   },
   {
     "continent": "南美洲",
@@ -646,7 +986,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "br",
+        "id": "tokyo-br-c42a92d9fafb7c0f",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "GOCCHI BATTA",
@@ -659,7 +1004,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "br",
+        "id": "tokyo-br-88a5b9fbcd8cf8f3",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "ALEGRIA",
@@ -672,7 +1022,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "br",
+        "id": "tokyo-br-0ba780a9476fdedc",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "BARBACOA",
@@ -682,10 +1037,21 @@
         "dish": "烤肉",
         "rating": null,
         "count": null,
-        "source": null,
-        "checked": null,
+        "source": "https://barbacoa.jp/pages/shinjuku",
+        "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "店铺与菜系已核实",
+        "country_id": "br",
+        "id": "tokyo-br-91d0b93b26326235",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "店家官方页面列出新宿店现址、营业信息及巴西烤肉料理。",
+        "address": "東京都新宿区新宿3-5-4 レインボービレッジビル7F",
+        "official_source": "https://barbacoa.jp/pages/shinjuku",
+        "source_links": [
+          "https://barbacoa.jp/en/pages/shinjuku"
+        ],
+        "verification_level": "店铺与菜系已核实"
       },
       {
         "name": "BONE",
@@ -698,9 +1064,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "br",
+        "id": "tokyo-br-ec175522009f4ec1",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南美",
+    "country_id": "br"
   },
   {
     "continent": "南美洲",
@@ -722,7 +1095,12 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "pe",
+        "id": "tokyo-pe-55940f77d13b94e2",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "Bépocah",
@@ -735,9 +1113,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "pe",
+        "id": "tokyo-pe-dc01c7639b15226d",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南美",
+    "country_id": "pe"
   },
   {
     "continent": "北美洲",
@@ -759,9 +1144,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "jm",
+        "id": "tokyo-jm-d2e7a47a6409b1fd",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "加勒比",
+    "country_id": "jm"
   },
   {
     "continent": "欧洲",
@@ -783,9 +1175,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "pt",
+        "id": "tokyo-pt-4033fdf15a3ac592",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南欧",
+    "country_id": "pt"
   },
   {
     "continent": "欧洲",
@@ -807,9 +1206,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "gr",
+        "id": "tokyo-gr-8b47d0ef8c6a9130",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南欧",
+    "country_id": "gr"
   },
   {
     "continent": "欧洲",
@@ -831,9 +1237,16 @@
         "source": null,
         "checked": null,
         "scoreSource": null,
-        "status": "旧目录待复核"
+        "status": "旧目录待复核",
+        "country_id": "es",
+        "id": "tokyo-es-5726f7eb18745138",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南欧",
+    "country_id": "es"
   },
   {
     "continent": "亚洲",
@@ -855,7 +1268,13 @@
         "source": "https://tabelog.com/tokyo/A1312/A131201/13096790/",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "country_id": "mn",
+        "cuisine_region_ids": [],
+        "id": "tokyo-mn-6f62b19ffba7d9a3",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "シリンゴル",
@@ -868,7 +1287,13 @@
         "source": "https://tabelog.com/tokyo/A1323/A132301/13005632/",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "country_id": "mn",
+        "cuisine_region_ids": [],
+        "id": "tokyo-mn-f92ac64d74f5293d",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       },
       {
         "name": "モリンホール屋",
@@ -881,9 +1306,17 @@
         "source": "https://tabelog.com/tokyo/A1304/A130401/13257117/",
         "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
+        "status": "店铺资料已查／评分待核查",
+        "country_id": "mn",
+        "cuisine_region_ids": [],
+        "id": "tokyo-mn-1802a20c66577860",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "东亚",
+    "country_id": "mn"
   },
   {
     "continent": "亚洲",
@@ -902,12 +1335,384 @@
         "dish": "东北羊肉串、点心、炒菜",
         "rating": 3.55,
         "count": 2077,
-        "source": "https://tabelog.com/tokyo/A1311/A131101/13200566/",
+        "source": "https://www.ajibo.jp/okachimachi.html",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "id": "tokyo-7f8a-9999-5473-574a-5fa1-5f92-753a",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.northeast",
+          "cn.qiqihar"
+        ],
+        "city": "Tokyo",
+        "address": "東京都台東区上野3-12-6",
+        "official_source": "https://www.ajibo.jp/okachimachi.html",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1311/A131101/13200566/dtlmenu/",
+          "https://aussielamb.jp/topics/210406/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-sainuu-4e0a-91ce",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.inner-mongolia"
+        ],
+        "city": "Tokyo",
+        "address": "東京都台東区上野2-12-23 ユーワン 3F",
+        "name": "SAINUU冰煮羊炉",
+        "area": "上野",
+        "min": null,
+        "max": null,
+        "dish": "冰煮羊炉锅",
+        "rating": null,
+        "count": null,
+        "source": "https://tabelog.com/tokyo/A1311/A131101/13314700/",
+        "official_source": "https://tabelog.com/tokyo/A1311/A131101/13314700/",
+        "source_links": [
+          "https://shopblog.dmdepart.jp/ueno/uenogasuki/article/detail/?cd=001038",
+          "https://www.nmgdswx.org.cn/quqinggailan/neimengguyinxiang/minsufengqing/2026-01-09/432559.html"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "个别日本介绍来源将该菜称作蒙古传统火锅；内蒙古自治区地方史志资料将冰煮羊放在内蒙古饮食语境中，按产品要求标为中国／内蒙古，保留来源表述分歧供复审。"
+      },
+      {
+        "id": "tokyo-5185-8499-4eba-5bb6-897f-65e9-7a3b-7530",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.inner-mongolia"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区西早稲田3-28-4 杉山住宅 1F",
+        "name": "内蒙人家",
+        "area": "西早稻田",
+        "min": null,
+        "max": null,
+        "dish": "烧麦、羊肉料理",
+        "rating": null,
+        "count": null,
+        "source": "https://www.timeout.jp/tokyo/ja/レストラン/neymoninka",
+        "official_source": "https://www.timeout.jp/tokyo/ja/レストラン/neymoninka",
+        "source_links": [
+          "https://map.yahoo.co.jp/v3/place/3FSfKKq8Qe2"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-5168-805a-5fb3-20-4e38-30d3-30eb-5e97-4e38-4e4b-5185",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.beijing"
+        ],
+        "city": "Tokyo",
+        "address": "東京都千代田区丸の内2-4-1 丸ビル36F",
+        "name": "全聚徳 丸ビル店",
+        "area": "丸之内",
+        "min": null,
+        "max": null,
+        "dish": "北京烤鸭、北京料理",
+        "rating": null,
+        "count": null,
+        "source": "https://www.zenshutoku.com/marunouchi",
+        "official_source": "https://www.zenshutoku.com/marunouchi",
+        "source_links": [
+          "https://www.zenshutoku.com/company"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-5168-805a-5fb3-20-65b0-5bbf-5e97-65b0-5bbf",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.beijing"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区新宿3-32-10 T&Tビル8・9階",
+        "name": "全聚徳 新宿店",
+        "area": "新宿",
+        "min": null,
+        "max": null,
+        "dish": "北京烤鸭、北京料理",
+        "rating": null,
+        "count": null,
+        "source": "https://www.zenshutoku.com/shinjuku",
+        "official_source": "https://www.zenshutoku.com/shinjuku",
+        "source_links": [
+          "https://www.zenshutoku.com/company"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-6c11-798f-30fb-5317-4eac-706b-8003-9d28-5e97-20-9280-5ea7-4e00-4e01-76ee-5e97-94f6-5ea7",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.beijing"
+        ],
+        "city": "Tokyo",
+        "address": "東京都中央区銀座1-8-19 ONE GINZA 8F",
+        "name": "民福・北京火考鴨店 銀座一丁目店",
+        "area": "银座",
+        "min": null,
+        "max": null,
+        "dish": "北京烤鸭",
+        "rating": null,
+        "count": null,
+        "source": "https://akr9336997773.owst.jp/",
+        "official_source": "https://akr9336997773.owst.jp/",
+        "source_links": [
+          "https://prtimes.jp/main/html/rd/p/000000011.000160014.html"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-6492-6912-5c0f-9152-9928-20-4e0a-91ce-5e97-4e0a-91ce",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.sichuan",
+          "cn.hunan"
+        ],
+        "city": "Tokyo",
+        "address": "東京都台東区上野4-4-6 BVビル7F",
+        "name": "撒椒小酒館 上野店",
+        "area": "上野",
+        "min": null,
+        "max": null,
+        "dish": "四川、湖南风味菜",
+        "rating": null,
+        "count": null,
+        "source": "https://tabelog.com/tokyo/A1311/A131101/13261239/",
+        "official_source": "https://tabelog.com/tokyo/A1311/A131101/13261239/",
+        "source_links": [
+          "https://sanseidou.co.jp/news/2465/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-98df-5f69-96f2-5357-20-904e-6a4b-7c73-7dda-20-6e6f-5cf6-5e97-6c64-5c9b",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.yunnan"
+        ],
+        "city": "Tokyo",
+        "address": "東京都台東区池之端1-1-1 MK池之端ビル2F",
+        "name": "食彩雲南 過橋米線 湯島店",
+        "area": "汤岛",
+        "min": null,
+        "max": null,
+        "dish": "过桥米线、云南米线",
+        "rating": null,
+        "count": null,
+        "source": "https://gateiyushima.owst.jp/",
+        "official_source": "https://gateiyushima.owst.jp/",
+        "source_links": [
+          "https://gateiyushima.owst.jp/lunches",
+          "https://gateiyushima.owst.jp/foods"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-5c71-897f-4ead-4e1c-65b0-5bbf",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.shanxi"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区大久保2-6-10",
+        "name": "山西亭",
+        "area": "东新宿",
+        "min": null,
+        "max": null,
+        "dish": "山西面食与地方菜",
+        "rating": null,
+        "count": null,
+        "source": "https://sanseitei-shinzyuku.owst.jp/",
+        "official_source": "https://sanseitei-shinzyuku.owst.jp/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1304/A130401/13178762/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-5343-91cc-9999-20-6c60-888b-5e97-6c60-888b",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.yanbian"
+        ],
+        "city": "Tokyo",
+        "address": "東京都豊島区西池袋1-21-1 YKDビル7F",
+        "name": "千里香 池袋店",
+        "area": "池袋",
+        "min": null,
+        "max": null,
+        "dish": "延边料理、串烧",
+        "rating": null,
+        "count": null,
+        "source": "https://tabelog.com/tokyo/A1305/A130501/13114150/",
+        "official_source": "https://tabelog.com/tokyo/A1305/A130501/13114150/",
+        "source_links": [
+          "https://qlx.qb-ai.com/#menu"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-77e5-97f3-98df-5802-6c60-888b",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.sichuan"
+        ],
+        "city": "Tokyo",
+        "address": "東京都豊島区西池袋1-24-1 宮川ビルB1F",
+        "name": "知音食堂",
+        "area": "池袋",
+        "min": null,
+        "max": null,
+        "dish": "四川风味炖牛肉、麻婆豆腐",
+        "rating": null,
+        "count": null,
+        "source": "https://chiinshokudo.foodre.jp/",
+        "official_source": "https://chiinshokudo.foodre.jp/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1305/A130501/13009855/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-672c-683c-6e56-5357-6599-7406-20-674e-53a8-20-9ad8-7530-99ac-5834-5e97-9ad8-7530-9a6c-573a",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.hunan"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区高田馬場3-4-16 MKビル2F",
+        "name": "本格湖南料理 李厨 高田馬場店",
+        "area": "高田马场",
+        "min": null,
+        "max": null,
+        "dish": "湖南料理",
+        "rating": null,
+        "count": null,
+        "source": "https://kazumori.com/",
+        "official_source": "https://kazumori.com/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1305/A130503/13206124/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-99ac-5b50-7984-20-725b-8089-9762-20-795e-4fdd-753a-5e97-795e-4fdd-753a",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.lanzhou"
+        ],
+        "city": "Tokyo",
+        "address": "東京都千代田区神田神保町1-3-18",
+        "name": "馬子禄 牛肉面 神保町店",
+        "area": "神保町",
+        "min": null,
+        "max": null,
+        "dish": "兰州牛肉面",
+        "rating": null,
+        "count": null,
+        "source": "https://lanzhou-lamian.com/shop/",
+        "official_source": "https://lanzhou-lamian.com/shop/",
+        "source_links": [
+          "https://visit-chiyoda.tokyo/app/spot/detail/775"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-30c1-30d9-30c3-30c8-30ec-30b9-30c8-30e9-30f3-ff06-30ab-30d5-30a7-20-30bf-30b7-30c7-30ec-56db-8c37",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.tibet"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区四谷坂町12-18 四谷坂町永谷マンション1F",
+        "name": "チベットレストラン＆カフェ タシデレ",
+        "area": "四谷",
+        "min": null,
+        "max": null,
+        "dish": "藏式家常菜",
+        "rating": null,
+        "count": null,
+        "source": "https://tashidelek.jp/shop/",
+        "official_source": "https://tashidelek.jp/shop/",
+        "source_links": [
+          "https://tokyotokyo-delicious-museum.jp/store/tashi-delek/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "以地域料理文化归入中国／西藏；可关联多个菜系区域，不作为独立国家。"
       }
-    ]
+    ],
+    "region_id": "东亚",
+    "country_id": "cn"
   },
   {
     "continent": "亚洲",
@@ -929,9 +1734,70 @@
         "source": "https://tabelog.com/tokyo/A1304/A130401/13017310/",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "country_id": "jp",
+        "id": "tokyo-jp-0c65c60027d20afd",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+      },
+      {
+        "id": "tokyo-5bae-5d0e-98a8-571f-20-304f-308f-3093-306d-65b0-5bbf",
+        "country_id": "jp",
+        "cuisine_region_ids": [
+          "jp.miyazaki"
+        ],
+        "city": "Tokyo",
+        "address": "東京都渋谷区代々木2-2-1 新宿みやざき館KONNE 2F",
+        "name": "宮崎風土 くわんね",
+        "area": "新宿",
+        "min": null,
+        "max": null,
+        "dish": "宫崎乡土料理",
+        "rating": null,
+        "count": null,
+        "source": "https://shop.ap-holdings.jp/detail/222/",
+        "official_source": "https://shop.ap-holdings.jp/detail/222/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1304/A130401/13219087/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-9eb9-753a-306a-3060-4e07-20-798f-5ca1-5225-90b8-9eb9-753a",
+        "country_id": "jp",
+        "cuisine_region_ids": [
+          "jp.fukuoka"
+        ],
+        "city": "Tokyo",
+        "address": "東京都千代田区麹町1-12-1 住友不動産ふくおか半蔵門ビル1F",
+        "name": "麹町なだ万 福岡別邸",
+        "area": "麹町",
+        "min": null,
+        "max": null,
+        "dish": "博多牛蒡天乌冬、福冈鲜鱼芝麻茶泡饭、水炊",
+        "rating": null,
+        "count": null,
+        "source": "https://www.nadaman.co.jp/pages/restaurant_kojimachi",
+        "official_source": "https://www.nadaman.co.jp/pages/restaurant_kojimachi",
+        "source_links": [
+          "https://www.pref.fukuoka.lg.jp/uploaded/life/772363_62506403_misc.pdf"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "仅记录实际列出的福冈菜单及食材关联。"
       }
-    ]
+    ],
+    "region_id": "东亚",
+    "country_id": "jp"
   },
   {
     "continent": "亚洲",
@@ -953,9 +1819,16 @@
         "source": "https://tabelog.com/tokyo/A1304/A130401/13136420/",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "country_id": "kr",
+        "id": "tokyo-kr-521f6bff5c884662",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "东亚",
+    "country_id": "kr"
   },
   {
     "continent": "欧洲",
@@ -977,9 +1850,16 @@
         "source": "https://tabelog.com/tokyo/A1301/A130102/13005655/",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "country_id": "fr",
+        "id": "tokyo-fr-2fe6bdb277089cfd",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "西欧",
+    "country_id": "fr"
   },
   {
     "continent": "欧洲",
@@ -1001,9 +1881,16 @@
         "source": "https://tabelog.com/tokyo/A1317/A131701/13304230/",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "country_id": "it",
+        "id": "tokyo-it-70527f00d5d2cb08",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "南欧",
+    "country_id": "it"
   },
   {
     "continent": "欧洲",
@@ -1025,9 +1912,16 @@
         "source": "https://tabelog.com/tokyo/A1301/A130101/13054323/",
         "checked": "2026-12-06",
         "scoreSource": "食べログ网页快照（抓取约3–4个月前）",
-        "status": "评分已核查"
+        "status": "评分已核查",
+        "country_id": "de",
+        "id": "tokyo-de-bc3fe55334fd18ba",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "西欧",
+    "country_id": "de"
   },
   {
     "continent": "非洲",
@@ -1049,9 +1943,16 @@
         "source": "https://tabelog.com/tokyo/A1307/A130701/13117304/",
         "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
+        "status": "店铺资料已查／评分待核查",
+        "country_id": "eg",
+        "id": "tokyo-eg-ce3f8f7c86eeaa7f",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "非洲",
+    "country_id": "eg"
   },
   {
     "continent": "非洲",
@@ -1073,9 +1974,16 @@
         "source": "https://tabelog.com/tokyo/A1304/A130401/rstLst/RC0412/",
         "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
+        "status": "店铺资料已查／评分待核查",
+        "country_id": "ng",
+        "id": "tokyo-ng-3ec35c4e8df0cfef",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "非洲",
+    "country_id": "ng"
   },
   {
     "continent": "大洋洲",
@@ -1097,8 +2005,351 @@
         "source": "https://tabelog.com/tokyo/A1301/A130101/13199825/",
         "checked": "2026-12-06",
         "scoreSource": null,
-        "status": "店铺资料已查／评分待核查"
+        "status": "店铺资料已查／评分待核查",
+        "country_id": "au",
+        "id": "tokyo-au-c54122bf5f2c54cc",
+        "city": "Tokyo",
+        "operating_status": "unknown",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
-    ]
+    ],
+    "region_id": "大洋洲",
+    "country_id": "au"
+  },
+  {
+    "continent": "亚洲",
+    "flag": "🇧🇹",
+    "country": "不丹",
+    "lat": 0,
+    "lon": 0,
+    "emoji": "🥟",
+    "description": "不丹家常料理",
+    "restaurants": [
+      {
+        "id": "tokyo-gatemo-tabum-4ee3-4ee3-6728-4e0a-539f",
+        "country_id": "bt",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都渋谷区上原1-22-5",
+        "name": "Gatemo Tabum",
+        "area": "代代木上原",
+        "min": null,
+        "max": null,
+        "dish": "不丹家常料理、momo",
+        "rating": null,
+        "count": null,
+        "source": "https://www.gatemotabum.com/en/",
+        "official_source": "https://www.gatemotabum.com/en/",
+        "source_links": [
+          "https://www.gatemotabum.com/about/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      }
+    ],
+    "region_id": "南亚",
+    "country_id": "bt"
+  },
+  {
+    "continent": "亚洲",
+    "flag": "🇱🇰",
+    "country": "斯里兰卡",
+    "lat": 0,
+    "lon": 0,
+    "emoji": "🍛",
+    "description": "斯里兰卡料理",
+    "restaurants": [
+      {
+        "id": "tokyo-serendib-85cf-524d",
+        "country_id": "lk",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都台東区寿3-8-3 1F",
+        "name": "SERENDIB",
+        "area": "藏前",
+        "min": null,
+        "max": null,
+        "dish": "斯里兰卡咖喱与家常菜",
+        "rating": null,
+        "count": null,
+        "source": "https://serendib.jp/",
+        "official_source": "https://serendib.jp/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1311/A131103/13252301/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      },
+      {
+        "id": "tokyo-bandara-lanka-56db-8c37-4e09-4e01-76ee",
+        "country_id": "lk",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都新宿区大京町12-9",
+        "name": "BANDARA LANKA",
+        "area": "四谷三丁目",
+        "min": null,
+        "max": null,
+        "dish": "斯里兰卡料理",
+        "rating": null,
+        "count": null,
+        "source": "https://www.bandaralanka.jp/",
+        "official_source": "https://www.bandaralanka.jp/",
+        "source_links": [
+          "https://www.city.shinjuku.lg.jp/content/000452833.pdf"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      }
+    ],
+    "region_id": "南亚",
+    "country_id": "lk"
+  },
+  {
+    "continent": "欧洲",
+    "flag": "🇭🇺",
+    "country": "匈牙利",
+    "lat": 0,
+    "lon": 0,
+    "emoji": "🍲",
+    "description": "匈牙利料理",
+    "restaurants": [
+      {
+        "id": "tokyo-30a2-30ba-30fb-30d5-30a3-30ce-30e0-5317-53c2-9053",
+        "country_id": "hu",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都渋谷区神宮前2-19-5 AZUMAビルB1F",
+        "name": "アズ・フィノム",
+        "area": "北参道",
+        "min": null,
+        "max": null,
+        "dish": "匈牙利料理",
+        "rating": null,
+        "count": null,
+        "source": "https://azfinom.foodre.jp/",
+        "official_source": "https://azfinom.foodre.jp/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1306/A130601/13005285/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "营业与菜系由店铺预订/资料页及第二来源确认。"
+      }
+    ],
+    "region_id": "东欧",
+    "country_id": "hu"
+  },
+  {
+    "continent": "欧洲",
+    "flag": "🇸🇪",
+    "country": "瑞典",
+    "lat": 0,
+    "lon": 0,
+    "emoji": "🐟",
+    "description": "瑞典及北欧料理",
+    "restaurants": [
+      {
+        "id": "tokyo-allt-gott-5409-7965-5bfa",
+        "country_id": "se",
+        "cuisine_region_ids": [
+          "se.nordic"
+        ],
+        "city": "Tokyo",
+        "address": "東京都武蔵野市吉祥寺本町2-28-1 シバタビル2F",
+        "name": "ALLT GOTT",
+        "area": "吉祥寺",
+        "min": null,
+        "max": null,
+        "dish": "瑞典、北欧料理",
+        "rating": null,
+        "count": null,
+        "source": "https://alltgott2002.com/information.html",
+        "official_source": "https://alltgott2002.com/information.html",
+        "source_links": [
+          "https://www.hotpepper.jp/strJ000246727/",
+          "https://at-tama.tokyo/lang_jp/tamagourmetclub/alltgott/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "依据菜单与介绍只登记瑞典／北欧，不拆分成其他北欧国家印章。"
+      }
+    ],
+    "region_id": "北欧",
+    "country_id": "se"
+  },
+  {
+    "continent": "亚洲",
+    "flag": "🇧🇩",
+    "country": "孟加拉国",
+    "lat": 0,
+    "lon": 0,
+    "emoji": "🍛",
+    "description": "孟加拉地方家常料理",
+    "restaurants": [
+      {
+        "id": "tokyo-30c8-30eb-30ab-30ea-795e-4fdd-753a",
+        "country_id": "bd",
+        "cuisine_region_ids": [
+          "bd.bengal"
+        ],
+        "city": "Tokyo",
+        "address": "東京都千代田区神田神保町2-34 Phoenix神保町ビル1F",
+        "name": "トルカリ",
+        "area": "神保町",
+        "min": null,
+        "max": null,
+        "dish": "Bhorta、bhaji、khichuri、biryani",
+        "rating": null,
+        "count": null,
+        "source": "https://visit-chiyoda.tokyo/app/spot/detail/765",
+        "official_source": "https://www.torkari.jp/",
+        "source_links": [
+          "https://visit-chiyoda.tokyo/app/spot/detail/765"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "按孟加拉国家和孟加拉地区菜系分两层记录，不与印度西孟加拉邦合并。"
+      }
+    ],
+    "region_id": "南亚",
+    "country_id": "bd"
+  },
+  {
+    "continent": "亚洲",
+    "flag": "🇰🇭",
+    "country": "柬埔寨",
+    "lat": 11.56,
+    "lon": 104.93,
+    "emoji": "🍜",
+    "description": "柬埔寨料理",
+    "restaurants": [
+      {
+        "id": "tokyo-30d0-30a4-30e8-30f3-795e-4e50-5742",
+        "country_id": "kh",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都新宿区袋町26 森田マンション1F",
+        "name": "バイヨン",
+        "area": "神乐坂",
+        "min": null,
+        "max": null,
+        "dish": "柬埔寨家常料理",
+        "rating": null,
+        "count": null,
+        "source": "https://www.hotpepper.jp/strJ001051822/",
+        "official_source": "https://www.hotpepper.jp/strJ001051822/",
+        "source_links": [
+          "https://www.enjoytokyo.jp/spot/l_20012090/",
+          "https://www.city.shinjuku.lg.jp/content/000429850.pdf"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null
+      }
+    ],
+    "region_id": "东南亚",
+    "country_id": "kh"
+  },
+  {
+    "continent": "欧洲",
+    "flag": "🇭🇷",
+    "country": "克罗地亚",
+    "lat": 45.81,
+    "lon": 15.98,
+    "emoji": "🍲",
+    "description": "克罗地亚地方料理",
+    "restaurants": [
+      {
+        "id": "tokyo-dobro-795e-7530-6de1-8def-753a",
+        "country_id": "hr",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都千代田区神田淡路町1-1-1 KA111ビルB1",
+        "name": "クロアチアレストラン Dobro",
+        "area": "神田淡路町",
+        "min": null,
+        "max": null,
+        "dish": "克罗地亚传统料理",
+        "rating": null,
+        "count": null,
+        "source": "https://dobro.co.jp/",
+        "official_source": "https://dobro.co.jp/",
+        "source_links": [
+          "https://www.dobro.co.jp/"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "已按店家2026年11月1日公告更新至迁址后的营业地址。"
+      }
+    ],
+    "region_id": "东欧",
+    "country_id": "hr"
+  },
+  {
+    "continent": "欧洲",
+    "flag": "🇵🇱",
+    "country": "波兰",
+    "lat": 52.23,
+    "lon": 21.01,
+    "emoji": "🍩",
+    "description": "波兰甜甜圈与店内轻食",
+    "restaurants": [
+      {
+        "id": "tokyo-kikunodai-67f4-5d0e",
+        "country_id": "pl",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都調布市菊野台1-27-20",
+        "name": "ポンチキヤ Kikunodai",
+        "area": "柴崎",
+        "min": null,
+        "max": null,
+        "dish": "波兰 ponchiki（甜甜圈）；店内可食用",
+        "rating": null,
+        "count": null,
+        "source": "https://omiyage.chofu.com/ponchiki/",
+        "official_source": "https://omiyage.chofu.com/ponchiki/",
+        "source_links": [
+          "https://cosite.jp/town/restaurant/caferest/paczki/chofu/36243",
+          "https://chofu.com/paczki"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "按调布地方指南所列可店内用餐店铺登记；尚无证据支持将完整波兰正餐列为菜单。"
+      }
+    ],
+    "region_id": "东欧",
+    "country_id": "pl"
   }
 ]

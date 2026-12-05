@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, distanceKm, flattenRestaurants, formatPrice, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, zoomLevelForZoom } from "../v0.1-core.mjs";
+import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, configureTaxonomy, distanceKm, flattenRestaurants, formatPrice, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, zoomLevelForZoom } from "../v0.1-core.mjs";
 const source = await readFile(new URL("../data.js", import.meta.url), "utf8");
-const data = JSON.parse(source.slice(source.indexOf("["), source.lastIndexOf(";")));
+const dStart=source.indexOf("const D=")+8,dEnd=source.indexOf(";const T=");
+const data = JSON.parse(source.slice(dStart,dEnd));
+const taxonomy = JSON.parse(await readFile(new URL("../taxonomy.json", import.meta.url), "utf8"));
+configureTaxonomy(taxonomy);
 const allRows=flattenRestaurants(data);
 
 test("V0.1 directory stays connected to the complete canonical data file",()=>{
@@ -19,11 +22,13 @@ test("cultural regions classify Jamaica and the Caucasus consistently",()=>{
  assert.equal(regionForCountry("牙买加","北美洲"),"加勒比"); assert.equal(regionForCountry("格鲁吉亚","亚洲"),"高加索");
  assert.equal(regionForCountry("墨西哥","北美洲"),"中美洲"); assert.notEqual(regionForCountry("未登记美洲国家","美洲"),"南美");
  const regions=restaurantRegions(data); assert.ok(regions.some(r=>r.name==="加勒比"&&r.countries.some(c=>c.country==="牙买加")));
+ assert.equal(regionForCountry("俄罗斯","欧洲"),"东欧");assert.equal(regionForCountry("格鲁吉亚","亚洲"),"高加索");
+ assert.ok(data.every(c=>c.region_name===regionForCountry(c.country,c.continent)));
 });
 test("directory region order is fixed and South American baseline entries remain findable",()=>{
  const regions=restaurantRegions(data),names=regions.map(r=>r.name); assert.deepEqual(names,[...names].sort(compareRegions));
  const south=regions.find(r=>r.name==="南美"); assert.ok(south); const namesInSouth=new Set(south.countries.flatMap(c=>c.restaurants.map(r=>r.name)));
- for(const name of ["ALDO","Bépocah","GOCCHI BATTA","ALEGRIA","BARBACOA","BONE"])assert.ok(namesInSouth.has(name),"missing South America entry: "+name);
+ for(const name of ["ALDO","Bépocah","&BEEF","GOCCHI BATTA","ALEGRIA","BARBACOA","BONE"])assert.ok(namesInSouth.has(name),"missing South America entry: "+name);
 });
 test("regional category totals use the supported city and do not invent other cities",()=>{
  const regions=restaurantRegions(data); assert.equal(regions.reduce((n,r)=>n+r.countries.reduce((m,c)=>m+c.restaurants.length,0),0),allRows.length);
@@ -69,9 +74,9 @@ test("location resolution only recognizes the supported city and does not save c
 });
 test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
  const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8"),css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
- for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","sort-tabs","sort-note","panel-close","nav-passport-logo"])assert.ok(html.includes(s),s);
- for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active"])assert.ok(css.includes(s),s);
- for(const s of ["pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel"])assert.ok(js.includes(s),s);
+ for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","sort-tabs","sort-note","panel-close","nav-passport-logo","__FOOD_TAXONOMY"])assert.ok(html.includes(s),s);
+ for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap"])assert.ok(css.includes(s),s);
+ for(const s of ["候选待核查","店铺与菜系已核查","收录 ","已核查 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy"])assert.ok(js.includes(s),s);
  assert.ok(!js.includes("rgba(131,196,231,.2)"));assert.ok(!js.includes("strokeStyle=\"rgba(143,207,241,.68)\""));
  for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned);
 });
