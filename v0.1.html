@@ -3,82 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c231d">
-  <title>Food Passport · V0.1</title>
+  <meta name="theme-color" content="#05090f">
+  <meta name="description" content="Food Passport：从地球，找到下一餐。">
+  <title>Food Passport</title>
   <link rel="stylesheet" href="./v0.1.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./v0.1.html" aria-label="Food Passport 首页">
-        <span class="brand-mark" aria-hidden="true">FP</span>
-        <span class="brand-copy"><strong>Food Passport</strong><small>ONE CITY, MANY TABLES</small></span>
+      <a class="brand" href="./v0.1.html" aria-label="Food Passport">
+        <svg class="brand-logo" viewBox="0 0 64 74" role="img" aria-label="Food Passport 护照标志">
+          <path class="logo-ring" d="M32 2C49 2 62 16 62 35S49 71 32 71 2 55 2 35 15 2 32 2Z"/>
+          <g transform="rotate(-8 32 37)">
+            <rect class="logo-spine" x="12" y="9" width="40" height="56" rx="4"/>
+            <path class="logo-cover" d="M18 9h30a4 4 0 0 1 4 4v48a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z"/>
+            <path class="logo-trim" d="M20 14h25a2 2 0 0 1 2 2v38a2 2 0 0 1-2 2H20"/>
+            <circle class="logo-globe" cx="33" cy="37" r="11"/>
+            <path class="logo-globe" d="M22 37h22M33 26c-5 6-5 16 0 22m0-22c5 6 5 16 0 22m-8-16h16m-16 10h16"/>
+            <text x="33" y="23" text-anchor="middle">FOOD</text>
+            <text x="33" y="54" text-anchor="middle">PASSPORT</text>
+          </g>
+        </svg>
+        <span class="brand-name">Food Passport</span>
       </a>
       <div class="city-tools">
         <label class="sr-only" for="city-select">当前城市</label>
-        <select id="city-select" aria-label="当前城市">
-          <option value="东京">东京 · 已开放</option>
-          <option value="大阪">大阪 · 暂无收录</option>
-          <option value="新加坡">新加坡 · 暂无收录</option>
-          <option value="纽约">纽约 · 暂无收录</option>
-        </select>
-        <button id="locate-button" class="icon-button" type="button" aria-label="使用当前位置选择城市" title="使用当前位置">⌖</button>
+        <select id="city-select" aria-label="当前城市"><option value="东京">东京 · 已开放</option><option value="大阪">大阪 · 暂无收录</option><option value="新加坡">新加坡 · 暂无收录</option><option value="纽约">纽约 · 暂无收录</option></select>
+        <button id="locate-button" class="icon-button" type="button" aria-label="使用当前位置选择城市"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.3"/></svg></button>
       </div>
     </header>
-
     <main class="main-content">
-      <section id="explore-view" class="view explore-view" aria-label="探索美食">
-        <div class="world-label">
-          <span class="eyebrow">EXPLORE BY CUISINE</span>
-          <h1 id="view-title">从地球，找到下一餐</h1>
-          <p id="view-subtitle">选择大洲，再逐层探索料理与餐厅</p>
-        </div>
-        <div class="globe-stage">
-          <canvas id="earth" aria-label="可拖动旋转和缩放的料理地球仪" role="img" tabindex="0"></canvas>
-          <div class="globe-legend" aria-hidden="true"><span class="legend-dot"></span> 料理目录分布示意</div>
-          <div class="globe-controls" aria-label="地球仪操作">
-            <button id="zoom-in" type="button" aria-label="放大">＋</button>
-            <button id="zoom-out" type="button" aria-label="缩小">−</button>
-            <button id="world-view" type="button" aria-label="回到世界视角">◎</button>
-          </div>
+      <section id="explore-view" class="view explore-view" aria-label="探索">
+        <div class="world-label"><h1>从地球，找到下一餐</h1><p>点亮地区，发现餐厅</p></div>
+        <button id="world-view" class="world-reset" type="button" aria-label="回到世界视角" title="世界视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18m0-18c-4 4-4 14 0 18"/></svg></button>
+        <div class="globe-stage"><canvas id="earth" aria-label="料理地球仪" role="img" tabindex="0"></canvas><div id="globe-labels" class="globe-labels" aria-hidden="true"></div>
           <div id="focus-panel" class="focus-panel" hidden>
-            <div class="panel-grip" aria-hidden="true"></div>
-            <div class="panel-head">
-              <div><div id="breadcrumbs" class="breadcrumbs"></div><h2 id="focus-title"></h2><p id="focus-description"></p></div>
-              <button id="level-up" class="quiet-button" type="button" aria-label="返回上一级">↑</button>
-            </div>
-            <div id="flavor-chips" class="flavor-chips"></div>
-            <div id="panel-content" class="panel-content" tabindex="0"></div>
+            <div class="panel-head"><div><div id="breadcrumbs" class="breadcrumbs"></div><h2 id="focus-title"></h2><p id="focus-description"></p></div><button id="level-up" class="quiet-button" type="button" aria-label="返回上一级">↑</button></div>
+            <div id="flavor-chips" class="flavor-chips"></div><div id="panel-content" class="panel-content" tabindex="0"></div>
           </div>
         </div>
-        <div id="continent-rail" class="continent-rail" aria-label="选择大洲"></div>
-        <p class="gesture-hint">拖动旋转 · 双指缩放 · 点亮区域继续</p>
       </section>
-
-      <section id="restaurants-view" class="view list-view" aria-label="餐厅目录" hidden>
-        <div class="page-heading"><span class="eyebrow">TOKYO DIRECTORY</span><h1>餐厅</h1><p id="restaurant-count"></p></div>
+      <section id="restaurants-view" class="view directory-view" aria-label="餐厅" hidden>
+        <div class="directory-heading"><h1>餐厅</h1><p id="restaurant-count"></p></div>
+        <div id="region-tabs" class="region-tabs" aria-label="一级区域筛选"></div>
+        <div id="country-tabs" class="country-tabs" aria-label="二级国家筛选"></div>
         <div id="all-restaurants" class="restaurant-feed"></div>
       </section>
-      <section id="detail-view" class="view detail-view" aria-label="餐厅详情" hidden>
-        <button id="detail-back" class="back-link" type="button">← 返回探索</button><div id="detail-content"></div>
-      </section>
       <section id="placeholder-view" class="view placeholder-view" hidden>
-        <div class="placeholder-card"><span class="placeholder-mark" id="placeholder-mark">FP</span><span class="eyebrow" id="placeholder-kicker">COMING LATER</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p><button id="back-to-explore" class="primary-button" type="button">继续探索东京</button></div>
+        <div class="placeholder-card"><svg class="placeholder-logo" viewBox="0 0 64 74" aria-hidden="true"><use href="#passport-symbol"/></svg><span class="eyebrow" id="placeholder-kicker">FOOD PASSPORT</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p></div>
       </section>
     </main>
-
     <nav class="bottom-nav" aria-label="主导航">
-      <button class="nav-item is-active" data-tab="explore" type="button"><span class="nav-icon">◉</span><span>探索</span></button>
-      <button class="nav-item" data-tab="restaurants" type="button"><span class="nav-icon">⌕</span><span>餐厅</span></button>
-      <button class="nav-item nav-passport" data-tab="passport" type="button" aria-label="护照"><span class="passport-medal"><svg viewBox="0 0 36 42" aria-hidden="true"><path d="M7 2h22a3 3 0 0 1 3 3v32l-14-7L4 37V5a3 3 0 0 1 3-3Z"/><circle cx="18" cy="17" r="7"/><path d="M11 17h14M18 10c3 4 3 10 0 14M18 10c-3 4-3 10 0 14"/></svg></span><span>护照</span></button>
-      <button class="nav-item" data-tab="community" type="button"><span class="nav-icon">✳</span><span>社区</span></button>
-      <button class="nav-item" data-tab="mine" type="button"><span class="nav-icon">♙</span><span>我的</span></button>
+      <button class="nav-item is-active" data-tab="explore" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18m0-18c-4 4-4 14 0 18"/></svg><span>探索</span></button>
+      <button class="nav-item" data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5m0 0c0 3 5 3 5 0m-5 0c0-3 5-3 5 0v15M16 4v16m0-16c4 3 4 8 0 10"/></svg><span>餐厅</span></button>
+      <button class="nav-item nav-passport" data-tab="passport" type="button" aria-label="护照"><svg class="nav-passport-logo" viewBox="0 0 64 74" aria-hidden="true"><path class="nav-ring" d="M32 2C49 2 62 16 62 35S49 71 32 71 2 55 2 35 15 2 32 2Z"/><g transform="rotate(-8 32 37)"><rect class="nav-cover" x="14" y="9" width="38" height="56" rx="4"/><circle cx="33" cy="37" r="11"/><path d="M22 37h22M33 26c-5 6-5 16 0 22m0-22c5 6 5 16 0 22"/><text x="33" y="22" text-anchor="middle">FOOD</text><text x="33" y="56" text-anchor="middle">PASSPORT</text></g></svg><span>护照</span></button>
+      <button class="nav-item" data-tab="community" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H9l-5 4V6Z"/><path d="M8 10h8m-8 3h5"/></svg><span>社区</span></button>
+      <button class="nav-item" data-tab="mine" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>我的</span></button>
     </nav>
+    <section id="detail-overlay" class="detail-overlay" aria-label="餐厅详情" aria-modal="true" role="dialog" hidden>
+      <button id="detail-close" class="detail-close" type="button" aria-label="关闭餐厅详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <div id="detail-content" class="detail-content"></div>
+    </section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </div>
-  <script src="./data.js"></script>
-  <script>window.__FOOD_DATA = D;</script>
-  <script type="module" src="./v0.1.mjs"></script>
+  <script src="./data.js"></script><script>window.__FOOD_DATA = D;</script><script type="module" src="./v0.1.mjs"></script>
 </body>
 </html>
-
