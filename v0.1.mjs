@@ -1,4 +1,4 @@
-import {SUPPORTED_CITY,availableAreas,centroid,flattenRestaurants,formatPrice,groupByContinent,parseFlavors,ratingSummary,regionForCountry,restaurantRegions,resolveCityFromCoordinates,restaurantsForCity} from "./v0.1-core.mjs";
+import {SUPPORTED_CITY,availableAreas,centroid,flattenRestaurants,formatPrice,groupByContinent,parseFlavors,ratingSummary,regionForCountry,restaurantRegions,resolveCityFromCoordinates,restaurantsForCity} from "./v0.1-core.mjs?fp=cd58c884";
 const D=Array.isArray(window.__FOOD_DATA)?window.__FOOD_DATA:[];
 const $=s=>document.querySelector(s), canvas=$("#earth"),ctx=canvas.getContext("2d",{alpha:true});
 const S=400,R=176,C=200,rad=Math.PI/180;
