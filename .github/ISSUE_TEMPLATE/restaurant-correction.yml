@@ -1,0 +1,23 @@
+name: Restaurant data correction
+description: Report a sourced correction
+title: "[Data correction] "
+labels: ["data"]
+body:
+  - type: input
+    id: restaurant
+    attributes:
+      label: Restaurant and area
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Correction and public source
+    validations:
+      required: true
+  - type: input
+    id: checked
+    attributes:
+      label: Date checked (YYYY-MM-DD)
+    validations:
+      required: true
