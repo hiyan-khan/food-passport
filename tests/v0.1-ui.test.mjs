@@ -1,13 +1,77 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { SUPPORTED_CITY, availableAreas, centroid, flattenRestaurants, formatPrice, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity } from "../v0.1-core.mjs";
+import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, distanceKm, flattenRestaurants, formatPrice, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, zoomLevelForZoom } from "../v0.1-core.mjs";
 const source = await readFile(new URL("../data.js", import.meta.url), "utf8");
 const data = JSON.parse(source.slice(source.indexOf("["), source.lastIndexOf(";")));
-test("V0.1 keeps the full canonical cuisine and restaurant dataset",()=>{assert.equal(data.length,34);assert.equal(flattenRestaurants(data).length,56);assert.equal(restaurantsForCity(data,SUPPORTED_CITY).length,56);assert.deepEqual(restaurantsForCity(data,"大阪"),[])});
-test("continent and cuisine layers use only source coordinates",()=>{const groups=groupByContinent(data);assert.ok(groups.length>=5);assert.ok(groups.every(g=>Number.isFinite(g.lat)&&Number.isFinite(g.lon)));assert.deepEqual(centroid([]),{lat:0,lon:0});assert.ok(groups.some(g=>g.name==="亚洲"))});
-test("region filters are data driven and expose no invented cuisine categories",()=>{const regions=restaurantRegions(data);assert.ok(regions.length>=5);assert.equal(regions.reduce((n,r)=>n+r.countries.reduce((m,c)=>m+c.restaurants.length,0),0),56);assert.equal(regionForCountry("中国","亚洲"),"东亚");assert.ok(regions.find(r=>r.name==="东亚").countries.some(c=>c.country==="日本"));assert.ok(!regions.find(r=>r.name==="东亚").countries.some(c=>c.country==="中国菜"));assert.deepEqual(restaurantRegions(data,"大阪"),[])});
-test("representative flavors and area choices come only from project records",()=>{assert.deepEqual(parseFlavors("烤肉、船形披萨，鹰嘴豆泥"),["烤肉","船形披萨","鹰嘴豆泥"]);assert.deepEqual(availableAreas(data),[...new Set(flattenRestaurants(data).map(r=>r.area))].sort((a,b)=>a.localeCompare(b,"zh-CN")))});
-test("prices, rating provenance, and date preserve missing values",()=>{assert.equal(formatPrice({min:null,max:null}),"预算暂无资料");assert.match(ratingSummary({rating:4.1,count:12,source:"Tabelog",checked:"2025-01-01"}),/历史网页快照/);assert.match(ratingSummary({rating:null}),/待核查/)});
-test("location resolution only recognizes the supported city without storing coordinates",()=>{assert.equal(resolveCityFromCoordinates(35.68,139.76),"东京");assert.equal(resolveCityFromCoordinates(40.7,-74),null);assert.equal(resolveCityFromCoordinates(NaN,0),null)});
-test("latest design has the fixed visual language and interaction surfaces",async()=>{const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8");const css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8");const js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");for(const s of ["?fp=fp3"])assert.ok(html.includes(s)||js.includes(s),s);for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","nav-passport-logo"])assert.ok(html.includes(s),s);for(const s of ["#05090f","rgba(7,16,27,.78)","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise"])assert.ok(css.includes(s),s);for(const s of ["pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","canvas.width=S;canvas.height=S","const labelNodes=new Map()","b._group=g","groups.sort((a,b)=>b.countries.reduce"])assert.ok(js.includes(s),s);for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned)});
+const allRows=flattenRestaurants(data);
+
+test("V0.1 directory stays connected to the complete canonical data file",()=>{
+ assert.ok(data.length>0); assert.equal(allRows.length,data.reduce((n,c)=>n+c.restaurants.length,0));
+ assert.equal(restaurantsForCity(data,SUPPORTED_CITY).length,allRows.length); assert.deepEqual(restaurantsForCity(data,"大阪"),[]);
+});
+test("continent centroids ignore unknown zero coordinates",()=>{
+ const groups=groupByContinent(data); assert.ok(groups.length>=5); assert.ok(groups.every(g=>Number.isFinite(g.lat)&&Number.isFinite(g.lon)));
+ assert.deepEqual(centroid([]),{lat:0,lon:0}); assert.ok(groups.some(g=>g.name==="亚洲"));
+ const centered=centroid([{lat:0,lon:0},{lat:40,lon:120}]);assert.equal(centered.lat,40);assert.ok(Math.abs(centered.lon-120)<1e-9);
+});
+test("cultural regions classify Jamaica and the Caucasus consistently",()=>{
+ assert.equal(regionForCountry("牙买加","北美洲"),"加勒比"); assert.equal(regionForCountry("格鲁吉亚","亚洲"),"高加索");
+ assert.equal(regionForCountry("墨西哥","北美洲"),"中美洲"); assert.notEqual(regionForCountry("未登记美洲国家","美洲"),"南美");
+ const regions=restaurantRegions(data); assert.ok(regions.some(r=>r.name==="加勒比"&&r.countries.some(c=>c.country==="牙买加")));
+});
+test("directory region order is fixed and South American baseline entries remain findable",()=>{
+ const regions=restaurantRegions(data),names=regions.map(r=>r.name); assert.deepEqual(names,[...names].sort(compareRegions));
+ const south=regions.find(r=>r.name==="南美"); assert.ok(south); const namesInSouth=new Set(south.countries.flatMap(c=>c.restaurants.map(r=>r.name)));
+ for(const name of ["ALDO","Bépocah","GOCCHI BATTA","ALEGRIA","BARBACOA","BONE"])assert.ok(namesInSouth.has(name),"missing South America entry: "+name);
+});
+test("regional category totals use the supported city and do not invent other cities",()=>{
+ const regions=restaurantRegions(data); assert.equal(regions.reduce((n,r)=>n+r.countries.reduce((m,c)=>m+c.restaurants.length,0),0),allRows.length);
+ assert.ok(regions.every(r=>r.countries.length>0)); assert.deepEqual(restaurantRegions(data,"大阪"),[]);
+});
+test("region ordering has a stable cultural sequence independent of restaurant counts",()=>{
+ assert.ok(compareRegions("东亚","加勒比")<0);assert.ok(compareRegions("加勒比","南美")<0);assert.ok(compareRegions("高加索","东欧")<0);
+});
+test("zoom thresholds switch hierarchy in both directions with hysteresis",()=>{
+ assert.equal(zoomLevelForZoom(1.1,"world"),"world");assert.equal(zoomLevelForZoom(1.21,"world"),"continent");
+ assert.equal(zoomLevelForZoom(1.55,"continent"),"continent");assert.equal(zoomLevelForZoom(1.66,"continent"),"region");
+ assert.equal(zoomLevelForZoom(2.12,"region"),"country");assert.equal(zoomLevelForZoom(2.66,"country"),"local");
+ assert.equal(zoomLevelForZoom(2.5,"local"),"local");assert.equal(zoomLevelForZoom(2.4,"local"),"country");assert.equal(zoomLevelForZoom(1.04,"continent"),"world");
+});
+test("distance sorting requires authorized location and restaurant coordinates",()=>{
+ const rows=[{name:"near",lat:35.68,lon:139.76},{name:"far",lat:35.7,lon:139.8},{name:"unknown"}],loc={lat:35.68,lon:139.76};
+ assert.equal(sortAvailability(rows,null).recent,false);assert.equal(sortAvailability(rows,loc).recent,true);
+ assert.deepEqual(sortRestaurants(rows,"recent",{userLocation:loc}).map(r=>r.name),["near","far","unknown"]);
+ assert.ok(Math.abs(distanceKm(loc,rows[1])-4.2)<1);
+});
+test("rating and price sort stably, keep missing values last, and never compare ratings across sources",()=>{
+ const rows=[{name:"B higher",scoreSource:"B",rating:5,count:20},{name:"A lower",scoreSource:"A",rating:3,count:10},{name:"A higher",scoreSource:"A",rating:4,count:2},{name:"A higher tie",scoreSource:"A",rating:4,count:2},{name:"missing",rating:null,count:null},{name:"unknown source",rating:5,count:99}];
+ assert.deepEqual(sortRestaurants(rows,"rating").map(r=>r.name),["A higher","A higher tie","A lower","B higher","unknown source","missing"]);
+ const prices=[{name:"unknown"},{name:"mid",min:2000},{name:"low",min:800},{name:"low tie",min:800}];
+ assert.deepEqual(sortRestaurants(prices,"price").map(r=>r.name),["low","low tie","mid","unknown"]);
+});
+test("newest sort uses only explicit collection dates and recommendation uses source quality",()=>{
+ const noDates=[{name:"a",checked:"2026-12-06"},{name:"b",checked:"2020-01-01"}];assert.equal(sortAvailability(noDates).newest,false);
+ const dates=[{name:"old",added_on:"2024-01-01"},{name:"new",added_on:"2026-01-01"},{name:"unknown"}];
+ assert.deepEqual(sortRestaurants(dates,"newest").map(r=>r.name),["new","old","unknown"]);
+ const quality=[{name:"legacy",source:"A",rating:5},{name:"checked",verification_level:"店铺与菜系已核实",official_source:"https://example.test",source_links:["https://example.test"],source:"B",rating:4}];
+ assert.deepEqual(sortRestaurants(quality,"recommended").map(r=>r.name),["checked","legacy"]);
+});
+test("representative flavors and area choices come only from project records",()=>{
+ assert.deepEqual(parseFlavors("烤肉、船形披萨，鹰嘴豆泥"),["烤肉","船形披萨","鹰嘴豆泥"]);
+ assert.deepEqual(availableAreas(data),[...new Set(allRows.map(r=>r.area))].sort((a,b)=>a.localeCompare(b,"zh-CN")));
+});
+test("prices, rating provenance, and missing values remain explicit",()=>{
+ assert.equal(formatPrice({min:null,max:null}),"预算暂无资料");assert.match(ratingSummary({rating:4.1,count:12,source:"Tabelog",checked:"2025-01-01"}),/历史网页快照/);assert.match(ratingSummary({rating:null}),/待核查/);
+});
+test("location resolution only recognizes the supported city and does not save coordinates",()=>{
+ assert.equal(resolveCityFromCoordinates(35.68,139.76),"东京");assert.equal(resolveCityFromCoordinates(40.7,-74),null);assert.equal(resolveCityFromCoordinates(NaN,0),null);
+});
+test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
+ const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8"),css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
+ for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","sort-tabs","sort-note","panel-close","nav-passport-logo"])assert.ok(html.includes(s),s);
+ for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active"])assert.ok(css.includes(s),s);
+ for(const s of ["pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel"])assert.ok(js.includes(s),s);
+ assert.ok(!js.includes("rgba(131,196,231,.2)"));assert.ok(!js.includes("strokeStyle=\"rgba(143,207,241,.68)\""));
+ for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned);
+});

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#05090f">
   <meta name="description" content="Food Passport：从地球，找到下一餐。">
   <title>Food Passport</title>
-  <link rel="stylesheet" href="./v0.1.css?fp=fp3">
+  <link rel="stylesheet" href="./v0.1.css?fp=fp4">
 </head>
 <body>
   <div class="app-shell">
@@ -27,7 +27,7 @@
         <button id="world-view" class="world-reset" type="button" aria-label="回到世界视角" title="世界视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18m0-18c-4 4-4 14 0 18"/></svg></button>
         <div class="globe-stage"><canvas id="earth" aria-label="料理地球仪" role="img" tabindex="0"></canvas><div id="globe-labels" class="globe-labels" aria-hidden="true"></div>
           <div id="focus-panel" class="focus-panel" hidden>
-            <div class="panel-head"><div><div id="breadcrumbs" class="breadcrumbs"></div><h2 id="focus-title"></h2><p id="focus-description"></p></div><button id="level-up" class="quiet-button" type="button" aria-label="返回上一级">↑</button></div>
+            <div class="panel-head"><div><div id="breadcrumbs" class="breadcrumbs"></div><h2 id="focus-title"></h2><p id="focus-description"></p></div><button id="level-up" class="quiet-button" type="button" aria-label="返回上一级">↑</button><button id="panel-close" class="quiet-button" type="button" aria-label="收起地区浮窗">×</button></div>
             <div id="flavor-chips" class="flavor-chips"></div><div id="panel-content" class="panel-content" tabindex="0"></div>
           </div>
         </div>
@@ -35,7 +35,7 @@
       <section id="restaurants-view" class="view directory-view" aria-label="餐厅" hidden>
         <div class="directory-heading"><h1>餐厅</h1><p id="restaurant-count"></p></div>
         <div id="region-tabs" class="region-tabs" aria-label="一级区域筛选"></div>
-        <div id="country-tabs" class="country-tabs" aria-label="二级国家筛选"></div>
+        <div id="country-tabs" class="country-tabs" aria-label="二级国家与地方菜系筛选"></div><p class="scroll-hint">左右滑动查看更多分类</p><div id="sort-tabs" class="directory-sort" aria-label="餐厅排序"></div><p id="sort-note" class="sort-note" aria-live="polite"></p>
         <div id="all-restaurants" class="restaurant-feed"></div>
       </section>
       <section id="placeholder-view" class="view placeholder-view" hidden>
@@ -55,6 +55,6 @@
     </section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </div>
-  <script src="./data.js?fp=fp3"></script><script>window.__FOOD_DATA = D;</script><script type="module" src="./v0.1.mjs?fp=fp3"></script>
+  <script src="./data.js?fp=fp4"></script><script>window.__FOOD_DATA = D;</script><script type="module" src="./v0.1.mjs?fp=fp4"></script>
 </body>
 </html>
