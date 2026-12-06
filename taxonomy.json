@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 {
   "version": 2,
   "culturalRegions": [
@@ -135,7 +136,16 @@
       "name": "孟加拉国",
       "continent": "亚洲",
       "regionId": "南亚",
-      "flag": "🇧🇩"
+      "flag": "🇧🇩",
+      "mapAnchor": {
+        "lat": 23.7104,
+        "lon": 90.40744,
+        "label": "达卡 · 示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS84",
+        "source": "https://www.geonames.org/1185241/dhaka.html",
+        "note": "孟加拉国代表城市中心；非东京店铺地址或餐厅坐标。"
+      }
     },
     {
       "id": "br",
@@ -149,7 +159,16 @@
       "name": "不丹",
       "continent": "亚洲",
       "regionId": "南亚",
-      "flag": "🇧🇹"
+      "flag": "🇧🇹",
+      "mapAnchor": {
+        "lat": 27.46609,
+        "lon": 89.64191,
+        "label": "廷布 · 示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS84",
+        "source": "https://www.geonames.org/1252416/thimphu.html",
+        "note": "不丹代表城市中心；非东京店铺地址或餐厅坐标。"
+      }
     },
     {
       "id": "cn",
@@ -219,7 +238,16 @@
       "name": "匈牙利",
       "continent": "欧洲",
       "regionId": "东欧",
-      "flag": "🇭🇺"
+      "flag": "🇭🇺",
+      "mapAnchor": {
+        "lat": 47.49835,
+        "lon": 19.04045,
+        "label": "布达佩斯 · 示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS84",
+        "source": "https://www.geonames.org/3054643/budapest.html",
+        "note": "匈牙利代表城市中心；非东京店铺地址或餐厅坐标。"
+      }
     },
     {
       "id": "id",
@@ -299,7 +327,16 @@
       "name": "斯里兰卡",
       "continent": "亚洲",
       "regionId": "南亚",
-      "flag": "🇱🇰"
+      "flag": "🇱🇰",
+      "mapAnchor": {
+        "lat": 6.93548,
+        "lon": 79.84868,
+        "label": "科伦坡 · 示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS84",
+        "source": "https://www.geonames.org/1248991/colombo.html",
+        "note": "斯里兰卡代表城市中心；非东京店铺地址或餐厅坐标。"
+      }
     },
     {
       "id": "ma",
@@ -379,7 +416,16 @@
       "name": "瑞典",
       "continent": "欧洲",
       "regionId": "北欧",
-      "flag": "🇸🇪"
+      "flag": "🇸🇪",
+      "mapAnchor": {
+        "lat": 59.32938,
+        "lon": 18.06871,
+        "label": "斯德哥尔摩 · 示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS84",
+        "source": "https://www.geonames.org/2673730/stockholm.html",
+        "note": "瑞典代表城市中心；非东京店铺地址或餐厅坐标。"
+      }
     },
     {
       "id": "sg",
@@ -513,6 +559,20 @@
       "id": "jp.fukuoka",
       "countryId": "jp",
       "name": "福冈"
+    },
+    {
+      "id": "cn.shaanxi",
+      "countryId": "cn",
+      "name": "陕西",
+      "mapAnchor": {
+        "lat": 34.3432,
+        "lon": 108.9396,
+        "label": "西安 · 区域示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "GCJ-02",
+        "source": "https://amap.com/ssr/city-map/xian-610100",
+        "note": "用于陕西菜系文化产地示意；非东京店铺地址或餐厅坐标。"
+      }
     }
   ]
 }
