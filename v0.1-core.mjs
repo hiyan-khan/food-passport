@@ -155,6 +155,21 @@ export function globeEntities(data, taxonomy, city, level, scope = {}) {
     const center = groups.some(hasMapCoordinates) ? centerFor(groups) : (country.mapAnchor || {});
     return { kind: "country", id: country.id, name: country.name, country: country.name, countryId: country.id, cuisines: groups, rows: rs, ...center };
   }).filter((x) => x.rows.length && hasMapCoordinates(x));
+  if (level === "restaurant") {
+    const countryId = scope.countryId, groups = new Map();
+    for (const row of rows) {
+      const rowCountryId = row.country_id || byName.get(row.cuisine)?.id;
+      if (countryId && rowCountryId !== countryId) continue;
+      if (scope.localId && !(row.cuisine_region_ids || []).includes(scope.localId)) continue;
+      const localId = (row.cuisine_region_ids || []).find((id) => localMeta.has(id)), meta = localMeta.get(localId);
+      const country = byId.get(rowCountryId), anchor = meta?.mapAnchor || country?.mapAnchor || {};
+      if (!hasMapCoordinates(anchor)) continue;
+      const key = meta?.id || `country:${rowCountryId || row.cuisine}`;
+      if (!groups.has(key)) groups.set(key, { kind: "restaurant", id: key, name: meta?.culinaryName || meta?.name || row.cuisine, country: row.cuisine, countryId: rowCountryId, localId: meta?.id || null, lat: anchor.lat, lon: anchor.lon, rows: [] });
+      groups.get(key).rows.push(row);
+    }
+    return [...groups.values()].map((g) => ({ ...g, rows: dedupe(g.rows) }));
+  }
   if (level === "local") {
     const countryId = scope.countryId, groups = new Map();
     if (!countryId) return [];
