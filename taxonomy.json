@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "culturalRegions": [
     {
       "id": "东亚",
@@ -20,14 +20,14 @@
       "order": 2
     },
     {
-      "id": "中东",
-      "name": "中东",
+      "id": "中亚",
+      "name": "中亚",
       "parentContinent": "亚洲",
       "order": 3
     },
     {
-      "id": "中亚",
-      "name": "中亚",
+      "id": "中东",
+      "name": "中东",
       "parentContinent": "亚洲",
       "order": 4
     },
@@ -50,76 +50,106 @@
       "order": 7
     },
     {
+      "id": "中欧",
+      "name": "中欧",
+      "parentContinent": "欧洲",
+      "order": 8
+    },
+    {
       "id": "北欧",
       "name": "北欧",
       "parentContinent": "欧洲",
-      "order": 8
+      "order": 9
     },
     {
       "id": "南欧",
       "name": "南欧",
       "parentContinent": "欧洲",
-      "order": 9
+      "order": 10
+    },
+    {
+      "id": "巴尔干",
+      "name": "巴尔干",
+      "parentContinent": "欧洲",
+      "order": 11
     },
     {
       "id": "北美",
       "name": "北美",
       "parentContinent": "北美洲",
-      "order": 10
+      "order": 12
     },
     {
       "id": "中美洲",
       "name": "中美洲",
       "parentContinent": "北美洲",
-      "order": 11
+      "order": 13
     },
     {
       "id": "加勒比",
       "name": "加勒比",
       "parentContinent": "北美洲",
-      "order": 12
+      "order": 14
     },
     {
       "id": "南美",
       "name": "南美",
       "parentContinent": "南美洲",
-      "order": 13
-    },
-    {
-      "id": "非洲",
-      "name": "非洲",
-      "parentContinent": "非洲",
-      "order": 14
-    },
-    {
-      "id": "大洋洲",
-      "name": "大洋洲",
-      "parentContinent": "大洋洲",
       "order": 15
     },
     {
-      "id": "亚洲其他",
-      "name": "亚洲其他",
-      "parentContinent": "亚洲",
+      "id": "北非",
+      "name": "北非",
+      "parentContinent": "非洲",
       "order": 16
     },
     {
-      "id": "欧洲其他",
-      "name": "欧洲其他",
-      "parentContinent": "欧洲",
+      "id": "东非",
+      "name": "东非",
+      "parentContinent": "非洲",
       "order": 17
     },
     {
-      "id": "美洲其他",
-      "name": "美洲其他",
-      "parentContinent": "美洲",
+      "id": "西非",
+      "name": "西非",
+      "parentContinent": "非洲",
       "order": 18
     },
     {
-      "id": "其他",
-      "name": "其他",
-      "parentContinent": "其他",
+      "id": "中非",
+      "name": "中非",
+      "parentContinent": "非洲",
       "order": 19
+    },
+    {
+      "id": "南部非洲",
+      "name": "南部非洲",
+      "parentContinent": "非洲",
+      "order": 20
+    },
+    {
+      "id": "澳新",
+      "name": "澳新",
+      "parentContinent": "大洋洲",
+      "order": 21
+    },
+    {
+      "id": "美拉尼西亚",
+      "name": "美拉尼西亚",
+      "parentContinent": "大洋洲",
+      "order": 22
+    },
+    {
+      "id": "密克罗尼西亚",
+      "name": "密克罗尼西亚",
+      "parentContinent": "大洋洲",
+      "order": 23
+    },
+    {
+      "id": "波利尼西亚",
+      "name": "波利尼西亚",
+      "parentContinent": "大洋洲",
+      "order": 24
     }
   ],
   "countries": [
@@ -127,14 +157,26 @@
       "id": "au",
       "name": "澳大利亚",
       "continent": "大洋洲",
-      "regionId": "大洋洲",
-      "flag": "🇦🇺"
+      "regionId": "澳新",
+      "flag": "🇦🇺",
+      "productContinent": "大洋洲",
+      "primaryRegionId": "澳新",
+      "culturalTags": [
+        "澳新"
+      ],
+      "m49": {
+        "regionCode": "009",
+        "regionName": "Oceania",
+        "subregionCode": "053",
+        "subregionName": "Australia and New Zealand",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "at",
       "name": "奥地利",
       "continent": "欧洲",
-      "regionId": "西欧",
+      "regionId": "中欧",
       "flag": "🇦🇹",
       "mapAnchor": {
         "lat": 48.20849,
@@ -144,6 +186,18 @@
         "coordinateSystem": "WGS84",
         "source": "https://www.geonames.org/2761369/vienna.html",
         "note": "奥地利代表城市中心；非东京店铺地址或餐厅坐标。"
+      },
+      "productContinent": "欧洲",
+      "primaryRegionId": "中欧",
+      "culturalTags": [
+        "中欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "155",
+        "subregionName": "Western Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
       }
     },
     {
@@ -160,6 +214,18 @@
         "coordinateSystem": "WGS84",
         "source": "https://www.geonames.org/1185241/dhaka.html",
         "note": "孟加拉国代表城市中心；非东京店铺地址或餐厅坐标。"
+      },
+      "productContinent": "亚洲",
+      "primaryRegionId": "南亚",
+      "culturalTags": [
+        "南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "034",
+        "subregionName": "Southern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
       }
     },
     {
@@ -167,7 +233,19 @@
       "name": "巴西",
       "continent": "南美洲",
       "regionId": "南美",
-      "flag": "🇧🇷"
+      "flag": "🇧🇷",
+      "productContinent": "南美洲",
+      "primaryRegionId": "南美",
+      "culturalTags": [
+        "南美"
+      ],
+      "m49": {
+        "regionCode": "019",
+        "regionName": "Americas",
+        "subregionCode": "005",
+        "subregionName": "South America",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "bt",
@@ -183,6 +261,18 @@
         "coordinateSystem": "WGS84",
         "source": "https://www.geonames.org/1252416/thimphu.html",
         "note": "不丹代表城市中心；非东京店铺地址或餐厅坐标。"
+      },
+      "productContinent": "亚洲",
+      "primaryRegionId": "南亚",
+      "culturalTags": [
+        "南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "034",
+        "subregionName": "Southern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
       }
     },
     {
@@ -190,69 +280,179 @@
       "name": "中国",
       "continent": "亚洲",
       "regionId": "东亚",
-      "flag": "🇨🇳"
+      "flag": "🇨🇳",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东亚",
+      "culturalTags": [
+        "东亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "030",
+        "subregionName": "Eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "de",
       "name": "德国",
       "continent": "欧洲",
-      "regionId": "西欧",
-      "flag": "🇩🇪"
+      "regionId": "中欧",
+      "flag": "🇩🇪",
+      "productContinent": "欧洲",
+      "primaryRegionId": "中欧",
+      "culturalTags": [
+        "中欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "155",
+        "subregionName": "Western Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "eg",
       "name": "埃及",
       "continent": "非洲",
-      "regionId": "非洲",
-      "flag": "🇪🇬"
+      "regionId": "北非",
+      "flag": "🇪🇬",
+      "productContinent": "非洲",
+      "primaryRegionId": "北非",
+      "culturalTags": [
+        "北非"
+      ],
+      "m49": {
+        "regionCode": "002",
+        "regionName": "Africa",
+        "subregionCode": "015",
+        "subregionName": "Northern Africa",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "es",
       "name": "西班牙",
       "continent": "欧洲",
       "regionId": "南欧",
-      "flag": "🇪🇸"
+      "flag": "🇪🇸",
+      "productContinent": "欧洲",
+      "primaryRegionId": "南欧",
+      "culturalTags": [
+        "南欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "039",
+        "subregionName": "Southern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "et",
       "name": "埃塞俄比亚",
       "continent": "非洲",
-      "regionId": "非洲",
-      "flag": "🇪🇹"
+      "regionId": "东非",
+      "flag": "🇪🇹",
+      "productContinent": "非洲",
+      "primaryRegionId": "东非",
+      "culturalTags": [
+        "东非"
+      ],
+      "m49": {
+        "regionCode": "002",
+        "regionName": "Africa",
+        "subregionCode": "014",
+        "subregionName": "Eastern Africa",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "fr",
       "name": "法国",
       "continent": "欧洲",
       "regionId": "西欧",
-      "flag": "🇫🇷"
+      "flag": "🇫🇷",
+      "productContinent": "欧洲",
+      "primaryRegionId": "西欧",
+      "culturalTags": [
+        "西欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "155",
+        "subregionName": "Western Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "ge",
       "name": "格鲁吉亚",
       "continent": "亚洲",
       "regionId": "高加索",
-      "flag": "🇬🇪"
+      "flag": "🇬🇪",
+      "productContinent": "亚洲",
+      "primaryRegionId": "高加索",
+      "culturalTags": [
+        "高加索"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "145",
+        "subregionName": "Western Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "gr",
       "name": "希腊",
       "continent": "欧洲",
-      "regionId": "南欧",
-      "flag": "🇬🇷"
+      "regionId": "巴尔干",
+      "flag": "🇬🇷",
+      "productContinent": "欧洲",
+      "primaryRegionId": "巴尔干",
+      "culturalTags": [
+        "巴尔干",
+        "南欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "039",
+        "subregionName": "Southern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "hr",
       "name": "克罗地亚",
       "continent": "欧洲",
-      "regionId": "东欧",
-      "flag": "🇭🇷"
+      "regionId": "巴尔干",
+      "flag": "🇭🇷",
+      "productContinent": "欧洲",
+      "primaryRegionId": "巴尔干",
+      "culturalTags": [
+        "巴尔干",
+        "南欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "039",
+        "subregionName": "Southern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "hu",
       "name": "匈牙利",
       "continent": "欧洲",
-      "regionId": "东欧",
+      "regionId": "中欧",
       "flag": "🇭🇺",
       "mapAnchor": {
         "lat": 47.49835,
@@ -262,6 +462,18 @@
         "coordinateSystem": "WGS84",
         "source": "https://www.geonames.org/3054643/budapest.html",
         "note": "匈牙利代表城市中心；非东京店铺地址或餐厅坐标。"
+      },
+      "productContinent": "欧洲",
+      "primaryRegionId": "中欧",
+      "culturalTags": [
+        "中欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "151",
+        "subregionName": "Eastern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
       }
     },
     {
@@ -269,63 +481,171 @@
       "name": "印度尼西亚",
       "continent": "亚洲",
       "regionId": "东南亚",
-      "flag": "🇮🇩"
+      "flag": "🇮🇩",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东南亚",
+      "culturalTags": [
+        "东南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "035",
+        "subregionName": "South-eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "in",
       "name": "印度",
       "continent": "亚洲",
       "regionId": "南亚",
-      "flag": "🇮🇳"
+      "flag": "🇮🇳",
+      "productContinent": "亚洲",
+      "primaryRegionId": "南亚",
+      "culturalTags": [
+        "南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "034",
+        "subregionName": "Southern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "ir",
       "name": "伊朗",
       "continent": "亚洲",
       "regionId": "中东",
-      "flag": "🇮🇷"
+      "flag": "🇮🇷",
+      "productContinent": "亚洲",
+      "primaryRegionId": "中东",
+      "culturalTags": [
+        "中东"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "034",
+        "subregionName": "Southern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "it",
       "name": "意大利",
       "continent": "欧洲",
       "regionId": "南欧",
-      "flag": "🇮🇹"
+      "flag": "🇮🇹",
+      "productContinent": "欧洲",
+      "primaryRegionId": "南欧",
+      "culturalTags": [
+        "南欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "039",
+        "subregionName": "Southern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "jm",
       "name": "牙买加",
       "continent": "北美洲",
       "regionId": "加勒比",
-      "flag": "🇯🇲"
+      "flag": "🇯🇲",
+      "productContinent": "北美洲",
+      "primaryRegionId": "加勒比",
+      "culturalTags": [
+        "加勒比"
+      ],
+      "m49": {
+        "regionCode": "019",
+        "regionName": "Americas",
+        "subregionCode": "029",
+        "subregionName": "Caribbean",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "jo",
       "name": "约旦",
       "continent": "亚洲",
       "regionId": "中东",
-      "flag": "🇯🇴"
+      "flag": "🇯🇴",
+      "productContinent": "亚洲",
+      "primaryRegionId": "中东",
+      "culturalTags": [
+        "中东"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "145",
+        "subregionName": "Western Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "jp",
       "name": "日本",
       "continent": "亚洲",
       "regionId": "东亚",
-      "flag": "🇯🇵"
+      "flag": "🇯🇵",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东亚",
+      "culturalTags": [
+        "东亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "030",
+        "subregionName": "Eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "kh",
       "name": "柬埔寨",
       "continent": "亚洲",
       "regionId": "东南亚",
-      "flag": "🇰🇭"
+      "flag": "🇰🇭",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东南亚",
+      "culturalTags": [
+        "东南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "035",
+        "subregionName": "South-eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "kr",
       "name": "韩国",
       "continent": "亚洲",
       "regionId": "东亚",
-      "flag": "🇰🇷"
+      "flag": "🇰🇷",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东亚",
+      "culturalTags": [
+        "东亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "030",
+        "subregionName": "Eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "lb",
@@ -335,7 +655,19 @@
       ],
       "continent": "亚洲",
       "regionId": "中东",
-      "flag": "🇱🇧"
+      "flag": "🇱🇧",
+      "productContinent": "亚洲",
+      "primaryRegionId": "中东",
+      "culturalTags": [
+        "中东"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "145",
+        "subregionName": "Western Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "lk",
@@ -351,21 +683,57 @@
         "coordinateSystem": "WGS84",
         "source": "https://www.geonames.org/1248991/colombo.html",
         "note": "斯里兰卡代表城市中心；非东京店铺地址或餐厅坐标。"
+      },
+      "productContinent": "亚洲",
+      "primaryRegionId": "南亚",
+      "culturalTags": [
+        "南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "034",
+        "subregionName": "Southern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
       }
     },
     {
       "id": "ma",
       "name": "摩洛哥",
       "continent": "非洲",
-      "regionId": "非洲",
-      "flag": "🇲🇦"
+      "regionId": "北非",
+      "flag": "🇲🇦",
+      "productContinent": "非洲",
+      "primaryRegionId": "北非",
+      "culturalTags": [
+        "北非"
+      ],
+      "m49": {
+        "regionCode": "002",
+        "regionName": "Africa",
+        "subregionCode": "015",
+        "subregionName": "Northern Africa",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "mm",
       "name": "缅甸",
       "continent": "亚洲",
       "regionId": "东南亚",
-      "flag": "🇲🇲"
+      "flag": "🇲🇲",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东南亚",
+      "culturalTags": [
+        "东南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "035",
+        "subregionName": "South-eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "mn",
@@ -375,56 +743,152 @@
       ],
       "continent": "亚洲",
       "regionId": "东亚",
-      "flag": "🇲🇳"
+      "flag": "🇲🇳",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东亚",
+      "culturalTags": [
+        "东亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "030",
+        "subregionName": "Eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "mx",
       "name": "墨西哥",
       "continent": "北美洲",
       "regionId": "中美洲",
-      "flag": "🇲🇽"
+      "flag": "🇲🇽",
+      "productContinent": "北美洲",
+      "primaryRegionId": "中美洲",
+      "culturalTags": [
+        "中美洲"
+      ],
+      "m49": {
+        "regionCode": "019",
+        "regionName": "Americas",
+        "subregionCode": "013",
+        "subregionName": "Central America",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "ng",
       "name": "尼日利亚",
       "continent": "非洲",
-      "regionId": "非洲",
-      "flag": "🇳🇬"
+      "regionId": "西非",
+      "flag": "🇳🇬",
+      "productContinent": "非洲",
+      "primaryRegionId": "西非",
+      "culturalTags": [
+        "西非"
+      ],
+      "m49": {
+        "regionCode": "002",
+        "regionName": "Africa",
+        "subregionCode": "011",
+        "subregionName": "Western Africa",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "np",
       "name": "尼泊尔",
       "continent": "亚洲",
       "regionId": "南亚",
-      "flag": "🇳🇵"
+      "flag": "🇳🇵",
+      "productContinent": "亚洲",
+      "primaryRegionId": "南亚",
+      "culturalTags": [
+        "南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "034",
+        "subregionName": "Southern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "pe",
       "name": "秘鲁",
       "continent": "南美洲",
       "regionId": "南美",
-      "flag": "🇵🇪"
+      "flag": "🇵🇪",
+      "productContinent": "南美洲",
+      "primaryRegionId": "南美",
+      "culturalTags": [
+        "南美"
+      ],
+      "m49": {
+        "regionCode": "019",
+        "regionName": "Americas",
+        "subregionCode": "005",
+        "subregionName": "South America",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "pl",
       "name": "波兰",
       "continent": "欧洲",
-      "regionId": "东欧",
-      "flag": "🇵🇱"
+      "regionId": "中欧",
+      "flag": "🇵🇱",
+      "productContinent": "欧洲",
+      "primaryRegionId": "中欧",
+      "culturalTags": [
+        "中欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "151",
+        "subregionName": "Eastern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "pt",
       "name": "葡萄牙",
       "continent": "欧洲",
       "regionId": "南欧",
-      "flag": "🇵🇹"
+      "flag": "🇵🇹",
+      "productContinent": "欧洲",
+      "primaryRegionId": "南欧",
+      "culturalTags": [
+        "南欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "039",
+        "subregionName": "Southern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "ru",
       "name": "俄罗斯",
       "continent": "欧洲",
       "regionId": "东欧",
-      "flag": "🇷🇺"
+      "flag": "🇷🇺",
+      "productContinent": "欧洲",
+      "primaryRegionId": "东欧",
+      "culturalTags": [
+        "东欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "151",
+        "subregionName": "Eastern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "se",
@@ -440,6 +904,18 @@
         "coordinateSystem": "WGS84",
         "source": "https://www.geonames.org/2673730/stockholm.html",
         "note": "瑞典代表城市中心；非东京店铺地址或餐厅坐标。"
+      },
+      "productContinent": "欧洲",
+      "primaryRegionId": "北欧",
+      "culturalTags": [
+        "北欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "154",
+        "subregionName": "Northern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
       }
     },
     {
@@ -447,56 +923,152 @@
       "name": "新加坡",
       "continent": "亚洲",
       "regionId": "东南亚",
-      "flag": "🇸🇬"
+      "flag": "🇸🇬",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东南亚",
+      "culturalTags": [
+        "东南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "035",
+        "subregionName": "South-eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "sy",
       "name": "叙利亚",
       "continent": "亚洲",
       "regionId": "中东",
-      "flag": "🇸🇾"
+      "flag": "🇸🇾",
+      "productContinent": "亚洲",
+      "primaryRegionId": "中东",
+      "culturalTags": [
+        "中东"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "145",
+        "subregionName": "Western Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "th",
       "name": "泰国",
       "continent": "亚洲",
       "regionId": "东南亚",
-      "flag": "🇹🇭"
+      "flag": "🇹🇭",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东南亚",
+      "culturalTags": [
+        "东南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "035",
+        "subregionName": "South-eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "tr",
       "name": "土耳其",
       "continent": "亚洲",
       "regionId": "中东",
-      "flag": "🇹🇷"
+      "flag": "🇹🇷",
+      "productContinent": "亚洲",
+      "primaryRegionId": "中东",
+      "culturalTags": [
+        "中东"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "145",
+        "subregionName": "Western Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "ua",
       "name": "乌克兰",
       "continent": "欧洲",
       "regionId": "东欧",
-      "flag": "🇺🇦"
+      "flag": "🇺🇦",
+      "productContinent": "欧洲",
+      "primaryRegionId": "东欧",
+      "culturalTags": [
+        "东欧"
+      ],
+      "m49": {
+        "regionCode": "150",
+        "regionName": "Europe",
+        "subregionCode": "151",
+        "subregionName": "Eastern Europe",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "us",
       "name": "美国",
       "continent": "北美洲",
       "regionId": "北美",
-      "flag": "🇺🇸"
+      "flag": "🇺🇸",
+      "productContinent": "北美洲",
+      "primaryRegionId": "北美",
+      "culturalTags": [
+        "北美"
+      ],
+      "m49": {
+        "regionCode": "019",
+        "regionName": "Americas",
+        "subregionCode": "021",
+        "subregionName": "Northern America",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "uz",
       "name": "乌兹别克斯坦",
       "continent": "亚洲",
       "regionId": "中亚",
-      "flag": "🇺🇿"
+      "flag": "🇺🇿",
+      "productContinent": "亚洲",
+      "primaryRegionId": "中亚",
+      "culturalTags": [
+        "中亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "143",
+        "subregionName": "Central Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     },
     {
       "id": "vn",
       "name": "越南",
       "continent": "亚洲",
       "regionId": "东南亚",
-      "flag": "🇻🇳"
+      "flag": "🇻🇳",
+      "productContinent": "亚洲",
+      "primaryRegionId": "东南亚",
+      "culturalTags": [
+        "东南亚"
+      ],
+      "m49": {
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "035",
+        "subregionName": "South-eastern Asia",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      }
     }
   ],
   "cuisineRegions": [
@@ -594,5 +1166,58 @@
         "note": "用于陕西菜系文化产地示意；非东京店铺地址或餐厅坐标。"
       }
     }
-  ]
+  ],
+  "regionPolicy": {
+    "description": "Product cuisine regions are cultural navigation categories, not UN statistical divisions. M49 values are stored separately and follow the UN Statistics Division.",
+    "m49Source": "https://unstats.un.org/unsd/methodology/m49/overview/",
+    "activeRestaurantCountryIds": [
+      "au",
+      "at",
+      "bd",
+      "br",
+      "bt",
+      "cn",
+      "de",
+      "eg",
+      "es",
+      "et",
+      "fr",
+      "ge",
+      "gr",
+      "hr",
+      "hu",
+      "id",
+      "in",
+      "ir",
+      "it",
+      "jm",
+      "jo",
+      "jp",
+      "kh",
+      "kr",
+      "lb",
+      "lk",
+      "ma",
+      "mm",
+      "mn",
+      "mx",
+      "ng",
+      "np",
+      "pe",
+      "pl",
+      "pt",
+      "ru",
+      "se",
+      "sg",
+      "sy",
+      "th",
+      "tr",
+      "ua",
+      "us",
+      "uz",
+      "vn"
+    ],
+    "countryCatalogScope": "Current restaurant countries only; add further country/area rows from the cited M49 source before treating the country catalog as globally complete."
+  }
 }
+
