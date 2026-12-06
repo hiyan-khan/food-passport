@@ -100,13 +100,15 @@ function localizedRestaurant(row, field, fallback = "") {
 function stampTitle(award) {
   if (award.titleKey) return t(award.titleKey);
   if (award.type === "country") {
-    const country = (window.__FOOD_TAXONOMY?.countries || []).find((item) => item.id === award.subjectId);
-    return country?.culinaryName || country?.name || award.title || award.subjectId;
+    const country=(window.__FOOD_TAXONOMY?.countries||[]).find(item=>item.id===award.subjectId);
+    const translated=localizedTaxonomyLabel(user.locale,"countryCuisines",award.subjectId,"",country);
+    if(translated)return translated;
+    const name=localizedTaxonomyLabel(user.locale,"country",country?.id||award.subjectId,country?.name||award.title||award.subjectId,country);
+    return user.locale==="en-US"?name+" cuisine":name+"料理";
   }
-  const region = (window.__FOOD_TAXONOMY?.cuisineRegions || []).find((item) => item.id === award.subjectId);
-  return region?.culinaryName || region?.name || award.title || award.subjectId;
+  const region=(window.__FOOD_TAXONOMY?.cuisineRegions||[]).find(item=>item.id===award.subjectId);
+  return localizedTaxonomyLabel(user.locale,"cuisines",award.subjectId,region?.culinaryName||region?.name||award.title||award.subjectId,region);
 }
-
 function renderPlacement(placement) {
   const award = user.awards.find((item) => item.id === placement.awardId);
   if (!award) return "";
