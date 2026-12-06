@@ -1498,6 +1498,52 @@
         ],
         "operating_status_evidence": "食べログ门店页标记闭店，并明确写明2023-03-31闭店；当地立川资讯另有报道交叉确认。旧数据保留，不公开展示。",
         "next_operating_review": "2027-12-06"
+      },
+      {
+        "name": "ニルワナム 神谷町店",
+        "area": "神谷町",
+        "min": 1000,
+        "max": 2999,
+        "dish": "南印度料理（店家官方定位）",
+        "rating": null,
+        "count": null,
+        "source": "https://tabelog.com/tokyo/A1307/A130704/13287981/",
+        "checked": null,
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "id": "tokyo-nirvanam-kamiyacho-20261206",
+        "country_id": "in",
+        "cuisine_region_ids": [
+          "in.south"
+        ],
+        "city": "Tokyo",
+        "address": "東京都港区虎ノ門3-18-21 久永ビル2F",
+        "official_source": "https://www.nirvanam.jp/en",
+        "source_links": [
+          "https://www.nirvanam.jp/en",
+          "https://tabelog.com/tokyo/A1307/A130704/13287981/"
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "运营方官网明确称其为南印度专门店；本地分类仅据此明确定位，未按印度国籍推定代表菜。",
+        "operating_status_sources": [
+          "https://www.nirvanam.jp/en",
+          "https://tabelog.com/tokyo/A1307/A130704/13287981/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "运营方官网列出神谷町分店的现址与营业时段；食べログ当前页对应同一地址，列出2026年近期到店记录、营业时间及可预约入口。",
+            "sources": [
+              "https://www.nirvanam.jp/en",
+              "https://tabelog.com/tokyo/A1307/A130704/13287981/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "运营方官网列出神谷町分店的现址与营业时段；食べログ当前页对应同一地址，列出2026年近期到店记录、营业时间及可预约入口。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "南亚",
