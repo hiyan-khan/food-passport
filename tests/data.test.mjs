@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -58,6 +59,40 @@ test("country and regional cuisine identifiers are stable and valid",()=>{
  for(const group of data){assert.ok(culturalRegions.has(group.region_id),"unknown cultural region: "+group.country);assert.equal(countries.get(group.country_id||group.cuisine_country_ids?.[0])?.regionId,group.region_id,"cuisine group and country taxonomy disagree: "+group.country)}
 });
 
+test("global M49 catalog reserves every official country or area and keeps culinary classification independent",()=>{
+ const byId=new Map(taxonomy.countries.map(c=>[c.id,c]));
+ assert.equal(taxonomy.countries.length,248);
+ assert.equal(new Set(taxonomy.countries.map(c=>c.m49Code)).size,248);
+ assert.equal(new Set(taxonomy.countries.map(c=>c.isoAlpha2Code)).size,248);
+ assert.equal(new Set(taxonomy.countries.map(c=>c.isoAlpha3Code)).size,248);
+ assert.equal(new Set(taxonomy.countries.map(c=>c.primaryRegionId).filter(Boolean)).size,25);
+ assert.ok(taxonomy.culturalRegions.every(r=>taxonomy.countries.some(c=>c.primaryRegionId===r.id)));
+ for(const country of taxonomy.countries){
+  assert.equal(country.m49.m49Code,country.m49Code);
+  assert.equal(country.m49.isoAlpha2Code,country.isoAlpha2Code);
+  assert.equal(country.m49.isoAlpha3Code,country.isoAlpha3Code);
+  assert.ok(country.m49.source.startsWith("https://unstats.un.org/"));
+  assert.ok(country.primaryRegionId || country.classificationStatus==="not_applicable",country.name);
+  if(country.primaryRegionId)assert.ok(taxonomy.culturalRegions.some(r=>r.id===country.primaryRegionId),country.name);
+ }
+ assert.equal(byId.get("ir").m49.subregionCode,"034");assert.equal(byId.get("ir").primaryRegionId,"中东");
+ assert.equal(byId.get("ge").m49.subregionCode,"145");assert.equal(byId.get("ge").primaryRegionId,"高加索");
+ assert.equal(byId.get("mx").primaryRegionId,"中美洲");assert.equal(byId.get("jm").primaryRegionId,"加勒比");
+ assert.equal(byId.get("za").primaryRegionId,"南部非洲");assert.equal(byId.get("cm").primaryRegionId,"中非");
+ assert.equal(byId.get("al").primaryRegionId,"巴尔干");assert.equal(byId.get("at").primaryRegionId,"中欧");
+ assert.equal(byId.get("aq").classificationStatus,"not_applicable");
+ for(const group of data){
+  assert.equal(group.product_region_id,group.region_id,group.country);
+  assert.equal(group.product_continent,byId.get(group.country_id||group.cuisine_country_ids?.[0]).productContinent,group.country);
+  assert.ok(group.geographic_affiliations.length,group.country);
+  for(const affiliation of group.geographic_affiliations){
+   const country=byId.get(affiliation.country_id);assert.ok(country,group.country);
+   assert.equal(affiliation.m49_code,country.m49Code);
+  }
+ }
+ assert.equal(taxonomy.regionPolicy.countryCatalogSource,"https://unstats.un.org/unsd/methodology/m49/overview/");
+});
+
 test("every restaurant remains reachable through the shared cultural taxonomy",()=>{
  const ids=data.flatMap(g=>g.restaurants.map(r=>r.id)).sort();
  const reachable=data.flatMap(g=>g.restaurants.filter(r=>{
@@ -67,3 +102,4 @@ test("every restaurant remains reachable through the shared cultural taxonomy",(
  assert.deepEqual(reachable,ids);
  assert.ok(taxonomy.culturalRegions.every(r=>Number.isInteger(r.order)));
 });
+
