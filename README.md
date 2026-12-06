@@ -1,30 +1,63 @@
-# Tokyo Food Passport · 东京全球美食护照
+# Food Passport · 美食护照
 
-面向东京居民、留学生与游客的世界料理探索目录。
+一个按世界地理与饮食文化探索当地餐厅、收集美食印章的静态网站。**骨架不变，只换血肉。**
 
-**免费公开网页：** https://hiyan-khan.github.io/tokyo-food-globe/  
-**代码仓库与唯一正式数据源：** https://github.com/hiyan-khan/tokyo-food-globe
+## 从这里开始
 
-## 当前版本
+| 入口 | 用途 |
+|---|---|
+| [正式网站](https://hiyan1118.github.io/tokyofoodpassport.github.io/) | 已验收版本 |
+| [V0.2 r13 A 预览](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-r13/a.html?globeStyle=pixel) | 像素地图验收，尚非正式发布 |
+| [V0.2 r13 B 对照](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-r13/b.html?globeStyle=vector) | 矢量地图比较，非第二套长期产品 |
+| [开发任务 #4](https://github.com/hiyan-khan/tokyo-food-globe/issues/4) | 三语、地图与护照交互验收 |
+| [数据任务 #5](https://github.com/hiyan-khan/tokyo-food-globe/issues/5) | 城市数据、发布审核与迁移 |
+| [最新东京审核库](https://github.com/hiyan-khan/tokyo-food-globe/blob/data/tokyo-catalog-2026-12-06/data/staging/tokyo-catalog.json) | 内容侧审核原始记录，不能直接部署 |
+| [开发维护规范](AGENTS.md) | Codex 与人工维护者共同遵守 |
 
-从线上 V3.0 迁移：34 种料理、56 家候选餐厅、8 家含食べログ评分记录。评分来自约 3–4 个月前的网页快照，不是实时分数。保留交互地球仪、筛选、搜索、排序、随机推荐、地图链接和本机收藏。
+## 唯一职责与数据流
 
-当前网页以中文为主；中日英完整界面是后续目标。56 家是候选目录，不表示营业、地址、价格和评分都已核实。未知资料保持 null 或待复核，不推算、不补造。
+- 本仓库是开发源码的唯一入口。发布仓库 `hiyan1118/tokyofoodpassport.github.io` 仅存经过构建、校验的发布产物；禁止在两个仓库各自维护源码。
+- 全球共用骨架：探索、地球仪、三语、护照、收藏、搜索、随机选餐、个人中心。
+- 全球地理/料理字典独立于城市；每个城市只提供自己的餐厅目录和开放状态。
+- 审核数据 → 逐条核验和稳定 ID 映射 → 公开城市目录 → 自动构建和测试 → 独立预览 → 产品验收 → 正式发布。
+- 餐厅内容更新不得要求修改前端代码。餐厅审核状态与正式公开状态分开。
 
-## 官方品牌素材
+## 当前实际目录（V0.2）
 
-`assets/branding/food-passport-logo.png` 是 Food Passport 唯一官方 Logo 原图（1254×1254）。页面标志、浏览器图标和 PWA 图标只能使用该原图或从其等比例缩放得到的 PNG；不得重绘、拉伸、裁切圆环或用 SVG、CSS、Emoji 仿制。原图背景保持完整，未做透明化处理。
+| 路径 | 职责 |
+|---|---|
+| `v0.2.html` / `v0.2.css` / `v0.2.mjs` / `v0.2-boot.mjs` | 当前 V0.2 页面与入口 |
+| `v0.2-domain.mjs` / `catalog-runtime.mjs` / `restaurant-eligibility.mjs` | 公共业务、目录加载、公开资格 |
+| `data/manifest.json` | 城市开放状态与数据版本 |
+| `data/global/geography.json` | 全球地理层级、国家 |
+| `data/global/cuisines.json` | 料理分类与菜品字典 |
+| `data/cities/tokyo/restaurants.json` | 东京首都圈正式城市数据源（V0.2） |
+| `scripts/` | 生成、校验、迁移工具；当前也有运行时引用，移动前需查依赖 |
+| `tests/` | 自动回归测试 |
+| `assets/` | 官方品牌及其他资源 |
+| `docs/` | 维护及验收记录 |
+| `restaurants.json` / `taxonomy.json` / `data.js` | 兼容生成产物，禁止手工维护第二套数据 |
+| `index.html`、V0.1 相关文件 | 旧版兼容/正式回滚基线；仍有共享引用，不能盲删 |
 
-## 发布与维护
+东京覆盖东京、神奈川、埼玉、千叶；大阪暂未开放。后续新增城市沿用同一 schema，不复制网站。
 
-GitHub Actions 在每次推送到 `main` 时运行测试、检查 `data.js` 是否与规范数据同步，并仅在通过后自动发布到 GitHub Pages。拉取请求只运行检查，不发布。页面是静态网站，无需登录或服务端。
+## 开发与发布
 
-日常维护只在此仓库修改源码和餐厅数据。NAS Docker 预览用于本机开发、测试及备份，默认仅绑定 `127.0.0.1:18080`，不开放管理端口。
+Node.js 20+。在仓库根目录运行：
 
-需要 Node.js 20+。运行 `npm test` 校验数据，运行 `npm run data:build` 从规范数据库生成网页使用的 `data.js`。
+```sh
+npm test
+npm run data:validate
+npm run data:build
+```
 
-## 数据与许可
+构建后检查兼容生成产物是否可重现。实际发布流程与现存 CI 保持兼容，未确认的旧版入口不能直接删除。清理代码须在独立分支验证浏览器模块路径、静态资源、用户数据兼容及预览部署。
 
-`restaurants.json` 是维护用数据源，`data.js` 为生成文件。不同平台评分分开展示，并保留来源和评价人数。来源复核日期不代表评分当天实时更新。MIT 仅授权代码，不自动授权第三方评分、评论、照片或地图数据；详情见 [DATA_POLICY.md](DATA_POLICY.md)。贡献方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+## 当前状态（2026-12-07）
 
-逐步核查东京 23 区和多摩地区，完善中日英与手机体验，评估数据许可。用户评价和同步收藏需先制定数据审核及隐私方案。
+据 r13 验收报告，底层数据架构已接入，公开预览 45 家、自动测试 61 项通过；尚未完成用户实际交互验收及最新数据迁移。最新审核库为 159 条记录，其中 152 条非纪念通过、1 条纪念通过、5 条不收录、1 条待补；审核通过不等于公开营业验证。此处是日期快照，动态数量以相应数据及验收报告为准。
+
+## 品牌与许可
+
+唯一官方 Logo：`assets/branding/food-passport-logo.png`（1254×1254）。使用原图或等比例 PNG，不重绘、裁切圆环、拉伸或用 Emoji 替代。代码 MIT 不代表第三方照片、评论、评分、地图等自动获得授权。详见 [数据与来源政策](DATA_POLICY.md) 与 [贡献方式](CONTRIBUTING.md)。
+
