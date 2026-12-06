@@ -131,6 +131,22 @@
       "flag": "🇦🇺"
     },
     {
+      "id": "at",
+      "name": "奥地利",
+      "continent": "欧洲",
+      "regionId": "西欧",
+      "flag": "🇦🇹",
+      "mapAnchor": {
+        "lat": 48.20849,
+        "lon": 16.37208,
+        "label": "维也纳 · 示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS84",
+        "source": "https://www.geonames.org/2761369/vienna.html",
+        "note": "奥地利代表城市中心；非东京店铺地址或餐厅坐标。"
+      }
+    },
+    {
       "id": "bd",
       "name": "孟加拉国",
       "continent": "亚洲",
@@ -548,6 +564,11 @@
       "id": "se.nordic",
       "countryId": "se",
       "name": "北欧（瑞典风味）"
+    },
+    {
+      "id": "fr.bretagne",
+      "countryId": "fr",
+      "name": "布列塔尼"
     },
     {
       "id": "jp.miyazaki",
