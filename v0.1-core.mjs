@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 export const SUPPORTED_CITY = "东京";
 export let REGION_ORDER = [];
 let taxonomyByName = new Map();
@@ -49,15 +50,65 @@ export function restaurantRegions(data, city = SUPPORTED_CITY) {
   }
   return [...groups].map(([name,countries])=>({name,countries:[...countries].map(([country,restaurants])=>({country,restaurants}))})).sort((a,b)=>compareRegions(a.name,b.name));
 }
-const LEVELS = ["world", "continent", "region", "country", "local"];
-const ZOOM_UP = [1.2, 1.65, 2.1, 2.65];
-const ZOOM_DOWN = [1.08, 1.5, 1.92, 2.42];
+const LEVELS = ["world", "region", "country", "local", "restaurant"];
+const ZOOM_UP = [1.2, 1.65, 2.1, 2.7];
+const ZOOM_DOWN = [1.08, 1.5, 1.92, 2.45];
 export function zoomLevelForZoom(zoom, currentLevel = "world") {
   let index = Math.max(0, LEVELS.indexOf(currentLevel));
   while (index < ZOOM_UP.length && zoom >= ZOOM_UP[index]) index++;
   while (index > 0 && zoom < ZOOM_DOWN[index - 1]) index--;
   return LEVELS[index];
 }
+export function globeEntities(data, taxonomy, city, level) {
+  const countries = taxonomy?.countries || [];
+  const regions = taxonomy?.culturalRegions || [];
+  const byCountry = new Map(countries.flatMap((c) => [[c.name, c], ...(c.aliases || []).map((a) => [a, c])]));
+  const rows = restaurantsForCity(data, city);
+  if (level === "world") return groupByContinent(data).filter(hasCoordinates).map((x) => ({ kind: "continent", id: x.name, name: x.name, ...x }));
+  if (level === "region") return regions.map((region) => {
+    const groups = data.filter((c) => (byCountry.get(c.country)?.regionId || c.region_id) === region.id);
+    return { kind: "region", id: region.id, name: region.name, cuisines: groups, ...centroid(groups) };
+  }).filter((x) => x.cuisines.length && hasCoordinates(x));
+  const countryEntities = countries.map((country) => {
+    const cuisines = data.filter((c) => c.country_id === country.id || c.country === country.name || (country.aliases || []).includes(c.country));
+    const center = cuisines.some(hasMapCoordinates) ? centroid(cuisines) : (country.mapAnchor || {});
+    return { kind: "country", id: country.id, name: country.name, country: country.name, cuisines, ...center };
+  }).filter((x) => x.cuisines.length && hasMapCoordinates(x));
+  if (level === "country") return countryEntities;
+  const localMeta = new Map((taxonomy?.cuisineRegions || []).map((x) => [x.id, x]));
+  if (level === "local") {
+    const groups = new Map();
+    for (const row of rows) for (const id of row.cuisine_region_ids || []) {
+      const meta = localMeta.get(id);
+      const anchor = meta?.mapAnchor || meta;
+      if (!meta || !Number.isFinite(anchor.lat) || !Number.isFinite(anchor.lon)) continue;
+      if (!groups.has(id)) groups.set(id, { kind: "local", id, name: meta.name, country: row.cuisine, lat: anchor.lat, lon: anchor.lon, anchorLabel: anchor.label || "", rows: [] });
+      groups.get(id).rows.push(row);
+    }
+    const mapped = [...groups.values()];
+    const mappedCountries = new Set(mapped.map((x) => x.country));
+    const fallback = countryEntities.filter((country) => !mappedCountries.has(country.country) && rows.some((row) => row.cuisine === country.country));
+    return [...mapped, ...fallback];
+  }
+  if (level === "restaurant") {
+    const groups = new Map();
+    for (const row of rows) {
+      const meta = (row.cuisine_region_ids || []).map((id) => localMeta.get(id)).find((x) => Number.isFinite((x?.mapAnchor || x)?.lat) && Number.isFinite((x?.mapAnchor || x)?.lon));
+      const country = byCountry.get(row.cuisine) || countries.find((x) => x.id === row.country_id);
+      const countryAnchor = countryEntities.find((x) => x.id === country?.id);
+      const group = meta || countryAnchor;
+      if (!group) continue;
+      const key = meta ? meta.id : "country:" + (country?.id || row.cuisine);
+      const anchor = meta ? (meta.mapAnchor || meta) : group;
+      if (!Number.isFinite(anchor.lat) || !Number.isFinite(anchor.lon)) continue;
+      if (!groups.has(key)) groups.set(key, { kind: "restaurant", id: key, name: meta?.name || row.cuisine, country: row.cuisine, localId: meta?.id || null, lat: anchor.lat, lon: anchor.lon, anchorLabel: anchor.label || "", rows: [] });
+      groups.get(key).rows.push(row);
+    }
+    return [...groups.values()];
+  }
+  return [];
+}
+function hasMapCoordinates(item) { return Number.isFinite(item?.lat) && Number.isFinite(item?.lon) && !(item.lat === 0 && item.lon === 0); }
 export function distanceKm(a, b) {
   if (!a || !b || ![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite)) return null;
   const rad = Math.PI / 180, p1=a.lat*rad,p2=b.lat*rad,dp=(b.lat-a.lat)*rad,dl=(b.lon-a.lon)*rad;
