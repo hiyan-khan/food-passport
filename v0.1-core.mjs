@@ -189,6 +189,15 @@ export function sortAvailability(rows, userLocation = null) {
     newest: rows.some(row=>Number.isFinite(Date.parse(row.added_on||row.created_on||""))),
   };
 }
+export function chooseRandomRestaurant(rows, previousId = null, random = Math.random) {
+  const eligible = rows.filter((row) => row?.operating_status === "confirmed_open");
+  if (!eligible.length) return null;
+  const pool = eligible.length > 1 && eligible.some((row) => row.id === previousId)
+    ? eligible.filter((row) => row.id !== previousId)
+    : eligible;
+  const index = Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)));
+  return pool[index] || null;
+}
 export function sortRestaurants(rows, sort = "recommended", { userLocation = null } = {}) {
   const original = rows.map((row,index)=>({row,index}));
   const byIndex=(a,b)=>a.index-b.index;
