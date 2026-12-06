@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifestVersion": "2026-12-06-v0.2",
+  "taxonomyVersion": 3,
+  "dataVersion": "tokyo-current-v0.2-r11",
+  "global": {
+    "geographyUrl": "global/geography.json",
+    "cuisinesUrl": "global/cuisines.json"
+  },
+  "cities": [
+    {
+      "id": "tokyo",
+      "names": {
+        "zh-CN": "东京",
+        "ja-JP": "東京",
+        "en-US": "Tokyo"
+      },
+      "status": "open",
+      "dataVersion": "tokyo-current-v0.2-r11",
+      "catalogUrl": "cities/tokyo/restaurants.json"
+    },
+    {
+      "id": "osaka",
+      "names": {
+        "zh-CN": "大阪",
+        "ja-JP": "大阪",
+        "en-US": "Osaka"
+      },
+      "status": "unavailable",
+      "catalogUrl": null
+    }
+  ]
+}
