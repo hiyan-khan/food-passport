@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { inflateSync } from "node:zlib";
 import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, chooseRandomRestaurant, compareRegions, configureTaxonomy, directorySearchRows, distanceKm, doubleTapZoomTarget, flattenRestaurants, formatPrice, globeCanvasTransform, globeEntities, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, verifiedDishOptions, zoomLevelForZoom } from "../v0.1-core.mjs";
+import { isPublicRestaurant } from "../restaurant-eligibility.mjs";
 const source = await readFile(new URL("../data.js", import.meta.url), "utf8");
 const dStart=source.indexOf("const D=")+8,dEnd=source.indexOf(";const T=");
 const data = JSON.parse(source.slice(dStart,dEnd));
@@ -34,7 +35,8 @@ function pngAlphaStats(png){
 
 test("V0.1 directory stays connected to the complete canonical data file",()=>{
  assert.ok(data.length>0); assert.equal(allRows.length,data.reduce((n,c)=>n+c.restaurants.length,0));
- assert.equal(activeRows.length,data.flatMap(c=>c.restaurants).filter(r=>r.operating_status==="confirmed_open").length); assert.ok(activeRows.every(r=>r.operating_status==="confirmed_open")); assert.deepEqual(restaurantsForCity(data,"大阪"),[]);
+ assert.equal(activeRows.length,data.flatMap(c=>c.restaurants).filter(isPublicRestaurant).length); assert.ok(activeRows.every(isPublicRestaurant)); assert.deepEqual(restaurantsForCity(data,"大阪"),[]);
+ const unresolved=data.flatMap(c=>c.restaurants).filter(r=>r.verification_note?.includes("候选记录")||r.status==="旧目录待复核");assert.ok(unresolved.length>0);for(const row of unresolved)assert.ok(!activeRows.some(active=>active.id===row.id),row.name+" unresolved candidate leaked into public directory");
  for(const status of ["unknown","temporarily_closed","permanently_closed","relocated"]){const hidden=data.flatMap(c=>c.restaurants).filter(r=>r.operating_status===status);for(const row of hidden)assert.ok(!activeRows.some(active=>active.id===row.id),row.name+" leaked into active directory")}
  assert.ok(data.flatMap(c=>c.restaurants).some(r=>r.name==="&BEEF"&&r.operating_status==="permanently_closed"),"closed history must remain stored");
 });
@@ -73,7 +75,7 @@ test("continent centroids ignore unknown zero coordinates",()=>{
 test("cultural regions classify Jamaica and the Caucasus consistently",()=>{
  assert.equal(regionForCountry("牙买加","北美洲"),"加勒比"); assert.equal(regionForCountry("格鲁吉亚","亚洲"),"高加索");
  assert.equal(regionForCountry("墨西哥","北美洲"),"中美洲"); assert.equal(regionForCountry("未登记美洲国家","美洲"),"待核查");
- const regions=restaurantRegions(data); assert.ok(regions.some(r=>r.name==="加勒比"&&r.countries.some(c=>c.country==="牙买加")));
+ const jamaica=allRows.find(r=>r.country_id==="jm");assert.ok(jamaica&&!isPublicRestaurant(jamaica),"unverified Jamaica candidate stays out of the public map");assert.equal(regionForCountry("牙买加","北美洲"),"加勒比");
  assert.equal(regionForCountry("俄罗斯","欧洲"),"东欧");assert.equal(regionForCountry("格鲁吉亚","亚洲"),"高加索");
  assert.ok(data.every(c=>c.region_name===regionForCountry(c.country,c.continent)));
 });
@@ -190,10 +192,10 @@ test("location resolution only recognizes the supported city and does not save c
 });
 test("dish filters require current menu evidence and only return confirmed-open restaurants",()=>{
  const plov=activeRows.find(row=>row.id==="tokyo-samarkand-terrace-9ad8-7530-9a6c-573a"),lamb=activeRows.find(row=>row.id==="tokyo-tr-e9053c68857f485c");
- assert.deepEqual(plov.verified_menu_items.map(item=>item.id),["uz.plov"]);assert.deepEqual(lamb.verified_menu_items.map(item=>item.id),["tr.lamb-grill"]);
- for(const row of [plov,lamb])for(const item of row.verified_menu_items){assert.ok(item.source.startsWith("https://"));assert.match(item.checked_on,/^\d{4}-\d{2}-\d{2}$/);assert.ok(item.menu_item)}
+ assert.deepEqual(plov.verified_menu_items.map(item=>item.id),["uz.plov"]);const unverifiedLamb=allRows.find(row=>row.id==="tokyo-tr-e9053c68857f485c");assert.ok(unverifiedLamb&&!isPublicRestaurant(unverifiedLamb));
+ for(const row of [plov])for(const item of row.verified_menu_items){assert.ok(item.source.startsWith("https://"));assert.match(item.checked_on,/^\d{4}-\d{2}-\d{2}$/);assert.ok(item.menu_item)}
  const options=verifiedDishOptions([...activeRows, {...plov,id:"closed-test",operating_status:"permanently_closed"}]);
- assert.deepEqual(options.map(item=>item.id),["cn.ice-boiled-lamb","tr.lamb-grill","cn.uyghur-polo","uz.plov"]);assert.deepEqual(options.find(item=>item.id==="uz.plov").rows.map(row=>row.id),[plov.id]);assert.deepEqual(options.find(item=>item.id==="tr.lamb-grill").rows.map(row=>row.id),[lamb.id]);
+ assert.deepEqual(options.map(item=>item.id),["cn.ice-boiled-lamb","cn.uyghur-polo","uz.plov"]);assert.deepEqual(options.find(item=>item.id==="uz.plov").rows.map(row=>row.id),[plov.id]);
  assert.deepEqual(verifiedDishOptions([{operating_status:"confirmed_open",verified_menu_items:[{id:"unverified",label:"假菜",source:"",checked_on:"2026-12-06"}]}]),[]);
 });
 test("dish descriptions, restaurant menu evidence, and local cuisine copy are source-backed",()=>{
