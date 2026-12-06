@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 export const SUPPORTED_CITY = "东京";
 export const METRO_PREFECTURE_IDS = Object.freeze({ "东京": "jp-13", "东京都": "jp-13", Tokyo: "jp-13", "神奈川": "jp-14", "神奈川县": "jp-14", "埼玉": "jp-11", "埼玉县": "jp-11", "千叶": "jp-12", "千叶县": "jp-12" });
 export let REGION_ORDER = [];
@@ -280,4 +279,3 @@ export function resolveCityFromCoordinates(lat,lon) {
   return null;
 }
 export function availableAreas(data) { return [...new Set(allRestaurantsForCity(data,SUPPORTED_CITY).filter((r)=>r.operating_status==="confirmed_open").map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
-

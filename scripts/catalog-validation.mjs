@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 const SUPPORTED_STATUS = new Set(["confirmed_open", "relocated", "unknown", "permanently_closed"]);
 const WEB_PROTOCOLS = new Set(["https:", "http:"]);
 
@@ -71,4 +70,3 @@ export function validateCityCatalog(catalog, { expectedCityId, countries = [], c
   if (catalog?.publishedRecordCount !== undefined && catalog.publishedRecordCount !== restaurantCount) errors.push("publishedRecordCount does not match cuisineGroups");
   return { valid: errors.length === 0, errors, restaurantCount, uniqueRestaurantCount: restaurantIds.size };
 }
-

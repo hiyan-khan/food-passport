@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import { readFile, writeFile } from "node:fs/promises";
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
@@ -46,4 +45,3 @@ await Promise.all([
   writeFile(new URL("../data.js", import.meta.url), "const D=" + JSON.stringify(data) + ";const T=" + JSON.stringify(taxonomy) + ";", "utf8")
 ]);
 console.log(`Generated compatibility artifacts from ${city.catalogUrl} (${catalog.dataVersion}).`);
-
