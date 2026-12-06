@@ -42,7 +42,15 @@ export function groupRestaurantsByBrand(rows = []) {
 export function explorationAnchorPoints(awards = [], taxonomy = {}, data = []) {
   const countries = new Map((taxonomy?.countries || []).map((item) => [item.id, item]));
   const regions = new Map((taxonomy?.cuisineRegions || []).map((item) => [item.id, item]));
-  const countryAnchors = new Map((data || []).filter((item) => item?.country_id && Number.isFinite(item.lat) && Number.isFinite(item.lon) && !(item.lat === 0 && item.lon === 0)).map((item) => [item.country_id, item]));
+  const countryAnchors = new Map();
+  for (const item of data || []) {
+    if (item?.country_id && Number.isFinite(item.lat) && Number.isFinite(item.lon) && !(item.lat === 0 && item.lon === 0)) countryAnchors.set(item.country_id, item);
+    for (const row of item?.restaurants || []) {
+      if (!row?.country_id || countryAnchors.has(row.country_id)) continue;
+      const anchor = Number.isFinite(item.lat) && Number.isFinite(item.lon) && !(item.lat === 0 && item.lon === 0) ? item : row;
+      if (Number.isFinite(anchor.lat) && Number.isFinite(anchor.lon) && !(anchor.lat === 0 && anchor.lon === 0)) countryAnchors.set(row.country_id, anchor);
+    }
+  }
   const points = new Map();
   for (const award of awards || []) {
     const catalog = award?.type === "country" ? countries : award?.type === "cuisine-region" ? regions : null;
