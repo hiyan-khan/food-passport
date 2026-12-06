@@ -13,6 +13,19 @@ test("V0.1 directory stays connected to the complete canonical data file",()=>{
  assert.ok(data.length>0); assert.equal(allRows.length,data.reduce((n,c)=>n+c.restaurants.length,0));
  assert.equal(restaurantsForCity(data,SUPPORTED_CITY).length,allRows.length); assert.deepEqual(restaurantsForCity(data,"大阪"),[]);
 });
+test("official restaurant additions retain their verified origins and hierarchical taxonomy",()=>{
+ const bretagne=allRows.find(r=>r.id==="tokyo-le-bretagne-kagurazaka-20261206");
+ const habsburg=allRows.find(r=>r.id==="tokyo-ginza-habsburg-veilchen-20261206");
+ assert.ok(bretagne&&habsburg);
+ assert.deepEqual(bretagne.cuisine_region_ids,["fr.bretagne"]);
+ assert.equal(bretagne.address,"東京都新宿区神楽坂4-2 コンフォート神楽坂1F");
+ assert.equal(bretagne.verification_level,"店铺与菜系已核实");
+ assert.equal(habsburg.country_id,"at");
+ assert.equal(habsburg.address,"東京都中央区銀座7-8-7 GINZA GREEN 7F");
+ assert.equal(habsburg.verification_level,"店铺与菜系已核实");
+ assert.ok(taxonomy.countries.some(c=>c.id==="at"&&c.regionId==="西欧"));
+ assert.ok(taxonomy.cuisineRegions.some(c=>c.id==="fr.bretagne"&&c.countryId==="fr"));
+});
 test("continent centroids ignore unknown zero coordinates",()=>{
  const groups=groupByContinent(data); assert.ok(groups.length>=5); assert.ok(groups.every(g=>Number.isFinite(g.lat)&&Number.isFinite(g.lon)));
  assert.deepEqual(centroid([]),{lat:0,lon:0}); assert.ok(groups.some(g=>g.name==="亚洲"));
