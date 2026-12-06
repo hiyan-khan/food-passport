@@ -56,6 +56,14 @@ test("official restaurant additions retain their verified origins and hierarchic
  assert.equal(habsburg.verification_level,"店铺与菜系已核实");
  assert.ok(taxonomy.countries.some(c=>c.id==="at"&&c.regionId==="中欧"));
  assert.ok(taxonomy.cuisineRegions.some(c=>c.id==="fr.bretagne"&&c.countryId==="fr"));
+ const jameJam=allRows.find(r=>r.id==="tokyo-jame-jam-asagaya-20261206");
+ const shandiz=allRows.find(r=>r.name==="SHANDIZ");
+ assert.ok(jameJam&&jameJam.operating_status==="confirmed_open");
+ assert.deepEqual(jameJam.cuisine_region_ids,["ir.persian"]);
+ assert.equal(jameJam.address,"東京都杉並区阿佐谷南2-20-7 鈴木ビル1F");
+ assert.ok(jameJam.operating_status_sources.length>=2);
+ assert.ok(shandiz&&shandiz.operating_status==="unknown","single-source SHANDIZ candidate must stay out of the public count");
+ assert.ok(taxonomy.cuisineRegions.some(c=>c.id==="ir.persian"&&c.countryId==="ir"));
 });
 test("continent centroids ignore unknown zero coordinates",()=>{
  const groups=groupByContinent(data); assert.ok(groups.length>=5); assert.ok(groups.every(g=>Number.isFinite(g.lat)&&Number.isFinite(g.lon)));
@@ -180,13 +188,14 @@ test("dish filters require current menu evidence and only return confirmed-open 
  assert.deepEqual(plov.verified_menu_items.map(item=>item.id),["uz.plov"]);assert.deepEqual(lamb.verified_menu_items.map(item=>item.id),["tr.lamb-grill"]);
  for(const row of [plov,lamb])for(const item of row.verified_menu_items){assert.ok(item.source.startsWith("https://"));assert.match(item.checked_on,/^\d{4}-\d{2}-\d{2}$/);assert.ok(item.menu_item)}
  const options=verifiedDishOptions([...activeRows, {...plov,id:"closed-test",operating_status:"permanently_closed"}]);
- assert.deepEqual(options.map(item=>item.id),["cn.ice-boiled-lamb","tr.lamb-grill","uz.plov"]);assert.deepEqual(options.find(item=>item.id==="uz.plov").rows.map(row=>row.id),[plov.id]);assert.deepEqual(options.find(item=>item.id==="tr.lamb-grill").rows.map(row=>row.id),[lamb.id]);
+ assert.deepEqual(options.map(item=>item.id),["cn.ice-boiled-lamb","tr.lamb-grill","cn.uyghur-polo","uz.plov"]);assert.deepEqual(options.find(item=>item.id==="uz.plov").rows.map(row=>row.id),[plov.id]);assert.deepEqual(options.find(item=>item.id==="tr.lamb-grill").rows.map(row=>row.id),[lamb.id]);
  assert.deepEqual(verifiedDishOptions([{operating_status:"confirmed_open",verified_menu_items:[{id:"unverified",label:"假菜",source:"",checked_on:"2026-12-06"}]}]),[]);
 });
 test("dish descriptions, restaurant menu evidence, and local cuisine copy are source-backed",()=>{
  const sainuu=activeRows.find(row=>row.id==="tokyo-sainuu-4e0a-91ce"),ice=sainuu.verified_menu_items.find(item=>item.id==="cn.ice-boiled-lamb");
  assert.ok(ice);assert.match(ice.source,/tabelog\.com\/.*dtlmenu/);assert.equal(ice.checked_on,"2026-12-06");
  const opt=verifiedDishOptions([sainuu],taxonomy.dishes).find(item=>item.id===ice.id);assert.match(opt.description,/羊肉/);assert.ok(opt.sources.some(source=>source.url===ice.source));
+ const tarim=restaurantsForCity(data,"东京").find(row=>row.id==="tokyo-silk-road-tarim-nishishinjuku-20261206");assert.ok(tarim);assert.equal(tarim.country_id,"cn");assert.deepEqual(tarim.cuisine_region_ids,["cn.xinjiang-uyghur"]);assert.deepEqual(tarim.verified_menu_items.map(item=>item.id),["cn.uyghur-polo"]);assert.equal(taxonomy.cuisineRegions.find(item=>item.id==="cn.xinjiang-uyghur").mapAnchor.type,"representative-city-center");
  const china=taxonomy.countries.find(item=>item.id==="cn"),india=taxonomy.countries.find(item=>item.id==="in"),north=taxonomy.cuisineRegions.find(item=>item.id==="in.north"),south=taxonomy.cuisineRegions.find(item=>item.id==="in.south"),inner=taxonomy.cuisineRegions.find(item=>item.id==="cn.inner-mongolia");
  assert.equal(china.culinaryName,"中餐");assert.equal(inner.culinaryName,"蒙餐");assert.ok(china.sources[0].url.startsWith("https://"));assert.match(india.culinaryIntro,/地域差异/);assert.match(north.culinaryName,/北印度/);assert.match(south.culinaryName,/南印度/);assert.ok(north.sources.length&&south.sources.length);
  const nirvanam=restaurantsForCity(data,"东京").find(row=>row.id==="tokyo-nirvanam-kamiyacho-20261206");assert.ok(nirvanam);assert.deepEqual(nirvanam.cuisine_region_ids,["in.south"]);assert.ok(nirvanam.operating_status_sources.includes("https://www.nirvanam.jp/en"));
