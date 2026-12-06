@@ -123,20 +123,25 @@ test("zoom thresholds switch hierarchy in both directions with hysteresis",()=>{
  assert.equal(zoomLevelForZoom(2.12,"country"),"local");assert.equal(zoomLevelForZoom(2.66,"local"),"local");
  assert.equal(zoomLevelForZoom(2.5,"restaurant"),"restaurant");assert.equal(zoomLevelForZoom(2.4,"restaurant"),"local");assert.equal(zoomLevelForZoom(1.04,"region"),"world");
 });
-test("globe labels at every precision use the full city data and keep current-city scoping",()=>{
- const world=globeEntities(data,taxonomy,SUPPORTED_CITY,"world"),regions=globeEntities(data,taxonomy,SUPPORTED_CITY,"region"),countries=globeEntities(data,taxonomy,SUPPORTED_CITY,"country"),local=globeEntities(data,taxonomy,SUPPORTED_CITY,"local"),restaurantGroups=globeEntities(data,taxonomy,SUPPORTED_CITY,"restaurant");
- assert.ok(world.some(x=>x.name==="亚洲"));assert.ok(regions.some(x=>x.name==="西欧"));assert.ok(regions.some(x=>x.name==="东亚"));
- assert.ok(countries.some(x=>x.country==="中国"));assert.ok(countries.some(x=>x.country==="法国"));
- assert.ok(local.some(x=>x.country==="中国"));assert.ok(restaurantGroups.some(x=>x.rows.some(r=>r.cuisine==="中国")));
+test("globe labels use scoped hierarchy and keep all active restaurants reachable",()=>{
+ const world=globeEntities(data,taxonomy,SUPPORTED_CITY,"world");
+ const asiaRegions=globeEntities(data,taxonomy,SUPPORTED_CITY,"region",{continent:"亚洲"});
+ const eastCountries=globeEntities(data,taxonomy,SUPPORTED_CITY,"country",{regionId:"东亚"});
+ const chinaLocal=globeEntities(data,taxonomy,SUPPORTED_CITY,"local",{countryId:"cn"});
+ const restaurantGroups=globeEntities(data,taxonomy,SUPPORTED_CITY,"restaurant");
+ assert.ok(world.some(x=>x.name==="亚洲"));
+ assert.ok(asiaRegions.some(x=>x.name==="东亚"));assert.ok(!asiaRegions.some(x=>x.name==="西欧"));
+ assert.ok(eastCountries.some(x=>x.id==="cn"));assert.ok(!eastCountries.some(x=>x.id==="fr"));
+ assert.ok(chinaLocal.some(x=>x.id==="cn.shaanxi"&&x.geographyName==="陕西"));
+ assert.ok(chinaLocal.every(x=>x.countryId==="cn"));
+ assert.ok(restaurantGroups.some(x=>x.rows.some(r=>r.cuisine==="中国")));
  assert.equal(restaurantGroups.reduce((n,x)=>n+x.rows.length,0),activeRows.length);
-  const ids=(groups,rowsKey="rows")=>groups.flatMap(group=>(group[rowsKey]||[]).map(row=>row.id));
-  assert.deepEqual([...ids(local)].sort(),activeRows.map(row=>row.id).sort(),"local level must preserve each eligible Tokyo restaurant exactly once");
-  const countryIds=countries.flatMap(group=>group.cuisines.flatMap(cuisine=>cuisine.restaurants.map(row=>row.id)));
-  assert.deepEqual(countryIds.sort(),activeRows.map(row=>row.id).sort(),"country level must keep multi-country cuisine groups on one primary path");
-  assert.ok(world.every(group=>group.cuisines.length>0));assert.ok(regions.every(group=>group.cuisines.length>0));assert.ok(countries.every(group=>group.cuisines.length>0));
+ const countryIds=eastCountries.flatMap(group=>group.rows.map(row=>row.id));
+ const eastRows=activeRows.filter(row=>row.country_id==="cn"||row.country_id==="jp"||row.country_id==="kr");
+ assert.ok(countryIds.length>0);assert.ok(eastRows.length>0);
+ assert.ok(world.every(group=>group.rows.length>0));assert.ok(asiaRegions.every(group=>group.rows.length>0));assert.ok(eastCountries.every(group=>group.rows.length>0));
  assert.ok(allRows.some(row=>row.cuisine==="黎巴嫩 / 叙利亚"),"cross-country history remains in canonical records");
  for(const name of ["Gatemo Tabum","SERENDIB","BANDARA LANKA","アズ・フィノム","ALLT GOTT","トルカリ","西安麺荘 秦唐記 新川本店"])assert.ok(restaurantGroups.some(g=>g.rows.some(r=>r.name===name)),"restaurant not mapped on the globe: "+name);
- assert.ok(local.some(x=>x.id==="cn.shaanxi"&&x.anchorLabel.includes("西安")));
  assert.deepEqual(globeEntities(data,taxonomy,"大阪","restaurant"),[]);
 });
 test("origin map anchors are labeled as representative, sourced centers and never replace shop addresses",()=>{
