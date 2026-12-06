@@ -114,22 +114,30 @@ function renderPlacement(placement) {
 }
 
 function passportCover() {
-  const pageCount = activeVolume(user)?.pageCount || config.prototype.pageCount || 8;
-  return `<article class="v02-passport-cover"><img src="./assets/branding/food-passport-logo-transparent.png" alt="Food Passport"><span class="v02-kicker">${esc(t("passportKicker"))}</span><h1>Food Passport</h1><p>${esc(t("passportWelcome"))}</p><p class="v02-prototype-note">${esc(t("prototypeNotice"))}</p><button class="v02-primary" id="claim-passport" type="button">${esc(t("claimPassport"))}</button><small>${esc(t("prototypePages", { count: pageCount }))}</small></article>`;
+  return `<button class="v02-passport-cover" id="passport-cover-toggle" type="button" aria-label="${esc(t("openPassport"))}"><img src="./assets/branding/food-passport-logo-transparent.png" alt=""><span>Food Passport</span></button>`;
 }
 
 function renderPassport() {
   const host = q("#placeholder-view");
-  if (!user.passport) { host.innerHTML = `<div class="v02-screen v02-passport-home">${passportCover()}${renderPendingSection()}</div>`; bindPassportActions(); return; }
+  if (!user.passport) { host.innerHTML = `<div class="v02-screen v02-passport-home"><div class="v02-passport-stage is-closed">${passportCover()}</div>${renderPendingSection()}</div>`; bindPassportActions(); return; }
   const volume = activeVolume(user);
   if (!volume) { user = claimPassport(user, { config }); persist(); return renderPassport(); }
   const current = Math.max(0, Math.min(volume.pageCount - 1, volume.activePage || 0));
-  const displayed = [Math.max(0, current - 1), current].filter((page, index, all) => all.indexOf(page) === index);
-  const spread = displayed.map((page) => `<section class="v02-paper-page" data-page-index="${page}" aria-label="${esc(t("pageNumber", { page: page + 1 }))}"><span class="v02-page-number">${esc(t("pageNumber", { page: page + 1 }))}</span><div class="v02-stamp-layer">${user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === page).map(renderPlacement).join("")}</div></section>`).join("");
-  host.innerHTML = `<div class="v02-screen v02-passport-home"><header class="v02-screen-head"><div><span class="v02-kicker">${esc(t("passportKicker"))}</span><h1>${esc(t("passport"))}</h1><p>${esc(t("prototypeNotice"))}</p></div><button class="v02-quiet" id="passport-cover-toggle" type="button">${esc(t("openPassport"))}</button></header><div class="v02-book-meta"><span>${esc(t("passportBooks"))} ${volume.number}</span><span>${esc(t("prototypePages", { count: volume.pageCount }))}</span></div><div class="v02-book-controls"><button class="v02-quiet" id="page-prev" type="button" ${current <= 0 ? "disabled" : ""}>‹ ${esc(t("previousPage"))}</button><span>${esc(t("pageNumber", { page: current + 1 }))} / ${volume.pageCount}</span><button class="v02-quiet" id="page-next" type="button" ${current >= volume.pageCount - 1 ? "disabled" : ""}>${esc(t("nextPage"))} ›</button></div><div class="v02-book-spread">${spread}</div><button class="v02-quiet v02-volume-button" id="new-volume" type="button">＋ ${esc(t("createVolume"))}</button>${renderPendingSection()}</div>`;
+  if (!passportOpen) {
+    host.innerHTML = `<div class="v02-screen v02-passport-home"><div class="v02-passport-stage is-closed">${passportCover()}</div>${renderPendingSection()}</div>`;
+    bindPassportActions(); return;
+  }
+  const placements = user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === current).map(renderPlacement).join("");
+  host.innerHTML = `<div class="v02-screen v02-passport-home">
+    <div class="v02-book-controls"><button class="v02-quiet" id="page-prev" type="button" ${current <= 0 ? "disabled" : ""}>‹ ${esc(t("previousPage"))}</button><span>${esc(t("pageNumber", { page: current + 1 }))}</span><button class="v02-quiet" id="page-next" type="button" ${current >= volume.pageCount - 1 ? "disabled" : ""}>${esc(t("nextPage"))} ›</button><button class="v02-quiet" id="passport-cover-close" type="button" aria-label="${esc(t("close"))}">×</button></div>
+    <div class="v02-passport-stage ${passportOpening ? "is-opening" : "is-open"}">
+      <section class="v02-paper-page v02-single-page" data-page-index="${current}" aria-label="${esc(t("pageNumber", { page: current + 1 }))}"><span class="v02-page-number">${esc(t("pageNumber", { page: current + 1 }))}</span><div class="v02-stamp-layer">${placements}</div></section>
+      <div class="v02-passport-flip-cover" aria-hidden="true"><img src="./assets/branding/food-passport-logo-transparent.png" alt=""></div>
+    </div>
+    ${renderPendingSection()}</div>`;
+  const stage=q(".v02-passport-stage");if(passportOpening&&stage){stage.addEventListener("animationend",()=>{passportOpening=false;stage.classList.remove("is-opening")},{once:true});setTimeout(()=>{passportOpening=false;stage.classList.remove("is-opening")},850)}
   bindPassportActions();
 }
-
 function renderPendingSection() {
   const pending = pendingAwards(user);
   const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong><small>${esc(award.type)}</small></div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
@@ -137,32 +145,32 @@ function renderPendingSection() {
 }
 
 function bindPassportActions() {
-  q("#claim-passport")?.addEventListener("click", async () => { await persist(claimPassport(user, { config })); renderPassport(); });
+  q("#passport-cover-toggle")?.addEventListener("click", async () => {
+    if (!user.passport) await persist(claimPassport(user, { config }));
+    passportOpen=true;passportOpening=!matchMedia("(prefers-reduced-motion: reduce)").matches;renderPassport();
+  });
+  q("#passport-cover-close")?.addEventListener("click",()=>{passportOpen=false;passportOpening=false;renderPassport()});
   q("#page-prev")?.addEventListener("click", async () => { const volume = activeVolume(user); await persist(setActivePage(user, Math.max(0, volume.activePage - 1))); renderPassport(); });
   q("#page-next")?.addEventListener("click", async () => { const volume = activeVolume(user); await persist(setActivePage(user, Math.min(volume.pageCount - 1, volume.activePage + 1))); renderPassport(); });
-  q("#new-volume")?.addEventListener("click", async () => { const result = createPassportVolume(user, { config }); await persist(result.state); renderPassport(); toast(t("volumeCreated")); });
-  q("#passport-cover-toggle")?.addEventListener("click", () => { const book = q(".v02-book-spread"); book?.scrollIntoView({ behavior: "smooth", block: "start" }); });
   document.querySelectorAll("[data-preview-award]").forEach((button) => button.addEventListener("click", () => openStampPreview(button.dataset.previewAward)));
 }
 
 function openStampPreview(awardId) {
-  selectedAwardId = awardId; previewOpen = true;
-  const volume = activeVolume(user);
-  const count = volume?.pageCount || config.prototype.pageCount || 8;
-  const options = Array.from({ length: count }, (_, index) => `<option value="${index}" ${index === (volume?.activePage || 0) ? "selected" : ""}>${esc(t("pageNumber", { page: index + 1 }))}</option>`).join("");
-  const award = user.awards.find((item) => item.id === awardId);
-  const modal = document.createElement("div"); modal.id = "v02-stamp-dialog"; modal.className = "v02-dialog-backdrop"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
-  modal.innerHTML = `<section class="v02-dialog"><button id="stamp-preview-close" class="v02-dialog-close" type="button" aria-label="${esc(t("close"))}">×</button><span class="v02-kicker">${esc(t("previewStamp"))}</span><div class="v02-stamp-preview v02-stamp-preview-large"><span>${esc(stampTitle(award || {}))}</span><small>${esc(award?.type === "journey" ? "FP" : (award?.subjectId || "").toUpperCase().slice(0, 3))}</small></div><label>${esc(t("selectPage"))}<select id="stamp-target-page">${options}</select></label><p>${esc(t("moveStamp"))}</p><button class="v02-primary" id="stamp-place-confirm" type="button">${esc(t("placeStamp"))}</button></section>`;
+  const award=user.awards.find((item)=>item.id===awardId), volume=activeVolume(user);
+  if(!award||award.status!=="pending"||!volume)return;
+  selectedAwardId=awardId;previewOpen=true;placementDraft=null;
+  const count=volume.pageCount,options=Array.from({length:count},(_,index)=>`<option value="${index}" ${index===(volume.activePage||0)?"selected":""}>${esc(t("pageNumber",{page:index+1}))}</option>`).join("");
+  const modal=document.createElement("div");modal.id="v02-stamp-dialog";modal.className="v02-dialog-backdrop";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-label",t("previewStamp"));
+  modal.innerHTML=`<section class="v02-dialog v02-placement-dialog"><button id="stamp-preview-close" class="v02-dialog-close" type="button" aria-label="${esc(t("cancel"))}">×</button><label>${esc(t("selectPage"))}<select id="stamp-target-page">${options}</select></label><div class="v02-paper-page v02-placement-paper" id="stamp-placement-paper" data-page-index="${volume.activePage||0}"><span class="v02-page-number">${esc(t("pageNumber",{page:(volume.activePage||0)+1}))}</span><button class="v02-stamp-preview v02-stamp-preview-on-paper" id="stamp-placement-preview" type="button" hidden><span>${esc(stampTitle(award))}</span><small>${esc(award.type==="journey"?"FP":award.subjectId.toUpperCase().slice(0,3))}</small></button></div><div class="v02-placement-actions"><button class="v02-quiet" id="stamp-preview-cancel" type="button">${esc(t("cancel"))}</button><button class="v02-primary" id="stamp-place-confirm" type="button" disabled>${esc(t("placeStamp"))}</button></div></section>`;
   document.body.append(modal);
-  q("#stamp-preview-close", modal).addEventListener("click", () => { modal.remove(); previewOpen = false; });
-  q("#stamp-place-confirm", modal).addEventListener("click", async () => {
-    const pageIndex = Number(q("#stamp-target-page", modal).value), volume = activeVolume(user);
-    const result = placeAward(user, { awardId, volumeId: volume?.id, pageIndex }, { config });
-    if (!result.placed) { modal.remove(); previewOpen = false; return; }
-    await persist(result.state); modal.remove(); previewOpen = false; renderPassport(); toast(t("stampPlaced"));
-  });
+  const close=()=>{modal.remove();previewOpen=false;placementDraft=null;};
+  q("#stamp-preview-close",modal).addEventListener("click",close);q("#stamp-preview-cancel",modal).addEventListener("click",close);modal.addEventListener("click",event=>{if(event.target===modal)close()});
+  q("#stamp-target-page",modal).addEventListener("change",event=>{const index=Number(event.target.value);const page=q("#stamp-placement-paper",modal);page.dataset.pageIndex=String(index);page.querySelector(".v02-page-number").textContent=t("pageNumber",{page:index+1});});
+  const paper=q("#stamp-placement-paper",modal),preview=q("#stamp-placement-preview",modal),confirm=q("#stamp-place-confirm",modal);
+  const setPoint=(event)=>{const rect=paper.getBoundingClientRect(),stampSize=preview.offsetWidth/2;placementDraft={x:Math.max(stampSize/rect.width,Math.min(1-stampSize/rect.width,(event.clientX-rect.left)/rect.width)),y:Math.max(stampSize/rect.height,Math.min(1-stampSize/rect.height,(event.clientY-rect.top)/rect.height))};preview.style.left=(placementDraft.x*100)+"%";preview.style.top=(placementDraft.y*100)+"%";preview.hidden=false;confirm.disabled=false;};
+  let pointerId=null;paper.addEventListener("pointerdown",event=>{if(event.target===confirm)return;pointerId=event.pointerId;paper.setPointerCapture(pointerId);setPoint(event)});paper.addEventListener("pointermove",event=>{if(pointerId===event.pointerId)setPoint(event)});paper.addEventListener("pointerup",event=>{if(pointerId===event.pointerId)pointerId=null});paper.addEventListener("pointercancel",()=>{pointerId=null});
+  confirm.addEventListener("click",async()=>{if(!placementDraft)return;const pageIndex=Number(q("#stamp-target-page",modal).value),result=placeAward(user,{awardId,volumeId:volume.id,pageIndex,x:placementDraft.x,y:placementDraft.y},{config});if(!result.placed){close();return}await persist(result.state);close();passportOpen=true;renderPassport();toast(t("stampPlaced"))});
 }
-
 function localizedDetailFacts(row) {
   const items = [];
   const add = (label, value) => { if (value != null && value !== "" && value !== false) items.push(`<div class="v02-detail-fact"><small>${esc(label)}</small><span>${esc(value === true ? "✓" : value)}</span></div>`); };
