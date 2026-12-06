@@ -142,6 +142,11 @@ export function globeEntities(data, taxonomy, city, level, scope = {}) {
     const country = byId.get(groups[0]?.country_id);
     return country?.mapAnchor || {};
   };
+  const countryEntities = countries.map((country) => {
+    const groups = cuisines.filter((g) => g.country_id === country.id || byName.get(g.country)?.id === country.id);
+    const center = groups.some(hasMapCoordinates) ? centerFor(groups) : (country.mapAnchor || {});
+    return { kind: "country", id: country.id, name: country.name, country: country.name, countryId: country.id, cuisines: groups, rows: rowsFor(groups), ...center };
+  }).filter((x) => x.rows.length && hasMapCoordinates(x));
   if (level === "world") return [...new Set(cuisines.map((g) => g.product_continent).filter(Boolean))].map((name) => {
     const groups = cuisines.filter((g) => g.product_continent === name), rs = rowsFor(groups);
     return { kind: "continent", id: name, name, cuisines: groups, rows: rs, ...centerFor(groups) };
