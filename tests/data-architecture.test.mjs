@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { allRestaurantsForCity, restaurantsForCity } from "../v0.1-core.mjs";
+import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "../catalog-runtime.mjs";
+import { validateCityCatalog, validateManifest } from "../scripts/catalog-validation.mjs";
+
+const readJSON = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
+const manifest = await readJSON("../data/manifest.json");
+const geography = await readJSON("../data/global/geography.json");
+const cuisines = await readJSON("../data/global/cuisines.json");
+const tokyo = await readJSON("../data/cities/tokyo/restaurants.json");
+
+test("manifest separates shared taxonomy from city catalogs and disables Osaka without fake data", () => {
+  assert.equal(validateManifest(manifest).valid, true);
+  assert.equal(resolveCity(manifest, "tokyo").status, "open");
+  assert.equal(resolveCity(manifest, "osaka").status, "unavailable");
+  assert.equal(resolveCity(manifest, "osaka").catalogUrl, null);
+});
+
+test("published Tokyo catalog uses unique stable IDs and existing taxonomy references", () => {
+  const result = validateCityCatalog(tokyo, { expectedCityId: "tokyo", countries: geography.countries, cuisineRegions: cuisines.cuisineRegions });
+  assert.equal(result.valid, true, result.errors.join("\n"));
+  assert.equal(result.restaurantCount, 91);
+  assert.equal(result.uniqueRestaurantCount, 91);
+});
+
+test("changing only city JSON changes the directory data while city IDs isolate results", () => {
+  const groups = tokyo.cuisineGroups.map((group) => ({ ...group, city_id: "tokyo" }));
+  const before = allRestaurantsForCity(groups, "tokyo").length;
+  const fixture = { country: "Japan", country_id: "jp", city_id: "tokyo", restaurants: [{ id: "fixture-tokyo", name: "Tokyo fixture", address: "Tokyo", city: "Tokyo", operating_status: "confirmed_open" }] };
+  const after = allRestaurantsForCity([...groups, fixture], "tokyo");
+  assert.equal(after.length, before + 1);
+  assert.equal(allRestaurantsForCity([...groups, { ...fixture, city_id: "osaka" }], "tokyo").some((row) => row.id === "fixture-tokyo"), false);
+  assert.equal(restaurantsForCity([...groups, { ...fixture, city_id: "osaka" }], "tokyo").some((row) => row.id === "fixture-tokyo"), false);
+});
+
+test("city catalog fallback returns last valid data after fetch failure", async () => {
+  const cache = new Map([["city:tokyo", { cityId: "tokyo", cuisineGroups: [] }]]);
+  const storage = { getItem: () => null, setItem: () => {} };
+  const result = await fetchJsonWithFallback("/unavailable.json", "city:tokyo", {
+    memoryCache: cache, storage, fetchImpl: async () => ({ ok: false, status: 503 }), validate: (value) => value.cityId === "tokyo"
+  });
+  assert.equal(result.usedFallback, true);
+  assert.equal(result.value.cityId, "tokyo");
+});
+
+test("city catalog rejects a mismatched ID and duplicate stable restaurant IDs", () => {
+  const duplicated = structuredClone(tokyo);
+  duplicated.cityId = "osaka";
+  duplicated.cuisineGroups[1].restaurants[0].id = duplicated.cuisineGroups[0].restaurants[0].id;
+  const result = validateCityCatalog(duplicated, { expectedCityId: "tokyo", countries: geography.countries, cuisineRegions: cuisines.cuisineRegions });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((error) => error.includes("cityId")));
+  assert.ok(result.errors.some((error) => error.includes("duplicate stable restaurant id")));
+});
+
+test("city dataset has no dependency on staging review snapshots", async () => {
+  const fileNames = await (await import("node:fs/promises")).readdir(new URL("../data/cities/tokyo/", import.meta.url));
+  assert.deepEqual(fileNames, ["restaurants.json"]);
+  assert.equal(tokyo.cuisineGroups.some((group) => group.restaurants.some((row) => row.auditId)), false);
+});
