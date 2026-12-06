@@ -17,7 +17,7 @@ const idbReady = store.ready();
 
 function t(key, vars) { return translate(user.locale, key, vars) || key; }
 function toast(message) { const node = q("#toast"); if (!node) return; node.textContent = message; node.classList.add("is-visible"); clearTimeout(node._v02Timer); node._v02Timer = setTimeout(() => node.classList.remove("is-visible"), 2400); }
-async function persist(next = user) { const saved = await store.saveState(next); user = saved; return saved; }
+async function persist(next = user) { const saved = await store.saveState(next); user = saved; window.foodPassportV01?.setExplorationAwards(user.awards); return saved; }
 function applyShellLanguage() {
   document.documentElement.lang = user.locale;
   document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q("span", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
@@ -262,3 +262,4 @@ bindGlobalMenu();
 applyShellLanguage();
 await idbReady;
 window.foodPassportV01?.setDietaryFilters(user.settings?.dietaryPreferences || {});
+window.foodPassportV01?.setExplorationAwards(user.awards || []);
