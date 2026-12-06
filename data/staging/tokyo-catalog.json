@@ -13,7 +13,7 @@
     "memorial": 1,
     "legacyExact": 38,
     "japan": 19,
-    "missingJapaneseDraft": 3,
+    "missingJapaneseDraft": 0,
     "pending": 1
   },
   "restaurants": [
@@ -213,9 +213,9 @@
       "englishNameDraft": "Bosphorus Hasan",
       "cityId": "tokyo",
       "prefecture": "东京都",
-      "municipality": null,
+      "municipality": "新宿区",
       "diningArea": "新宿",
-      "address": null,
+      "address": "東京都新宿区新宿2-7-2 1F",
       "cuisineCountryLabel": "土耳其",
       "cultureRegionLabel": "中东",
       "localCuisineLabel": null,
@@ -233,12 +233,13 @@
       "venueFunctionHint": null,
       "nearestStationDraft": null,
       "officialOrOwnerLink": "https://www.bosphorushasan.com/access.html",
-      "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=%E3%83%9C%E3%82%B9%E3%83%9C%E3%83%A9%E3%82%B9%E3%83%8F%E3%82%B5%E3%83%B3%20%E6%96%B0%E5%AE%BF%20%E6%9D%B1%E4%BA%AC",
+      "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=%E3%83%9C%E3%82%B9%E3%83%9C%E3%83%A9%E3%82%B9%E3%83%8F%E3%82%B5%E3%83%B3%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E6%96%B0%E5%AE%BF2-7-2%201F",
       "sourceLinks": [
         "https://tabelog.com/tokyo/A1304/A130401/13095048/",
-        "https://www.bosphorushasan.com/access.html"
+        "https://www.bosphorushasan.com/access.html",
+        "https://bosphorushasan.com/access.html"
       ],
-      "reviewNotes": "第二批资料复核｜传统料理｜点评午餐¥2,000–2,999、晚餐¥4,000–4,999；官网分店需匹配。"
+      "reviewNotes": "第二批资料复核｜传统料理｜点评午餐¥2,000–2,999、晚餐¥4,000–4,999；官网分店需匹配。；2026-12-07补核地址及官方来源线索（非完整发布审核）。"
     },
     {
       "auditId": "FP-007",
@@ -1309,9 +1310,11 @@
       "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=TGI%20FRIDAYS%20%E6%96%B0%E5%AE%BF%E6%9D%B1%E5%8F%A3%E5%BA%97%20%E6%96%B0%E5%AE%BF%20%E6%9D%B1%E4%BA%AC",
       "sourceLinks": [
         "https://www.tgifridays.co.jp/find-us/shinjuku/",
-        "https://tabelog.com/tokyo/A1304/A130401/13323527/"
+        "https://tabelog.com/tokyo/A1304/A130401/13323527/",
+        "https://prtimes.jp/main/html/rd/p/000001855.000009215.html",
+        "https://tgifridays-shinjuku.com/"
       ],
-      "reviewNotes": "第七批：原东口店待确认；新歌舞伎町店作为替代候选，详见第七批。"
+      "reviewNotes": "第七批：原东口店待确认；新歌舞伎町店作为替代候选，详见第七批。；2026-12-07补核：官方新宿歌舞伎町店于2026-07-31开业，地址東京都新宿区歌舞伎町1-23-14 第一メトロビル2F；新旧门店身份尚未确认，禁止直接覆盖原稳定ID。"
     },
     {
       "auditId": "FP-036",
@@ -1804,9 +1807,9 @@
       "englishNameDraft": "Cristiano's",
       "cityId": "tokyo",
       "prefecture": "东京都",
-      "municipality": null,
+      "municipality": "渋谷区",
       "diningArea": "代代木公园",
-      "address": null,
+      "address": "東京都渋谷区富ヶ谷1-51-10 プリティパインビル1F",
       "cuisineCountryLabel": "葡萄牙",
       "cultureRegionLabel": "南欧",
       "localCuisineLabel": null,
@@ -1823,12 +1826,14 @@
       "signatureDishDraft": "咸鳕鱼炸丸、Bacalhau à Brás（顾客菜单线索）",
       "venueFunctionHint": null,
       "nearestStationDraft": "代々木八幡駅",
-      "officialOrOwnerLink": null,
-      "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=Cristiano%27s%20%E4%BB%A3%E4%BB%A3%E6%9C%A8%E5%85%AC%E5%9B%AD%20%E6%9D%B1%E4%BA%AC",
+      "officialOrOwnerLink": "https://www.instagram.com/cristianos.1215",
+      "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=Cristiano's%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E5%AF%8C%E3%83%B6%E8%B0%B71-51-10%20%E3%83%97%E3%83%AA%E3%83%86%E3%82%A3%E3%83%91%E3%82%A4%E3%83%B3%E3%83%93%E3%83%AB1F",
       "sourceLinks": [
-        "https://tabelog.com/tokyo/A1318/A131810/13120409/"
+        "https://tabelog.com/tokyo/A1318/A131810/13120409/",
+        "https://tabelog.com/tokyo/A1318/A131810/13120409/dtlmap/",
+        "https://www.instagram.com/cristianos.1215"
       ],
-      "reviewNotes": "第五批资料复核｜顾客汇总预算，店家8–10千；每人席费550；周末午餐；菜品来自顾客菜单线索，现菜单待查。"
+      "reviewNotes": "第五批资料复核｜顾客汇总预算，店家8–10千；每人席费550；周末午餐；菜品来自顾客菜单线索，现菜单待查。；2026-12-07补核地址及官方来源线索（非完整发布审核）。"
     },
     {
       "auditId": "FP-050",
@@ -2556,7 +2561,7 @@
       "memorial": false,
       "descriptionDraft": {
         "zh": "新川的西安手工宽面专门店，以陕西地方名吃Biangbiang面为特色。",
-        "ja": null,
+        "ja": "新川の西安手打ち麺専門店。陝西省の名物、ビャンビャン麺が特色。",
         "en": "A Xi’an noodle restaurant in Shinkawa specializing in Shaanxi-style biangbiang noodles."
       },
       "signatureDishDraft": "Biangbiang面",
@@ -3038,7 +3043,7 @@
       "memorial": false,
       "descriptionDraft": {
         "zh": "银座的澳式全天候餐厅兼咖啡厅，提供早餐、松饼和晚餐。",
-        "ja": null,
+        "ja": "銀座のオーストラリア発のオールデイダイニング＆カフェ。朝食、ホットケーキ、ディナーを提供する。",
         "en": "An Australian all-day dining restaurant and café in Ginza, serving breakfast, hotcakes and dinner."
       },
       "signatureDishDraft": "Ricotta hotcakes",
@@ -3898,7 +3903,7 @@
       "memorial": false,
       "descriptionDraft": {
         "zh": "千叶市郊的斯里兰卡餐厅，环境较现代；距离车站较远，设停车场。",
-        "ja": null,
+        "ja": "千葉市郊外のスリランカ料理店。モダンな店内で、駐車場がある。最寄り駅からは距離がある。",
         "en": "A Sri Lankan restaurant in suburban Chiba with a modern setting and parking; located far from the station."
       },
       "signatureDishDraft": null,
