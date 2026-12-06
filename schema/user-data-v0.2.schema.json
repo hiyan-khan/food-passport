@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokyofoodpassport.github.io/schema/user-data-v0.2.schema.json",
+  "title": "Food Passport device-local user data",
+  "type": "object",
+  "required": ["schemaVersion", "locale", "passport", "volumes", "visits", "awards", "placements", "favorites", "settings"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "locale": { "enum": ["zh-CN", "ja-JP", "en-US"] },
+    "passport": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/passport" }] },
+    "volumes": { "type": "array", "items": { "$ref": "#/$defs/volume" } },
+    "visits": { "type": "array", "items": { "$ref": "#/$defs/visit" } },
+    "awards": { "type": "array", "items": { "$ref": "#/$defs/award" } },
+    "placements": { "type": "array", "items": { "$ref": "#/$defs/placement" } },
+    "favorites": { "type": "array", "items": { "$ref": "#/$defs/favorite" } },
+    "settings": { "type": "object" }
+  },
+  "$defs": {
+    "passport": { "type": "object", "required": ["id", "claimedAt", "activeVolumeId"], "properties": { "id": { "type": "string" }, "claimedAt": { "type": "string", "format": "date-time" }, "activeVolumeId": { "type": "string" } }, "additionalProperties": true },
+    "volume": { "type": "object", "required": ["id", "number", "pageCount", "pageIds", "activePage", "theme", "themeStatus"], "properties": { "id": { "type": "string" }, "number": { "type": "integer", "minimum": 1 }, "pageCount": { "type": "integer", "minimum": 1 }, "pageIds": { "type": "array", "items": { "type": "string" } }, "activePage": { "type": "integer", "minimum": 0 }, "theme": { "type": "string" }, "themeStatus": { "const": "prototype" } }, "additionalProperties": true },
+    "visit": { "type": "object", "required": ["id", "restaurantId", "visitedOn", "createdAt", "storage"], "properties": { "id": { "type": "string" }, "restaurantId": { "type": "string" }, "visitedOn": { "type": "string", "format": "date" }, "note": { "type": "string", "maxLength": 2000 }, "photoData": { "type": ["string", "null"] }, "createdAt": { "type": "string", "format": "date-time" }, "storage": { "const": "device-only" } }, "additionalProperties": true },
+    "award": { "type": "object", "required": ["id", "type", "subjectId", "status", "awardedAt"], "properties": { "id": { "type": "string" }, "type": { "enum": ["journey", "country", "cuisine-region", "merchant"] }, "subjectId": { "type": "string" }, "status": { "enum": ["pending", "placed"] }, "awardedAt": { "type": "string", "format": "date-time" }, "sourceVisitId": { "type": ["string", "null"] }, "placementId": { "type": "string" } }, "additionalProperties": true },
+    "placement": { "type": "object", "required": ["id", "awardId", "volumeId", "pageId", "pageIndex", "x", "y"], "properties": { "id": { "type": "string" }, "awardId": { "type": "string" }, "volumeId": { "type": "string" }, "pageId": { "type": "string" }, "pageIndex": { "type": "integer", "minimum": 0 }, "x": { "type": "number", "minimum": 0, "maximum": 1 }, "y": { "type": "number", "minimum": 0, "maximum": 1 } }, "additionalProperties": true },
+    "favorite": { "type": "object", "required": ["restaurantId", "addedAt"], "properties": { "restaurantId": { "type": "string" }, "addedAt": { "type": "string", "format": "date-time" } }, "additionalProperties": true }
+  },
+  "additionalProperties": false
+}
+

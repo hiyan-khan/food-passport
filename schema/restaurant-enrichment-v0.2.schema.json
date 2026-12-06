@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Restaurant location and multilingual enrichment fields",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "prefecture_id": { "enum": ["jp-13", "jp-14", "jp-11", "jp-12"] },
+    "municipality_id": { "type": ["string", "null"] },
+    "station_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "country_id": { "type": ["string", "null"], "description": "Cuisine origin identity; independent of the storefront prefecture." },
+    "cuisine_region_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Cuisine origin taxonomy IDs; never derive these from owner nationality." },
+    "name_original": { "type": ["string", "null"] },
+    "official_name_en": { "type": ["string", "null"] },
+    "localized": {
+      "type": "object",
+      "patternProperties": {
+        "^(name|description|address|dish|hours|station_names)$": {
+          "type": "object",
+          "properties": { "zh-CN": { "type": "string" }, "ja-JP": { "type": "string" }, "en-US": { "type": "string" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "field_sources": { "type": "object", "description": "Field ID to the source URL that supports the value." },
+    "source_checks": { "type": "object", "description": "Field ID to checked-on date and source URL." },
+    "hours": { "type": ["string", "null"] },
+    "closed_days": { "type": ["string", "null"] },
+    "seat_count": { "type": ["integer", "null"], "minimum": 0 },
+    "lunch_min_jpy": { "type": ["integer", "null"], "minimum": 0 },
+    "lunch_max_jpy": { "type": ["integer", "null"], "minimum": 0 },
+    "dinner_min_jpy": { "type": ["integer", "null"], "minimum": 0 },
+    "dinner_max_jpy": { "type": ["integer", "null"], "minimum": 0 },
+    "verified_menu_items": { "type": "array", "items": { "type": "object" } },
+    "verified_dietary_options": { "type": "array", "items": { "type": "object" } },
+    "payment_methods": { "type": "array", "items": { "type": "object" } },
+    "english_menu": { "type": ["boolean", "null"] },
+    "social_links": { "type": "array", "items": { "type": "object", "required": ["platform", "url"] } },
+    "source_checks_checked_on": { "type": "string", "format": "date" },
+    "operating_status_history": { "type": "array", "items": { "type": "object" } }
+  },
+  "required": ["id"]
+}
+

@@ -1,4 +1,5 @@
 export const SUPPORTED_CITY = "东京";
+export const METRO_PREFECTURE_IDS = Object.freeze({ "东京": "jp-13", "东京都": "jp-13", Tokyo: "jp-13", "神奈川": "jp-14", "神奈川县": "jp-14", "埼玉": "jp-11", "埼玉县": "jp-11", "千叶": "jp-12", "千叶县": "jp-12" });
 export let REGION_ORDER = [];
 let taxonomyByName = new Map();
 let taxonomyById = new Map();
@@ -49,7 +50,14 @@ export function centroid(items) {
   return { lat:Math.atan2(z,Math.hypot(x,y))*180/Math.PI,lon:Math.atan2(y,x)*180/Math.PI };
 }
 export function parseFlavors(description = "") { return description.split(/[、，,/·]+/).map((x)=>x.trim()).filter(Boolean); }
-export function allRestaurantsForCity(data, city) { return city===SUPPORTED_CITY?flattenRestaurants(data):[]; }
+export function allRestaurantsForCity(data, city) {
+  const prefectureId = METRO_PREFECTURE_IDS[city];
+  if (!prefectureId) return [];
+  return flattenRestaurants(data).filter((restaurant) => {
+    const restaurantPrefectureId = restaurant.prefecture_id || restaurant.prefectureId || (restaurant.city === "Tokyo" || restaurant.city === "东京" ? "jp-13" : null);
+    return restaurantPrefectureId === prefectureId;
+  });
+}
 export function restaurantsForCity(data, city) { return allRestaurantsForCity(data,city).filter((restaurant)=>restaurant.operating_status==="confirmed_open"); }
 export function verifiedDishOptions(rows, dishCatalog = []) {
   const catalog = new Map(dishCatalog.map((dish) => [dish.id, dish]));
@@ -73,7 +81,8 @@ export function directorySearchRows(rows, query, taxonomy = {}) {
   const dishes = new Map((taxonomy.dishes || []).map((item) => [item.id, item]));
   return rows.filter((row) => {
     const country = countryByName.get(row.cuisine);
-    const terms = [row.name, row.cuisine, row.dish, row.area, ...(country?.aliases || [])];
+    const localizedTerms = Object.values(row.localized || {}).flatMap((field) => Object.values(field || {}));
+    const terms = [row.name, row.name_original, row.official_name_en, row.cuisine, row.dish, row.area, row.municipality_name, ...(row.station_names || []), ...(row.search_aliases || []), ...localizedTerms, ...(country?.aliases || [])];
     for (const id of row.cuisine_region_ids || []) { const region = regions.get(id); if (region) terms.push(region.name, ...(region.aliases || []), region.culinaryName); }
     for (const item of row.verified_menu_items || []) { const dish = dishes.get(item.id); terms.push(item.label, item.menu_item, ...(dish?.aliases || [])); }
     return terms.filter(Boolean).some((term) => String(term).toLocaleLowerCase().includes(q));
@@ -254,3 +263,4 @@ export function resolveCityFromCoordinates(lat,lon) {
   return null;
 }
 export function availableAreas(data) { return [...new Set(allRestaurantsForCity(data,SUPPORTED_CITY).filter((r)=>r.operating_status==="confirmed_open").map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
+
