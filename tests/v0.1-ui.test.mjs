@@ -182,7 +182,8 @@ test("dish descriptions, restaurant menu evidence, and local cuisine copy are so
  const opt=verifiedDishOptions([sainuu],taxonomy.dishes).find(item=>item.id===ice.id);assert.match(opt.description,/羊肉/);assert.ok(opt.sources.some(source=>source.url===ice.source));
  const china=taxonomy.countries.find(item=>item.id==="cn"),india=taxonomy.countries.find(item=>item.id==="in"),north=taxonomy.cuisineRegions.find(item=>item.id==="in.north"),south=taxonomy.cuisineRegions.find(item=>item.id==="in.south"),inner=taxonomy.cuisineRegions.find(item=>item.id==="cn.inner-mongolia");
  assert.equal(china.culinaryName,"中餐");assert.equal(inner.culinaryName,"蒙餐");assert.ok(china.sources[0].url.startsWith("https://"));assert.match(india.culinaryIntro,/地域差异/);assert.match(north.culinaryName,/北印度/);assert.match(south.culinaryName,/南印度/);assert.ok(north.sources.length&&south.sources.length);
- assert.ok(!restaurantsForCity(data,"东京").some(row=>row.cuisine_region_ids?.includes("in.north")||row.cuisine_region_ids?.includes("in.south")),"reserved India subregions do not misclassify generic Indian restaurants");
+ const nirvanam=restaurantsForCity(data,"东京").find(row=>row.id==="tokyo-nirvanam-kamiyacho-20261206");assert.ok(nirvanam);assert.deepEqual(nirvanam.cuisine_region_ids,["in.south"]);assert.ok(nirvanam.operating_status_sources.includes("https://www.nirvanam.jp/en"));
+ assert.ok(!restaurantsForCity(data,"东京").filter(row=>row.cuisine==="印度"&&row.id!==nirvanam.id).some(row=>row.cuisine_region_ids?.includes("in.north")||row.cuisine_region_ids?.includes("in.south")),"generic Indian restaurants stay out of unsupported regional subcategories");
 });
 test("restaurant search covers restaurant names, cuisine aliases, verified dishes, and double-tap zoom steps",()=>{
  const sainuu=activeRows.find(row=>row.id==="tokyo-sainuu-4e0a-91ce"),india=activeRows.find(row=>row.cuisine==="印度");
