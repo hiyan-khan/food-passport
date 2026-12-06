@@ -292,6 +292,8 @@ test("geographic tags keep cuisine origin layers, recursively aggregate active c
 test("geographic place labels and culinary titles are independent and translated in all supported locales", () => {
   assert.equal(localizedTaxonomyLabel("zh-CN", "geography", "cn.inner-mongolia", "Inner Mongolia"), "内蒙古");
   assert.equal(localizedTaxonomyLabel("ja-JP", "geography", "cn.inner-mongolia", "Inner Mongolia"), "内モンゴル");
+  assert.equal(localizedTaxonomyLabel("en-US", "continent", "亚洲", "亚洲"), "Asia");
+  assert.equal(localizedTaxonomyLabel("ja-JP", "region", "东亚", "东亚"), "東アジア");
   assert.equal(localizedTaxonomyLabel("en-US", "geography", "cn.inner-mongolia", "Inner Mongolia"), "Inner Mongolia");
   assert.equal(localizedTaxonomyLabel("zh-CN", "cuisines", "cn.inner-mongolia", "cuisine"), "蒙餐");
   assert.equal(localizedTaxonomyLabel("ja-JP", "country", "vn", "Vietnam", { isoAlpha2Code: "VN" }), "ベトナム");
