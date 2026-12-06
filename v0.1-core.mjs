@@ -82,7 +82,9 @@ export function directorySearchRows(rows, query, taxonomy = {}) {
   return rows.filter((row) => {
     const country = countryByName.get(row.cuisine);
     const localizedTerms = Object.values(row.localized || {}).flatMap((field) => Object.values(field || {}));
-    const terms = [row.name, row.name_original, row.official_name_en, row.cuisine, row.dish, row.area, row.municipality_name, ...(row.station_names || []), ...(row.search_aliases || []), ...localizedTerms, ...(country?.aliases || [])];
+    const brandTerms = typeof row.brand_name === "object" ? Object.values(row.brand_name) : [row.brand_name];
+    const localizedBrandTerms = typeof row.brand_name_localized === "object" ? Object.values(row.brand_name_localized) : [row.brand_name_localized];
+    const terms = [row.name, row.branch_name, row.name_original, row.official_name_en, row.cuisine, row.dish, row.area, row.municipality_name, ...brandTerms, ...localizedBrandTerms, ...(row.station_names || []), ...(row.search_aliases || []), ...localizedTerms, ...(country?.aliases || [])];
     for (const id of row.cuisine_region_ids || []) { const region = regions.get(id); if (region) terms.push(region.name, ...(region.aliases || []), region.culinaryName); }
     for (const item of row.verified_menu_items || []) { const dish = dishes.get(item.id); terms.push(item.label, item.menu_item, ...(dish?.aliases || [])); }
     return terms.filter(Boolean).some((term) => String(term).toLocaleLowerCase().includes(q));
@@ -263,4 +265,3 @@ export function resolveCityFromCoordinates(lat,lon) {
   return null;
 }
 export function availableAreas(data) { return [...new Set(allRestaurantsForCity(data,SUPPORTED_CITY).filter((r)=>r.operating_status==="confirmed_open").map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
-

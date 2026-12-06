@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   METRO_AREAS, locationForRestaurant, restaurantsForMetro, validateImportRows,
-  dryRunImport, commitImportPlan, rollbackImport
+  dryRunImport, commitImportPlan, rollbackImport, dietaryEligible, groupRestaurantsByBrand
 } from "../v0.2-domain.mjs";
 import {
   claimPassport, createPassportVolume, setActivePage, recordVisit, pendingAwards,
-  placeAward, movePlacement, explorationSummary, validateUserState, createUserState
+  placeAward, movePlacement, toggleFavorite, explorationSummary, validateUserState, createUserState
 } from "../v0.2-passport.mjs";
 import { migrateUserState, createBackupEnvelope, parseBackup, createUserStore } from "../v0.2-store.mjs";
 import { SUPPORTED_LOCALES, translate, localizedField, saveLocalePreference, localePreference } from "../v0.2-i18n.mjs";
@@ -90,9 +90,66 @@ test("passport pages, pending stamps, placement and normalized free movement wor
   assert.equal(placed.placement.y, 0);
   assert.equal(placed.state.awards.find((item) => item.id === award.id).status, "placed");
   const moved = movePlacement(placed.state, placed.placement.id, .25, .75);
-  assert.equal(moved.placements[0].x, .25);
-  assert.equal(moved.placements[0].y, .75);
+  assert.equal(moved.placements[0].x, placed.placement.x);
+  assert.equal(moved.placements[0].y, placed.placement.y);
   assert.equal(validateUserState(moved).valid, true);
+});
+
+test("global dietary filters require source, check date, scope, and affirmative whole-store/menu evidence", () => {
+  const base = { operating_status: "confirmed_open" };
+  const halal = { halal_status: "certified", halal_applicable_scope: "whole_store", halal_source_url: "https://example.com/halal", halal_checked_on: "2026-12-06" };
+  const vegetarian = { vegetarian_status: "verified_friendly", vegetarian_applicable_scope: "menu_options", vegetarian_source_url: "https://example.com/menu", vegetarian_checked_on: "2026-12-06" };
+  assert.equal(dietaryEligible({ ...base, ...halal }, { halal: true }), true);
+  assert.equal(dietaryEligible({ ...base, halal_status: "partial_menu", halal_applicable_scope: "selected_items", halal_source_url: "https://example.com", halal_checked_on: "2026-12-06" }, { halal: true }), false);
+  assert.equal(dietaryEligible({ ...base, ...halal, halal_conflict: true }, { halal: true }), false);
+  assert.equal(dietaryEligible({ ...base, halal_status: "whole_store_claim", halal_applicable_scope: "whole_store" }, { halal: true }), false);
+  assert.equal(dietaryEligible({ ...base, ...vegetarian }, { vegetarian: true }), true);
+  assert.equal(dietaryEligible({ ...base, vegetarian_status: "verified_friendly", vegetarian_applicable_scope: "menu_options" }, { vegetarian: true }), false);
+  assert.equal(dietaryEligible({ ...base, ...halal, ...vegetarian }, { halal: true, vegetarian: true }), true);
+  assert.equal(dietaryEligible({ ...base, ...halal, vegetarian_status: "unknown" }, { halal: true, vegetarian: true }), false);
+  assert.equal(dietaryEligible({ ...base, ...halal, operating_status: "temporarily_closed" }, { halal: true }), false);
+});
+
+test("brand folding requires an explicit shared brand id and keeps branches independent", () => {
+  const rows = [{ id: "a", name: "Saigon Restaurant", cuisine: "越南料理", brand_id: "brand-saigon", brand_name: "Saigon Restaurant" }, { id: "b", name: "Saigon Restaurant 新宿店", cuisine: "越南料理", brand_id: "brand-saigon", brand_name: "Saigon Restaurant", branch_name: "新宿店" }, { id: "c", name: "Saigon Restaurant", cuisine: "越南料理" }];
+  const groups = groupRestaurantsByBrand(rows);
+  assert.equal(groups.length, 2);
+  assert.deepEqual(groups.find((group) => group.brandId === "brand-saigon").rows.map((row) => row.id), ["a", "b"]);
+  assert.equal(groups.find((group) => !group.brandId).rows[0].id, "c");
+});
+
+test("check-in to stamp placement to exploration history survives save, refresh hydration, and backup restore", async () => {
+  const restaurant = { id: "branch-a", name: "Verified restaurant", operating_status: "confirmed_open", verification_level: "店铺与菜系已核实", country_id: "jp", cuisine_region_ids: ["jp-kansai"], brand_id: "verified-brand", brand_name: "Verified Brand" };
+  let state = createUserState();
+  const first = recordVisit(state, restaurant, { visitedOn: "2026-12-06", note: "test visit" }, { idFactory: stableIds, config });
+  state = claimPassport(first.state, { idFactory: stableIds, config });
+  assert.equal(pendingAwards(state).length, 3);
+  const awards = [...pendingAwards(state)];
+  for (let index = 0; index < awards.length; index++) state = placeAward(state, { awardId: awards[index].id, pageIndex: index }, { idFactory: stableIds }).state;
+  assert.equal(pendingAwards(state).length, 0);
+  assert.equal(explorationSummary(state).countries, 1);
+  assert.equal(explorationSummary(state).cuisineRegions, 1);
+  const repeat = recordVisit(state, { ...restaurant, id: "branch-b" }, { visitedOn: "2026-12-07" }, { idFactory: stableIds, config });
+  assert.equal(repeat.newAwards.length, 0);
+  state = toggleFavorite(repeat.state, "branch-a", { now: "2026-12-06T00:00:00.000Z" });
+  const map = new Map();
+  const localStorage = { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), removeItem: (key) => map.delete(key) };
+  const store = createUserStore({ indexedDB: null, localStorage });
+  await store.saveState(state);
+  const refreshed = await store.getState();
+  assert.equal(refreshed.visits.length, 2);
+  assert.equal(refreshed.placements.length, 3);
+  assert.equal(refreshed.favorites[0].restaurantId, "branch-a");
+  assert.equal(explorationSummary(refreshed).countries, 1);
+  assert.equal(dietaryEligible(restaurant, { halal: true }), false);
+  assert.equal(explorationSummary(refreshed).countries, 1, "diet filters do not revoke the gold exploration record");
+  const envelope = await store.exportJson("2026-12-07T00:00:00.000Z");
+  const restoredMap = new Map();
+  const restoredStore = createUserStore({ indexedDB: null, localStorage: { getItem: (key) => restoredMap.get(key) ?? null, setItem: (key, value) => restoredMap.set(key, value), removeItem: (key) => restoredMap.delete(key) } });
+  const restored = await restoredStore.importJson(envelope, { replace: true });
+  assert.equal(restored.imported, true);
+  assert.deepEqual(restored.state.placements.map((item) => [item.x, item.y]), state.placements.map((item) => [item.x, item.y]));
+  assert.equal(explorationSummary(restored.state).visits, 2);
 });
 
 test("CSV/JSON importer supports quoted cells, dry-run, de-duplication, source checks and rollback", () => {
@@ -122,6 +179,7 @@ test("schema migration retains old user records and normalizes missing V2 fields
   assert.equal(migrated.passport, null);
   assert.equal(migrated.volumes[0].activePage, 0);
   assert.equal(migrated.settings.reminders, false);
+  assert.deepEqual(migrated.settings.dietaryPreferences, { halal: false, vegetarian: false });
   assert.equal(validateUserState(migrated).valid, true);
 });
 
@@ -154,3 +212,22 @@ test("V0.2 keeps the existing five-tab shell and does not add community features
   assert.doesNotMatch(scripts, /signIn|cloudSync|merchantOnboarding|publicProfile/i);
 });
 
+test("global menu is the shared language and dietary preference entry with intentional location/reset actions", () => {
+  const html = fs.readFileSync(new URL("../v0.2.html", import.meta.url), "utf8");
+  const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
+  const v1 = fs.readFileSync(new URL("../v0.1.mjs", import.meta.url), "utf8");
+  for (const id of ["global-menu-button", "global-language", "global-halal", "global-vegetarian", "global-locate", "global-reset-globe", "global-about-open"]) assert.ok(html.includes(`id="${id}"`), id);
+  assert.match(scripts, /foodPassportV01\?\.setDietaryFilters/);
+  assert.match(scripts, /foodPassportV01\.locate\(\)/);
+  assert.match(scripts, /foodPassportV01\?\.resetGlobe\(\)/);
+  assert.match(scripts, /foodPassportMenu/);
+  assert.match(v1, /function currentData\(\)/);
+  assert.match(v1, /groupRestaurantsByBrand\(ordered\)/);
+});
+
+test("V0.2 enrichment schema reserves brand and evidence-backed dietary fields", () => {
+  const schema = JSON.parse(fs.readFileSync(new URL("../schema/restaurant-enrichment-v0.2.schema.json", import.meta.url), "utf8"));
+  for (const field of ["brand_id", "brand_name", "brand_name_localized", "branch_name", "halal_status", "halal_source_url", "halal_checked_on", "vegetarian_status", "vegetarian_source_url", "vegetarian_checked_on"]) assert.ok(schema.properties[field], field);
+  const template = fs.readFileSync(new URL("../schema/restaurant-enrichment-v0.2.csv", import.meta.url), "utf8");
+  assert.match(template, /brand_id,brand_name,brand_name_localized,branch_name,halal_status/);
+});

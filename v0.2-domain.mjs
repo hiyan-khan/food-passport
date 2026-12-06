@@ -7,6 +7,38 @@ export const METRO_AREAS = [
 ];
 export const OPERATING_STATES = ["confirmed_open", "temporarily_closed", "permanently_closed", "relocated", "unknown"];
 
+function evidenceUrl(value) { return typeof value === "string" && /^https:\/\//.test(value); }
+function checkedDate(value) { return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value); }
+
+export function dietaryEligible(row, preferences = {}) {
+  if (!row || row.operating_status !== "confirmed_open") return false;
+  if (preferences.halal) {
+    const status = typeof row.halal_status === "object" ? row.halal_status?.status : row.halal_status;
+    const scope = row.halal_applicable_scope || row.halal_status?.scope;
+    const source = row.halal_source_url || row.halal_status?.source_url;
+    const checked = row.halal_checked_on || row.halal_status?.checked_on;
+    if (!( ["certified", "whole_store_claim"].includes(status) && scope === "whole_store" && evidenceUrl(source) && checkedDate(checked) && row.halal_conflict !== true )) return false;
+  }
+  if (preferences.vegetarian) {
+    const status = row.vegetarian_friendly?.status || row.vegetarian_status || (row.vegetarian_friendly === true ? "verified_friendly" : "unknown");
+    const scope = row.vegetarian_applicable_scope || row.vegetarian_friendly?.scope;
+    const source = row.vegetarian_source_url || row.vegetarian_friendly?.source_url;
+    const checked = row.vegetarian_checked_on || row.vegetarian_friendly?.checked_on;
+    if (!(status === "verified_friendly" && ["menu_options", "whole_store"].includes(scope) && evidenceUrl(source) && checkedDate(checked))) return false;
+  }
+  return true;
+}
+
+export function groupRestaurantsByBrand(rows = []) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = row?.brand_id ? `brand:${row.brand_id}` : `restaurant:${row?.id || row?.name || groups.size}`;
+    if (!groups.has(key)) groups.set(key, { key, brandId: row?.brand_id || null, rows: [] });
+    groups.get(key).rows.push(row);
+  }
+  return [...groups.values()];
+}
+
 export function clone(value) { return value == null ? value : JSON.parse(JSON.stringify(value)); }
 export function stableRestaurantId(row) { return typeof row?.id === "string" && row.id.trim() ? row.id.trim() : null; }
 
@@ -70,13 +102,18 @@ export function validateImportRows(inputRows, { existingRows = [], knownCountryI
     for (const regionId of row.cuisine_region_ids || []) if (knownCuisineRegionIds.length && !knownCuisineRegionIds.includes(regionId)) errors.push({ row: at, id, code: "unknown_cuisine_region_id", value: regionId });
     const sourceMap = row.field_sources || {};
     const oldRow = existingById.get(id);
-    const sourcedFields = ["name", "address", "area", "municipality_name", "station_names", "lat", "lon", "min", "max", "hours", "closed_days", "seats", "verified_menu_items", "website", "menu_url", "booking_url", "social_links", "payment_methods", "english_menu", "dietary_options", "description", "dish", "rating", "count"];
+    const sourcedFields = ["name", "address", "area", "municipality_name", "station_names", "lat", "lon", "min", "max", "hours", "closed_days", "seats", "verified_menu_items", "website", "menu_url", "booking_url", "social_links", "payment_methods", "english_menu", "dietary_options", "description", "dish", "rating", "count", "brand_id", "brand_name", "brand_name_localized", "branch_name", "halal_status", "halal_applicable_scope", "halal_source_url", "halal_checked_on", "halal_conflict", "vegetarian_status", "vegetarian_applicable_scope", "vegetarian_source_url", "vegetarian_checked_on"];
     for (const field of sourcedFields) {
       const changed = JSON.stringify(row[field]) !== JSON.stringify(oldRow?.[field]);
       const hasValue = row[field] !== undefined && row[field] !== null && row[field] !== "";
       const source = sourceMap[field];
       if (changed && hasValue && !(typeof source === "string" && /^https:\/\//.test(source)) && !(source && typeof source.url === "string" && /^https:\/\//.test(source.url))) errors.push({ row: at, id, code: "changed_field_without_source", value: field });
     }
+    if ((row.brand_id && !row.brand_name) || (!row.brand_id && row.brand_name)) errors.push({ row: at, id, code: "incomplete_brand_identity" });
+    if (row.halal_status && !["certified", "whole_store_claim", "partial_menu", "not_halal", "unknown"].includes(row.halal_status)) errors.push({ row: at, id, code: "invalid_halal_status" });
+    if (row.vegetarian_status && !["verified_friendly", "not_friendly", "unknown"].includes(row.vegetarian_status)) errors.push({ row: at, id, code: "invalid_vegetarian_status" });
+    if (row.halal_status && row.halal_status !== "unknown" && (!evidenceUrl(row.halal_source_url) || !checkedDate(row.halal_checked_on) || !["whole_store", "selected_items"].includes(row.halal_applicable_scope || ""))) errors.push({ row: at, id, code: "incomplete_halal_evidence" });
+    if (row.vegetarian_status && row.vegetarian_status !== "unknown" && (!evidenceUrl(row.vegetarian_source_url) || !checkedDate(row.vegetarian_checked_on) || !["whole_store", "menu_options"].includes(row.vegetarian_applicable_scope || ""))) errors.push({ row: at, id, code: "incomplete_vegetarian_evidence" });
     for (const field of Object.keys(row.localized || {})) {
       if (!sourceMap[field] && !row.source && !row.official_source) errors.push({ row: at, id, code: "localized_field_without_source", value: field });
     }
@@ -111,4 +148,3 @@ export function rollbackImport(commitResult) {
   if (commitResult?.mode !== "committed" || !Array.isArray(commitResult.rollbackSnapshot)) throw new Error("invalid_rollback_snapshot");
   return clone(commitResult.rollbackSnapshot);
 }
-

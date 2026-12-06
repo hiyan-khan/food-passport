@@ -11,6 +11,19 @@
     "cuisine_region_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Cuisine origin taxonomy IDs; never derive these from owner nationality." },
     "name_original": { "type": ["string", "null"] },
     "official_name_en": { "type": ["string", "null"] },
+    "brand_id": { "type": ["string", "null"], "description": "Explicit, source-verified brand identity. Never infer from similar cuisine or names." },
+    "brand_name": { "type": ["string", "null"] },
+    "brand_name_localized": { "type": ["object", "null"], "properties": { "zh-CN": { "type": "string" }, "ja-JP": { "type": "string" }, "en-US": { "type": "string" } }, "additionalProperties": false },
+    "branch_name": { "type": ["string", "null"], "description": "Store-specific name; each restaurant keeps its own stable id and visit history." },
+    "halal_status": { "enum": ["certified", "whole_store_claim", "partial_menu", "not_halal", "unknown"] },
+    "halal_applicable_scope": { "enum": ["whole_store", "selected_items", "unknown"] },
+    "halal_source_url": { "type": ["string", "null"], "format": "uri" },
+    "halal_checked_on": { "type": ["string", "null"], "format": "date" },
+    "halal_conflict": { "type": "boolean", "default": false },
+    "vegetarian_status": { "enum": ["verified_friendly", "not_friendly", "unknown"] },
+    "vegetarian_applicable_scope": { "enum": ["whole_store", "menu_options", "unknown"] },
+    "vegetarian_source_url": { "type": ["string", "null"], "format": "uri" },
+    "vegetarian_checked_on": { "type": ["string", "null"], "format": "date" },
     "localized": {
       "type": "object",
       "patternProperties": {
@@ -41,4 +54,3 @@
   },
   "required": ["id"]
 }
-

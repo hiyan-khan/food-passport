@@ -17,7 +17,7 @@ export function migrateUserState(input, fromVersion = 1) {
   state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
   state.locale = ["zh-CN", "ja-JP", "en-US"].includes(state.locale) ? state.locale : "zh-CN";
   state.passport = state.passport && typeof state.passport === "object" ? state.passport : null;
-  state.settings = { ...(state.settings || {}), reminders: state.settings?.reminders === true };
+  state.settings = { ...(state.settings || {}), reminders: state.settings?.reminders === true, dietaryPreferences: { halal: state.settings?.dietaryPreferences?.halal === true, vegetarian: state.settings?.dietaryPreferences?.vegetarian === true } };
   return state;
 }
 
@@ -106,4 +106,3 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
   }
   return { ready, getState, saveState: putState, replaceState, exportJson, importJson };
 }
-

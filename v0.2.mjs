@@ -1,7 +1,7 @@
 import { flattenRestaurants } from "./v0.1-core.mjs?fp=fp9";
 import { translate, SUPPORTED_LOCALES, localePreference, saveLocalePreference } from "./v0.2-i18n.mjs";
 import { createUserStore } from "./v0.2-store.mjs";
-import { claimPassport, recordVisit, pendingAwards, activeVolume, createPassportVolume, setActivePage, placeAward, movePlacement, toggleFavorite, explorationSummary } from "./v0.2-passport.mjs";
+import { claimPassport, recordVisit, pendingAwards, activeVolume, createPassportVolume, setActivePage, placeAward, toggleFavorite, explorationSummary } from "./v0.2-passport.mjs";
 
 const q = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -10,7 +10,8 @@ let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free
 try { config = await fetch(new URL("./passport.config.json", import.meta.url)).then((response) => response.ok ? response.json() : config); } catch { /* prototype defaults remain available offline */ }
 let user = await store.getState();
 if (!user.locale) user.locale = localePreference();
-let activeTab = null, selectedAwardId = null, previewOpen = false, renderToken = 0;
+let activeTab = "explore", selectedAwardId = null, previewOpen = false, renderToken = 0, menuOpen = false, menuReturnFocus = null;
+user.settings = { ...(user.settings || {}), dietaryPreferences: { halal: user.settings?.dietaryPreferences?.halal === true, vegetarian: user.settings?.dietaryPreferences?.vegetarian === true } };
 const restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
 const idbReady = store.ready();
 
@@ -22,6 +23,60 @@ function applyShellLanguage() {
   document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q("span", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
   const explore = q("#explore-view"); if (explore) { const h = q(".world-label h1", explore), p = q(".world-label p", explore); if (h) h.textContent = t("exploreTitle"); if (p) p.textContent = t("exploreSubtitle"); }
   const directory = q("#restaurants-view"); if (directory) { const h = q(".directory-heading h1", directory), input = q("#directory-query", directory), random = q("#directory-random", directory), summary = q("#directory-advanced summary", directory); if (h) h.textContent = t("restaurants"); if (input) { input.placeholder = t("search"); input.setAttribute("aria-label", t("search")); } if (random) random.textContent = t("random"); if (summary) summary.textContent = t("advanced"); }
+  const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-diet-title":"dietaryFilters", "global-halal-label":"halalMode", "global-halal-help":"halalHelp", "global-vegetarian-label":"vegetarianFriendly", "global-vegetarian-help":"vegetarianHelp", "global-filter-clear":"clearDietFilters", "global-locate-label":"useLocation", "global-locate-help":"locationPermissionNote", "global-reset-label":"resetGlobe", "global-reset-help":"resetGlobeHelp", "global-about-label":"aboutFoodPassport", "global-about-title":"aboutFoodPassport", "global-version-label":"version", "global-feedback-placeholder":"feedbackPlaceholder" };
+  for (const [id,key] of Object.entries(labels)) { const node=q(`#${id}`); if(node)node.textContent=t(key); }
+  window.__FOOD_PASSPORT_LOCALE = user.locale;
+  window.__FOOD_PASSPORT_TRANSLATE = t;
+  q("#global-menu-button")?.setAttribute("aria-label", t("globalMenu"));
+  q("#global-menu-close")?.setAttribute("aria-label", t("close"));
+  q("#global-language") && (q("#global-language").value=user.locale);
+  q("#global-halal") && (q("#global-halal").checked=user.settings.dietaryPreferences.halal);
+  q("#global-vegetarian") && (q("#global-vegetarian").checked=user.settings.dietaryPreferences.vegetarian);
+  const enabled=Object.entries(user.settings.dietaryPreferences).filter(([,value])=>value).map(([key])=>t(key==="halal"?"halalMode":"vegetarianFriendly"));
+  const filterStatus=q("#global-filter-status"); if(filterStatus)filterStatus.textContent=enabled.length?t("activeDietFilters",{items:enabled.join(" · ")}):t("noDietFilters");
+  const clear=q("#global-filter-clear"); if(clear)clear.hidden=!enabled.length;
+  const reset=q("#global-reset-globe"); if(reset)reset.disabled=activeTab!=="explore";
+}
+
+function closeGlobalMenu(fromPop = false) {
+  if (!menuOpen) return;
+  menuOpen = false; q("#global-menu-backdrop").hidden = true; q("#global-menu-button").setAttribute("aria-expanded", "false");
+  if (!fromPop && history.state?.foodPassportMenu) history.back();
+  menuReturnFocus?.focus?.({ preventScroll: true }); menuReturnFocus = null;
+}
+function openGlobalMenu() {
+  if (menuOpen) return;
+  menuOpen = true; menuReturnFocus = document.activeElement; q("#global-menu-backdrop").hidden = false; q("#global-menu-button").setAttribute("aria-expanded", "true");
+  history.pushState({ ...(history.state || {}), foodPassportMenu: true }, "", "#menu"); q("#global-menu-close").focus({ preventScroll: true }); applyShellLanguage();
+}
+async function updateDietaryPreferences() {
+  const preferences = { halal: q("#global-halal").checked, vegetarian: q("#global-vegetarian").checked };
+  try {
+    await persist({ ...user, settings: { ...user.settings, dietaryPreferences: preferences } });
+    window.foodPassportV01?.setDietaryFilters(preferences); applyShellLanguage();
+  } catch { q("#global-halal").checked = user.settings.dietaryPreferences.halal; q("#global-vegetarian").checked = user.settings.dietaryPreferences.vegetarian; toast(t("invalidBackup")); }
+}
+function bindGlobalMenu() {
+  q("#global-menu-button")?.addEventListener("click", openGlobalMenu);
+  q("#global-menu-close")?.addEventListener("click", () => closeGlobalMenu());
+  q("#global-menu-backdrop")?.addEventListener("click", (event) => { if (event.target.id === "global-menu-backdrop") closeGlobalMenu(); });
+  q("#global-menu")?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { event.preventDefault(); closeGlobalMenu(); return; }
+    if (event.key !== "Tab") return;
+    const items = [...q("#global-menu").querySelectorAll("button:not([disabled]),select,input:not([disabled]),[tabindex]:not([tabindex='-1'])")].filter((node) => !node.hidden && node.getClientRects().length);
+    if (!items.length) return;
+    const first = items[0], last = items.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  window.addEventListener("popstate", () => { if (menuOpen) closeGlobalMenu(true); });
+  q("#global-language")?.addEventListener("change", async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); if (activeTab === "passport") renderPassport(); else if (activeTab === "mine") renderMine(); });
+  q("#global-halal")?.addEventListener("change", updateDietaryPreferences);
+  q("#global-vegetarian")?.addEventListener("change", updateDietaryPreferences);
+  q("#global-filter-clear")?.addEventListener("click", async () => { q("#global-halal").checked = false; q("#global-vegetarian").checked = false; await updateDietaryPreferences(); });
+  q("#global-locate")?.addEventListener("click", () => { closeGlobalMenu(); if (window.foodPassportV01) window.foodPassportV01.locate(); else toast(t("unknown")); });
+  q("#global-reset-globe")?.addEventListener("click", () => { if (activeTab !== "explore") return; closeGlobalMenu(); window.foodPassportV01?.resetGlobe(); });
+  q("#global-about-open")?.addEventListener("click", () => { const panel=q("#global-about"); panel.hidden=!panel.hidden; if(!panel.hidden)panel.setAttribute("tabindex","-1"),panel.focus({preventScroll:true}); });
 }
 
 function showOnly(tab) {
@@ -51,7 +106,7 @@ function stampTitle(award) {
 function renderPlacement(placement) {
   const award = user.awards.find((item) => item.id === placement.awardId);
   if (!award) return "";
-  return `<button class="v02-stamp v02-stamp-placed" data-placement-id="${esc(placement.id)}" type="button" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(stampTitle(award))}，${esc(t("moveStamp"))}"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></button>`;
+  return `<span class="v02-stamp v02-stamp-placed" data-placement-id="${esc(placement.id)}" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(stampTitle(award))}"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></span>`;
 }
 
 function passportCover() {
@@ -68,7 +123,7 @@ function renderPassport() {
   const displayed = [Math.max(0, current - 1), current].filter((page, index, all) => all.indexOf(page) === index);
   const spread = displayed.map((page) => `<section class="v02-paper-page" data-page-index="${page}" aria-label="${esc(t("pageNumber", { page: page + 1 }))}"><span class="v02-page-number">${esc(t("pageNumber", { page: page + 1 }))}</span><div class="v02-stamp-layer">${user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === page).map(renderPlacement).join("")}</div></section>`).join("");
   host.innerHTML = `<div class="v02-screen v02-passport-home"><header class="v02-screen-head"><div><span class="v02-kicker">${esc(t("passportKicker"))}</span><h1>${esc(t("passport"))}</h1><p>${esc(t("prototypeNotice"))}</p></div><button class="v02-quiet" id="passport-cover-toggle" type="button">${esc(t("openPassport"))}</button></header><div class="v02-book-meta"><span>${esc(t("passportBooks"))} ${volume.number}</span><span>${esc(t("prototypePages", { count: volume.pageCount }))}</span></div><div class="v02-book-controls"><button class="v02-quiet" id="page-prev" type="button" ${current <= 0 ? "disabled" : ""}>‹ ${esc(t("previousPage"))}</button><span>${esc(t("pageNumber", { page: current + 1 }))} / ${volume.pageCount}</span><button class="v02-quiet" id="page-next" type="button" ${current >= volume.pageCount - 1 ? "disabled" : ""}>${esc(t("nextPage"))} ›</button></div><div class="v02-book-spread">${spread}</div><button class="v02-quiet v02-volume-button" id="new-volume" type="button">＋ ${esc(t("createVolume"))}</button>${renderPendingSection()}</div>`;
-  bindPassportActions(); bindPlacementDrag();
+  bindPassportActions();
 }
 
 function renderPendingSection() {
@@ -104,22 +159,6 @@ function openStampPreview(awardId) {
   });
 }
 
-function bindPlacementDrag() {
-  document.querySelectorAll(".v02-stamp-placed").forEach((button) => {
-    button.addEventListener("pointerdown", (event) => { button.setPointerCapture(event.pointerId); button._dragging = true; });
-    button.addEventListener("pointermove", async (event) => {
-      if (!button._dragging) return;
-      const layer = button.closest(".v02-stamp-layer"), rect = layer.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      user = movePlacement(user, button.dataset.placementId, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
-      const placement = user.placements.find((item) => item.id === button.dataset.placementId);
-      button.style.left = `${placement.x * 100}%`; button.style.top = `${placement.y * 100}%`;
-    });
-    const saveMove = async () => { if (!button._dragging) return; button._dragging = false; try { await persist(); } catch { toast(t("invalidBackup")); } };
-    button.addEventListener("pointerup", saveMove); button.addEventListener("pointercancel", saveMove);
-  });
-}
-
 function localizedDetailFacts(row) {
   const items = [];
   const add = (label, value) => { if (value != null && value !== "" && value !== false) items.push(`<div class="v02-detail-fact"><small>${esc(label)}</small><span>${esc(value === true ? "✓" : value)}</span></div>`); };
@@ -133,6 +172,12 @@ function localizedDetailFacts(row) {
   add(user.locale === "en-US" ? "Closed days" : user.locale === "ja-JP" ? "定休日" : "定休日", localizedRestaurant(row, "closed_days"));
   add(user.locale === "en-US" ? "Seats" : user.locale === "ja-JP" ? "席数" : "席位", row.seat_count);
   add(user.locale === "en-US" ? "English menu" : user.locale === "ja-JP" ? "英語メニュー" : "英文菜单", row.english_menu);
+  const halalStatus=typeof row.halal_status==="object"?row.halal_status?.status:row.halal_status;
+  const halalText={certified:user.locale==="en-US"?"Certified":user.locale==="ja-JP"?"認証済み":"已认证",whole_store_claim:user.locale==="en-US"?"Whole-store statement":user.locale==="ja-JP"?"店舗全体の表示":"店家整店声明",partial_menu:user.locale==="en-US"?"Some menu items only":user.locale==="ja-JP"?"一部メニューのみ":"仅部分菜品",not_halal:user.locale==="en-US"?"Not halal":user.locale==="ja-JP"?"ハラールではない":"不符合",unknown:t("unknown")};
+  add(t("halalMode"), halalText[halalStatus] || t("unknown"));
+  const vegetarianStatus=row.vegetarian_friendly?.status||row.vegetarian_status||(row.vegetarian_friendly===true?"verified_friendly":null);
+  const vegetarianText={verified_friendly:user.locale==="en-US"?"Menu options verified":user.locale==="ja-JP"?"対応メニューを確認済み":"已核实有素食选项",not_friendly:user.locale==="en-US"?"Not listed as friendly":user.locale==="ja-JP"?"対応情報なし":"未列为友好",unknown:t("unknown")};
+  add(t("vegetarianFriendly"), vegetarianText[vegetarianStatus] || t("unknown"));
   const ratings = [];
   for (const [source, label] of [["google_maps", "Google Maps"], ["tabelog", "食べログ"]]) {
     const rating = row.ratings?.[source];
@@ -141,6 +186,8 @@ function localizedDetailFacts(row) {
   add(user.locale === "en-US" ? "Ratings by source" : user.locale === "ja-JP" ? "評価（出典別）" : "评分（分来源）", ratings.join(" · "));
   const fieldSources = row.field_sources || {};
   const sourceList = Object.entries(fieldSources).flatMap(([field, source]) => (Array.isArray(source) ? source : [source]).filter(Boolean).map((item) => ({ field, url: typeof item === "string" ? item : item.url, checked: typeof item === "object" ? item.checked_on : null }))).filter((item) => /^https:\/\//.test(item.url || ""));
+  if(/^https:\/\//.test(row.halal_source_url||""))sourceList.push({field:"halal_status",url:row.halal_source_url,checked:row.halal_checked_on||null});
+  if(/^https:\/\//.test(row.vegetarian_source_url||""))sourceList.push({field:"vegetarian_status",url:row.vegetarian_source_url,checked:row.vegetarian_checked_on||null});
   const sources = sourceList.map((item) => `<a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.field)}${item.checked ? ` · ${esc(item.checked)}` : ""} ↗</a>`).join("");
   return `${items.length ? `<section class="v02-detail-fields">${items.join("")}</section>` : ""}${sources ? `<section class="v02-detail-sources"><h2>${user.locale === "en-US" ? "Verified field sources" : user.locale === "ja-JP" ? "項目別の確認資料" : "字段核验来源"}</h2>${sources}</section>` : ""}`;
 }
@@ -211,6 +258,7 @@ document.addEventListener("click", (event) => {
 const detailHost = q("#detail-content");
 if (detailHost && "MutationObserver" in globalThis) new MutationObserver(() => { if (!q("#detail-overlay").hidden) addDetailTools(); }).observe(detailHost, { childList: true });
 q("#detail-overlay")?.addEventListener("click", (event) => { if (event.target?.id === "detail-close") setTimeout(() => { window.__FOOD_ACTIVE_RESTAURANT = null; }, 0); });
+bindGlobalMenu();
 applyShellLanguage();
 await idbReady;
-
+window.foodPassportV01?.setDietaryFilters(user.settings?.dietaryPreferences || {});

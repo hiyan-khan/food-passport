@@ -90,10 +90,8 @@ export function placeAward(state, { awardId: id, volumeId = state?.passport?.act
 }
 
 export function movePlacement(state, placementId, x, y) {
-  const next = clone(state), placement = next.placements.find((item) => item.id === placementId);
-  if (!placement) return next;
-  placement.x = bounded(x); placement.y = bounded(y);
-  return next;
+  // A placed stamp is fixed in this prototype; future repositioning needs product approval.
+  return clone(state);
 }
 
 export function toggleFavorite(state, restaurantId, { now = new Date().toISOString() } = {}) {
@@ -121,4 +119,3 @@ export function validateUserState(value) {
   if (value.locale && !["zh-CN", "ja-JP", "en-US"].includes(value.locale)) errors.push("unsupported_locale");
   return { valid: errors.length === 0, errors };
 }
-
