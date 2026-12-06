@@ -233,7 +233,8 @@
     "cuisine_country_ids": [
       "lb",
       "sy"
-    ]
+    ],
+    "country_id": "lb"
   },
   {
     "continent": "亚洲",
@@ -372,7 +373,7 @@
         "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
     ],
-    "region_id": "非洲",
+    "region_id": "北非",
     "country_id": "ma"
   },
   {
@@ -427,7 +428,7 @@
         "verification_level": "店铺与菜系已核实"
       }
     ],
-    "region_id": "非洲",
+    "region_id": "东非",
     "country_id": "et"
   },
   {
@@ -1214,7 +1215,7 @@
         "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
     ],
-    "region_id": "南欧",
+    "region_id": "巴尔干",
     "country_id": "gr"
   },
   {
@@ -1887,7 +1888,9 @@
       {
         "id": "tokyo-le-bretagne-kagurazaka-20261206",
         "country_id": "fr",
-        "cuisine_region_ids": ["fr.bretagne"],
+        "cuisine_region_ids": [
+          "fr.bretagne"
+        ],
         "city": "Tokyo",
         "address": "東京都新宿区神楽坂4-2 コンフォート神楽坂1F",
         "name": "ル・ブルターニュ 神楽坂店",
@@ -1952,7 +1955,7 @@
         "verification_note": "餐厅官网确认奥地利料理、维也纳传统甜点、银座店地址及营业安排；奥地利官方贸易机构餐厅名单亦列出该店。未录入评分或价格。"
       }
     ],
-    "region_id": "西欧",
+    "region_id": "中欧",
     "country_id": "at"
   },
   {
@@ -2014,7 +2017,7 @@
         "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
     ],
-    "region_id": "西欧",
+    "region_id": "中欧",
     "country_id": "de"
   },
   {
@@ -2045,7 +2048,7 @@
         "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
     ],
-    "region_id": "非洲",
+    "region_id": "北非",
     "country_id": "eg"
   },
   {
@@ -2076,7 +2079,7 @@
         "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
     ],
-    "region_id": "非洲",
+    "region_id": "西非",
     "country_id": "ng"
   },
   {
@@ -2107,7 +2110,7 @@
         "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
       }
     ],
-    "region_id": "大洋洲",
+    "region_id": "澳新",
     "country_id": "au"
   },
   {
@@ -2246,7 +2249,7 @@
         "verification_note": "营业与菜系由店铺预订/资料页及第二来源确认。"
       }
     ],
-    "region_id": "东欧",
+    "region_id": "中欧",
     "country_id": "hu"
   },
   {
@@ -2404,7 +2407,7 @@
         "verification_note": "已按店家2026年11月1日公告更新至迁址后的营业地址。"
       }
     ],
-    "region_id": "东欧",
+    "region_id": "巴尔干",
     "country_id": "hr"
   },
   {
@@ -2443,7 +2446,8 @@
         "verification_note": "按调布地方指南所列可店内用餐店铺登记；尚无证据支持将完整波兰正餐列为菜单。"
       }
     ],
-    "region_id": "东欧",
+    "region_id": "中欧",
     "country_id": "pl"
   }
 ]
+
