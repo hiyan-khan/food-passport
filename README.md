@@ -61,3 +61,7 @@ npm run data:build
 
 唯一官方 Logo：`assets/branding/food-passport-logo.png`（1254×1254）。使用原图或等比例 PNG，不重绘、裁切圆环、拉伸或用 Emoji 替代。代码 MIT 不代表第三方照片、评论、评分、地图等自动获得授权。详见 [数据与来源政策](DATA_POLICY.md) 与 [贡献方式](CONTRIBUTING.md)。
 
+
+## 历史记录
+
+旧核查快照统一归档至 [docs/history/](docs/history/)，不作为现行数据来源。工程名称统一 Food Passport；东京仅是一个城市 ID，不是品牌。仓库正式改名需协调 Pages 地址及部署配置。
