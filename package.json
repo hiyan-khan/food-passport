@@ -1,1 +1,1 @@
-{"name":"tokyo-food-globe","version":"3.0.0","private":false,"type":"module","scripts":{"test":"node --test","data:build":"node scripts/generate-data.mjs","data:validate":"node scripts/validate-data.mjs"},"engines":{"node":">=20"}}
+{"name":"food-passport","version":"3.0.0","private":false,"type":"module","scripts":{"test":"node --test","data:build":"node scripts/generate-data.mjs","data:validate":"node scripts/validate-data.mjs"},"engines":{"node":">=20"}}
