@@ -39,6 +39,21 @@ export function groupRestaurantsByBrand(rows = []) {
   return [...groups.values()];
 }
 
+export function explorationAnchorPoints(awards = [], taxonomy = {}) {
+  const countries = new Map((taxonomy?.countries || []).map((item) => [item.id, item]));
+  const regions = new Map((taxonomy?.cuisineRegions || []).map((item) => [item.id, item]));
+  const points = new Map();
+  for (const award of awards || []) {
+    const catalog = award?.type === "country" ? countries : award?.type === "cuisine-region" ? regions : null;
+    const item = catalog?.get(award.subjectId);
+    const anchor = item?.mapAnchor || item;
+    if (!item || !Number.isFinite(anchor?.lat) || !Number.isFinite(anchor?.lon) || (anchor.lat === 0 && anchor.lon === 0)) continue;
+    const key = `${award.type}:${award.subjectId}`;
+    if (!points.has(key)) points.set(key, { id: key, type: award.type, subjectId: award.subjectId, name: item.name, lat: anchor.lat, lon: anchor.lon });
+  }
+  return [...points.values()];
+}
+
 export function clone(value) { return value == null ? value : JSON.parse(JSON.stringify(value)); }
 export function stableRestaurantId(row) { return typeof row?.id === "string" && row.id.trim() ? row.id.trim() : null; }
 
