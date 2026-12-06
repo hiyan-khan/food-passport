@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # Food Passport 餐厅目录核查记录（Issue #2）
 
 核查日期：2026-12-06  
