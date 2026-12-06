@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   METRO_AREAS, locationForRestaurant, restaurantsForMetro, validateImportRows,
-  dryRunImport, commitImportPlan, rollbackImport, dietaryEligible, groupRestaurantsByBrand
+  dryRunImport, commitImportPlan, rollbackImport, dietaryEligible, groupRestaurantsByBrand, explorationAnchorPoints
 } from "../v0.2-domain.mjs";
 import {
   claimPassport, createPassportVolume, setActivePage, recordVisit, pendingAwards,
@@ -116,6 +116,24 @@ test("brand folding requires an explicit shared brand id and keeps branches inde
   assert.equal(groups.length, 2);
   assert.deepEqual(groups.find((group) => group.brandId === "brand-saigon").rows.map((row) => row.id), ["a", "b"]);
   assert.equal(groups.find((group) => !group.brandId).rows[0].id, "c");
+});
+
+test("exploration awards resolve to unique taxonomy anchors for gold globe lights", () => {
+  const taxonomy = {
+    countries: [{ id: "ir", name: "Iran", mapAnchor: { lat: 32, lon: 53 } }],
+    cuisineRegions: [{ id: "persian", name: "Persian cuisine", mapAnchor: { lat: 30, lon: 52 } }, { id: "unknown", name: "Unknown", mapAnchor: { lat: 0, lon: 0 } }]
+  };
+  const awards = [
+    { id: "country:ir", type: "country", subjectId: "ir", status: "placed" },
+    { id: "country:ir:duplicate", type: "country", subjectId: "ir", status: "pending" },
+    { id: "cuisine:persian", type: "cuisine-region", subjectId: "persian", status: "pending" },
+    { id: "bad:unknown", type: "cuisine-region", subjectId: "unknown", status: "pending" },
+    { id: "bad:id", type: "country", subjectId: "missing", status: "placed" }
+  ];
+  assert.deepEqual(explorationAnchorPoints(awards, taxonomy), [
+    { id: "country:ir", type: "country", subjectId: "ir", name: "Iran", lat: 32, lon: 53 },
+    { id: "cuisine-region:persian", type: "cuisine-region", subjectId: "persian", name: "Persian cuisine", lat: 30, lon: 52 }
+  ]);
 });
 
 test("check-in to stamp placement to exploration history survives save, refresh hydration, and backup restore", async () => {
