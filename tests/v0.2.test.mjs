@@ -130,7 +130,7 @@ test("exploration awards resolve to unique verified taxonomy anchors for gold gl
     { id: "bad:unknown", type: "cuisine-region", subjectId: "unknown", status: "pending" },
     { id: "bad:id", type: "country", subjectId: "missing", status: "placed" }
   ];
-  assert.deepEqual(explorationAnchorPoints(awards, taxonomy, [{ country_id: "ir", lat: 32, lon: 53 }]), [
+  assert.deepEqual(explorationAnchorPoints(awards, taxonomy, [{ country: "伊朗", lat: 32, lon: 53, restaurants: [{ country_id: "ir" }] }]), [
     { id: "country:ir", type: "country", subjectId: "ir", name: "Iran", lat: 32, lon: 53 },
     { id: "cuisine-region:persian", type: "cuisine-region", subjectId: "persian", name: "Persian cuisine", lat: 30, lon: 52 }
   ]);
