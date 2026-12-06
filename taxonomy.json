@@ -8014,13 +8014,13 @@
       "countryId": "cn",
       "name": "陕西",
       "mapAnchor": {
-        "lat": 33.7713,
-        "lon": 108.363,
-        "label": "陕西 · 区域示意锚点",
-        "type": "admin1-representative-point",
-        "coordinateSystem": "WGS-84",
-        "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
-        "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+        "lat": 34.3432,
+        "lon": 108.9396,
+        "label": "西安 · 区域示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "GCJ-02",
+        "source": "https://amap.com/ssr/city-map/xian-610100",
+        "note": "用于陕西菜系文化产地示意；非东京店铺地址或餐厅坐标。"
       },
       "geographyName": "陕西"
     },
@@ -8084,13 +8084,13 @@
       ],
       "reviewedOn": "2026-12-06",
       "mapAnchor": {
-        "lat": 41.122,
-        "lon": 85.4253,
-        "label": "新疆 · 区域示意锚点",
-        "type": "admin1-representative-point",
+        "lat": 43.78,
+        "lon": 87.6,
+        "label": "乌鲁木齐 · 区域示意锚点",
+        "type": "representative-city-center",
         "coordinateSystem": "WGS-84",
-        "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
-        "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+        "source": "https://ungegn.un.org/dashboard/cities/details?id=2411",
+        "note": "以新疆首府乌鲁木齐作代表城市中心，用于菜系原产地示意；非东京店铺地址或餐厅坐标。"
       },
       "geographyName": "新疆"
     },
