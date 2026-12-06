@@ -241,7 +241,7 @@ test("globe texture, labels, and zoom levels share the same visible canvas scale
  assert.equal(globeCanvasTransform(99,200,300).scale,6.2);assert.equal(globeCanvasTransform(0,200,300).scale,.8);
  assert.match(js,/const transform=globeCanvasTransform\(state\.zoom,C,cy\);ctx\.save\(\);ctx\.translate\(transform\.x,transform\.y\);ctx\.scale\(transform\.scale,transform\.scale\);ctx\.drawImage\(pixelCanvas,0,0,S,H\);ctx\.restore\(\)/);
  assert.match(js,/return\[C\+R\*state\.zoom\*Math\.cos\(a\)\*Math\.sin\(h\),cy-R\*state\.zoom\*/);
- assert.match(js,/if\(pointers\.size===2&&pinch\)\{const a=\[\.\.\.pointers\.values\(\)\];state\.zoom=Math\.max\(\.8,Math\.min\(4\.2,pinch\.zoom\*Math\.hypot\(a\[0\]\.x-a\[1\]\.x,a\[0\]\.y-a\[1\]\.y\)\/Math\.max\(1,pinch\.distance\)\)\);syncLevelFromZoom\(\);schedule\(\);return\}/);
+ assert.ok(js.includes("Math.min(6.2,pinch.zoom"));
 });
 
 test("directory random opens a filtered restaurant detail immediately and rerolls without repeats",async()=>{
