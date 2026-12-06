@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 [
   {
     "continent": "亚洲",
@@ -65,7 +66,25 @@
       }
     ],
     "region_id": "中亚",
-    "country_id": "uz"
+    "country_id": "uz",
+    "product_region_id": "中亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "uz",
+        "m49_code": "860",
+        "iso_alpha2": "UZ",
+        "iso_alpha3": "UZB",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "143",
+        "subregion_name": "Central Asia"
+      }
+    ],
+    "culture_tags": [
+      "中亚"
+    ],
+    "region_name": "中亚"
   },
   {
     "continent": "欧洲",
@@ -134,7 +153,25 @@
       }
     ],
     "region_id": "东欧",
-    "country_id": "ru"
+    "country_id": "ru",
+    "product_region_id": "东欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "ru",
+        "m49_code": "643",
+        "iso_alpha2": "RU",
+        "iso_alpha3": "RUS",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "151",
+        "subregion_name": "Eastern Europe"
+      }
+    ],
+    "culture_tags": [
+      "东欧"
+    ],
+    "region_name": "东欧"
   },
   {
     "continent": "亚洲",
@@ -165,7 +202,25 @@
       }
     ],
     "region_id": "高加索",
-    "country_id": "ge"
+    "country_id": "ge",
+    "product_region_id": "高加索",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "ge",
+        "m49_code": "268",
+        "iso_alpha2": "GE",
+        "iso_alpha3": "GEO",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "145",
+        "subregion_name": "Western Asia"
+      }
+    ],
+    "culture_tags": [
+      "高加索"
+    ],
+    "region_name": "高加索"
   },
   {
     "continent": "亚洲",
@@ -196,7 +251,25 @@
       }
     ],
     "region_id": "中东",
-    "country_id": "tr"
+    "country_id": "tr",
+    "product_region_id": "中东",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "tr",
+        "m49_code": "792",
+        "iso_alpha2": "TR",
+        "iso_alpha3": "TUR",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "145",
+        "subregion_name": "Western Asia"
+      }
+    ],
+    "culture_tags": [
+      "中东"
+    ],
+    "region_name": "中东"
   },
   {
     "continent": "亚洲",
@@ -234,7 +307,35 @@
       "lb",
       "sy"
     ],
-    "country_id": "lb"
+    "country_id": "lb",
+    "product_region_id": "中东",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "lb",
+        "m49_code": "422",
+        "iso_alpha2": "LB",
+        "iso_alpha3": "LBN",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "145",
+        "subregion_name": "Western Asia"
+      },
+      {
+        "country_id": "sy",
+        "m49_code": "760",
+        "iso_alpha2": "SY",
+        "iso_alpha3": "SYR",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "145",
+        "subregion_name": "Western Asia"
+      }
+    ],
+    "culture_tags": [
+      "中东"
+    ],
+    "region_name": "中东"
   },
   {
     "continent": "亚洲",
@@ -265,7 +366,25 @@
       }
     ],
     "region_id": "中东",
-    "country_id": "jo"
+    "country_id": "jo",
+    "product_region_id": "中东",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "jo",
+        "m49_code": "400",
+        "iso_alpha2": "JO",
+        "iso_alpha3": "JOR",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "145",
+        "subregion_name": "Western Asia"
+      }
+    ],
+    "culture_tags": [
+      "中东"
+    ],
+    "region_name": "中东"
   },
   {
     "continent": "亚洲",
@@ -319,7 +438,25 @@
       }
     ],
     "region_id": "中东",
-    "country_id": "ir"
+    "country_id": "ir",
+    "product_region_id": "中东",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "ir",
+        "m49_code": "364",
+        "iso_alpha2": "IR",
+        "iso_alpha3": "IRN",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "034",
+        "subregion_name": "Southern Asia"
+      }
+    ],
+    "culture_tags": [
+      "中东"
+    ],
+    "region_name": "中东"
   },
   {
     "continent": "非洲",
@@ -374,7 +511,25 @@
       }
     ],
     "region_id": "北非",
-    "country_id": "ma"
+    "country_id": "ma",
+    "product_region_id": "北非",
+    "product_continent": "非洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "ma",
+        "m49_code": "504",
+        "iso_alpha2": "MA",
+        "iso_alpha3": "MAR",
+        "region_code": "002",
+        "region_name": "Africa",
+        "subregion_code": "015",
+        "subregion_name": "Northern Africa"
+      }
+    ],
+    "culture_tags": [
+      "北非"
+    ],
+    "region_name": "北非"
   },
   {
     "continent": "非洲",
@@ -429,7 +584,25 @@
       }
     ],
     "region_id": "东非",
-    "country_id": "et"
+    "country_id": "et",
+    "product_region_id": "东非",
+    "product_continent": "非洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "et",
+        "m49_code": "231",
+        "iso_alpha2": "ET",
+        "iso_alpha3": "ETH",
+        "region_code": "002",
+        "region_name": "Africa",
+        "subregion_code": "202",
+        "subregion_name": "Sub-Saharan Africa"
+      }
+    ],
+    "culture_tags": [
+      "东非"
+    ],
+    "region_name": "东非"
   },
   {
     "continent": "亚洲",
@@ -538,7 +711,25 @@
       }
     ],
     "region_id": "东南亚",
-    "country_id": "vn"
+    "country_id": "vn",
+    "product_region_id": "东南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "vn",
+        "m49_code": "704",
+        "iso_alpha2": "VN",
+        "iso_alpha3": "VNM",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "035",
+        "subregion_name": "South-eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东南亚"
+    ],
+    "region_name": "东南亚"
   },
   {
     "continent": "亚洲",
@@ -569,7 +760,25 @@
       }
     ],
     "region_id": "东南亚",
-    "country_id": "mm"
+    "country_id": "mm",
+    "product_region_id": "东南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "mm",
+        "m49_code": "104",
+        "iso_alpha2": "MM",
+        "iso_alpha3": "MMR",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "035",
+        "subregion_name": "South-eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东南亚"
+    ],
+    "region_name": "东南亚"
   },
   {
     "continent": "亚洲",
@@ -600,7 +809,25 @@
       }
     ],
     "region_id": "南亚",
-    "country_id": "np"
+    "country_id": "np",
+    "product_region_id": "南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "np",
+        "m49_code": "524",
+        "iso_alpha2": "NP",
+        "iso_alpha3": "NPL",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "034",
+        "subregion_name": "Southern Asia"
+      }
+    ],
+    "culture_tags": [
+      "南亚"
+    ],
+    "region_name": "南亚"
   },
   {
     "continent": "亚洲",
@@ -649,7 +876,25 @@
       }
     ],
     "region_id": "南亚",
-    "country_id": "in"
+    "country_id": "in",
+    "product_region_id": "南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "in",
+        "m49_code": "356",
+        "iso_alpha2": "IN",
+        "iso_alpha3": "IND",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "034",
+        "subregion_name": "Southern Asia"
+      }
+    ],
+    "culture_tags": [
+      "南亚"
+    ],
+    "region_name": "南亚"
   },
   {
     "continent": "亚洲",
@@ -738,7 +983,25 @@
       }
     ],
     "region_id": "东南亚",
-    "country_id": "th"
+    "country_id": "th",
+    "product_region_id": "东南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "th",
+        "m49_code": "764",
+        "iso_alpha2": "TH",
+        "iso_alpha3": "THA",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "035",
+        "subregion_name": "South-eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东南亚"
+    ],
+    "region_name": "东南亚"
   },
   {
     "continent": "亚洲",
@@ -793,7 +1056,25 @@
       }
     ],
     "region_id": "东南亚",
-    "country_id": "id"
+    "country_id": "id",
+    "product_region_id": "东南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "id",
+        "m49_code": "360",
+        "iso_alpha2": "ID",
+        "iso_alpha3": "IDN",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "035",
+        "subregion_name": "South-eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东南亚"
+    ],
+    "region_name": "东南亚"
   },
   {
     "continent": "亚洲",
@@ -842,7 +1123,25 @@
       }
     ],
     "region_id": "东南亚",
-    "country_id": "sg"
+    "country_id": "sg",
+    "product_region_id": "东南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "sg",
+        "m49_code": "702",
+        "iso_alpha2": "SG",
+        "iso_alpha3": "SGP",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "035",
+        "subregion_name": "South-eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东南亚"
+    ],
+    "region_name": "东南亚"
   },
   {
     "continent": "北美洲",
@@ -891,7 +1190,25 @@
       }
     ],
     "region_id": "北美",
-    "country_id": "us"
+    "country_id": "us",
+    "product_region_id": "北美",
+    "product_continent": "北美洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "us",
+        "m49_code": "840",
+        "iso_alpha2": "US",
+        "iso_alpha3": "USA",
+        "region_code": "019",
+        "region_name": "Americas",
+        "subregion_code": "021",
+        "subregion_name": "Northern America"
+      }
+    ],
+    "culture_tags": [
+      "北美"
+    ],
+    "region_name": "北美"
   },
   {
     "continent": "北美洲",
@@ -965,7 +1282,25 @@
       }
     ],
     "region_id": "中美洲",
-    "country_id": "mx"
+    "country_id": "mx",
+    "product_region_id": "中美洲",
+    "product_continent": "北美洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "mx",
+        "m49_code": "484",
+        "iso_alpha2": "MX",
+        "iso_alpha3": "MEX",
+        "region_code": "019",
+        "region_name": "Americas",
+        "subregion_code": "419",
+        "subregion_name": "Latin America and the Caribbean"
+      }
+    ],
+    "culture_tags": [
+      "中美洲"
+    ],
+    "region_name": "中美洲"
   },
   {
     "continent": "南美洲",
@@ -1074,7 +1409,25 @@
       }
     ],
     "region_id": "南美",
-    "country_id": "br"
+    "country_id": "br",
+    "product_region_id": "南美",
+    "product_continent": "南美洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "br",
+        "m49_code": "076",
+        "iso_alpha2": "BR",
+        "iso_alpha3": "BRA",
+        "region_code": "019",
+        "region_name": "Americas",
+        "subregion_code": "419",
+        "subregion_name": "Latin America and the Caribbean"
+      }
+    ],
+    "culture_tags": [
+      "南美"
+    ],
+    "region_name": "南美"
   },
   {
     "continent": "南美洲",
@@ -1123,7 +1476,25 @@
       }
     ],
     "region_id": "南美",
-    "country_id": "pe"
+    "country_id": "pe",
+    "product_region_id": "南美",
+    "product_continent": "南美洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "pe",
+        "m49_code": "604",
+        "iso_alpha2": "PE",
+        "iso_alpha3": "PER",
+        "region_code": "019",
+        "region_name": "Americas",
+        "subregion_code": "419",
+        "subregion_name": "Latin America and the Caribbean"
+      }
+    ],
+    "culture_tags": [
+      "南美"
+    ],
+    "region_name": "南美"
   },
   {
     "continent": "北美洲",
@@ -1154,7 +1525,25 @@
       }
     ],
     "region_id": "加勒比",
-    "country_id": "jm"
+    "country_id": "jm",
+    "product_region_id": "加勒比",
+    "product_continent": "北美洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "jm",
+        "m49_code": "388",
+        "iso_alpha2": "JM",
+        "iso_alpha3": "JAM",
+        "region_code": "019",
+        "region_name": "Americas",
+        "subregion_code": "419",
+        "subregion_name": "Latin America and the Caribbean"
+      }
+    ],
+    "culture_tags": [
+      "加勒比"
+    ],
+    "region_name": "加勒比"
   },
   {
     "continent": "欧洲",
@@ -1185,7 +1574,25 @@
       }
     ],
     "region_id": "南欧",
-    "country_id": "pt"
+    "country_id": "pt",
+    "product_region_id": "南欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "pt",
+        "m49_code": "620",
+        "iso_alpha2": "PT",
+        "iso_alpha3": "PRT",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "039",
+        "subregion_name": "Southern Europe"
+      }
+    ],
+    "culture_tags": [
+      "南欧"
+    ],
+    "region_name": "南欧"
   },
   {
     "continent": "欧洲",
@@ -1216,7 +1623,26 @@
       }
     ],
     "region_id": "巴尔干",
-    "country_id": "gr"
+    "country_id": "gr",
+    "product_region_id": "巴尔干",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "gr",
+        "m49_code": "300",
+        "iso_alpha2": "GR",
+        "iso_alpha3": "GRC",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "039",
+        "subregion_name": "Southern Europe"
+      }
+    ],
+    "culture_tags": [
+      "巴尔干",
+      "南欧"
+    ],
+    "region_name": "巴尔干"
   },
   {
     "continent": "欧洲",
@@ -1247,7 +1673,25 @@
       }
     ],
     "region_id": "南欧",
-    "country_id": "es"
+    "country_id": "es",
+    "product_region_id": "南欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "es",
+        "m49_code": "724",
+        "iso_alpha2": "ES",
+        "iso_alpha3": "ESP",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "039",
+        "subregion_name": "Southern Europe"
+      }
+    ],
+    "culture_tags": [
+      "南欧"
+    ],
+    "region_name": "南欧"
   },
   {
     "continent": "亚洲",
@@ -1317,7 +1761,25 @@
       }
     ],
     "region_id": "东亚",
-    "country_id": "mn"
+    "country_id": "mn",
+    "product_region_id": "东亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "mn",
+        "m49_code": "496",
+        "iso_alpha2": "MN",
+        "iso_alpha3": "MNG",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "030",
+        "subregion_name": "Eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东亚"
+    ],
+    "region_name": "东亚"
   },
   {
     "continent": "亚洲",
@@ -1740,7 +2202,25 @@
       }
     ],
     "region_id": "东亚",
-    "country_id": "cn"
+    "country_id": "cn",
+    "product_region_id": "东亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "cn",
+        "m49_code": "156",
+        "iso_alpha2": "CN",
+        "iso_alpha3": "CHN",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "030",
+        "subregion_name": "Eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东亚"
+    ],
+    "region_name": "东亚"
   },
   {
     "continent": "亚洲",
@@ -1825,7 +2305,25 @@
       }
     ],
     "region_id": "东亚",
-    "country_id": "jp"
+    "country_id": "jp",
+    "product_region_id": "东亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "jp",
+        "m49_code": "392",
+        "iso_alpha2": "JP",
+        "iso_alpha3": "JPN",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "030",
+        "subregion_name": "Eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东亚"
+    ],
+    "region_name": "东亚"
   },
   {
     "continent": "亚洲",
@@ -1856,7 +2354,25 @@
       }
     ],
     "region_id": "东亚",
-    "country_id": "kr"
+    "country_id": "kr",
+    "product_region_id": "东亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "kr",
+        "m49_code": "410",
+        "iso_alpha2": "KR",
+        "iso_alpha3": "KOR",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "030",
+        "subregion_name": "Eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东亚"
+    ],
+    "region_name": "东亚"
   },
   {
     "continent": "欧洲",
@@ -1916,7 +2432,25 @@
       }
     ],
     "region_id": "西欧",
-    "country_id": "fr"
+    "country_id": "fr",
+    "product_region_id": "西欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "fr",
+        "m49_code": "250",
+        "iso_alpha2": "FR",
+        "iso_alpha3": "FRA",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "155",
+        "subregion_name": "Western Europe"
+      }
+    ],
+    "culture_tags": [
+      "西欧"
+    ],
+    "region_name": "西欧"
   },
   {
     "continent": "欧洲",
@@ -1956,7 +2490,25 @@
       }
     ],
     "region_id": "中欧",
-    "country_id": "at"
+    "country_id": "at",
+    "product_region_id": "中欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "at",
+        "m49_code": "040",
+        "iso_alpha2": "AT",
+        "iso_alpha3": "AUT",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "155",
+        "subregion_name": "Western Europe"
+      }
+    ],
+    "culture_tags": [
+      "中欧"
+    ],
+    "region_name": "中欧"
   },
   {
     "continent": "欧洲",
@@ -1987,7 +2539,25 @@
       }
     ],
     "region_id": "南欧",
-    "country_id": "it"
+    "country_id": "it",
+    "product_region_id": "南欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "it",
+        "m49_code": "380",
+        "iso_alpha2": "IT",
+        "iso_alpha3": "ITA",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "039",
+        "subregion_name": "Southern Europe"
+      }
+    ],
+    "culture_tags": [
+      "南欧"
+    ],
+    "region_name": "南欧"
   },
   {
     "continent": "欧洲",
@@ -2018,7 +2588,25 @@
       }
     ],
     "region_id": "中欧",
-    "country_id": "de"
+    "country_id": "de",
+    "product_region_id": "中欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "de",
+        "m49_code": "276",
+        "iso_alpha2": "DE",
+        "iso_alpha3": "DEU",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "155",
+        "subregion_name": "Western Europe"
+      }
+    ],
+    "culture_tags": [
+      "中欧"
+    ],
+    "region_name": "中欧"
   },
   {
     "continent": "非洲",
@@ -2049,7 +2637,25 @@
       }
     ],
     "region_id": "北非",
-    "country_id": "eg"
+    "country_id": "eg",
+    "product_region_id": "北非",
+    "product_continent": "非洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "eg",
+        "m49_code": "818",
+        "iso_alpha2": "EG",
+        "iso_alpha3": "EGY",
+        "region_code": "002",
+        "region_name": "Africa",
+        "subregion_code": "015",
+        "subregion_name": "Northern Africa"
+      }
+    ],
+    "culture_tags": [
+      "北非"
+    ],
+    "region_name": "北非"
   },
   {
     "continent": "非洲",
@@ -2080,7 +2686,25 @@
       }
     ],
     "region_id": "西非",
-    "country_id": "ng"
+    "country_id": "ng",
+    "product_region_id": "西非",
+    "product_continent": "非洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "ng",
+        "m49_code": "566",
+        "iso_alpha2": "NG",
+        "iso_alpha3": "NGA",
+        "region_code": "002",
+        "region_name": "Africa",
+        "subregion_code": "202",
+        "subregion_name": "Sub-Saharan Africa"
+      }
+    ],
+    "culture_tags": [
+      "西非"
+    ],
+    "region_name": "西非"
   },
   {
     "continent": "大洋洲",
@@ -2111,7 +2735,25 @@
       }
     ],
     "region_id": "澳新",
-    "country_id": "au"
+    "country_id": "au",
+    "product_region_id": "澳新",
+    "product_continent": "大洋洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "au",
+        "m49_code": "036",
+        "iso_alpha2": "AU",
+        "iso_alpha3": "AUS",
+        "region_code": "009",
+        "region_name": "Oceania",
+        "subregion_code": "053",
+        "subregion_name": "Australia and New Zealand"
+      }
+    ],
+    "culture_tags": [
+      "澳新"
+    ],
+    "region_name": "澳新"
   },
   {
     "continent": "亚洲",
@@ -2149,7 +2791,25 @@
       }
     ],
     "region_id": "南亚",
-    "country_id": "bt"
+    "country_id": "bt",
+    "product_region_id": "南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "bt",
+        "m49_code": "064",
+        "iso_alpha2": "BT",
+        "iso_alpha3": "BTN",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "034",
+        "subregion_name": "Southern Asia"
+      }
+    ],
+    "culture_tags": [
+      "南亚"
+    ],
+    "region_name": "南亚"
   },
   {
     "continent": "亚洲",
@@ -2212,7 +2872,25 @@
       }
     ],
     "region_id": "南亚",
-    "country_id": "lk"
+    "country_id": "lk",
+    "product_region_id": "南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "lk",
+        "m49_code": "144",
+        "iso_alpha2": "LK",
+        "iso_alpha3": "LKA",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "034",
+        "subregion_name": "Southern Asia"
+      }
+    ],
+    "culture_tags": [
+      "南亚"
+    ],
+    "region_name": "南亚"
   },
   {
     "continent": "欧洲",
@@ -2250,7 +2928,25 @@
       }
     ],
     "region_id": "中欧",
-    "country_id": "hu"
+    "country_id": "hu",
+    "product_region_id": "中欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "hu",
+        "m49_code": "348",
+        "iso_alpha2": "HU",
+        "iso_alpha3": "HUN",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "151",
+        "subregion_name": "Eastern Europe"
+      }
+    ],
+    "culture_tags": [
+      "中欧"
+    ],
+    "region_name": "中欧"
   },
   {
     "continent": "欧洲",
@@ -2291,7 +2987,25 @@
       }
     ],
     "region_id": "北欧",
-    "country_id": "se"
+    "country_id": "se",
+    "product_region_id": "北欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "se",
+        "m49_code": "752",
+        "iso_alpha2": "SE",
+        "iso_alpha3": "SWE",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "154",
+        "subregion_name": "Northern Europe"
+      }
+    ],
+    "culture_tags": [
+      "北欧"
+    ],
+    "region_name": "北欧"
   },
   {
     "continent": "亚洲",
@@ -2331,7 +3045,25 @@
       }
     ],
     "region_id": "南亚",
-    "country_id": "bd"
+    "country_id": "bd",
+    "product_region_id": "南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "bd",
+        "m49_code": "050",
+        "iso_alpha2": "BD",
+        "iso_alpha3": "BGD",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "034",
+        "subregion_name": "Southern Asia"
+      }
+    ],
+    "culture_tags": [
+      "南亚"
+    ],
+    "region_name": "南亚"
   },
   {
     "continent": "亚洲",
@@ -2370,7 +3102,25 @@
       }
     ],
     "region_id": "东南亚",
-    "country_id": "kh"
+    "country_id": "kh",
+    "product_region_id": "东南亚",
+    "product_continent": "亚洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "kh",
+        "m49_code": "116",
+        "iso_alpha2": "KH",
+        "iso_alpha3": "KHM",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "035",
+        "subregion_name": "South-eastern Asia"
+      }
+    ],
+    "culture_tags": [
+      "东南亚"
+    ],
+    "region_name": "东南亚"
   },
   {
     "continent": "欧洲",
@@ -2408,7 +3158,26 @@
       }
     ],
     "region_id": "巴尔干",
-    "country_id": "hr"
+    "country_id": "hr",
+    "product_region_id": "巴尔干",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "hr",
+        "m49_code": "191",
+        "iso_alpha2": "HR",
+        "iso_alpha3": "HRV",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "039",
+        "subregion_name": "Southern Europe"
+      }
+    ],
+    "culture_tags": [
+      "巴尔干",
+      "南欧"
+    ],
+    "region_name": "巴尔干"
   },
   {
     "continent": "欧洲",
@@ -2447,7 +3216,25 @@
       }
     ],
     "region_id": "中欧",
-    "country_id": "pl"
+    "country_id": "pl",
+    "product_region_id": "中欧",
+    "product_continent": "欧洲",
+    "geographic_affiliations": [
+      {
+        "country_id": "pl",
+        "m49_code": "616",
+        "iso_alpha2": "PL",
+        "iso_alpha3": "POL",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "151",
+        "subregion_name": "Eastern Europe"
+      }
+    ],
+    "culture_tags": [
+      "中欧"
+    ],
+    "region_name": "中欧"
   }
 ]
 
