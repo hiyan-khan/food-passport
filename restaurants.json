@@ -31,7 +31,34 @@
         ],
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://samarkandterrace.jp/",
+          "https://tabelog.com/tokyo/A1305/A130503/13264973/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://samarkandterrace.jp/",
+              "https://tabelog.com/tokyo/A1305/A130503/13264973/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06",
+        "verified_menu_items": [
+          {
+            "id": "uz.plov",
+            "label": "抓饭",
+            "menu_item": "プロフ（ラム肉と米の料理）",
+            "source": "https://samarkandterrace.jp/",
+            "checked_on": "2026-12-06"
+          }
+        ]
       },
       {
         "id": "tokyo-grand-samarkand-6839-6d25",
@@ -61,7 +88,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "混合料理并列记录两个国家关联。"
+        "verification_note": "混合料理并列记录两个国家关联。",
+        "operating_status_sources": [
+          "https://grandsamarkand.owst.jp/",
+          "https://www.tablecheck.com/ja/grand-samarkand",
+          "https://tabelog.com/tokyo/A1311/A131106/13297764/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://grandsamarkand.owst.jp/",
+              "https://www.tablecheck.com/ja/grand-samarkand",
+              "https://tabelog.com/tokyo/A1311/A131106/13297764/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "中亚",
@@ -117,7 +164,25 @@
         ],
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://chaika.co.jp/about",
+          "https://tabelog.com/tokyo/A1305/A130503/13000108/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://chaika.co.jp/about",
+              "https://tabelog.com/tokyo/A1305/A130503/13000108/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "name": "スンガリー 新宿三丁目店",
@@ -148,7 +213,27 @@
         ],
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.sungari.jp/sanchome",
+          "https://www.sungari.jp/",
+          "https://tabelog.com/tokyo/A1304/A130401/13000768/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.sungari.jp/sanchome",
+              "https://www.sungari.jp/",
+              "https://tabelog.com/tokyo/A1304/A130401/13000768/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "东欧",
@@ -196,8 +281,33 @@
         "country_id": "ge",
         "id": "tokyo-ge-e4f4e7d9a831bfd6",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1309/A130905/13313482/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1309/A130905/13313482/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1309/A130905/13313482/"
+        ]
       }
     ],
     "region_id": "高加索",
@@ -245,8 +355,45 @@
         "country_id": "tr",
         "id": "tokyo-tr-e9053c68857f485c",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.bosphorushasan.com/access.html",
+          "https://bosphorushasan.com/profile.html"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://www.bosphorushasan.com/access.html",
+              "https://bosphorushasan.com/profile.html"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.bosphorushasan.com/access.html",
+          "https://bosphorushasan.com/profile.html"
+        ],
+        "verified_menu_items": [
+          {
+            "id": "tr.lamb-grill",
+            "label": "烤羊肉",
+            "menu_item": "ボスボラス ヨーグルトケバブ（ラム肉）／クズ シシ（ラム串焼き）",
+            "source": "https://www.bosphorushasan.com/alacarte.html",
+            "checked_on": "2026-12-06"
+          }
+        ]
       }
     ],
     "region_id": "中东",
@@ -297,8 +444,36 @@
         ],
         "id": "tokyo-lb-sy-edcb70a48fe7bf0a",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.palmyra-japan.com/",
+          "https://www.palmyra-ameta.com/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://www.palmyra-japan.com/",
+              "https://www.palmyra-ameta.com/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.palmyra-japan.com/",
+          "https://www.palmyra-ameta.com/"
+        ]
       }
     ],
     "region_id": "中东",
@@ -360,8 +535,74 @@
         "country_id": "jo",
         "id": "tokyo-jo-3d7ccaf31b430d33",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "relocated",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1305/A130501/13216754/",
+          "https://tabelog.com/tokyo/A1322/A132201/13103574/",
+          "https://map.yahoo.co.jp/v3/place/SyBY9m3dcAE"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "relocated",
+            "checked_on": "2026-12-06",
+            "evidence": "食べログ旧址页注明迁移，当前页显示已迁至上池袋2-15-15 2F；旧址记录保留，当前店以新址记录展示。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1305/A130501/13216754/",
+              "https://tabelog.com/tokyo/A1322/A132201/13103574/",
+              "https://map.yahoo.co.jp/v3/place/SyBY9m3dcAE"
+            ],
+            "replaced_by": "tokyo-tsukinosabaku-kamiikebukuro-20261206"
+          }
+        ],
+        "operating_status_evidence": "食べログ旧址页注明迁移，当前页显示已迁至上池袋2-15-15 2F；旧址记录保留，当前店以新址记录展示。",
+        "next_operating_review": "2027-12-06",
+        "replaced_by": "tokyo-tsukinosabaku-kamiikebukuro-20261206"
+      },
+      {
+        "name": "月の砂漠",
+        "area": "上池袋",
+        "min": 5000,
+        "max": 6000,
+        "dish": "Mansaf 套餐",
+        "rating": null,
+        "count": null,
+        "source": "https://tabelog.com/tokyo/A1322/A132201/13103574/",
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "country_id": "jo",
+        "id": "tokyo-tsukinosabaku-kamiikebukuro-20261206",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "上池袋现址；池袋西口旧址迁移记录另存。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1322/A132201/13103574/",
+          "https://map.yahoo.co.jp/v3/place/SyBY9m3dcAE"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现址食べログ页记载从池袋西口迁入，近期顾客记录可见；Yahoo!地图列出上池袋现址并显示营业中。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1322/A132201/13103574/",
+              "https://map.yahoo.co.jp/v3/place/SyBY9m3dcAE"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现址食べログ页记载从池袋西口迁入，近期顾客记录可见；Yahoo!地图列出上池袋现址并显示营业中。",
+        "next_operating_review": "2027-03-06",
+        "replaced_by": "tokyo-tsukinosabaku-kamiikebukuro-20261206",
+        "address": "東京都豊島区上池袋2-15-15 2F",
+        "official_source": null,
+        "source_links": [
+          "https://map.yahoo.co.jp/v3/place/SyBY9m3dcAE",
+          "http://www.tsukinosabaku.com/"
+        ],
+        "verification_level": "店铺与菜系已核实"
       }
     ],
     "region_id": "中东",
@@ -409,8 +650,33 @@
         "country_id": "ir",
         "id": "tokyo-ir-931740bc8f24ba64",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1314/A131401/13279358/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1314/A131401/13279358/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1314/A131401/13279358/"
+        ]
       },
       {
         "id": "tokyo-bolbol-restaurant-9ad8-5706-5bfa",
@@ -433,7 +699,23 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://bolbol.jp/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://bolbol.jp/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "中东",
@@ -488,7 +770,25 @@
         "source_links": [
           "https://visit-chiyoda.tokyo/app/en/spot/detail/789"
         ],
-        "verification_level": "店铺与菜系已核实"
+        "verification_level": "店铺与菜系已核实",
+        "operating_status_sources": [
+          "https://visit-chiyoda.tokyo/app/spot/detail/789",
+          "https://visit-chiyoda.tokyo/app/en/spot/detail/789"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://visit-chiyoda.tokyo/app/spot/detail/789",
+              "https://visit-chiyoda.tokyo/app/en/spot/detail/789"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "name": "Dar Roiseau",
@@ -505,8 +805,39 @@
         "country_id": "ma",
         "id": "tokyo-ma-5e325da912ed2c5d",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1317/A131706/13013082/",
+          "https://r.gnavi.co.jp/d60rjr9g0000/",
+          "https://autoreserve.com/ja/restaurants/fSkgcGAU4V2ZPFoLLQzh"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1317/A131706/13013082/",
+              "https://r.gnavi.co.jp/d60rjr9g0000/",
+              "https://autoreserve.com/ja/restaurants/fSkgcGAU4V2ZPFoLLQzh"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1317/A131706/13013082/",
+          "https://r.gnavi.co.jp/d60rjr9g0000/",
+          "https://autoreserve.com/ja/restaurants/fSkgcGAU4V2ZPFoLLQzh"
+        ]
       }
     ],
     "region_id": "北非",
@@ -554,8 +885,39 @@
         "country_id": "et",
         "id": "tokyo-et-8e28833befd72bbd",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.hotpepper.jp/strJ000103208/",
+          "https://map.yahoo.co.jp/v3/place/2VH_-9h13b6",
+          "https://tabelog.com/tokyo/A1317/A131701/13003457/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://www.hotpepper.jp/strJ000103208/",
+              "https://map.yahoo.co.jp/v3/place/2VH_-9h13b6",
+              "https://tabelog.com/tokyo/A1317/A131701/13003457/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.hotpepper.jp/strJ000103208/",
+          "https://map.yahoo.co.jp/v3/place/2VH_-9h13b6",
+          "https://tabelog.com/tokyo/A1317/A131701/13003457/"
+        ]
       },
       {
         "name": "Little Ethiopia",
@@ -579,7 +941,25 @@
         "source_links": [
           "https://little-ethiopia.net/"
         ],
-        "verification_level": "店铺与菜系已核实"
+        "verification_level": "店铺与菜系已核实",
+        "operating_status_sources": [
+          "https://little-ethiopia.net/contact/",
+          "https://little-ethiopia.net/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://little-ethiopia.net/contact/",
+              "https://little-ethiopia.net/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "东非",
@@ -634,7 +1014,25 @@
         "source_links": [
           "https://saigon-ikebukuro.owst.jp/"
         ],
-        "verification_level": "店铺与菜系已核实"
+        "verification_level": "店铺与菜系已核实",
+        "operating_status_sources": [
+          "https://saigon.tokyo/",
+          "https://saigon-ikebukuro.owst.jp/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://saigon.tokyo/",
+              "https://saigon-ikebukuro.owst.jp/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "name": "Pho Quyet",
@@ -651,8 +1049,36 @@
         "country_id": "vn",
         "id": "tokyo-vn-a7a1277c8ecba1ad",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://map.yahoo.co.jp/v3/place/iPH5NvSJgUs",
+          "https://tabelog.com/tokyo/A1305/A130503/13286691/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://map.yahoo.co.jp/v3/place/iPH5NvSJgUs",
+              "https://tabelog.com/tokyo/A1305/A130503/13286691/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://map.yahoo.co.jp/v3/place/iPH5NvSJgUs",
+          "https://tabelog.com/tokyo/A1305/A130503/13286691/"
+        ]
       },
       {
         "name": "ベトナム シンチャオ",
@@ -669,8 +1095,36 @@
         "country_id": "vn",
         "id": "tokyo-vn-70005435c367c2fb",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://xin-chao.owst.jp/",
+          "https://tabelog.com/tokyo/A1329/A132901/13292793/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://xin-chao.owst.jp/",
+              "https://tabelog.com/tokyo/A1329/A132901/13292793/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://xin-chao.owst.jp/",
+          "https://tabelog.com/tokyo/A1329/A132901/13292793/"
+        ]
       },
       {
         "name": "コムサイゴン",
@@ -687,8 +1141,36 @@
         "country_id": "vn",
         "id": "tokyo-vn-79fddbf5df2f847e",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://comsaigon-hachiouji.owst.jp/",
+          "https://tabelog.com/tokyo/A1329/A132904/13231141/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://comsaigon-hachiouji.owst.jp/",
+              "https://tabelog.com/tokyo/A1329/A132904/13231141/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://comsaigon-hachiouji.owst.jp/",
+          "https://tabelog.com/tokyo/A1329/A132904/13231141/"
+        ]
       },
       {
         "name": "Chopsticks",
@@ -705,8 +1187,39 @@
         "country_id": "vn",
         "id": "tokyo-vn-12a5bfddeacadc81",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://namamen.com/kichijoji/",
+          "https://tabelog.com/tokyo/A1320/A132001/13166730/",
+          "https://www.mail.hotpepper.jp/strJ001143367/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://namamen.com/kichijoji/",
+              "https://tabelog.com/tokyo/A1320/A132001/13166730/",
+              "https://www.mail.hotpepper.jp/strJ001143367/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://namamen.com/kichijoji/",
+          "https://tabelog.com/tokyo/A1320/A132001/13166730/",
+          "https://www.mail.hotpepper.jp/strJ001143367/"
+        ]
       }
     ],
     "region_id": "东南亚",
@@ -754,8 +1267,36 @@
         "country_id": "mm",
         "id": "tokyo-mm-028eb2dbd0f66d98",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://nong-inlay.com/",
+          "https://www.ekiten.jp/shop_92895/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://nong-inlay.com/",
+              "https://www.ekiten.jp/shop_92895/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://nong-inlay.com/",
+          "https://www.ekiten.jp/shop_92895/"
+        ]
       }
     ],
     "region_id": "东南亚",
@@ -803,8 +1344,36 @@
         "country_id": "np",
         "id": "tokyo-np-45b6c563c3986b02",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://aangan-tokyo.com/",
+          "https://tabelog.com/tokyo/A1304/A130404/13196997/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://aangan-tokyo.com/",
+              "https://tabelog.com/tokyo/A1304/A130404/13196997/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://aangan-tokyo.com/",
+          "https://tabelog.com/tokyo/A1304/A130404/13196997/"
+        ]
       }
     ],
     "region_id": "南亚",
@@ -852,8 +1421,39 @@
         "country_id": "in",
         "id": "tokyo-in-26541f4af6f61c9b",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://monsoon111.owst.jp/",
+          "https://tabelog.com/tokyo/A1329/A132901/13300116/",
+          "https://map.yahoo.co.jp/v3/place/w7ConbWysjQ"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://monsoon111.owst.jp/",
+              "https://tabelog.com/tokyo/A1329/A132901/13300116/",
+              "https://map.yahoo.co.jp/v3/place/w7ConbWysjQ"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://monsoon111.owst.jp/",
+          "https://tabelog.com/tokyo/A1329/A132901/13300116/",
+          "https://map.yahoo.co.jp/v3/place/w7ConbWysjQ"
+        ]
       },
       {
         "name": "マユール",
@@ -870,8 +1470,34 @@
         "country_id": "in",
         "id": "tokyo-in-eb6ab2f6868dd53d",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "permanently_closed",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1329/A132901/13010199/",
+          "https://tachikawa-akishima.goguynet.jp/2023/03/29/mayur-2/",
+          "https://www.tamatebakonet.jp/shop/detail/id%3D13918"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "permanently_closed",
+            "checked_on": "2026-12-06",
+            "evidence": "食べログ门店页标记闭店，并明确写明2023-03-31闭店；当地立川资讯另有报道交叉确认。旧数据保留，不公开展示。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1329/A132901/13010199/",
+              "https://tachikawa-akishima.goguynet.jp/2023/03/29/mayur-2/",
+              "https://www.tamatebakonet.jp/shop/detail/id%3D13918"
+            ]
+          }
+        ],
+        "operating_status_evidence": "食べログ门店页标记闭店，并明确写明2023-03-31闭店；当地立川资讯另有报道交叉确认。旧数据保留，不公开展示。",
+        "next_operating_review": "2027-12-06"
       }
     ],
     "region_id": "南亚",
@@ -919,8 +1545,36 @@
         "country_id": "th",
         "id": "tokyo-th-2f6075834b02a10e",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1304/A130404/13198074/",
+          "https://www.city.shinjuku.lg.jp/content/000452833.pdf#page=897"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1304/A130404/13198074/",
+              "https://www.city.shinjuku.lg.jp/content/000452833.pdf#page=897"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1304/A130404/13198074/",
+          "https://www.city.shinjuku.lg.jp/content/000452833.pdf#page=897"
+        ]
       },
       {
         "name": "カオマンガイ 立川南口店",
@@ -937,8 +1591,36 @@
         "country_id": "th",
         "id": "tokyo-th-f0a9d7c989ec9c46",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.mail.hotpepper.jp/strJ001266890/",
+          "https://www.tamatebakonet.jp/lunchmap/2026/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.mail.hotpepper.jp/strJ001266890/",
+              "https://www.tamatebakonet.jp/lunchmap/2026/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.mail.hotpepper.jp/strJ001266890/",
+          "https://www.tamatebakonet.jp/lunchmap/2026/"
+        ]
       },
       {
         "name": "Thai Lanna",
@@ -955,8 +1637,36 @@
         "country_id": "th",
         "id": "tokyo-th-a0b94b1ad1febbd0",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://thailanna.foodre.jp/",
+          "https://r.gnavi.co.jp/rs51m94m0000/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://thailanna.foodre.jp/",
+              "https://r.gnavi.co.jp/rs51m94m0000/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://thailanna.foodre.jp/",
+          "https://r.gnavi.co.jp/rs51m94m0000/"
+        ]
       },
       {
         "name": "クルン・サイアム 吉祥寺店",
@@ -977,8 +1687,29 @@
         "verification_note": "运营公司门店页列出吉祥寺店现址、泰国料理与营业信息。",
         "address": "東京都武蔵野市吉祥寺本町1-7-1 吉祥寺SHORAKU1階",
         "official_source": "https://www.sscy.co.jp/business_restaurant/krungsiam/",
-        "source_links": [],
-        "verification_level": "店铺与菜系已核实"
+        "source_links": [
+          "https://www.sscy.co.jp/business_restaurant/krungsiam/",
+          "https://tabelog.com/tokyo/A1320/A132001/13289139/"
+        ],
+        "verification_level": "店铺与菜系已核实",
+        "operating_status_sources": [
+          "https://www.sscy.co.jp/business_restaurant/krungsiam/",
+          "https://tabelog.com/tokyo/A1320/A132001/13289139/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "品牌运营方门店目录列出吉祥寺店，当前食べログ门店页提供吉祥寺现址及近期更新；旧地址页标注迁移。",
+            "sources": [
+              "https://www.sscy.co.jp/business_restaurant/krungsiam/",
+              "https://tabelog.com/tokyo/A1320/A132001/13289139/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "品牌运营方门店目录列出吉祥寺店，当前食べログ门店页提供吉祥寺现址及近期更新；旧地址页标注迁移。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "东南亚",
@@ -1026,8 +1757,36 @@
         "country_id": "id",
         "id": "tokyo-id-d0974a9ad557e7f7",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.balilax.com/shinjyuku/",
+          "https://www.mail.hotpepper.jp/strJ000740671/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.balilax.com/shinjyuku/",
+              "https://www.mail.hotpepper.jp/strJ000740671/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.balilax.com/shinjyuku/",
+          "https://www.mail.hotpepper.jp/strJ000740671/"
+        ]
       },
       {
         "name": "Kuta Bali Cafe",
@@ -1051,7 +1810,25 @@
         "source_links": [
           "https://kutabalicafe.jp/"
         ],
-        "verification_level": "店铺与菜系已核实"
+        "verification_level": "店铺与菜系已核实",
+        "operating_status_sources": [
+          "https://kutabalicafe.jp/info/",
+          "https://kutabalicafe.jp/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://kutabalicafe.jp/info/",
+              "https://kutabalicafe.jp/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "东南亚",
@@ -1099,8 +1876,36 @@
         "country_id": "sg",
         "id": "tokyo-sg-a180d6180a5a1e54",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://route9g.com/reservation/",
+          "https://tabelog.com/tokyo/A1307/A130702/13004747/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://route9g.com/reservation/",
+              "https://tabelog.com/tokyo/A1307/A130702/13004747/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://route9g.com/reservation/",
+          "https://tabelog.com/tokyo/A1307/A130702/13004747/"
+        ]
       },
       {
         "name": "アジアンビストロDai",
@@ -1117,8 +1922,33 @@
         "country_id": "sg",
         "id": "tokyo-sg-bfeef2283bafdabc",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tokyo-tachikawa.org/spot/1827/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://tokyo-tachikawa.org/spot/1827/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tokyo-tachikawa.org/spot/1827/"
+        ]
       }
     ],
     "region_id": "东南亚",
@@ -1167,7 +1997,29 @@
         "id": "tokyo-us-c351a9056ab59b2d",
         "city": "Tokyo",
         "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.tgifridays.co.jp/find-us/shinjuku/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "现官网列出的是新宿歌舞伎町店；原始记录仅写“新宿东口店”且无原址/来源，无法确认是同一分店或迁址，故暂列 unknown 并排除。",
+            "sources": [
+              "https://www.tgifridays.co.jp/find-us/shinjuku/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现官网列出的是新宿歌舞伎町店；原始记录仅写“新宿东口店”且无原址/来源，无法确认是同一分店或迁址，故暂列 unknown 并排除。",
+        "next_operating_review": "2027-01-05"
       },
       {
         "name": "CHATTY CHATTY",
@@ -1184,8 +2036,36 @@
         "country_id": "us",
         "id": "tokyo-us-77f3e0358d5aadf8",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.chattyburger.com/chatty.html",
+          "https://tabelog.com/tokyo/A1304/A130402/13171395/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://www.chattyburger.com/chatty.html",
+              "https://tabelog.com/tokyo/A1304/A130402/13171395/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.chattyburger.com/chatty.html",
+          "https://tabelog.com/tokyo/A1304/A130402/13171395/"
+        ]
       }
     ],
     "region_id": "北美",
@@ -1233,8 +2113,36 @@
         "country_id": "mx",
         "id": "tokyo-mx-63695bb52dbc143b",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.tacos-trap.jp/",
+          "https://tabelog.com/tokyo/A1328/A132804/13282222/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.tacos-trap.jp/",
+              "https://tabelog.com/tokyo/A1328/A132804/13282222/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.tacos-trap.jp/",
+          "https://tabelog.com/tokyo/A1328/A132804/13282222/"
+        ]
       },
       {
         "name": "Los Tacos Azules",
@@ -1251,8 +2159,36 @@
         "country_id": "mx",
         "id": "tokyo-mx-2c5af99572251891",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.lostacosazules.jp/",
+          "https://tabelog.com/tokyo/A1317/A131706/13227066/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.lostacosazules.jp/",
+              "https://tabelog.com/tokyo/A1317/A131706/13227066/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.lostacosazules.jp/",
+          "https://tabelog.com/tokyo/A1317/A131706/13227066/"
+        ]
       },
       {
         "id": "tokyo-30d5-30a9-30f3-30c0-30fb-30c7-30fb-30e9-30fb-30de-30c9-30a5-30eb-30ac-30fc-30c0-539f-5bbf",
@@ -1277,7 +2213,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://fonda-tokyo.com/",
+          "https://fonda-tokyo.com/blog/post-14796/14796/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://fonda-tokyo.com/",
+              "https://fonda-tokyo.com/blog/post-14796/14796/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "中美洲",
@@ -1325,8 +2279,26 @@
         "country_id": "br",
         "id": "tokyo-br-c42a92d9fafb7c0f",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "permanently_closed",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.dynacjapan.com/brands/and-beef/shops/shinjuku/news/",
+          "https://tabelog.com/tokyo/A1304/A130401/13274434/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "permanently_closed",
+            "checked_on": "2026-12-06",
+            "evidence": "运营方公告该店于2023-12-31闭店，食べログ门店页也标记闭店；保留历史记录但不对用户展示。",
+            "sources": [
+              "https://www.dynacjapan.com/brands/and-beef/shops/shinjuku/news/",
+              "https://tabelog.com/tokyo/A1304/A130401/13274434/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "运营方公告该店于2023-12-31闭店，食べログ门店页也标记闭店；保留历史记录但不对用户展示。",
+        "next_operating_review": "2027-12-06"
       },
       {
         "name": "GOCCHI BATTA",
@@ -1343,8 +2315,36 @@
         "country_id": "br",
         "id": "tokyo-br-88a5b9fbcd8cf8f3",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://gocchibatta.com/",
+          "https://www.hotpepper.jp/strJ001128270/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://gocchibatta.com/",
+              "https://www.hotpepper.jp/strJ001128270/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://gocchibatta.com/",
+          "https://www.hotpepper.jp/strJ001128270/"
+        ]
       },
       {
         "name": "ALEGRIA",
@@ -1361,8 +2361,36 @@
         "country_id": "br",
         "id": "tokyo-br-0ba780a9476fdedc",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://alegria-shinjuku.owst.jp/",
+          "https://alegria-shinjuku.owst.jp/courses/228393442"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://alegria-shinjuku.owst.jp/",
+              "https://alegria-shinjuku.owst.jp/courses/228393442"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://alegria-shinjuku.owst.jp/",
+          "https://alegria-shinjuku.owst.jp/courses/228393442"
+        ]
       },
       {
         "name": "BARBACOA",
@@ -1386,7 +2414,25 @@
         "source_links": [
           "https://barbacoa.jp/en/pages/shinjuku"
         ],
-        "verification_level": "店铺与菜系已核实"
+        "verification_level": "店铺与菜系已核实",
+        "operating_status_sources": [
+          "https://barbacoa.jp/pages/shinjuku",
+          "https://barbacoa.jp/en/pages/shinjuku"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://barbacoa.jp/pages/shinjuku",
+              "https://barbacoa.jp/en/pages/shinjuku"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "name": "BONE",
@@ -1403,8 +2449,36 @@
         "country_id": "br",
         "id": "tokyo-br-ec175522009f4ec1",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://bone-shinjuku.owst.jp/",
+          "https://bone-shinjuku.owst.jp/foods"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://bone-shinjuku.owst.jp/",
+              "https://bone-shinjuku.owst.jp/foods"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://bone-shinjuku.owst.jp/",
+          "https://bone-shinjuku.owst.jp/foods"
+        ]
       }
     ],
     "region_id": "南美",
@@ -1452,8 +2526,28 @@
         "country_id": "pe",
         "id": "tokyo-pe-55940f77d13b94e2",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "relocated",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://aldoperu.com/info/2020-07",
+          "https://aldo-minamiaoyama.owst.jp/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "relocated",
+            "checked_on": "2026-12-06",
+            "evidence": "旧表参道地址已迁址；运营方迁址信息与当前南青山官方店铺/订位页对应。旧址记录保留，公开目录改用新址记录。",
+            "sources": [
+              "https://aldoperu.com/info/2020-07",
+              "https://aldo-minamiaoyama.owst.jp/"
+            ],
+            "replaced_by": "tokyo-aldo-minamiaoyama-20261206"
+          }
+        ],
+        "operating_status_evidence": "旧表参道地址已迁址；运营方迁址信息与当前南青山官方店铺/订位页对应。旧址记录保留，公开目录改用新址记录。",
+        "next_operating_review": "2027-12-06",
+        "replaced_by": "tokyo-aldo-minamiaoyama-20261206"
       },
       {
         "name": "Bépocah",
@@ -1470,8 +2564,79 @@
         "country_id": "pe",
         "id": "tokyo-pe-dc01c7639b15226d",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.bepocah.com/",
+          "https://tabelog.com/tokyo/A1306/A130601/13153983/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.bepocah.com/",
+              "https://tabelog.com/tokyo/A1306/A130601/13153983/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.bepocah.com/",
+          "https://tabelog.com/tokyo/A1306/A130601/13153983/"
+        ]
+      },
+      {
+        "name": "ALDO 南青山店",
+        "area": "青山",
+        "min": null,
+        "max": null,
+        "dish": "炒牛肉；避开腌生鱼",
+        "rating": null,
+        "count": null,
+        "source": "https://aldo-minamiaoyama.owst.jp/",
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "country_id": "pe",
+        "id": "tokyo-aldo-minamiaoyama-20261206",
+        "city": "Tokyo",
+        "operating_status": "confirmed_open",
+        "verification_note": "现址南青山店；旧址迁移记录另存。",
+        "operating_status_sources": [
+          "https://aldo-minamiaoyama.owst.jp/",
+          "https://aldoperu.com/info/2020-07"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "当前 Hot Pepper 官方订位页显示南青山店地址、营业时间及可预约日期；品牌迁址公告作为迁址依据。",
+            "sources": [
+              "https://aldo-minamiaoyama.owst.jp/",
+              "https://aldoperu.com/info/2020-07"
+            ]
+          }
+        ],
+        "operating_status_evidence": "当前 Hot Pepper 官方订位页显示南青山店地址、营业时间及可预约日期；品牌迁址公告作为迁址依据。",
+        "next_operating_review": "2027-03-06",
+        "replaced_by": "tokyo-aldo-minamiaoyama-20261206",
+        "address": "東京都港区南青山３-3-23 Sta-Bld B1F",
+        "official_source": "https://aldo-minamiaoyama.owst.jp/",
+        "source_links": [
+          "https://aldoperu.com/info/2020-07"
+        ],
+        "verification_level": "店铺与菜系已核实"
       }
     ],
     "region_id": "南美",
@@ -1512,15 +2677,40 @@
         "dish": "烤鸡",
         "rating": null,
         "count": null,
-        "source": null,
+        "source": "https://www.instagram.com/one_love_jamaican_kitchen",
         "checked": null,
         "scoreSource": null,
         "status": "旧目录待复核",
         "country_id": "jm",
         "id": "tokyo-jm-d2e7a47a6409b1fd",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1318/A131802/13300271/",
+          "https://www.mail.hotpepper.jp/strJ003893514/",
+          "https://www.instagram.com/one_love_jamaican_kitchen"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "当前食べログ营业资料及 Hot Pepper 订位页均指向下北泽现址，平台显示近期营业/可预约信息。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1318/A131802/13300271/",
+              "https://www.mail.hotpepper.jp/strJ003893514/",
+              "https://www.instagram.com/one_love_jamaican_kitchen"
+            ]
+          }
+        ],
+        "operating_status_evidence": "当前食べログ营业资料及 Hot Pepper 订位页均指向下北泽现址，平台显示近期营业/可预约信息。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1318/A131802/13300271/",
+          "https://www.mail.hotpepper.jp/strJ003893514/",
+          "https://www.instagram.com/one_love_jamaican_kitchen"
+        ]
       }
     ],
     "region_id": "加勒比",
@@ -1568,8 +2758,33 @@
         "country_id": "pt",
         "id": "tokyo-pt-4033fdf15a3ac592",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1318/A131810/13120409/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1318/A131810/13120409/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1318/A131810/13120409/"
+        ]
       }
     ],
     "region_id": "南欧",
@@ -1617,8 +2832,33 @@
         "country_id": "gr",
         "id": "tokyo-gr-8b47d0ef8c6a9130",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://greek-taverna-milieu.foodre.jp/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://greek-taverna-milieu.foodre.jp/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://greek-taverna-milieu.foodre.jp/"
+        ]
       }
     ],
     "region_id": "巴尔干",
@@ -1667,8 +2907,36 @@
         "country_id": "es",
         "id": "tokyo-es-5726f7eb18745138",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://mothers-place.com/shop/pep_kichijoji/",
+          "https://tabelog.com/tokyo/A1320/A132001/13202871/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": []
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://mothers-place.com/shop/pep_kichijoji/",
+              "https://tabelog.com/tokyo/A1320/A132001/13202871/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://mothers-place.com/shop/pep_kichijoji/",
+          "https://tabelog.com/tokyo/A1320/A132001/13202871/"
+        ]
       }
     ],
     "region_id": "南欧",
@@ -1717,8 +2985,38 @@
         "cuisine_region_ids": [],
         "id": "tokyo-mn-6f62b19ffba7d9a3",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://ulaanbaatar-ryogoku.com/",
+          "https://tabelog.com/tokyo/A1312/A131201/13096790/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1312/A131201/13096790/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://ulaanbaatar-ryogoku.com/",
+              "https://tabelog.com/tokyo/A1312/A131201/13096790/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://ulaanbaatar-ryogoku.com/",
+          "https://tabelog.com/tokyo/A1312/A131201/13096790/"
+        ]
       },
       {
         "name": "シリンゴル",
@@ -1736,8 +3034,35 @@
         "cuisine_region_ids": [],
         "id": "tokyo-mn-f92ac64d74f5293d",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1323/A132301/13005632/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1323/A132301/13005632/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1323/A132301/13005632/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1323/A132301/13005632/"
+        ]
       },
       {
         "name": "モリンホール屋",
@@ -1755,8 +3080,41 @@
         "cuisine_region_ids": [],
         "id": "tokyo-mn-1802a20c66577860",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://morinkhuurya.owst.jp/foods",
+          "https://tabelog.com/tokyo/A1304/A130401/13257117/",
+          "https://map.yahoo.co.jp/v3/place/q5wRueP5SyY"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1304/A130401/13257117/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://morinkhuurya.owst.jp/foods",
+              "https://tabelog.com/tokyo/A1304/A130401/13257117/",
+              "https://map.yahoo.co.jp/v3/place/q5wRueP5SyY"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://morinkhuurya.owst.jp/foods",
+          "https://tabelog.com/tokyo/A1304/A130401/13257117/",
+          "https://map.yahoo.co.jp/v3/place/q5wRueP5SyY"
+        ]
       }
     ],
     "region_id": "东亚",
@@ -1816,7 +3174,27 @@
         ],
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.ajibo.jp/okachimachi.html",
+          "https://tabelog.com/tokyo/A1311/A131101/13200566/dtlmenu/",
+          "https://aussielamb.jp/topics/210406/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.ajibo.jp/okachimachi.html",
+              "https://tabelog.com/tokyo/A1311/A131101/13200566/dtlmenu/",
+              "https://aussielamb.jp/topics/210406/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-sainuu-4e0a-91ce",
@@ -1835,6 +3213,15 @@
         "count": null,
         "source": "https://tabelog.com/tokyo/A1311/A131101/13314700/",
         "official_source": "https://tabelog.com/tokyo/A1311/A131101/13314700/",
+        "verified_menu_items": [
+          {
+            "id": "cn.ice-boiled-lamb",
+            "label": "冰煮羊",
+            "menu_item": "冰煮羊ビンジュウヤンロウ（ラムのスペアリブと羊后足肉）鍋",
+            "source": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/",
+            "checked_on": "2026-12-06"
+          }
+        ],
         "source_links": [
           "https://shopblog.dmdepart.jp/ueno/uenogasuki/article/detail/?cd=001038",
           "https://www.nmgdswx.org.cn/quqinggailan/neimengguyinxiang/minsufengqing/2026-01-09/432559.html"
@@ -1844,7 +3231,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "个别日本介绍来源将该菜称作蒙古传统火锅；内蒙古自治区地方史志资料将冰煮羊放在内蒙古饮食语境中，按产品要求标为中国／内蒙古，保留来源表述分歧供复审。"
+        "verification_note": "个别日本介绍来源将该菜称作蒙古传统火锅；内蒙古自治区地方史志资料将冰煮羊放在内蒙古饮食语境中，按产品要求标为中国／内蒙古，保留来源表述分歧供复审。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1311/A131101/13314700/",
+          "https://shopblog.dmdepart.jp/ueno/uenogasuki/article/detail/?cd=001038",
+          "https://www.nmgdswx.org.cn/quqinggailan/neimengguyinxiang/minsufengqing/2026-01-09/432559.html"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1311/A131101/13314700/",
+              "https://shopblog.dmdepart.jp/ueno/uenogasuki/article/detail/?cd=001038",
+              "https://www.nmgdswx.org.cn/quqinggailan/neimengguyinxiang/minsufengqing/2026-01-09/432559.html"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-5185-8499-4eba-5bb6-897f-65e9-7a3b-7530",
@@ -1871,7 +3278,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.timeout.jp/tokyo/ja/レストラン/neymoninka",
+          "https://map.yahoo.co.jp/v3/place/3FSfKKq8Qe2"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.timeout.jp/tokyo/ja/レストラン/neymoninka",
+              "https://map.yahoo.co.jp/v3/place/3FSfKKq8Qe2"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-5168-805a-5fb3-20-4e38-30d3-30eb-5e97-4e38-4e4b-5185",
@@ -1898,7 +3323,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.zenshutoku.com/marunouchi",
+          "https://www.zenshutoku.com/company"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.zenshutoku.com/marunouchi",
+              "https://www.zenshutoku.com/company"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-5168-805a-5fb3-20-65b0-5bbf-5e97-65b0-5bbf",
@@ -1925,7 +3368,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.zenshutoku.com/shinjuku",
+          "https://www.zenshutoku.com/company"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.zenshutoku.com/shinjuku",
+              "https://www.zenshutoku.com/company"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-6c11-798f-30fb-5317-4eac-706b-8003-9d28-5e97-20-9280-5ea7-4e00-4e01-76ee-5e97-94f6-5ea7",
@@ -1952,7 +3413,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://akr9336997773.owst.jp/",
+          "https://prtimes.jp/main/html/rd/p/000000011.000160014.html"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://akr9336997773.owst.jp/",
+              "https://prtimes.jp/main/html/rd/p/000000011.000160014.html"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-6492-6912-5c0f-9152-9928-20-4e0a-91ce-5e97-4e0a-91ce",
@@ -1980,7 +3459,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1311/A131101/13261239/",
+          "https://sanseidou.co.jp/news/2465/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1311/A131101/13261239/",
+              "https://sanseidou.co.jp/news/2465/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-98df-5f69-96f2-5357-20-904e-6a4b-7c73-7dda-20-6e6f-5cf6-5e97-6c64-5c9b",
@@ -2008,7 +3505,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://gateiyushima.owst.jp/",
+          "https://gateiyushima.owst.jp/lunches",
+          "https://gateiyushima.owst.jp/foods"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://gateiyushima.owst.jp/",
+              "https://gateiyushima.owst.jp/lunches",
+              "https://gateiyushima.owst.jp/foods"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-5c71-897f-4ead-4e1c-65b0-5bbf",
@@ -2035,7 +3552,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://sanseitei-shinzyuku.owst.jp/",
+          "https://tabelog.com/tokyo/A1304/A130401/13178762/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://sanseitei-shinzyuku.owst.jp/",
+              "https://tabelog.com/tokyo/A1304/A130401/13178762/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-5343-91cc-9999-20-6c60-888b-5e97-6c60-888b",
@@ -2062,7 +3597,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1305/A130501/13114150/",
+          "https://qlx.qb-ai.com/#menu"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1305/A130501/13114150/",
+              "https://qlx.qb-ai.com/#menu"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-77e5-97f3-98df-5802-6c60-888b",
@@ -2089,7 +3642,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://chiinshokudo.foodre.jp/",
+          "https://tabelog.com/tokyo/A1305/A130501/13009855/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://chiinshokudo.foodre.jp/",
+              "https://tabelog.com/tokyo/A1305/A130501/13009855/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-672c-683c-6e56-5357-6599-7406-20-674e-53a8-20-9ad8-7530-99ac-5834-5e97-9ad8-7530-9a6c-573a",
@@ -2116,7 +3687,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://kazumori.com/",
+          "https://tabelog.com/tokyo/A1305/A130503/13206124/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://kazumori.com/",
+              "https://tabelog.com/tokyo/A1305/A130503/13206124/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-99ac-5b50-7984-20-725b-8089-9762-20-795e-4fdd-753a-5e97-795e-4fdd-753a",
@@ -2143,7 +3732,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://lanzhou-lamian.com/shop/",
+          "https://visit-chiyoda.tokyo/app/spot/detail/775"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://lanzhou-lamian.com/shop/",
+              "https://visit-chiyoda.tokyo/app/spot/detail/775"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-30c1-30d9-30c3-30c8-30ec-30b9-30c8-30e9-30f3-ff06-30ab-30d5-30a7-20-30bf-30b7-30c7-30ec-56db-8c37",
@@ -2170,7 +3777,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "以地域料理文化归入中国／西藏；可关联多个菜系区域，不作为独立国家。"
+        "verification_note": "以地域料理文化归入中国／西藏；可关联多个菜系区域，不作为独立国家。",
+        "operating_status_sources": [
+          "https://tashidelek.jp/shop/",
+          "https://tokyotokyo-delicious-museum.jp/store/tashi-delek/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://tashidelek.jp/shop/",
+              "https://tokyotokyo-delicious-museum.jp/store/tashi-delek/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-qintangji-shinkawa-2026",
@@ -2197,7 +3822,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "运营方官网列出新川本店地址，并将秦唐记描述为陕西西安名物 biangbiang 面专门店。评分与价格未录入；西安坐标仅作菜系产地示意锚点。"
+        "verification_note": "运营方官网列出新川本店地址，并将秦唐记描述为陕西西安名物 biangbiang 面专门店。评分与价格未录入；西安坐标仅作菜系产地示意锚点。",
+        "operating_status_sources": [
+          "https://shop.biangbiang-men.com/about",
+          "https://amap.com/ssr/city-map/xian-610100"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://shop.biangbiang-men.com/about",
+              "https://amap.com/ssr/city-map/xian-610100"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "东亚",
@@ -2245,8 +3888,38 @@
         "country_id": "jp",
         "id": "tokyo-jp-0c65c60027d20afd",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.tunahachi.co.jp/store/5.html",
+          "https://tabelog.com/tokyo/A1304/A130401/13017310/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1304/A130401/13017310/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+            "sources": [
+              "https://www.tunahachi.co.jp/store/5.html",
+              "https://tabelog.com/tokyo/A1304/A130401/13017310/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行运营方店铺信息与近期地图/食べログ/订位入口相符，确认该分店仍营业；逐项来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.tunahachi.co.jp/store/5.html",
+          "https://tabelog.com/tokyo/A1304/A130401/13017310/"
+        ]
       },
       {
         "id": "tokyo-5bae-5d0e-98a8-571f-20-304f-308f-3093-306d-65b0-5bbf",
@@ -2273,7 +3946,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://shop.ap-holdings.jp/detail/222/",
+          "https://tabelog.com/tokyo/A1304/A130401/13219087/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://shop.ap-holdings.jp/detail/222/",
+              "https://tabelog.com/tokyo/A1304/A130401/13219087/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-9eb9-753a-306a-3060-4e07-20-798f-5ca1-5225-90b8-9eb9-753a",
@@ -2300,7 +3991,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "仅记录实际列出的福冈菜单及食材关联。"
+        "verification_note": "仅记录实际列出的福冈菜单及食材关联。",
+        "operating_status_sources": [
+          "https://www.nadaman.co.jp/pages/restaurant_kojimachi",
+          "https://www.pref.fukuoka.lg.jp/uploaded/life/772363_62506403_misc.pdf"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.nadaman.co.jp/pages/restaurant_kojimachi",
+              "https://www.pref.fukuoka.lg.jp/uploaded/life/772363_62506403_misc.pdf"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "东亚",
@@ -2348,8 +4057,35 @@
         "country_id": "kr",
         "id": "tokyo-kr-521f6bff5c884662",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1304/A130401/13136420/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1304/A130401/13136420/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1304/A130401/13136420/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1304/A130401/13136420/"
+        ]
       }
     ],
     "region_id": "东亚",
@@ -2397,8 +4133,38 @@
         "country_id": "fr",
         "id": "tokyo-fr-2fe6bdb277089cfd",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://auxamis.com/brasserie",
+          "https://auxamis.com/brasserie/information"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1301/A130102/13005655/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://auxamis.com/brasserie",
+              "https://auxamis.com/brasserie/information"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://auxamis.com/brasserie",
+          "https://auxamis.com/brasserie/information"
+        ]
       },
       {
         "id": "tokyo-le-bretagne-kagurazaka-20261206",
@@ -2427,7 +4193,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "店铺官网确认神乐坂店现行地址、营业安排及布列塔尼传统荞麦粉 galette；新宿区食品营业许可目录另有该店记录。未录入评分或价格。"
+        "verification_note": "店铺官网确认神乐坂店现行地址、营业安排及布列塔尼传统荞麦粉 galette；新宿区食品营业许可目录另有该店记录。未录入评分或价格。",
+        "operating_status_sources": [
+          "https://le-bretagne.com/creperie/kagurazaka/",
+          "https://le-bretagne.com/company/",
+          "https://www.city.shinjuku.lg.jp/content/000452833.pdf#page=97"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://le-bretagne.com/creperie/kagurazaka/",
+              "https://le-bretagne.com/company/",
+              "https://www.city.shinjuku.lg.jp/content/000452833.pdf#page=97"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "西欧",
@@ -2485,7 +4271,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "餐厅官网确认奥地利料理、维也纳传统甜点、银座店地址及营业安排；奥地利官方贸易机构餐厅名单亦列出该店。未录入评分或价格。"
+        "verification_note": "餐厅官网确认奥地利料理、维也纳传统甜点、银座店地址及营业安排；奥地利官方贸易机构餐厅名单亦列出该店。未录入评分或价格。",
+        "operating_status_sources": [
+          "https://ginza-habsburg.com/",
+          "https://ginza-habsburg.com/access",
+          "https://www.advantageaustria.org/jp/services/oesterreich-in-japan/Restaurants_Wine-Shop_List.pdf"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://ginza-habsburg.com/",
+              "https://ginza-habsburg.com/access",
+              "https://www.advantageaustria.org/jp/services/oesterreich-in-japan/Restaurants_Wine-Shop_List.pdf"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "中欧",
@@ -2533,8 +4339,35 @@
         "country_id": "it",
         "id": "tokyo-it-70527f00d5d2cb08",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://tabelog.com/tokyo/A1317/A131701/13304230/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1317/A131701/13304230/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1317/A131701/13304230/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1317/A131701/13304230/"
+        ]
       }
     ],
     "region_id": "南欧",
@@ -2582,8 +4415,35 @@
         "country_id": "de",
         "id": "tokyo-de-bc3fe55334fd18ba",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.zato.co.jp/restaurant/steinhaus/steinhaus_ginza/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1301/A130101/13054323/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.zato.co.jp/restaurant/steinhaus/steinhaus_ginza/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.zato.co.jp/restaurant/steinhaus/steinhaus_ginza/"
+        ]
       }
     ],
     "region_id": "中欧",
@@ -2631,8 +4491,26 @@
         "country_id": "eg",
         "id": "tokyo-eg-ce3f8f7c86eeaa7f",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.nefertititokyo.com/access/",
+          "https://tabelog.com/tokyo/A1307/A130701/13117304/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "西麻布店官方 Access 页列出当前地址、营业时间及线上预约；与食べログ现行门店页交叉核对。Meguro 旧店状态不用于推断本分店。",
+            "sources": [
+              "https://www.nefertititokyo.com/access/",
+              "https://tabelog.com/tokyo/A1307/A130701/13117304/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "西麻布店官方 Access 页列出当前地址、营业时间及线上预约；与食べログ现行门店页交叉核对。Meguro 旧店状态不用于推断本分店。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "北非",
@@ -2680,8 +4558,38 @@
         "country_id": "ng",
         "id": "tokyo-ng-3ec35c4e8df0cfef",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.esogie.com/",
+          "https://www.esogie.com/menu.html"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1304/A130401/rstLst/RC0412/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.esogie.com/",
+              "https://www.esogie.com/menu.html"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.esogie.com/",
+          "https://www.esogie.com/menu.html"
+        ]
       }
     ],
     "region_id": "西非",
@@ -2729,8 +4637,38 @@
         "country_id": "au",
         "id": "tokyo-au-c54122bf5f2c54cc",
         "city": "Tokyo",
-        "operating_status": "unknown",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+        "operating_status": "confirmed_open",
+        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status_sources": [
+          "https://www.billsjapan.com/jp/locations/ginza",
+          "https://map.yahoo.co.jp/v3/place/Mh46y2w0iLs"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "unknown",
+            "checked_on": "2026-12-06",
+            "evidence": "当前未找到足以确认该具体门店仍营业的可靠近期证据；保留原始候选与来源，核实前不进入公开目录。",
+            "sources": [
+              "https://tabelog.com/tokyo/A1301/A130101/13199825/"
+            ]
+          },
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "sources": [
+              "https://www.billsjapan.com/jp/locations/ginza",
+              "https://map.yahoo.co.jp/v3/place/Mh46y2w0iLs"
+            ]
+          }
+        ],
+        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+        "next_operating_review": "2027-03-06",
+        "source_links": [
+          "https://www.billsjapan.com/jp/locations/ginza",
+          "https://map.yahoo.co.jp/v3/place/Mh46y2w0iLs"
+        ]
       }
     ],
     "region_id": "澳新",
@@ -2786,7 +4724,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.gatemotabum.com/en/",
+          "https://www.gatemotabum.com/about/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.gatemotabum.com/en/",
+              "https://www.gatemotabum.com/about/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "南亚",
@@ -2842,7 +4798,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://serendib.jp/",
+          "https://tabelog.com/tokyo/A1311/A131103/13252301/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://serendib.jp/",
+              "https://tabelog.com/tokyo/A1311/A131103/13252301/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       },
       {
         "id": "tokyo-bandara-lanka-56db-8c37-4e09-4e01-76ee",
@@ -2867,7 +4841,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.bandaralanka.jp/",
+          "https://www.city.shinjuku.lg.jp/content/000452833.pdf"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.bandaralanka.jp/",
+              "https://www.city.shinjuku.lg.jp/content/000452833.pdf"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "南亚",
@@ -2923,7 +4915,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "营业与菜系由店铺预订/资料页及第二来源确认。"
+        "verification_note": "营业与菜系由店铺预订/资料页及第二来源确认。",
+        "operating_status_sources": [
+          "https://azfinom.foodre.jp/",
+          "https://tabelog.com/tokyo/A1306/A130601/13005285/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://azfinom.foodre.jp/",
+              "https://tabelog.com/tokyo/A1306/A130601/13005285/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "中欧",
@@ -2982,7 +4992,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "依据菜单与介绍只登记瑞典／北欧，不拆分成其他北欧国家印章。"
+        "verification_note": "依据菜单与介绍只登记瑞典／北欧，不拆分成其他北欧国家印章。",
+        "operating_status_sources": [
+          "https://alltgott2002.com/information.html",
+          "https://www.hotpepper.jp/strJ000246727/",
+          "https://at-tama.tokyo/lang_jp/tamagourmetclub/alltgott/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://alltgott2002.com/information.html",
+              "https://www.hotpepper.jp/strJ000246727/",
+              "https://at-tama.tokyo/lang_jp/tamagourmetclub/alltgott/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "北欧",
@@ -3040,7 +5070,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "按孟加拉国家和孟加拉地区菜系分两层记录，不与印度西孟加拉邦合并。"
+        "verification_note": "按孟加拉国家和孟加拉地区菜系分两层记录，不与印度西孟加拉邦合并。",
+        "operating_status_sources": [
+          "https://www.torkari.jp/",
+          "https://visit-chiyoda.tokyo/app/spot/detail/765"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.torkari.jp/",
+              "https://visit-chiyoda.tokyo/app/spot/detail/765"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "南亚",
@@ -3097,7 +5145,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": null
+        "verification_note": null,
+        "operating_status_sources": [
+          "https://www.hotpepper.jp/strJ001051822/",
+          "https://www.enjoytokyo.jp/spot/l_20012090/",
+          "https://www.city.shinjuku.lg.jp/content/000429850.pdf"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://www.hotpepper.jp/strJ001051822/",
+              "https://www.enjoytokyo.jp/spot/l_20012090/",
+              "https://www.city.shinjuku.lg.jp/content/000429850.pdf"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "东南亚",
@@ -3153,7 +5221,25 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "已按店家2026年11月1日公告更新至迁址后的营业地址。"
+        "verification_note": "已按店家2026年11月1日公告更新至迁址后的营业地址。",
+        "operating_status_sources": [
+          "https://dobro.co.jp/",
+          "https://www.dobro.co.jp/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://dobro.co.jp/",
+              "https://www.dobro.co.jp/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "巴尔干",
@@ -3211,7 +5297,27 @@
         "status": "店铺与菜系已核实",
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
-        "verification_note": "按调布地方指南所列可店内用餐店铺登记；尚无证据支持将完整波兰正餐列为菜单。"
+        "verification_note": "按调布地方指南所列可店内用餐店铺登记；尚无证据支持将完整波兰正餐列为菜单。",
+        "operating_status_sources": [
+          "https://omiyage.chofu.com/ponchiki/",
+          "https://cosite.jp/town/restaurant/caferest/paczki/chofu/36243",
+          "https://chofu.com/paczki"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+            "sources": [
+              "https://omiyage.chofu.com/ponchiki/",
+              "https://cosite.jp/town/restaurant/caferest/paczki/chofu/36243",
+              "https://chofu.com/paczki"
+            ]
+          }
+        ],
+        "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
       }
     ],
     "region_id": "中欧",
@@ -3236,4 +5342,3 @@
     "region_name": "中欧"
   }
 ]
-
