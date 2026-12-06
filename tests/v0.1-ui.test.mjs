@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -40,16 +41,20 @@ test("cultural regions classify Jamaica and the Caucasus consistently",()=>{
 });
 
 test("25-region product taxonomy keeps M49 geography separate and migrations complete",()=>{
+ const fixedOrder=["东亚","东南亚","南亚","中亚","中东","高加索","东欧","西欧","中欧","北欧","南欧","巴尔干","北美","中美洲","加勒比","南美","北非","东非","西非","中非","南部非洲","澳新","美拉尼西亚","密克罗尼西亚","波利尼西亚"];
  const expected={
   "亚洲":6,"欧洲":6,"北美洲":3,"南美洲":1,"非洲":5,"大洋洲":4
  };
  assert.equal(taxonomy.culturalRegions.length,25);
+ assert.deepEqual(taxonomy.culturalRegions.map(r=>r.id),fixedOrder);
  for(const [parent,count] of Object.entries(expected))assert.equal(taxonomy.culturalRegions.filter(r=>r.parentContinent===parent).length,count,parent);
  assert.equal(new Set(taxonomy.culturalRegions.map(r=>r.id)).size,25);
  const byId=new Map(taxonomy.countries.map(c=>[c.id,c]));
  for(const group of data){const country=byId.get(group.country_id);assert.ok(country,group.country);assert.equal(group.region_id,country.primaryRegionId,group.country);assert.equal(group.continent,country.productContinent,group.country)}
  assert.equal(byId.get("at").regionId,"中欧");
  assert.equal(byId.get("hr").regionId,"巴尔干");
+ assert.equal(byId.get("pl").primaryRegionId,"中欧");assert.equal(byId.get("cz").primaryRegionId,"中欧");
+ assert.equal(byId.get("sk").primaryRegionId,"中欧");
  assert.ok(byId.get("gr").culturalTags.includes("巴尔干"));
  assert.equal(byId.get("ge").regionId,"高加索");
  assert.equal(byId.get("mx").regionId,"中美洲");
@@ -86,6 +91,12 @@ test("globe labels at every precision use the full city data and keep current-ci
  assert.ok(countries.some(x=>x.country==="中国"));assert.ok(countries.some(x=>x.country==="法国"));
  assert.ok(local.some(x=>x.country==="中国"));assert.ok(restaurantGroups.some(x=>x.rows.some(r=>r.cuisine==="中国")));
  assert.equal(restaurantGroups.reduce((n,x)=>n+x.rows.length,0),allRows.length);
+  const ids=(groups,rowsKey="rows")=>groups.flatMap(group=>(group[rowsKey]||[]).map(row=>row.id));
+  assert.deepEqual([...ids(local)].sort(),allRows.map(row=>row.id).sort(),"local level must preserve each Tokyo restaurant exactly once");
+  const countryIds=countries.flatMap(group=>group.cuisines.flatMap(cuisine=>cuisine.restaurants.map(row=>row.id)));
+  assert.deepEqual(countryIds.sort(),allRows.map(row=>row.id).sort(),"country level must keep multi-country cuisine groups on one primary path");
+  assert.ok(world.every(group=>group.cuisines.length>0));assert.ok(regions.every(group=>group.cuisines.length>0));assert.ok(countries.every(group=>group.cuisines.length>0));
+  const blended=countries.find(group=>group.id==="lb");assert.ok(blended?.cuisines.some(cuisine=>cuisine.country==="黎巴嫩 / 叙利亚"),"cross-country directory entry keeps one primary globe path");
  for(const name of ["Gatemo Tabum","SERENDIB","BANDARA LANKA","アズ・フィノム","ALLT GOTT","トルカリ","西安麺荘 秦唐記 新川本店"])assert.ok(restaurantGroups.some(g=>g.rows.some(r=>r.name===name)),"restaurant not mapped on the globe: "+name);
  assert.ok(local.some(x=>x.id==="cn.shaanxi"&&x.anchorLabel.includes("西安")));
  assert.deepEqual(globeEntities(data,taxonomy,"大阪","restaurant"),[]);
@@ -128,10 +139,12 @@ test("location resolution only recognizes the supported city and does not save c
  assert.equal(resolveCityFromCoordinates(35.68,139.76),"东京");assert.equal(resolveCityFromCoordinates(40.7,-74),null);assert.equal(resolveCityFromCoordinates(NaN,0),null);
 });
 test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
- const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8"),css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
+ const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8"),css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8"),core=await readFile(new URL("../v0.1-core.mjs",import.meta.url),"utf8");
  for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","local-tabs","sort-tabs","sort-note","panel-close","nav-passport-logo","__FOOD_TAXONOMY"])assert.ok(html.includes(s),s);
  for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap","touch-action:pan-x pan-y","position:sticky"])assert.ok(css.includes(s),s);
- for(const s of ["候选待核查","店铺与菜系已核查","收录 ","已核查 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","globeEntities","refreshCanonicalDirectory","../restaurants.json","resetAndRefresh","startInertia","scheduleIdleCheck","countryTabs.style.top","localTabs.style.top","state.level===\"world\"&&!spinFrame"])assert.ok(js.includes(s),s);
+ for(const s of ["候选待核查","店铺与菜系已核查","收录 ","已核查 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","globeEntities","refreshCanonicalDirectory","../restaurants.json","resetAndRefresh","startInertia","scheduleIdleCheck","countryTabs.style.top","localTabs.style.top","state.level===\"world\"&&!spinFrame","productContinent(c)","product_region_id"])assert.ok(js.includes(s),s);
+ assert.ok(core.includes("m49_geography"));
+ assert.ok(js.includes("state.regionTab=group.name;state.countryTab=null;state.localTab=null"),"changing the top-level filter resets child selections");
  assert.ok(!js.includes("rgba(131,196,231,.2)"));assert.ok(!js.includes("strokeStyle=\"rgba(143,207,241,.68)\""));
  for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned);
 });
