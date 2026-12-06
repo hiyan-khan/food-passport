@@ -1531,6 +1531,9 @@
       "culturalTags": [
         "东亚"
       ],
+      "culinaryName": "中餐",
+      "culinaryIntro": "中国饮食包含多种地方风味与烹饪传统；这里的地区标签用于区分具体来源，不以单一菜式概括全国。",
+      "sources": [{"label": "新会区文广旅体局：中国菜系介绍", "url": "https://www.xinhui.gov.cn/zmhd/hdwtk/lywh/content/post_2541078.html"}],
       "m49": {
         "globalCode": "001",
         "globalName": "World",
@@ -3340,6 +3343,9 @@
       "culturalTags": [
         "南亚"
       ],
+      "culinaryName": "印度料理",
+      "culinaryIntro": "印度料理地域差异鲜明；印度旅游部以北、南、东、东北、西等地区介绍饮食传统，不应统称为一种咖喱。",
+      "sources": [{"label": "Incredible India：Food and Cuisine", "url": "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/experiences/food-and-cuisine.html"}],
       "m49": {
         "globalCode": "001",
         "globalName": "World",
@@ -3619,6 +3625,9 @@
       "culturalTags": [
         "东亚"
       ],
+      "culinaryName": "蒙古料理",
+      "culinaryIntro": "蒙古国料理与中国内蒙古地区饮食分别建档；具体菜品按餐厅菜单与来源记录。",
+      "sources": [{"label": "锡林郭勒盟文体旅游广电局：蒙古族饮食文化资料", "url": "https://www.xlgl.gov.cn/eportal/ui?articleKey=4675448aea8b46049918be68808cccb6&columnId=e1bb847dd1f04733a4560605be27e00e&pageId=4d6253c37b0d4d6b9c9b4b2930b10301"}],
       "m49": {
         "globalCode": "001",
         "globalName": "World",
@@ -7906,7 +7915,11 @@
     {
       "id": "cn.inner-mongolia",
       "countryId": "cn",
-      "name": "内蒙古"
+      "name": "内蒙古",
+      "culinaryName": "蒙餐",
+      "culinaryIntro": "内蒙古多民族饮食文化中的地方料理；羊肉菜式与草原牧业饮食传统相关，冰煮羊有独立菜单及地方资料记录。",
+      "aliases": ["内蒙古料理", "内蒙菜", "蒙餐"],
+      "sources": [{"label": "内蒙古党史方志网：内蒙古饮食资料", "url": "https://www.nmgdswx.org.cn/quqinggailan/neimengguyinxiang/minsufengqing/2026-01-09/432559.html"}, {"label": "SAINUU 冰煮羊炉现行菜单（食べログ）", "url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/"}]
     },
     {
       "id": "cn.northeast",
@@ -7996,7 +8009,30 @@
         "source": "https://amap.com/ssr/city-map/xian-610100",
         "note": "用于陕西菜系文化产地示意；非东京店铺地址或餐厅坐标。"
       }
+    },
+    {
+      "id": "in.north",
+      "countryId": "in",
+      "name": "北印度",
+      "culinaryName": "北印度料理",
+      "culinaryIntro": "印度北部包含多样地方饮食；印度旅游部资料提及烤炉、烤肉等烹饪传统，但这些并不代表所有北印度菜。",
+      "aliases": ["北印度菜", "北印料理", "北印度料理"],
+      "sources": [{"label": "Incredible India：Food and Cuisine", "url": "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/experiences/food-and-cuisine.html"}]
+    },
+    {
+      "id": "in.south",
+      "countryId": "in",
+      "name": "南印度",
+      "culinaryName": "南印度料理",
+      "culinaryIntro": "南印度各地料理各有差异；官方旅游资料介绍泰米尔纳德邦的 dosa、idli 等地方食物，不能据此概括整个南印度。",
+      "aliases": ["南印度菜", "南印料理", "南印度料理"],
+      "sources": [{"label": "Incredible India：Chennai and Tamil Nadu food guide", "url": "https://www.incredibleindia.gov.in/en/tamil-nadu/chennai/a-foodies-guide-to-trying-local"}]
     }
+  ],
+  "dishes": [
+    {"id": "uz.plov", "label": "抓饭", "aliases": ["plov", "pilaf", "乌兹别克抓饭"], "description": "以米饭与肉类、蔬菜及香料同锅烹制的中亚抓饭；配方随地区和店家而异。", "sources": [{"label": "Samarkand Terrace 官方菜单", "url": "https://samarkandterrace.jp/"}]},
+    {"id": "cn.ice-boiled-lamb", "label": "冰煮羊", "aliases": ["冰煮羊锅", "冰煮羊炉锅", "冰煮羊炉"], "description": "以冰块与羊肉入锅加热的火锅；当地报道记载了这道菜在内蒙古的地方背景，SAINUU 当前菜单列有该羊肉锅。", "sources": [{"label": "SAINUU 现行菜单（食べログ）", "url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/"}, {"label": "呼和浩特晚报专题资料", "url": "https://static.0471tv.org.cn/wb/pc/att/202306/12/15fc114b-4bbe-470e-af59-fb593cca8aa8.pdf"}]},
+    {"id": "tr.lamb-grill", "label": "烤羊肉", "aliases": ["羊肉串", "烤羊排", "lamb kebab"], "description": "按餐厅公开菜单标记的羊肉烤制菜品；具体部位与调味以各店菜单为准。", "sources": [{"label": "Bosphorus Hassan 官方菜单", "url": "https://www.bosphorushasan.com/alacarte.html"}]}
   ],
   "regionPolicy": {
     "description": "Product cuisine regions are cultural navigation categories, not UN statistical divisions. M49 values are stored separately and follow the UN Statistics Division.",
@@ -8054,4 +8090,3 @@
     "mappingPolicy": "Restaurant records use an explicit primaryRegionId and optional culturalTags. M49 region fields only describe geographic/statistical affiliation. M49-derived fallback assignments use intermediate regions where available and must be culturally reviewed before being presented as verified cuisine origins."
   }
 }
-
