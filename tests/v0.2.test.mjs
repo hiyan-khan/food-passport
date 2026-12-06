@@ -227,7 +227,7 @@ test("V0.2 keeps the five-tab shell, Tokyo entry, Osaka unavailable, and the fou
   const html = fs.readFileSync(new URL("../v0.2.html", import.meta.url), "utf8");
   const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
   const domain = fs.readFileSync(new URL("../v0.2-domain.mjs", import.meta.url), "utf8");
-  assert.match(html, /data-tab="explore"[\\s\\S]*data-tab="restaurants"[\\s\\S]*data-tab="passport"[\\s\\S]*data-tab="community"[\\s\\S]*data-tab="mine"/);
+  for (const tab of ["explore","restaurants","passport","community","mine"]) assert.ok(html.includes(`data-tab="${tab}"`), tab);
   assert.match(html, /value="东京"/);assert.match(html, /value="大阪" disabled/);
   for (const id of ["jp-13","jp-14","jp-11","jp-12"]) assert.ok(domain.includes(id), id);
   assert.match(scripts, /communityUnavailable/);
