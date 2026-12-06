@@ -12,11 +12,11 @@ export function compareRegions(a, b) {
   const order = new Map(REGION_ORDER.map((name, index) => [name, index]));
   return (order.get(a) ?? REGION_ORDER.length) - (order.get(b) ?? REGION_ORDER.length) || a.localeCompare(b, "zh-CN");
 }
-export function regionForCountry(country, continent = "", taxonomy = null) {
+export function regionForCountry(country, _continent = "", taxonomy = null) {
   const config = taxonomy ? new Map((taxonomy.countries || []).flatMap((c) => [[c.name, c], ...(c.aliases || []).map((alias) => [alias, c])])) : taxonomyByName;
   const row = config.get(country);
   if (row?.regionId) return taxonomy ? taxonomyRegionNames.get(row.regionId) || row.regionId : taxonomyRegionNames.get(row.regionId) || row.regionName || row.regionId;
-  return continent === "亚洲" ? "亚洲其他" : continent === "欧洲" ? "欧洲其他" : ["美洲", "北美洲", "南美洲"].includes(continent) ? "美洲其他" : continent === "非洲" ? "非洲" : continent === "大洋洲" ? "大洋洲" : "其他";
+  return "待核查";
 }
 export function flattenRestaurants(data) {
   return data.flatMap((cuisine) => cuisine.restaurants.map((restaurant, index) => ({
@@ -176,3 +176,4 @@ export function resolveCityFromCoordinates(lat,lon) {
   return null;
 }
 export function availableAreas(data) { return [...new Set(flattenRestaurants(data).map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
+
