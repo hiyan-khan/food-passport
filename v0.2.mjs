@@ -1,5 +1,5 @@
 import { flattenRestaurants } from "./v0.1-core.mjs?fp=fp9";
-import { translate, SUPPORTED_LOCALES, localePreference, saveLocalePreference } from "./v0.2-i18n.mjs";
+import { translate, SUPPORTED_LOCALES, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./v0.2-i18n.mjs";
 import { createUserStore } from "./v0.2-store.mjs";
 import { claimPassport, recordVisit, pendingAwards, activeVolume, createPassportVolume, setActivePage, placeAward, toggleFavorite, explorationSummary } from "./v0.2-passport.mjs";
 
@@ -10,7 +10,7 @@ let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free
 try { config = await fetch(new URL("./passport.config.json", import.meta.url)).then((response) => response.ok ? response.json() : config); } catch { /* prototype defaults remain available offline */ }
 let user = await store.getState();
 if (!user.locale) user.locale = localePreference();
-let activeTab = "explore", selectedAwardId = null, previewOpen = false, renderToken = 0, menuOpen = false, menuReturnFocus = null;
+let activeTab = "explore", selectedAwardId = null, previewOpen = false, renderToken = 0, menuOpen = false, menuReturnFocus = null, passportOpen = false, passportOpening = false, placementDraft = null;
 user.settings = { ...(user.settings || {}), dietaryPreferences: { halal: user.settings?.dietaryPreferences?.halal === true, vegetarian: user.settings?.dietaryPreferences?.vegetarian === true } };
 const restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
 const idbReady = store.ready();
@@ -27,6 +27,10 @@ function applyShellLanguage() {
   for (const [id,key] of Object.entries(labels)) { const node=q(`#${id}`); if(node)node.textContent=t(key); }
   window.__FOOD_PASSPORT_LOCALE = user.locale;
   window.__FOOD_PASSPORT_TRANSLATE = t;
+  window.__FOOD_PASSPORT_LOCALIZE_CATEGORY = (type,id,name,meta) => localizedTaxonomyLabel(user.locale,type,id,name,meta);
+  const citySelect=q("#city-select");
+  if(citySelect){citySelect.innerHTML='<option value="东京">'+esc(t("cityTokyo"))+'</option><option value="大阪" disabled>'+esc(t("cityOsaka"))+'</option>';citySelect.value=window.foodPassportV01?.getCurrentCity?.()||"东京";const cityLabel=document.querySelector('label[for="city-select"]');if(cityLabel)cityLabel.textContent=t("city");}
+  window.foodPassportV01?.setLocale?.();
   q("#global-menu-button")?.setAttribute("aria-label", t("globalMenu"));
   q("#global-menu-close")?.setAttribute("aria-label", t("close"));
   q("#global-language") && (q("#global-language").value=user.locale);
