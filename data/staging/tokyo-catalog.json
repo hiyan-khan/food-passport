@@ -1,19 +1,20 @@
 {
   "schemaVersion": "staging-1",
   "catalogId": "tokyo",
-  "generatedOn": "2026-12-06",
+  "generatedOn": "2026-12-07",
   "sourceWorkbook": "Food_Passport_首都圈审核总库_第十八批.xlsx",
-  "additionalBatch": 19,
+  "additionalBatch": 20,
   "releaseStatus": "review_required",
   "warning": "审核数据而非正式发布目录。FP编号不是现有网站稳定ID；仅精确匹配提供旧ID线索，所有变更须经校验。评分和评价人数未导出。未核实字段和歇业、排除项不进入可探索集合。",
   "stats": {
-    "total": 156,
-    "approved": 151,
+    "total": 159,
+    "approved": 153,
     "excluded": 5,
     "memorial": 1,
     "legacyExact": 38,
     "japan": 19,
-    "missingJapaneseDraft": 3
+    "missingJapaneseDraft": 3,
+    "pending": 1
   },
   "restaurants": [
     {
@@ -421,7 +422,7 @@
         "https://tabelog.com/tokyo/A1319/A131904/13031987/",
         "https://bolbol.jp/"
       ],
-      "reviewNotes": "第二批资料复核｜传统料理｜35席为普通席位。"
+      "reviewNotes": "第二批资料复核｜传统料理｜35席为普通席位。；第20批截图复核：官网确认2004年5月开业及波斯料理、水烟与舞蹈表演；不重复收录。"
     },
     {
       "auditId": "FP-012",
@@ -5667,6 +5668,117 @@
         "https://www.hotel-newgrand.co.jp/origin/"
       ],
       "reviewNotes": "第十九批；官网有门店资料，发布前校验稳定ID、菜单与链接。"
+    },
+    {
+      "auditId": "FP-157",
+      "legacyId": null,
+      "legacyIdCandidates": [],
+      "cityId": "tokyo",
+      "prefecture": "东京都",
+      "checkedOn": "2026-12-07",
+      "releaseStatus": "review_required",
+      "memorial": false,
+      "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=POKHARA%EF%BC%88%E3%83%9D%E3%82%AB%E3%83%A9%EF%BC%89%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E5%A4%A7%E4%B9%85%E4%BF%9D2-32-6",
+      "name": "POKHARA（ポカラ）",
+      "englishNameDraft": "POKHARA",
+      "address": "東京都新宿区大久保2-32-6",
+      "municipality": "新宿区",
+      "diningArea": "新大久保",
+      "cuisineCountryLabel": "尼泊尔",
+      "cultureRegionLabel": "南亚",
+      "localCuisineLabel": null,
+      "reviewStatus": "通过",
+      "operatingEvidenceStatus": "本轮有营业资料",
+      "descriptionDraft": {
+        "zh": "新大久保的尼泊尔定食小店，以豆汤、咖喱和鸡肉香料饭组合的达尔巴特套餐为特色。",
+        "ja": "新大久保のネパール料理店。ダルスープ、カレー、チキンビリヤニを組み合わせたダルバートセットが特徴。",
+        "en": "A small Nepalese lunch spot in Shin-Okubo featuring a dal bhat set with lentil soup, curries and chicken biryani."
+      },
+      "signatureDishDraft": "Dal Bhat 豆汤定食、鸡肉Biryani",
+      "venueFunctionHint": "餐厅",
+      "nearestStationDraft": "新大久保駅",
+      "officialOrOwnerLink": "https://www.instagram.com/pokhara.shinokubo/",
+      "sourceLinks": [
+        "https://www.instagram.com/pokhara.shinokubo/",
+        "https://tabelog.com/tokyo/A1304/A130404/13303140/",
+        "https://rocketnews24.com/2026/09/24/2802344/"
+      ],
+      "reviewNotes": "第20批用户截图2；2026-09-24实访报道与套餐名称、配菜和980日元税前价格吻合；截图含可能AI生成提示，未将图片本身当作真实性依据。套餐参考含税1078日元；主要午餐营业，截止时间与节假日营业资料有差异；无现金支付线索；ROZI Coffee为关联咖啡厅，不另作为尼泊尔餐厅计入。菜单采用南亚香料饭与达尔巴特组合，不标为纯传统。"
+    },
+    {
+      "auditId": "FP-158",
+      "legacyId": null,
+      "legacyIdCandidates": [],
+      "cityId": "tokyo",
+      "prefecture": "东京都",
+      "checkedOn": "2026-12-07",
+      "releaseStatus": "review_required",
+      "memorial": false,
+      "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=YurTuz%20Lounge%EF%BC%88%E3%82%86%E3%82%8A%E3%81%A4%E3%81%9A%EF%BC%89%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%9D%B1%E5%8C%BA%E5%8F%A4%E7%9F%B3%E5%A0%B41-1-5%20%E9%88%B4%E6%9C%A8%E3%83%93%E3%83%AB1F",
+      "name": "YurTuz Lounge（ゆりつず）",
+      "englishNameDraft": "YurTuz Lounge",
+      "address": "東京都江東区古石場1-1-5 鈴木ビル1F",
+      "municipality": "江東区",
+      "diningArea": "門前仲町／越中島",
+      "cuisineCountryLabel": "中国",
+      "cultureRegionLabel": "东亚",
+      "localCuisineLabel": "新疆维吾尔料理",
+      "reviewStatus": "通过",
+      "operatingEvidenceStatus": "本轮有营业资料",
+      "descriptionDraft": {
+        "zh": "门前仲町附近的新疆维吾尔家庭料理店，供应抓饭、手工拉条子、烤包子、羊肉串和大盘鸡。",
+        "ja": "門前仲町近くのウイグル家庭料理店。ポロ、手打ちラグメン、サムサ、羊肉串、大盤鶏などを提供する。",
+        "en": "An Uyghur home-style restaurant near Monzen-Nakacho serving polo, hand-pulled laghman, samsa, lamb skewers and big-plate chicken."
+      },
+      "signatureDishDraft": "抓饭、拉条子、烤包子、羊肉串、大盘鸡",
+      "venueFunctionHint": "餐厅",
+      "nearestStationDraft": "門前仲町駅／越中島駅",
+      "officialOrOwnerLink": "https://www.yurtuz.com/",
+      "sourceLinks": [
+        "https://www.yurtuz.com/",
+        "https://www.yurtuz.com/menu/",
+        "https://www.yurtuz.com/reserve/",
+        "https://minamisuna1.com/35370/"
+      ],
+      "reviewNotes": "第20批用户截图3；2026-03-26开业，官方明确乌伊吾尔家庭料理（维吾尔料理）及菜单；店方声明料理为halal，独立认证待核；乌兹别克菜关联须以具体核实的常设菜单另行确认，不自动授章。"
+    },
+    {
+      "auditId": "FP-159",
+      "legacyId": null,
+      "legacyIdCandidates": [],
+      "cityId": "tokyo",
+      "prefecture": "东京都",
+      "checkedOn": "2026-12-07",
+      "releaseStatus": "review_required",
+      "memorial": false,
+      "mapSearchUrl": "https://www.google.com/maps/search/?api=1&query=KG%20Cafe%26Wine%20Restaurant%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E6%96%B0%E6%A9%8B2-5-6%20MANEKI%E6%96%B0%E6%A9%8B%E3%83%93%E3%83%AB4F",
+      "name": "KG Cafe&Wine Restaurant",
+      "englishNameDraft": "KG Cafe & Wine Restaurant",
+      "address": "東京都港区新橋2-5-6 MANEKI新橋ビル4F",
+      "municipality": "港区",
+      "diningArea": "新桥",
+      "cuisineCountryLabel": "意大利／马达加斯加（预约套餐待复核）",
+      "cultureRegionLabel": "南欧／东非",
+      "localCuisineLabel": null,
+      "reviewStatus": "需补资料",
+      "operatingEvidenceStatus": "官网有营业资料；特殊套餐当前供应待核",
+      "descriptionDraft": {
+        "zh": "新桥的意大利料理咖啡餐厅，据2026年9月到访资料曾提供预约限定马达加斯加套餐；当前供应需向店方确认。",
+        "ja": "新橋のイタリアンカフェレストラン。2026年9月の訪問記事では予約制のマダガスカル料理コースが紹介されている。現在の提供状況は要確認。",
+        "en": "An Italian café and restaurant in Shinbashi reported in September 2026 to offer a Malagasy course by advance reservation. Current availability needs confirmation."
+      },
+      "signatureDishDraft": "马达加斯加汤饭、炸香蕉配冰淇淋（历史套餐线索）",
+      "venueFunctionHint": "餐厅、咖啡厅、葡萄酒吧",
+      "nearestStationDraft": "新橋駅",
+      "officialOrOwnerLink": "https://kg-cafe.com/",
+      "sourceLinks": [
+        "https://kg-cafe.com/",
+        "https://kg-cafe.com/menu.html",
+        "https://tabelog.com/tokyo/A1301/A130103/13320312/",
+        "https://ogugourmet.com/3-day-advance-booking-tokyo-only-malagasy-cuisine-shimbashi/",
+        "https://www.hotpepper.jp/strJ004634088"
+      ],
+      "reviewNotes": "第20批用户截图4、5为同一篇帖子；独立2026年9月报道马达加斯加套餐6000日元/人，提前3天预约，1人可订，午晚餐可；官方常规菜单为意大利料理，未列该套餐，另有营业可靠性评价线索。电话03-6257-2288；需店方确认当前仍营业及特殊套餐仍供应、价格和预约条件。不得计入营业收录目标、马达加斯加可探索状态、随机或打卡，直至核验；不得把历史价格当现价。"
     }
   ]
 }
