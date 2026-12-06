@@ -80,3 +80,22 @@ test("round-two UI preserves the brand while adding gestures, sort controls, and
  assert.ok(!js.includes("rgba(131,196,231,.2)"));assert.ok(!js.includes("strokeStyle=\"rgba(143,207,241,.68)\""));
  for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned);
 });
+
+
+test("official source image is used for all branding contexts",async()=>{
+ const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8");
+ const manifest=JSON.parse(await readFile(new URL("../manifest.webmanifest",import.meta.url),"utf8"));
+ assert.match(html,/class="brand-logo" src="\.\/assets\/branding\/food-passport-logo\.png"/);
+ assert.match(html,/class="nav-passport-logo" src="\.\/assets\/icons\/pwa-192\.png"/);
+ assert.match(html,/rel="icon" type="image\/png" sizes="32x32" href="\.\/assets\/icons\/favicon-32\.png"/);
+ assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\.\/assets\/icons\/apple-touch-icon\.png"/);
+ assert.match(html,/rel="manifest" href="\.\/manifest\.webmanifest"/);
+ assert.equal(manifest.icons.length,2);
+ assert.deepEqual(manifest.icons.map(x=>x.sizes),["192x192","512x512"]);
+ for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
+  const png=await readFile(new URL(file,import.meta.url));
+  assert.equal(png.toString("ascii",1,4),"PNG");
+  assert.equal(png.readUInt32BE(16),size,file+" width");
+  assert.equal(png.readUInt32BE(20),size,file+" height");
+ }
+});
