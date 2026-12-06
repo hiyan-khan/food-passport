@@ -44,11 +44,11 @@ test("country and regional cuisine identifiers are stable and valid",()=>{
   if(r.country_id) assert.ok(countries.has(r.country_id),"unknown country ID "+r.country_id);
   for(const id of r.cuisine_country_ids||[]) assert.ok(countries.has(id),"unknown cuisine country ID "+id);
   for(const id of r.cuisine_region_ids||[]){assert.ok(regions.has(id),"unknown cuisine region ID "+id);if(r.country_id)assert.equal(regions.get(id).countryId,r.country_id,"region belongs to another country: "+id)}
-  if(r.verification_level==="店铺与菜系已核实"){
-   assert.ok(r.id&&r.country_id&&r.city&&r.address&&r.source&&r.official_source&&r.checked,"incomplete verified record: "+r.name);
-   assert.equal(r.operating_status,"confirmed_open");
-   assert.ok(Array.isArray(r.source_links));
+  assert.ok(["confirmed_open","temporarily_closed","permanently_closed","relocated","unknown"].includes(r.operating_status),"missing operating status: "+r.name);
+  if(r.operating_status==="confirmed_open"){
+   assert.ok(r.operating_status_checked&&r.operating_status_sources?.length&&r.operating_status_evidence&&r.next_operating_review,"incomplete operating verification: "+r.name);
   }
+  if(r.operating_status==="permanently_closed"||r.operating_status==="relocated")assert.ok(r.operating_status_history?.length,"missing retained history: "+r.name);
  }
  const ice=data.flatMap(c=>c.restaurants).find(r=>r.name==="SAINUU冰煮羊炉");
  assert.equal(ice.country_id,"cn");assert.ok(ice.cuisine_region_ids.includes("cn.inner-mongolia"));
@@ -101,4 +101,3 @@ test("every restaurant remains reachable through the shared cultural taxonomy",(
  assert.deepEqual(reachable,ids);
  assert.ok(taxonomy.culturalRegions.every(r=>Number.isInteger(r.order)));
 });
-
