@@ -650,8 +650,8 @@
         "country_id": "ir",
         "id": "tokyo-ir-931740bc8f24ba64",
         "city": "Tokyo",
-        "operating_status": "confirmed_open",
-        "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。",
+        "operating_status": "unknown",
+        "verification_note": "当前来源不足以交叉确认该具体分店仍营业；保留候选和历史，不计入公开目录。",
         "operating_status_sources": [
           "https://tabelog.com/tokyo/A1314/A131401/13279358/"
         ],
@@ -664,16 +664,16 @@
             "sources": []
           },
           {
-            "status": "confirmed_open",
+            "status": "unknown",
             "checked_on": "2026-12-06",
-            "evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
+            "evidence": "仅有食べログ单一来源，未找到可核对的运营方门店页或第二个近期状态来源。",
             "sources": [
               "https://tabelog.com/tokyo/A1314/A131401/13279358/"
             ]
           }
         ],
-        "operating_status_evidence": "现行店铺信息可核对当前营业地址/营业时间或订位入口；已交叉对照运营方、食べログ、Hot Pepper 或当地地图来源，来源和本次结论留档。",
-        "next_operating_review": "2027-03-06",
+        "operating_status_evidence": "仅有食べログ单一来源，未找到可核对的运营方门店页或第二个近期状态来源。",
+        "next_operating_review": "2027-01-05",
         "source_links": [
           "https://tabelog.com/tokyo/A1314/A131401/13279358/"
         ]
@@ -716,6 +716,58 @@
         ],
         "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
         "next_operating_review": "2027-03-06"
+      },
+      {
+        "id": "tokyo-jame-jam-asagaya-20261206",
+        "country_id": "ir",
+        "cuisine_region_ids": [
+          "ir.persian"
+        ],
+        "city": "Tokyo",
+        "address": "東京都杉並区阿佐谷南2-20-7 鈴木ビル1F",
+        "name": "Jame Jam（ジャーメ ジャム）",
+        "area": "阿佐谷",
+        "min": null,
+        "max": null,
+        "dish": "伊朗／波斯料理",
+        "rating": null,
+        "count": null,
+        "source": "https://jamejam.jp/",
+        "official_source": "https://jamejam.jp/",
+        "source_links": [
+          "https://tabelog.com/tokyo/A1319/A131905/13052230/",
+          "https://www.hotpepper.jp/strJ000678148/",
+          "https://kenkou-uplus.metro.tokyo.lg.jp/shspot/detail/sh954.html"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": null,
+        "operating_status": "confirmed_open",
+        "operating_status_sources": [
+          "https://jamejam.jp/",
+          "https://tabelog.com/tokyo/A1319/A131905/13052230/",
+          "https://www.hotpepper.jp/strJ000678148/",
+          "https://kenkou-uplus.metro.tokyo.lg.jp/shspot/detail/sh954.html"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_evidence": "运营方官网提供现行店铺地址、营业时间和预约入口；食べログ与Hot Pepper列出同址门店及营业/预约信息；东京都健康UPlus列出同一地址与营业时间。营业状态按核验日资料判定，不表示每日实时开门。",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "交叉核对运营方官网、食べログ、Hot Pepper 与东京都健康UPlus：地址均为阿佐谷南2-20-7，官方提供营业时间及预约入口。",
+            "sources": [
+              "https://jamejam.jp/",
+              "https://tabelog.com/tokyo/A1319/A131905/13052230/",
+              "https://www.hotpepper.jp/strJ000678148/",
+              "https://kenkou-uplus.metro.tokyo.lg.jp/shspot/detail/sh954.html"
+            ]
+          }
+        ],
+        "next_operating_review": "2027-03-06",
+        "verified_menu_items": []
       }
     ],
     "region_id": "中东",
@@ -3886,6 +3938,65 @@
           }
         ],
         "operating_status_evidence": "已核对当前门店官网或官方店铺页；现有食べログ、订位或公共资料链接保留作交叉核验入口。此结论只反映核验日资料支持仍营业，不表示每日实时开门。",
+        "next_operating_review": "2027-03-06"
+      },
+      {
+        "name": "シルクロード・タリムウイグルレストラン",
+        "area": "西新宿",
+        "min": 1000,
+        "max": 4999,
+        "dish": "维吾尔抓饭、羊肉串、维吾尔面食（以店铺及预约平台菜单为据）",
+        "rating": null,
+        "count": null,
+        "source": "https://www.oasis-tarim.com/",
+        "checked": null,
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "emoji": "🍚",
+        "id": "tokyo-silk-road-tarim-nishishinjuku-20261206",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.xinjiang-uyghur"
+        ],
+        "city": "Tokyo",
+        "address": "東京都新宿区西新宿3-15-8 西新宿バールビル1F",
+        "official_source": "https://www.oasis-tarim.com/",
+        "source_links": [
+          "https://www.oasis-tarim.com/",
+          "https://tabelog.com/tokyo/A1318/A131807/13110569/",
+          "https://www.hotpepper.jp/strJ000839180/"
+        ],
+        "verified_menu_items": [
+          {
+            "id": "cn.uyghur-polo",
+            "label": "维吾尔抓饭",
+            "menu_item": "ウイグル風ピラフ（羊肉、米、玉ねぎ等）",
+            "source": "https://www.hotpepper.jp/strJ000839180/",
+            "checked_on": "2026-12-06"
+          }
+        ],
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "官网将其定位为维吾尔料理专门店；Hot Pepper同址页面列有维吾尔抓饭菜单及近期预约，食べログ显示同址店铺并有2026年6月、9月、10月近期访店记录。地理分类为中国、新疆维吾尔地方料理，不把民族料理错记为独立国家。",
+        "operating_status_sources": [
+          "https://www.oasis-tarim.com/",
+          "https://tabelog.com/tokyo/A1318/A131807/13110569/",
+          "https://www.hotpepper.jp/strJ000839180/"
+        ],
+        "operating_status_checked": "2026-12-06",
+        "operating_status_history": [
+          {
+            "status": "confirmed_open",
+            "checked_on": "2026-12-06",
+            "evidence": "运营方官网列出西新宿现址与营业时间；Hot Pepper于2026-09更新同址菜单并提供预约，食べログ同址页面显示2026年6、9、10月近期访店记录。",
+            "sources": [
+              "https://www.oasis-tarim.com/",
+              "https://tabelog.com/tokyo/A1318/A131807/13110569/",
+              "https://www.hotpepper.jp/strJ000839180/"
+            ]
+          }
+        ],
+        "operating_status_evidence": "官网地址为西新宿3-15-8；Hot Pepper同址页面于2026-09更新菜单并开放预约，食べログ对应同一门店且有2026年6、9、10月访店记录。营业状态仅指核验日来源支持仍营业。",
         "next_operating_review": "2027-03-06"
       }
     ],
