@@ -57,3 +57,27 @@
 .v02-stamp-placed{pointer-events:none;cursor:default;user-select:none}
 @media(prefers-reduced-motion:no-preference){.global-menu-backdrop{animation:menu-in .15s ease-out}.global-menu{animation:menu-card-in .18s ease-out}@keyframes menu-in{from{opacity:0}to{opacity:1}}@keyframes menu-card-in{from{transform:translateY(-6px);opacity:.85}to{transform:translateY(0);opacity:1}}}
 @media(max-width:480px){.global-menu-backdrop{padding-left:8px;padding-right:8px}.global-menu{padding:16px;border-radius:19px}.brand-card{grid-template-columns:40px minmax(0,1fr) 24px;padding:9px}.brand-card .brand-art{width:36px;height:36px}}
+
+/* Issue #4 passport: closed cover, one right-hand page, and free-positioning surface */
+.v02-passport-stage{position:relative;width:min(100%,470px);min-height:clamp(390px,62vh,650px);margin:7px auto 16px;perspective:1400px;transform-style:preserve-3d}
+.v02-passport-cover{position:absolute;inset:0;width:100%;min-height:100%;padding:28px;border:1px solid rgba(229,195,121,.78);border-radius:22px;background:linear-gradient(145deg,#0b3a2d,#06251d 66%,#041b16);box-shadow:inset 0 0 0 5px rgba(217,184,109,.12),0 18px 56px #0007;color:#f4e7c3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;backface-visibility:hidden}
+.v02-passport-cover::before{content:"";position:absolute;inset:12px;border:1px solid rgba(221,188,116,.3);border-radius:16px;pointer-events:none}
+.v02-passport-cover img,.v02-passport-flip-cover img{width:min(72%,240px);height:auto;max-height:64%;object-fit:contain;display:block}
+.v02-passport-cover span{font-family:Georgia,serif;letter-spacing:.12em;color:#ead49b}
+.v02-single-page{width:min(100%,470px);min-height:clamp(390px,62vh,650px);margin:0 auto;border-radius:9px!important}
+.v02-book-controls{justify-content:center;flex-wrap:wrap}
+.v02-book-controls span{min-width:78px;text-align:center;color:var(--cream)}
+.v02-passport-flip-cover{position:absolute;inset:0;z-index:4;border:1px solid rgba(229,195,121,.78);border-radius:22px;background:linear-gradient(145deg,#0b3a2d,#06251d 66%,#041b16);box-shadow:inset 0 0 0 5px rgba(217,184,109,.12),0 18px 56px #0007;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;transform-origin:left center}
+.v02-passport-stage.is-open .v02-passport-flip-cover{display:none}
+.v02-passport-stage.is-opening .v02-passport-flip-cover{display:flex;animation:passport-cover-open .78s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes passport-cover-open{0%{transform:rotateY(0);opacity:1}100%{transform:rotateY(-112deg);opacity:0}}
+.v02-passport-stage.is-closed .v02-single-page{display:none}
+.v02-placement-dialog{display:grid;gap:13px;width:min(100%,410px);max-height:calc(100dvh - 32px);overflow:auto;padding:18px}
+.v02-placement-dialog>label{display:grid;gap:7px}
+.v02-placement-paper{width:min(100%,330px);min-height:0;aspect-ratio:.72;margin:0 auto;touch-action:none;cursor:crosshair}
+.v02-stamp-preview-on-paper{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);padding:0;cursor:move;pointer-events:none}
+.v02-placement-actions{display:flex;justify-content:flex-end;gap:9px}
+.v02-placement-actions button{min-width:92px}
+.v02-primary:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:520px){.v02-passport-stage,.v02-single-page{min-height:min(62vh,590px)}.v02-placement-dialog{width:min(100%,360px);padding:16px}.v02-placement-paper{width:min(100%,270px);min-height:0}.v02-placement-dialog .v02-stamp-preview{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){.v02-passport-stage.is-opening .v02-passport-flip-cover{animation:none;display:none}.v02-passport-flip-cover{transition:none}}
