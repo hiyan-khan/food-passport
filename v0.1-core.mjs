@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 export const SUPPORTED_CITY = "东京";
 export let REGION_ORDER = [];
 let taxonomyByName = new Map();
