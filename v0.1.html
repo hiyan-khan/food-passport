@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -39,7 +40,9 @@
       <section id="restaurants-view" class="view directory-view" aria-label="餐厅" hidden>
         <div class="directory-heading"><h1>餐厅</h1><p id="restaurant-count"></p></div>
         <div id="region-tabs" class="region-tabs" aria-label="一级区域筛选"></div>
-        <div id="country-tabs" class="country-tabs" aria-label="二级国家与地方菜系筛选"></div><div id="sort-tabs" class="directory-sort" aria-label="餐厅排序"></div><p id="sort-note" class="sort-note" aria-live="polite"></p>
+        <div id="country-tabs" class="country-tabs" aria-label="二级国家筛选" hidden></div>
+        <div id="local-tabs" class="local-tabs" aria-label="三级地方菜系筛选" hidden></div>
+        <div id="sort-tabs" class="directory-sort" aria-label="餐厅排序"></div><p id="sort-note" class="sort-note" aria-live="polite"></p>
         <div id="all-restaurants" class="restaurant-feed"></div>
       </section>
       <section id="placeholder-view" class="view placeholder-view" hidden>
