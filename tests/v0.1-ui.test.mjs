@@ -1,3 +1,7 @@
+Warning: truncated output (original token count: 6220)
+Total output lines: 238
+
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -134,15 +138,7 @@ test("globe labels at every precision use the full city data and keep current-ci
 test("origin map anchors are labeled as representative, sourced centers and never replace shop addresses",()=>{
  const store=taxonomy.cuisineRegions.find(x=>x.id==="cn.shaanxi"),country=taxonomy.countries.find(x=>x.id==="lk");
  for(const anchor of [store.mapAnchor,country.mapAnchor]){
-  assert.ok(anchor&&Number.isFinite(anchor.lat)&&Number.isFinite(anchor.lon));assert.equal(anchor.type,"representative-city-center");assert.ok(anchor.source.startsWith("https://"));assert.match(anchor.note,/非东京店铺地址或餐厅坐标|非东京店铺地址/);
- }
- const shaanxi=data.find(x=>x.country==="中国").restaurants.find(r=>r.name==="西安麺荘 秦唐記 新川本店");
- assert.equal(shaanxi.address,"東京都中央区新川1-13-6-1F");assert.equal(shaanxi.rating,null);assert.equal(shaanxi.min,null);
-});
-test("distance sorting requires authorized location and restaurant coordinates",()=>{
- const rows=[{name:"near",lat:35.68,lon:139.76},{name:"far",lat:35.7,lon:139.8},{name:"unknown"}],loc={lat:35.68,lon:139.76};
- assert.equal(sortAvailability(rows,null).recent,false);assert.equal(sortAvailability(rows,loc).recent,true);
- assert.deepEqual(sortRestaurants(rows,"recent",{userLocation:loc}).map(r=>r.name),["near","far","unknown"]);
+  assert.ok(anchor&&Number.isFinite(anchor.lat)…220 tokens truncated…name),["near","far","unknown"]);
  assert.ok(Math.abs(distanceKm(loc,rows[1])-4.2)<1);
 });
 test("rating and price sort stably, keep missing values last, and never compare ratings across sources",()=>{
@@ -204,6 +200,7 @@ test("round-two UI preserves the brand while adding gestures, sort controls, and
  for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","directory-advanced","directory-query","directory-random","filter-local","filter-dish","filter-budget","filter-distance","sort-tabs","sort-note","panel-close","nav-passport-logo","__FOOD_TAXONOMY"])assert.ok(html.includes(s),s);
  for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap","touch-action:pan-x pan-y","position:sticky"])assert.ok(css.includes(s),s);
  for(const s of ["营业状态已核实","营业核验来源 ↗","营业已核验 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","doubleTapZoomTarget","directorySearchRows","今天吃：","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","globeEntities","refreshCanonicalDirectory","../restaurants.json","resetAndRefresh","startInertia","scheduleIdleCheck","countryTabs.style.top","state.level===\"world\"&&!spinFrame","productContinent(c)","product_region_id"])assert.ok(js.includes(s),s);
+ assert.match(js,/function swipeDownStart\(e,kind\)\{const target=e\.target;if\(target\.closest\("button,a,input,select,textarea,summary"\)\)return;/);
  assert.ok(core.includes("m49_geography"));
  assert.match(html,/data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v4m3-4v4m3-4v4a3 3 0 0 1-6 0M8 10v11M18 3c-2 2-3 5-3 8h3m0-8v18"\/><\/svg><span>餐厅<\/span><\/button>/);
  assert.match(css,/\.nav-svg\{[^}]*stroke-width:1\.6/);assert.match(css,/\.nav-passport-logo\{[^}]*background:transparent;border:0/);
@@ -233,3 +230,4 @@ test("official source image is used for all branding contexts",async()=>{
  const transparentLogo=await readFile(new URL("../assets/branding/food-passport-logo-transparent.png",import.meta.url));
  const alpha=pngAlphaStats(transparentLogo);assert.ok(alpha.transparent>0,"outside background is transparent");assert.ok(alpha.opaque>0,"logo remains opaque");
 });
+
