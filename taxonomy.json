@@ -1533,7 +1533,12 @@
       ],
       "culinaryName": "中餐",
       "culinaryIntro": "中国饮食包含多种地方风味与烹饪传统；这里的地区标签用于区分具体来源，不以单一菜式概括全国。",
-      "sources": [{"label": "新会区文广旅体局：中国菜系介绍", "url": "https://www.xinhui.gov.cn/zmhd/hdwtk/lywh/content/post_2541078.html"}],
+      "sources": [
+        {
+          "label": "新会区文广旅体局：中国菜系介绍",
+          "url": "https://www.xinhui.gov.cn/zmhd/hdwtk/lywh/content/post_2541078.html"
+        }
+      ],
       "m49": {
         "globalCode": "001",
         "globalName": "World",
@@ -3345,7 +3350,12 @@
       ],
       "culinaryName": "印度料理",
       "culinaryIntro": "印度料理地域差异鲜明；印度旅游部以北、南、东、东北、西等地区介绍饮食传统，不应统称为一种咖喱。",
-      "sources": [{"label": "Incredible India：Food and Cuisine", "url": "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/experiences/food-and-cuisine.html"}],
+      "sources": [
+        {
+          "label": "Incredible India：Food and Cuisine",
+          "url": "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/experiences/food-and-cuisine.html"
+        }
+      ],
       "m49": {
         "globalCode": "001",
         "globalName": "World",
@@ -3627,7 +3637,12 @@
       ],
       "culinaryName": "蒙古料理",
       "culinaryIntro": "蒙古国料理与中国内蒙古地区饮食分别建档；具体菜品按餐厅菜单与来源记录。",
-      "sources": [{"label": "锡林郭勒盟文体旅游广电局：蒙古族饮食文化资料", "url": "https://www.xlgl.gov.cn/eportal/ui?articleKey=4675448aea8b46049918be68808cccb6&columnId=e1bb847dd1f04733a4560605be27e00e&pageId=4d6253c37b0d4d6b9c9b4b2930b10301"}],
+      "sources": [
+        {
+          "label": "锡林郭勒盟文体旅游广电局：蒙古族饮食文化资料",
+          "url": "https://www.xlgl.gov.cn/eportal/ui?articleKey=4675448aea8b46049918be68808cccb6&columnId=e1bb847dd1f04733a4560605be27e00e&pageId=4d6253c37b0d4d6b9c9b4b2930b10301"
+        }
+      ],
       "m49": {
         "globalCode": "001",
         "globalName": "World",
@@ -7913,13 +7928,46 @@
   ],
   "cuisineRegions": [
     {
+      "id": "bd.bengal",
+      "countryId": "bd",
+      "name": "孟加拉／孟加拉地区"
+    },
+    {
+      "id": "cn.beijing",
+      "countryId": "cn",
+      "name": "北京"
+    },
+    {
+      "id": "cn.hunan",
+      "countryId": "cn",
+      "name": "湖南"
+    },
+    {
       "id": "cn.inner-mongolia",
       "countryId": "cn",
       "name": "内蒙古",
       "culinaryName": "蒙餐",
       "culinaryIntro": "内蒙古多民族饮食文化中的地方料理；羊肉菜式与草原牧业饮食传统相关，冰煮羊有独立菜单及地方资料记录。",
-      "aliases": ["内蒙古料理", "内蒙菜", "蒙餐"],
-      "sources": [{"label": "内蒙古党史方志网：内蒙古饮食资料", "url": "https://www.nmgdswx.org.cn/quqinggailan/neimengguyinxiang/minsufengqing/2026-01-09/432559.html"}, {"label": "SAINUU 冰煮羊炉现行菜单（食べログ）", "url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/"}]
+      "aliases": [
+        "内蒙古料理",
+        "内蒙菜",
+        "蒙餐"
+      ],
+      "sources": [
+        {
+          "label": "内蒙古党史方志网：内蒙古饮食资料",
+          "url": "https://www.nmgdswx.org.cn/quqinggailan/neimengguyinxiang/minsufengqing/2026-01-09/432559.html"
+        },
+        {
+          "label": "SAINUU 冰煮羊炉现行菜单（食べログ）",
+          "url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/"
+        }
+      ]
+    },
+    {
+      "id": "cn.lanzhou",
+      "countryId": "cn",
+      "name": "兰州"
     },
     {
       "id": "cn.northeast",
@@ -7930,71 +7978,6 @@
       "id": "cn.qiqihar",
       "countryId": "cn",
       "name": "齐齐哈尔"
-    },
-    {
-      "id": "cn.beijing",
-      "countryId": "cn",
-      "name": "北京"
-    },
-    {
-      "id": "cn.sichuan",
-      "countryId": "cn",
-      "name": "四川"
-    },
-    {
-      "id": "cn.hunan",
-      "countryId": "cn",
-      "name": "湖南"
-    },
-    {
-      "id": "cn.yunnan",
-      "countryId": "cn",
-      "name": "云南"
-    },
-    {
-      "id": "cn.shanxi",
-      "countryId": "cn",
-      "name": "山西"
-    },
-    {
-      "id": "cn.yanbian",
-      "countryId": "cn",
-      "name": "延边"
-    },
-    {
-      "id": "cn.lanzhou",
-      "countryId": "cn",
-      "name": "兰州"
-    },
-    {
-      "id": "cn.tibet",
-      "countryId": "cn",
-      "name": "西藏"
-    },
-    {
-      "id": "bd.bengal",
-      "countryId": "bd",
-      "name": "孟加拉／孟加拉地区"
-    },
-    {
-      "id": "se.nordic",
-      "countryId": "se",
-      "name": "北欧（瑞典风味）"
-    },
-    {
-      "id": "fr.bretagne",
-      "countryId": "fr",
-      "name": "布列塔尼"
-    },
-    {
-      "id": "jp.miyazaki",
-      "countryId": "jp",
-      "name": "宫崎"
-    },
-    {
-      "id": "jp.fukuoka",
-      "countryId": "jp",
-      "name": "福冈"
     },
     {
       "id": "cn.shaanxi",
@@ -8011,13 +7994,99 @@
       }
     },
     {
+      "id": "cn.shanxi",
+      "countryId": "cn",
+      "name": "山西"
+    },
+    {
+      "id": "cn.sichuan",
+      "countryId": "cn",
+      "name": "四川"
+    },
+    {
+      "id": "cn.tibet",
+      "countryId": "cn",
+      "name": "西藏"
+    },
+    {
+      "id": "cn.xinjiang-uyghur",
+      "countryId": "cn",
+      "name": "新疆维吾尔料理",
+      "culinaryName": "维吾尔 / 新疆料理",
+      "culinaryIntro": "新疆维吾尔自治区多民族饮食传统中的地方料理；维吾尔风味米饭、羊肉串与面食均以当地菜单资料为依据。",
+      "aliases": [
+        "新疆菜",
+        "维吾尔料理",
+        "维吾尔菜",
+        "ウイグル料理",
+        "Uyghur cuisine"
+      ],
+      "sources": [
+        {
+          "label": "シルクロード・タリム 官方料理与店铺资料",
+          "url": "https://www.oasis-tarim.com/"
+        },
+        {
+          "label": "Hot Pepper：新疆维吾尔料理与菜单",
+          "url": "https://www.hotpepper.jp/strJ000839180/"
+        }
+      ],
+      "reviewedOn": "2026-12-06",
+      "mapAnchor": {
+        "lat": 43.78,
+        "lon": 87.6,
+        "label": "乌鲁木齐 · 区域示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS-84",
+        "source": "https://ungegn.un.org/dashboard/cities/details?id=2411",
+        "note": "以新疆首府乌鲁木齐作代表城市中心，用于菜系原产地示意；非东京店铺地址或餐厅坐标。"
+      }
+    },
+    {
+      "id": "ir.persian",
+      "countryId": "ir",
+      "name": "波斯料理",
+      "culinaryName": "波斯 / 伊朗料理",
+      "culinaryIntro": "以伊朗地区料理传统为基础；菜单及门店资料单独核验，不以中东大区标签代替国家与地方菜系分类。",
+      "aliases": ["伊朗料理", "ペルシャ料理", "Persian cuisine", "Iranian cuisine"],
+      "sources": [
+        { "label": "Jame Jam 官方介绍与菜单", "url": "https://jamejam.jp/menu/" },
+        { "label": "东京都健康 UPlus 协賛店资料", "url": "https://kenkou-uplus.metro.tokyo.lg.jp/shspot/detail/sh954.html" }
+      ],
+      "reviewedOn": "2026-12-06"
+    },
+    {
+      "id": "cn.yanbian",
+      "countryId": "cn",
+      "name": "延边"
+    },
+    {
+      "id": "cn.yunnan",
+      "countryId": "cn",
+      "name": "云南"
+    },
+    {
+      "id": "fr.bretagne",
+      "countryId": "fr",
+      "name": "布列塔尼"
+    },
+    {
       "id": "in.north",
       "countryId": "in",
       "name": "北印度",
       "culinaryName": "北印度料理",
       "culinaryIntro": "印度北部包含多样地方饮食；印度旅游部资料提及烤炉、烤肉等烹饪传统，但这些并不代表所有北印度菜。",
-      "aliases": ["北印度菜", "北印料理", "北印度料理"],
-      "sources": [{"label": "Incredible India：Food and Cuisine", "url": "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/experiences/food-and-cuisine.html"}]
+      "aliases": [
+        "北印度菜",
+        "北印料理",
+        "北印度料理"
+      ],
+      "sources": [
+        {
+          "label": "Incredible India：Food and Cuisine",
+          "url": "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/experiences/food-and-cuisine.html"
+        }
+      ]
     },
     {
       "id": "in.south",
@@ -8025,14 +8094,103 @@
       "name": "南印度",
       "culinaryName": "南印度料理",
       "culinaryIntro": "南印度各地料理各有差异；官方旅游资料介绍泰米尔纳德邦的 dosa、idli 等地方食物，不能据此概括整个南印度。",
-      "aliases": ["南印度菜", "南印料理", "南印度料理"],
-      "sources": [{"label": "Incredible India：Chennai and Tamil Nadu food guide", "url": "https://www.incredibleindia.gov.in/en/tamil-nadu/chennai/a-foodies-guide-to-trying-local"}]
+      "aliases": [
+        "南印度菜",
+        "南印料理",
+        "南印度料理"
+      ],
+      "sources": [
+        {
+          "label": "Incredible India：Chennai and Tamil Nadu food guide",
+          "url": "https://www.incredibleindia.gov.in/en/tamil-nadu/chennai/a-foodies-guide-to-trying-local"
+        }
+      ]
+    },
+    {
+      "id": "jp.fukuoka",
+      "countryId": "jp",
+      "name": "福冈"
+    },
+    {
+      "id": "jp.miyazaki",
+      "countryId": "jp",
+      "name": "宫崎"
+    },
+    {
+      "id": "se.nordic",
+      "countryId": "se",
+      "name": "北欧（瑞典风味）"
     }
   ],
   "dishes": [
-    {"id": "uz.plov", "label": "抓饭", "aliases": ["plov", "pilaf", "乌兹别克抓饭"], "description": "以米饭与肉类、蔬菜及香料同锅烹制的中亚抓饭；配方随地区和店家而异。", "sources": [{"label": "Samarkand Terrace 官方菜单", "url": "https://samarkandterrace.jp/"}]},
-    {"id": "cn.ice-boiled-lamb", "label": "冰煮羊", "aliases": ["冰煮羊锅", "冰煮羊炉锅", "冰煮羊炉"], "description": "以冰块与羊肉入锅加热的火锅；当地报道记载了这道菜在内蒙古的地方背景，SAINUU 当前菜单列有该羊肉锅。", "sources": [{"label": "SAINUU 现行菜单（食べログ）", "url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/"}, {"label": "呼和浩特晚报专题资料", "url": "https://static.0471tv.org.cn/wb/pc/att/202306/12/15fc114b-4bbe-470e-af59-fb593cca8aa8.pdf"}]},
-    {"id": "tr.lamb-grill", "label": "烤羊肉", "aliases": ["羊肉串", "烤羊排", "lamb kebab"], "description": "按餐厅公开菜单标记的羊肉烤制菜品；具体部位与调味以各店菜单为准。", "sources": [{"label": "Bosphorus Hassan 官方菜单", "url": "https://www.bosphorushasan.com/alacarte.html"}]}
+    {
+      "id": "cn.ice-boiled-lamb",
+      "label": "冰煮羊",
+      "aliases": [
+        "冰煮羊锅",
+        "冰煮羊炉锅",
+        "冰煮羊炉"
+      ],
+      "description": "以冰块与羊肉入锅加热的火锅；当地报道记载了这道菜在内蒙古的地方背景，SAINUU 当前菜单列有该羊肉锅。",
+      "sources": [
+        {
+          "label": "SAINUU 现行菜单（食べログ）",
+          "url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/"
+        },
+        {
+          "label": "呼和浩特晚报专题资料",
+          "url": "https://static.0471tv.org.cn/wb/pc/att/202306/12/15fc114b-4bbe-470e-af59-fb593cca8aa8.pdf"
+        }
+      ]
+    },
+    {
+      "id": "cn.uyghur-polo",
+      "label": "维吾尔抓饭",
+      "aliases": [
+        "ウイグル風ピラフ",
+        "Uyghur pilaf"
+      ],
+      "description": "以米、羊肉、洋葱等炖煮的维吾尔风味米饭；此记录仅关联菜单明确列出的门店。",
+      "sources": [
+        {
+          "label": "Hot Pepper：シルクロード・タリム菜单",
+          "url": "https://www.hotpepper.jp/strJ000839180/"
+        }
+      ],
+      "reviewedOn": "2026-12-06"
+    },
+    {
+      "id": "tr.lamb-grill",
+      "label": "烤羊肉",
+      "aliases": [
+        "羊肉串",
+        "烤羊排",
+        "lamb kebab"
+      ],
+      "description": "按餐厅公开菜单标记的羊肉烤制菜品；具体部位与调味以各店菜单为准。",
+      "sources": [
+        {
+          "label": "Bosphorus Hassan 官方菜单",
+          "url": "https://www.bosphorushasan.com/alacarte.html"
+        }
+      ]
+    },
+    {
+      "id": "uz.plov",
+      "label": "抓饭",
+      "aliases": [
+        "plov",
+        "pilaf",
+        "乌兹别克抓饭"
+      ],
+      "description": "以米饭与肉类、蔬菜及香料同锅烹制的中亚抓饭；配方随地区和店家而异。",
+      "sources": [
+        {
+          "label": "Samarkand Terrace 官方菜单",
+          "url": "https://samarkandterrace.jp/"
+        }
+      ]
+    }
   ],
   "regionPolicy": {
     "description": "Product cuisine regions are cultural navigation categories, not UN statistical divisions. M49 values are stored separately and follow the UN Statistics Division.",
