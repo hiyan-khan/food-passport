@@ -12,6 +12,8 @@ import {
 import { migrateUserState, createBackupEnvelope, parseBackup, createUserStore } from "../v0.2-store.mjs";
 import { SUPPORTED_LOCALES, translate, localizedField, saveLocalePreference, localePreference } from "../v0.2-i18n.mjs";
 import { parseCsv, normalizeImportInput, planRestaurantImport } from "../v0.2-import.mjs";
+import { configureTaxonomy, globeEntities } from "../v0.1-core.mjs";
+import { localizedTaxonomyLabel } from "../v0.2-i18n.mjs";
 
 const config = JSON.parse(fs.readFileSync(new URL("../passport.config.json", import.meta.url), "utf8"));
 const stableIds = (() => { let index = 0; return (prefix) => `${prefix}-test-${++index}`; })();
@@ -250,3 +252,57 @@ test("V0.2 enrichment schema reserves brand and evidence-backed dietary fields",
   assert.match(template, /brand_id,brand_name,brand_name_localized,branch_name,halal_status/);
 });
 
+
+
+test("geographic tags keep cuisine origin layers, recursively aggregate active city records, and deduplicate stable store IDs", () => {
+  const taxonomy = {
+    countries: [
+      { id: "cn", name: "中国", isoAlpha2Code: "CN", isoAlpha3Code: "CHN", primaryRegionId: "east", productContinent: "亚洲", mapAnchor: { lat: 35, lon: 105 } },
+      { id: "vn", name: "越南", isoAlpha2Code: "VN", isoAlpha3Code: "VNM", primaryRegionId: "southeast", productContinent: "亚洲", mapAnchor: { lat: 16, lon: 107 } }
+    ],
+    culturalRegions: [
+      { id: "east", name: "东亚", parentContinent: "亚洲" },
+      { id: "southeast", name: "东南亚", parentContinent: "亚洲" }
+    ],
+    cuisineRegions: [
+      { id: "cn.inner-mongolia", countryId: "cn", name: "内蒙古料理", geographyName: "内蒙古", culinaryName: "蒙餐", mapAnchor: { lat: 42, lon: 112 } },
+      { id: "cn.shaanxi", countryId: "cn", name: "陕西", geographyName: "陕西", culinaryName: "陕西菜", mapAnchor: { lat: 34, lon: 109 } },
+      { id: "vn.north", countryId: "vn", name: "北部", geographyName: "越南北部", culinaryName: "北越料理", mapAnchor: { lat: 21, lon: 105 } }
+    ]
+  };
+  configureTaxonomy(taxonomy);
+  const restaurant = (id, ids = []) => ({ id, city: "Tokyo", prefecture_id: "jp-13", operating_status: "confirmed_open", cuisine_region_ids: ids, name: id });
+  const data = [
+    { country: "中国", country_id: "cn", product_continent: "亚洲", product_region_id: "east", lat: 35, lon: 105, restaurants: [restaurant("store-shared", ["cn.inner-mongolia"]), restaurant("national-only")] },
+    { country: "中国", country_id: "cn", product_continent: "亚洲", product_region_id: "east", lat: 34, lon: 109, restaurants: [restaurant("store-shared", ["cn.inner-mongolia"]), restaurant("shaanxi-only", ["cn.shaanxi"])] },
+    { country: "越南", country_id: "vn", product_continent: "亚洲", product_region_id: "southeast", lat: 16, lon: 107, restaurants: [restaurant("vn-only", ["vn.north"])] }
+  ];
+  const east = globeEntities(data, taxonomy, "东京", "region", { continent: "亚洲" }).find(x => x.id === "east");
+  assert.equal(east.rows.length, 3);
+  const china = globeEntities(data, taxonomy, "东京", "country", { regionId: "east" }).find(x => x.id === "cn");
+  assert.equal(china.rows.length, 3);
+  const local = globeEntities(data, taxonomy, "东京", "local", { countryId: "cn" });
+  assert.deepEqual(local.map(x => x.geographyName).sort(), ["内蒙古", "陕西"]);
+  assert.equal(local.find(x => x.id === "cn.inner-mongolia").rows.length, 1);
+  assert.ok(local.every(x => x.countryId === "cn"));
+  assert.equal(globeEntities(data, taxonomy, "大阪", "country", { regionId: "east" }).length, 0);
+});
+
+test("geographic place labels and culinary titles are independent and translated in all supported locales", () => {
+  assert.equal(localizedTaxonomyLabel("zh-CN", "geography", "cn.inner-mongolia", "Inner Mongolia"), "内蒙古");
+  assert.equal(localizedTaxonomyLabel("ja-JP", "geography", "cn.inner-mongolia", "Inner Mongolia"), "内モンゴル");
+  assert.equal(localizedTaxonomyLabel("en-US", "geography", "cn.inner-mongolia", "Inner Mongolia"), "Inner Mongolia");
+  assert.equal(localizedTaxonomyLabel("zh-CN", "cuisines", "cn.inner-mongolia", "cuisine"), "蒙餐");
+  assert.equal(localizedTaxonomyLabel("ja-JP", "country", "vn", "Vietnam", { isoAlpha2Code: "VN" }), "ベトナム");
+});
+
+test("passport experience has a closed cover, one paper page, and no default stamp coordinates", () => {
+  const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
+  const styles = fs.readFileSync(new URL("../v0.2.css", import.meta.url), "utf8");
+  assert.match(scripts, /passportOpen=false/);
+  assert.match(scripts, /v02-single-page/);
+  assert.match(scripts, /stamp-placement-paper/);
+  assert.match(scripts, /placeAward\(user,\{awardId,volumeId:volume\.id,pageIndex,x:placementDraft\.x,y:placementDraft\.y\}/);
+  assert.doesNotMatch(scripts, /v02-book-spread/);
+  assert.match(styles, /passport-cover-open/);
+});
