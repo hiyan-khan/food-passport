@@ -1883,10 +1883,77 @@
         "city": "Tokyo",
         "operating_status": "unknown",
         "verification_note": "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。"
+      },
+      {
+        "id": "tokyo-le-bretagne-kagurazaka-20261206",
+        "country_id": "fr",
+        "cuisine_region_ids": ["fr.bretagne"],
+        "city": "Tokyo",
+        "address": "東京都新宿区神楽坂4-2 コンフォート神楽坂1F",
+        "name": "ル・ブルターニュ 神楽坂店",
+        "area": "神乐坂",
+        "min": null,
+        "max": null,
+        "dish": "布列塔尼荞麦粉 galette、crepe",
+        "rating": null,
+        "count": null,
+        "source": "https://le-bretagne.com/creperie/kagurazaka/",
+        "official_source": "https://le-bretagne.com/creperie/kagurazaka/",
+        "source_links": [
+          "https://le-bretagne.com/creperie/kagurazaka/",
+          "https://le-bretagne.com/company/",
+          "https://www.city.shinjuku.lg.jp/content/000452833.pdf#page=97"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "店铺官网确认神乐坂店现行地址、营业安排及布列塔尼传统荞麦粉 galette；新宿区食品营业许可目录另有该店记录。未录入评分或价格。"
       }
     ],
     "region_id": "西欧",
     "country_id": "fr"
+  },
+  {
+    "continent": "欧洲",
+    "flag": "🇦🇹",
+    "country": "奥地利",
+    "lat": 48,
+    "lon": 14,
+    "emoji": "🍽️",
+    "description": "奥地利料理、维也纳传统甜点",
+    "restaurants": [
+      {
+        "id": "tokyo-ginza-habsburg-veilchen-20261206",
+        "country_id": "at",
+        "cuisine_region_ids": [],
+        "city": "Tokyo",
+        "address": "東京都中央区銀座7-8-7 GINZA GREEN 7F",
+        "name": "銀座ハプスブルク・ファイルヒェン",
+        "area": "银座",
+        "min": null,
+        "max": null,
+        "dish": "奥地利料理、维也纳传统甜点",
+        "rating": null,
+        "count": null,
+        "source": "https://ginza-habsburg.com/",
+        "official_source": "https://ginza-habsburg.com/",
+        "source_links": [
+          "https://ginza-habsburg.com/",
+          "https://ginza-habsburg.com/access",
+          "https://www.advantageaustria.org/jp/services/oesterreich-in-japan/Restaurants_Wine-Shop_List.pdf"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "餐厅官网确认奥地利料理、维也纳传统甜点、银座店地址及营业安排；奥地利官方贸易机构餐厅名单亦列出该店。未录入评分或价格。"
+      }
+    ],
+    "region_id": "西欧",
+    "country_id": "at"
   },
   {
     "continent": "欧洲",
