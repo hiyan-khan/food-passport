@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "array",
@@ -12,6 +13,10 @@
       "emoji",
       "description",
       "region_id",
+      "product_region_id",
+      "product_continent",
+      "geographic_affiliations",
+      "culture_tags",
       "restaurants"
     ],
     "properties": {
@@ -37,6 +42,28 @@
         "type": "string"
       },
       "region_id": { "type": "string" },
+      "product_region_id": { "type": "string" },
+      "product_continent": { "type": "string" },
+      "geographic_affiliations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["country_id", "m49_code", "iso_alpha2", "iso_alpha3", "region_code", "region_name", "subregion_code", "subregion_name"],
+          "properties": {
+            "country_id": { "type": "string" },
+            "m49_code": { "type": "string", "pattern": "^[0-9]{3}$" },
+            "iso_alpha2": { "type": "string", "pattern": "^[A-Z]{2}$" },
+            "iso_alpha3": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "region_code": { "type": ["string", "null"] },
+            "region_name": { "type": ["string", "null"] },
+            "subregion_code": { "type": ["string", "null"] },
+            "subregion_name": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "uniqueItems": true
+      },
+      "culture_tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
       "country_id": { "type": "string" },
       "cuisine_country_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
       "restaurants": {
@@ -160,3 +187,4 @@
     }
   }
 }
+
