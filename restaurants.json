@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 [
   {
     "continent": "亚洲",
@@ -1709,6 +1710,33 @@
         "operating_status": "confirmed_open",
         "verification_level": "店铺与菜系已核实",
         "verification_note": "以地域料理文化归入中国／西藏；可关联多个菜系区域，不作为独立国家。"
+      },
+      {
+        "id": "tokyo-qintangji-shinkawa-2026",
+        "country_id": "cn",
+        "cuisine_region_ids": [
+          "cn.shaanxi"
+        ],
+        "city": "Tokyo",
+        "address": "東京都中央区新川1-13-6-1F",
+        "name": "西安麺荘 秦唐記 新川本店",
+        "area": "新川",
+        "min": null,
+        "max": null,
+        "dish": "陕西西安风味 biangbiang 面",
+        "rating": null,
+        "count": null,
+        "source": "https://shop.biangbiang-men.com/about",
+        "official_source": "https://shop.biangbiang-men.com/about",
+        "source_links": [
+          "https://amap.com/ssr/city-map/xian-610100"
+        ],
+        "checked": "2026-12-06",
+        "scoreSource": null,
+        "status": "店铺与菜系已核实",
+        "operating_status": "confirmed_open",
+        "verification_level": "店铺与菜系已核实",
+        "verification_note": "运营方官网列出新川本店地址，并将秦唐记描述为陕西西安名物 biangbiang 面专门店。评分与价格未录入；西安坐标仅作菜系产地示意锚点。"
       }
     ],
     "region_id": "东亚",
