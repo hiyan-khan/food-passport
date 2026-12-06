@@ -1,4 +1,5 @@
 import { DATA_SCHEMA_VERSION, clone } from "./v0.2-domain.mjs";
+import { isPublicRestaurant } from "./restaurant-eligibility.mjs";
 
 export function createUserState() {
   return { schemaVersion: DATA_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], settings: { reminders: false } };
@@ -30,7 +31,7 @@ export function claimPassport(state, { config, now = new Date().toISOString(), i
 }
 
 export function awardCandidatesForRestaurant(row) {
-  if (!row || row.operating_status !== "confirmed_open") return [];
+  if (!isPublicRestaurant(row)) return [];
   const verified = [row.verification_level, row.status].some((value) => typeof value === "string" && /店铺与菜系已核实/.test(value));
   if (!verified) return [];
   const countries = new Set((row.cuisine_country_ids || []).filter(Boolean));
@@ -45,7 +46,7 @@ export function awardCandidatesForRestaurant(row) {
 }
 
 export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {} } = {}) {
-  if (!row || row.operating_status !== "confirmed_open" || typeof row.id !== "string" || !row.id) throw new Error("restaurant_not_eligible_for_checkin");
+  if (!isPublicRestaurant(row) || typeof row.id !== "string" || !row.id) throw new Error("restaurant_not_eligible_for_checkin");
   const next = clone(state || createUserState());
   const visitId = idFactory("visit"), date = /^\d{4}-\d{2}-\d{2}$/.test(details.visitedOn || "") ? details.visitedOn : now.slice(0, 10);
   const visit = { id: visitId, restaurantId: row.id, visitedOn: date, note: typeof details.note === "string" ? details.note.trim().slice(0, 2000) : "", photoData: typeof details.photoData === "string" && details.photoData.startsWith("data:image/") ? details.photoData : null, createdAt: now, storage: "device-only" };
