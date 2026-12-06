@@ -1,17 +1,48 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, configureTaxonomy, distanceKm, flattenRestaurants, formatPrice, globeEntities, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, zoomLevelForZoom } from "../v0.1-core.mjs";
+import { inflateSync } from "node:zlib";
+import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, configureTaxonomy, directorySearchRows, distanceKm, doubleTapZoomTarget, flattenRestaurants, formatPrice, globeEntities, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, verifiedDishOptions, zoomLevelForZoom } from "../v0.1-core.mjs";
 const source = await readFile(new URL("../data.js", import.meta.url), "utf8");
 const dStart=source.indexOf("const D=")+8,dEnd=source.indexOf(";const T=");
 const data = JSON.parse(source.slice(dStart,dEnd));
 const taxonomy = JSON.parse(await readFile(new URL("../taxonomy.json", import.meta.url), "utf8"));
 configureTaxonomy(taxonomy);
 const allRows=flattenRestaurants(data);
+const activeRows=restaurantsForCity(data,SUPPORTED_CITY);
+
+function pngAlphaStats(png){
+ assert.equal(png[25],6,"logo PNG must include an RGBA alpha channel");assert.equal(png[24],8,"logo PNG must use 8-bit channels");
+ const width=png.readUInt32BE(16),height=png.readUInt32BE(20),chunks=[];let offset=8;
+ while(offset<png.length){const size=png.readUInt32BE(offset),type=png.toString("ascii",offset+4,offset+8);if(type==="IDAT")chunks.push(png.subarray(offset+8,offset+8+size));offset+=size+12;}
+ const raw=inflateSync(Buffer.concat(chunks)),stride=width*4,previous=Buffer.alloc(stride);let rawOffset=0,transparent=0,opaque=0;
+ for(let y=0;y<height;y++){
+  const filter=raw[rawOffset++],row=Buffer.from(raw.subarray(rawOffset,rawOffset+stride));rawOffset+=stride;
+  for(let x=0;x<stride;x++){
+   const left=x>=4?row[x-4]:0,up=previous[x],upperLeft=x>=4?previous[x-4]:0;
+   if(filter===1)row[x]=(row[x]+left)&255;
+   else if(filter===2)row[x]=(row[x]+up)&255;
+   else if(filter===3)row[x]=(row[x]+Math.floor((left+up)/2))&255;
+   else if(filter===4){const p=left+up-upperLeft,pa=Math.abs(p-left),pb=Math.abs(p-up),pc=Math.abs(p-upperLeft);row[x]=(row[x]+(pa<=pb&&pa<=pc?left:pb<=pc?up:upperLeft))&255;}
+   else assert.equal(filter,0,"unsupported PNG filter");
+  }
+  for(let x=3;x<stride;x+=4){if(row[x]===0)transparent++;if(row[x]===255)opaque++;}
+  row.copy(previous);
+ }
+ return{transparent,opaque};
+}
 
 test("V0.1 directory stays connected to the complete canonical data file",()=>{
  assert.ok(data.length>0); assert.equal(allRows.length,data.reduce((n,c)=>n+c.restaurants.length,0));
- assert.equal(restaurantsForCity(data,SUPPORTED_CITY).length,allRows.length); assert.deepEqual(restaurantsForCity(data,"大阪"),[]);
+ assert.equal(activeRows.length,data.flatMap(c=>c.restaurants).filter(r=>r.operating_status==="confirmed_open").length); assert.ok(activeRows.every(r=>r.operating_status==="confirmed_open")); assert.deepEqual(restaurantsForCity(data,"大阪"),[]);
+ for(const status of ["unknown","temporarily_closed","permanently_closed","relocated"]){const hidden=data.flatMap(c=>c.restaurants).filter(r=>r.operating_status===status);for(const row of hidden)assert.ok(!activeRows.some(active=>active.id===row.id),row.name+" leaked into active directory")}
+ assert.ok(data.flatMap(c=>c.restaurants).some(r=>r.name==="&BEEF"&&r.operating_status==="permanently_closed"),"closed history must remain stored");
+});
+test("legacy home filters map, listing, and random pool to confirmed-open records",async()=>{
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.ok(html.includes("r.operating_status==='confirmed_open'&&(!ct"));
+ assert.ok(html.includes("d.restaurants.filter(r=>r.operating_status==='confirmed_open').map(r=>r.area)"));
+ assert.ok(html.includes("家营业中"));assert.ok(!html.includes("家候选 ·"));
 });
 test("official restaurant additions retain their verified origins and hierarchical taxonomy",()=>{
  const bretagne=allRows.find(r=>r.id==="tokyo-le-bretagne-kagurazaka-20261206");
@@ -69,10 +100,10 @@ test("25-region product taxonomy keeps M49 geography separate and migrations com
 test("directory region order is fixed and South American baseline entries remain findable",()=>{
  const regions=restaurantRegions(data),names=regions.map(r=>r.name); assert.deepEqual(names,[...names].sort(compareRegions));
  const south=regions.find(r=>r.name==="南美"); assert.ok(south); const namesInSouth=new Set(south.countries.flatMap(c=>c.restaurants.map(r=>r.name)));
- for(const name of ["ALDO","Bépocah","&BEEF","GOCCHI BATTA","ALEGRIA","BARBACOA","BONE"])assert.ok(namesInSouth.has(name),"missing South America entry: "+name);
+ assert.ok(namesInSouth.has("ALDO 南青山店")); assert.ok(!namesInSouth.has("&BEEF")); assert.ok(!namesInSouth.has("ALDO"));
 });
 test("regional category totals use the supported city and do not invent other cities",()=>{
- const regions=restaurantRegions(data); assert.equal(regions.reduce((n,r)=>n+r.countries.reduce((m,c)=>m+c.restaurants.length,0),0),allRows.length);
+ const regions=restaurantRegions(data); assert.equal(regions.reduce((n,r)=>n+r.countries.reduce((m,c)=>m+c.restaurants.length,0),0),activeRows.length);
  assert.ok(regions.every(r=>r.countries.length>0)); assert.deepEqual(restaurantRegions(data,"大阪"),[]);
 });
 test("region ordering has a stable cultural sequence independent of restaurant counts",()=>{
@@ -89,13 +120,13 @@ test("globe labels at every precision use the full city data and keep current-ci
  assert.ok(world.some(x=>x.name==="亚洲"));assert.ok(regions.some(x=>x.name==="西欧"));assert.ok(regions.some(x=>x.name==="东亚"));
  assert.ok(countries.some(x=>x.country==="中国"));assert.ok(countries.some(x=>x.country==="法国"));
  assert.ok(local.some(x=>x.country==="中国"));assert.ok(restaurantGroups.some(x=>x.rows.some(r=>r.cuisine==="中国")));
- assert.equal(restaurantGroups.reduce((n,x)=>n+x.rows.length,0),allRows.length);
+ assert.equal(restaurantGroups.reduce((n,x)=>n+x.rows.length,0),activeRows.length);
   const ids=(groups,rowsKey="rows")=>groups.flatMap(group=>(group[rowsKey]||[]).map(row=>row.id));
-  assert.deepEqual([...ids(local)].sort(),allRows.map(row=>row.id).sort(),"local level must preserve each Tokyo restaurant exactly once");
+  assert.deepEqual([...ids(local)].sort(),activeRows.map(row=>row.id).sort(),"local level must preserve each eligible Tokyo restaurant exactly once");
   const countryIds=countries.flatMap(group=>group.cuisines.flatMap(cuisine=>cuisine.restaurants.map(row=>row.id)));
-  assert.deepEqual(countryIds.sort(),allRows.map(row=>row.id).sort(),"country level must keep multi-country cuisine groups on one primary path");
+  assert.deepEqual(countryIds.sort(),activeRows.map(row=>row.id).sort(),"country level must keep multi-country cuisine groups on one primary path");
   assert.ok(world.every(group=>group.cuisines.length>0));assert.ok(regions.every(group=>group.cuisines.length>0));assert.ok(countries.every(group=>group.cuisines.length>0));
-  const blended=countries.find(group=>group.id==="lb");assert.ok(blended?.cuisines.some(cuisine=>cuisine.country==="黎巴嫩 / 叙利亚"),"cross-country directory entry keeps one primary globe path");
+ assert.ok(allRows.some(row=>row.cuisine==="黎巴嫩 / 叙利亚"),"cross-country history remains in canonical records");
  for(const name of ["Gatemo Tabum","SERENDIB","BANDARA LANKA","アズ・フィノム","ALLT GOTT","トルカリ","西安麺荘 秦唐記 新川本店"])assert.ok(restaurantGroups.some(g=>g.rows.some(r=>r.name===name)),"restaurant not mapped on the globe: "+name);
  assert.ok(local.some(x=>x.id==="cn.shaanxi"&&x.anchorLabel.includes("西安")));
  assert.deepEqual(globeEntities(data,taxonomy,"大阪","restaurant"),[]);
@@ -129,7 +160,7 @@ test("newest sort uses only explicit collection dates and recommendation uses so
 });
 test("representative flavors and area choices come only from project records",()=>{
  assert.deepEqual(parseFlavors("烤肉、船形披萨，鹰嘴豆泥"),["烤肉","船形披萨","鹰嘴豆泥"]);
- assert.deepEqual(availableAreas(data),[...new Set(allRows.map(r=>r.area))].sort((a,b)=>a.localeCompare(b,"zh-CN")));
+ assert.deepEqual(availableAreas(data),[...new Set(activeRows.map(r=>r.area))].sort((a,b)=>a.localeCompare(b,"zh-CN")));
 });
 test("prices, rating provenance, and missing values remain explicit",()=>{
  assert.equal(formatPrice({min:null,max:null}),"预算暂无资料");assert.match(ratingSummary({rating:4.1,count:12,source:"Tabelog",checked:"2025-01-01"}),/历史网页快照/);assert.match(ratingSummary({rating:null}),/待核查/);
@@ -137,13 +168,41 @@ test("prices, rating provenance, and missing values remain explicit",()=>{
 test("location resolution only recognizes the supported city and does not save coordinates",()=>{
  assert.equal(resolveCityFromCoordinates(35.68,139.76),"东京");assert.equal(resolveCityFromCoordinates(40.7,-74),null);assert.equal(resolveCityFromCoordinates(NaN,0),null);
 });
+test("dish filters require current menu evidence and only return confirmed-open restaurants",()=>{
+ const plov=activeRows.find(row=>row.id==="tokyo-samarkand-terrace-9ad8-7530-9a6c-573a"),lamb=activeRows.find(row=>row.id==="tokyo-tr-e9053c68857f485c");
+ assert.deepEqual(plov.verified_menu_items.map(item=>item.id),["uz.plov"]);assert.deepEqual(lamb.verified_menu_items.map(item=>item.id),["tr.lamb-grill"]);
+ for(const row of [plov,lamb])for(const item of row.verified_menu_items){assert.ok(item.source.startsWith("https://"));assert.match(item.checked_on,/^\d{4}-\d{2}-\d{2}$/);assert.ok(item.menu_item)}
+ const options=verifiedDishOptions([...activeRows, {...plov,id:"closed-test",operating_status:"permanently_closed"}]);
+ assert.deepEqual(options.map(item=>item.id),["cn.ice-boiled-lamb","tr.lamb-grill","uz.plov"]);assert.deepEqual(options.find(item=>item.id==="uz.plov").rows.map(row=>row.id),[plov.id]);assert.deepEqual(options.find(item=>item.id==="tr.lamb-grill").rows.map(row=>row.id),[lamb.id]);
+ assert.deepEqual(verifiedDishOptions([{operating_status:"confirmed_open",verified_menu_items:[{id:"unverified",label:"假菜",source:"",checked_on:"2026-12-06"}]}]),[]);
+});
+test("dish descriptions, restaurant menu evidence, and local cuisine copy are source-backed",()=>{
+ const sainuu=activeRows.find(row=>row.id==="tokyo-sainuu-4e0a-91ce"),ice=sainuu.verified_menu_items.find(item=>item.id==="cn.ice-boiled-lamb");
+ assert.ok(ice);assert.match(ice.source,/tabelog\.com\/.*dtlmenu/);assert.equal(ice.checked_on,"2026-12-06");
+ const opt=verifiedDishOptions([sainuu],taxonomy.dishes).find(item=>item.id===ice.id);assert.match(opt.description,/羊肉/);assert.ok(opt.sources.some(source=>source.url===ice.source));
+ const china=taxonomy.countries.find(item=>item.id==="cn"),india=taxonomy.countries.find(item=>item.id==="in"),north=taxonomy.cuisineRegions.find(item=>item.id==="in.north"),south=taxonomy.cuisineRegions.find(item=>item.id==="in.south"),inner=taxonomy.cuisineRegions.find(item=>item.id==="cn.inner-mongolia");
+ assert.equal(china.culinaryName,"中餐");assert.equal(inner.culinaryName,"蒙餐");assert.ok(china.sources[0].url.startsWith("https://"));assert.match(india.culinaryIntro,/地域差异/);assert.match(north.culinaryName,/北印度/);assert.match(south.culinaryName,/南印度/);assert.ok(north.sources.length&&south.sources.length);
+ assert.ok(!restaurantsForCity(data,"东京").some(row=>row.cuisine_region_ids?.includes("in.north")||row.cuisine_region_ids?.includes("in.south")),"reserved India subregions do not misclassify generic Indian restaurants");
+});
+test("restaurant search covers restaurant names, cuisine aliases, verified dishes, and double-tap zoom steps",()=>{
+ const sainuu=activeRows.find(row=>row.id==="tokyo-sainuu-4e0a-91ce"),india=activeRows.find(row=>row.cuisine==="印度");
+ assert.deepEqual(directorySearchRows([sainuu],"冰煮羊",taxonomy).map(row=>row.id),[sainuu.id]);assert.deepEqual(directorySearchRows([sainuu],"内蒙菜",taxonomy).map(row=>row.id),[sainuu.id]);assert.deepEqual(directorySearchRows([india],"印度",taxonomy).map(row=>row.id),[india.id]);
+ assert.equal(doubleTapZoomTarget(1,true),1.42);assert.equal(doubleTapZoomTarget(2.02,true),2.48);assert.equal(doubleTapZoomTarget(2.48,false),2.02);assert.equal(doubleTapZoomTarget(1,false),.8);
+});
+test("explore layout uses the full dynamic stage and its dish tags are real controls",async()=>{
+ const css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
+ assert.match(css,/body\{height:100svh;overflow:hidden;height:100dvh\}/);assert.match(css,/#earth\{position:absolute;width:100%;height:100%;inset:0/);assert.ok(!css.includes(".explore-view.has-focus #earth{top:32%}"));assert.match(css,/\.world-label\{[^}]*pointer-events:none/);
+ assert.ok(js.includes("ResizeObserver(resizeCanvas)"));assert.ok(js.includes("state.dishFilter===item.id?null:item.id"));assert.ok(js.includes("verifiedDishOptions(visibleRows,TAXONOMY.dishes||[])"));assert.ok(js.includes("doubleTapZoomTarget(state.zoom,center)"));assert.ok(js.includes("product_region_id||c.region_id)===regionMeta?.id"));
+});
 test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
  const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8"),css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8"),core=await readFile(new URL("../v0.1-core.mjs",import.meta.url),"utf8");
- for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","local-tabs","sort-tabs","sort-note","panel-close","nav-passport-logo","__FOOD_TAXONOMY"])assert.ok(html.includes(s),s);
+ for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","directory-advanced","directory-query","directory-random","filter-local","filter-dish","filter-budget","filter-distance","sort-tabs","sort-note","panel-close","nav-passport-logo","__FOOD_TAXONOMY"])assert.ok(html.includes(s),s);
  for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap","touch-action:pan-x pan-y","position:sticky"])assert.ok(css.includes(s),s);
- for(const s of ["候选待核查","店铺与菜系已核查","收录 ","已核查 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","globeEntities","refreshCanonicalDirectory","../restaurants.json","resetAndRefresh","startInertia","scheduleIdleCheck","countryTabs.style.top","localTabs.style.top","state.level===\"world\"&&!spinFrame","productContinent(c)","product_region_id"])assert.ok(js.includes(s),s);
+ for(const s of ["候选待核查","店铺与菜系已核查","营业中 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","doubleTapZoomTarget","directorySearchRows","今天吃：","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","globeEntities","refreshCanonicalDirectory","../restaurants.json","resetAndRefresh","startInertia","scheduleIdleCheck","countryTabs.style.top","state.level===\"world\"&&!spinFrame","productContinent(c)","product_region_id"])assert.ok(js.includes(s),s);
  assert.ok(core.includes("m49_geography"));
- assert.ok(js.includes("state.regionTab=group.name;state.countryTab=null;state.localTab=null"),"changing the top-level filter resets child selections");
+ assert.match(html,/data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v4m3-4v4m3-4v4a3 3 0 0 1-6 0M8 10v11M18 3c-2 2-3 5-3 8h3m0-8v18"\/><\/svg><span>餐厅<\/span><\/button>/);
+ assert.match(css,/\.nav-svg\{[^}]*stroke-width:1\.6/);assert.match(css,/\.nav-passport-logo\{[^}]*background:transparent;border:0/);
+ assert.ok(js.includes("state.regionTab=group.name;state.countryTab=null"),"changing the top-level filter resets the country selection");
  assert.ok(!js.includes("rgba(131,196,231,.2)"));assert.ok(!js.includes("strokeStyle=\"rgba(143,207,241,.68)\""));
  for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned);
 });
@@ -152,18 +211,19 @@ test("round-two UI preserves the brand while adding gestures, sort controls, and
 test("official source image is used for all branding contexts",async()=>{
  const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8");
  const manifest=JSON.parse(await readFile(new URL("../manifest.webmanifest",import.meta.url),"utf8"));
- assert.match(html,/class="brand-logo" src="\.\/assets\/branding\/food-passport-logo\.png"/);
- assert.match(html,/class="nav-passport-logo" src="\.\/assets\/icons\/pwa-192\.png"/);
+ assert.match(html,/class="brand-logo" src="\.\/assets\/branding\/food-passport-logo-transparent\.png"/);
+ assert.match(html,/class="nav-passport-logo" src="\.\/assets\/branding\/food-passport-logo-transparent\.png"/);
  assert.match(html,/rel="icon" type="image\/png" sizes="32x32" href="\.\/assets\/icons\/favicon-32\.png"/);
  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\.\/assets\/icons\/apple-touch-icon\.png"/);
  assert.match(html,/rel="manifest" href="\.\/manifest\.webmanifest"/);
  assert.equal(manifest.icons.length,2);
  assert.deepEqual(manifest.icons.map(x=>x.sizes),["192x192","512x512"]);
- for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
+ for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/branding/food-passport-logo-transparent.png",1254],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
   const png=await readFile(new URL(file,import.meta.url));
   assert.equal(png.toString("ascii",1,4),"PNG");
   assert.equal(png.readUInt32BE(16),size,file+" width");
   assert.equal(png.readUInt32BE(20),size,file+" height");
  }
+ const transparentLogo=await readFile(new URL("../assets/branding/food-passport-logo-transparent.png",import.meta.url));
+ const alpha=pngAlphaStats(transparentLogo);assert.ok(alpha.transparent>0,"outside background is transparent");assert.ok(alpha.opaque>0,"logo remains opaque");
 });
-
