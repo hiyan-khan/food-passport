@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 const SUPPORTED_STATUS = new Set(["confirmed_open", "relocated", "unknown", "permanently_closed"]);
 const WEB_PROTOCOLS = new Set(["https:", "http:"]);
 
@@ -52,7 +53,11 @@ export function validateCityCatalog(catalog, { expectedCityId, countries = [], c
       if (typeof row.id !== "string" || !row.id.trim()) errors.push("every restaurant must have a stable id");
       else if (restaurantIds.has(row.id)) errors.push(`duplicate stable restaurant id: ${row.id}`);
       else restaurantIds.add(row.id);
-      if (!row.name || !row.address) errors.push(`restaurant ${row.id || "(missing id)"} is missing name or address`);
+      // Legacy published rows may not have a verified street address. Keep them
+      // usable without inventing data; new imports are separately gated by the
+      // staging release policy. A supplied address must still be a string.
+      if (!row.name || typeof row.name !== "string") errors.push(`restaurant ${row.id || "(missing id)"} is missing name`);
+      if (row.address !== undefined && typeof row.address !== "string") errors.push(`restaurant ${row.id} has an invalid address`);
       if (row.operating_status && !SUPPORTED_STATUS.has(row.operating_status)) errors.push(`unsupported operating status on ${row.id}`);
       for (const id of row.cuisine_country_ids || []) if (countryIds.size && !countryIds.has(id)) errors.push(`unknown restaurant country id: ${id}`);
       for (const id of row.cuisine_region_ids || []) if (cuisineIds.size && !cuisineIds.has(id)) errors.push(`unknown cuisine-region id: ${id}`);
@@ -66,3 +71,4 @@ export function validateCityCatalog(catalog, { expectedCityId, countries = [], c
   if (catalog?.publishedRecordCount !== undefined && catalog.publishedRecordCount !== restaurantCount) errors.push("publishedRecordCount does not match cuisineGroups");
   return { valid: errors.length === 0, errors, restaurantCount, uniqueRestaurantCount: restaurantIds.size };
 }
+

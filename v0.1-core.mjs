@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 export const SUPPORTED_CITY = "东京";
 export const METRO_PREFECTURE_IDS = Object.freeze({ "东京": "jp-13", "东京都": "jp-13", Tokyo: "jp-13", "神奈川": "jp-14", "神奈川县": "jp-14", "埼玉": "jp-11", "埼玉县": "jp-11", "千叶": "jp-12", "千叶县": "jp-12" });
 export let REGION_ORDER = [];
@@ -27,7 +28,8 @@ export function flattenRestaurants(data) {
     const countryId = cuisine.country_id || cuisine.cuisine_country_ids?.[0] || restaurant.country_id;
     const country = taxonomyById.get(countryId);
     return {
-      ...restaurant, cuisine: cuisine.country, continent: cuisine.product_continent || cuisine.continent,
+      ...restaurant, city_id: restaurant.city_id || restaurant.cityId || cuisine.city_id || cuisine.cityId || null,
+      cuisine: cuisine.country, continent: cuisine.product_continent || cuisine.continent,
       product_continent: cuisine.product_continent || cuisine.continent,
       product_region_id: cuisine.product_region_id || cuisine.region_id || country?.primaryRegionId || "",
       m49_geography: cuisine.geographic_affiliations || (country?.m49 ? [country.m49] : []),
@@ -51,6 +53,10 @@ export function centroid(items) {
 }
 export function parseFlavors(description = "") { return description.split(/[、，,/·]+/).map((x)=>x.trim()).filter(Boolean); }
 export function allRestaurantsForCity(data, city) {
+  const stableCityId = String(city || "").trim().toLowerCase();
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(stableCityId) && !METRO_PREFECTURE_IDS[city]) {
+    return flattenRestaurants(data).filter((restaurant) => restaurant.city_id === stableCityId);
+  }
   const prefectureId = METRO_PREFECTURE_IDS[city];
   if (!prefectureId) return [];
   return flattenRestaurants(data).filter((restaurant) => {
@@ -274,3 +280,4 @@ export function resolveCityFromCoordinates(lat,lon) {
   return null;
 }
 export function availableAreas(data) { return [...new Set(allRestaurantsForCity(data,SUPPORTED_CITY).filter((r)=>r.operating_status==="confirmed_open").map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
+
