@@ -23,7 +23,7 @@ test("official restaurant additions retain their verified origins and hierarchic
  assert.equal(habsburg.country_id,"at");
  assert.equal(habsburg.address,"東京都中央区銀座7-8-7 GINZA GREEN 7F");
  assert.equal(habsburg.verification_level,"店铺与菜系已核实");
- assert.ok(taxonomy.countries.some(c=>c.id==="at"&&c.regionId==="西欧"));
+ assert.ok(taxonomy.countries.some(c=>c.id==="at"&&c.regionId==="中欧"));
  assert.ok(taxonomy.cuisineRegions.some(c=>c.id==="fr.bretagne"&&c.countryId==="fr"));
 });
 test("continent centroids ignore unknown zero coordinates",()=>{
@@ -33,10 +33,34 @@ test("continent centroids ignore unknown zero coordinates",()=>{
 });
 test("cultural regions classify Jamaica and the Caucasus consistently",()=>{
  assert.equal(regionForCountry("牙买加","北美洲"),"加勒比"); assert.equal(regionForCountry("格鲁吉亚","亚洲"),"高加索");
- assert.equal(regionForCountry("墨西哥","北美洲"),"中美洲"); assert.notEqual(regionForCountry("未登记美洲国家","美洲"),"南美");
+ assert.equal(regionForCountry("墨西哥","北美洲"),"中美洲"); assert.equal(regionForCountry("未登记美洲国家","美洲"),"待核查");
  const regions=restaurantRegions(data); assert.ok(regions.some(r=>r.name==="加勒比"&&r.countries.some(c=>c.country==="牙买加")));
  assert.equal(regionForCountry("俄罗斯","欧洲"),"东欧");assert.equal(regionForCountry("格鲁吉亚","亚洲"),"高加索");
  assert.ok(data.every(c=>c.region_name===regionForCountry(c.country,c.continent)));
+});
+
+test("25-region product taxonomy keeps M49 geography separate and migrations complete",()=>{
+ const expected={
+  "亚洲":6,"欧洲":6,"北美洲":3,"南美洲":1,"非洲":5,"大洋洲":4
+ };
+ assert.equal(taxonomy.culturalRegions.length,25);
+ for(const [parent,count] of Object.entries(expected))assert.equal(taxonomy.culturalRegions.filter(r=>r.parentContinent===parent).length,count,parent);
+ assert.equal(new Set(taxonomy.culturalRegions.map(r=>r.id)).size,25);
+ const byId=new Map(taxonomy.countries.map(c=>[c.id,c]));
+ for(const group of data){const country=byId.get(group.country_id);assert.ok(country,group.country);assert.equal(group.region_id,country.primaryRegionId,group.country);assert.equal(group.continent,country.productContinent,group.country)}
+ assert.equal(byId.get("at").regionId,"中欧");
+ assert.equal(byId.get("hr").regionId,"巴尔干");
+ assert.ok(byId.get("gr").culturalTags.includes("巴尔干"));
+ assert.equal(byId.get("ge").regionId,"高加索");
+ assert.equal(byId.get("mx").regionId,"中美洲");
+ assert.equal(byId.get("ma").regionId,"北非");
+ assert.equal(byId.get("et").regionId,"东非");
+ assert.equal(byId.get("ng").regionId,"西非");
+ assert.equal(byId.get("jm").regionId,"加勒比");
+ assert.equal(byId.get("ir").m49.subregionCode,"034");
+ assert.equal(byId.get("ir").regionId,"中东");
+ assert.equal(byId.get("at").m49.subregionCode,"155");
+ assert.equal(taxonomy.regionPolicy.m49Source,"https://unstats.un.org/unsd/methodology/m49/overview/");
 });
 test("directory region order is fixed and South American baseline entries remain findable",()=>{
  const regions=restaurantRegions(data),names=regions.map(r=>r.name); assert.deepEqual(names,[...names].sort(compareRegions));
@@ -130,3 +154,4 @@ test("official source image is used for all branding contexts",async()=>{
   assert.equal(png.readUInt32BE(20),size,file+" height");
  }
 });
+
