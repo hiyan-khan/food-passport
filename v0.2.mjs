@@ -12,8 +12,15 @@ let user = await store.getState();
 if (!user.locale) user.locale = localePreference();
 let activeTab = "explore", selectedAwardId = null, previewOpen = false, renderToken = 0, menuOpen = false, menuReturnFocus = null, passportOpen = false, passportOpening = false, placementDraft = null;
 user.settings = { ...(user.settings || {}), dietaryPreferences: { halal: user.settings?.dietaryPreferences?.halal === true, vegetarian: user.settings?.dietaryPreferences?.vegetarian === true } };
-const restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
+let restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
 const idbReady = store.ready();
+
+window.addEventListener("food-passport:catalog-loaded", (event) => {
+  restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
+  const active = event.detail?.cityId;
+  if (active) document.dispatchEvent(new CustomEvent("food-passport:city-changed", { detail: event.detail }));
+  applyShellLanguage();
+});
 
 function t(key, vars) { return translate(user.locale, key, vars) || key; }
 function toast(message) { const node = q("#toast"); if (!node) return; node.textContent = message; node.classList.add("is-visible"); clearTimeout(node._v02Timer); node._v02Timer = setTimeout(() => node.classList.remove("is-visible"), 2400); }
@@ -29,7 +36,7 @@ function applyShellLanguage() {
   window.__FOOD_PASSPORT_TRANSLATE = t;
   window.__FOOD_PASSPORT_LOCALIZE_CATEGORY = (type,id,name,meta) => localizedTaxonomyLabel(user.locale,type,id,name,meta);
   const citySelect=q("#city-select");
-  if(citySelect){citySelect.innerHTML='<option value="东京">'+esc(t("cityTokyo"))+'</option><option value="大阪" disabled>'+esc(t("cityOsaka"))+'</option>';citySelect.value=window.foodPassportV01?.getCurrentCity?.()||"东京";const cityLabel=document.querySelector('label[for="city-select"]');if(cityLabel)cityLabel.textContent=t("city");}
+  if(citySelect){const cities=window.foodPassportData?.getCities?.()||[];if(cities.length){citySelect.innerHTML=cities.map(city=>{const name=city.names?.[user.locale]||city.names?.["zh-CN"]||city.id;const status=city.status==="open"?({"zh-CN":"已开放","ja-JP":"公開中","en-US":"Open"}[user.locale]):({"zh-CN":"未开放","ja-JP":"未公開","en-US":"Unavailable"}[user.locale]);return `<option value="${esc(city.id)}"${city.status==="open"?"":" disabled"}>${esc(name)} · ${status}</option>`}).join("");}else citySelect.innerHTML='<option value="东京">'+esc(t("cityTokyo"))+'</option><option value="大阪" disabled>'+esc(t("cityOsaka"))+'</option>';citySelect.value=window.foodPassportData?.getCity?.()?.id||window.foodPassportV01?.getCurrentCity?.()||"东京";const cityLabel=document.querySelector('label[for="city-select"]');if(cityLabel)cityLabel.textContent=t("city");}
   window.foodPassportV01?.setLocale?.();
   q("#global-menu-button")?.setAttribute("aria-label", t("globalMenu"));
   q("#global-menu-close")?.setAttribute("aria-label", t("close"));

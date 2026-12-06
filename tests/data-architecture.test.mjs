@@ -60,3 +60,15 @@ test("city dataset has no dependency on staging review snapshots", async () => {
   assert.deepEqual(fileNames, ["restaurants.json"]);
   assert.equal(tokyo.cuisineGroups.some((group) => group.restaurants.some((row) => row.auditId)), false);
 });
+
+test("V0.2 loads city data through same-origin manifest JSON without bundling the catalog into the UI", async () => {
+  const html = await readFile(new URL("../v0.2.html", import.meta.url), "utf8");
+  const boot = await readFile(new URL("../v0.2-boot.mjs", import.meta.url), "utf8");
+  const shell = await readFile(new URL("../v0.2.mjs", import.meta.url), "utf8");
+  assert.match(html, /v0\.2-boot\.mjs/);
+  assert.doesNotMatch(html, /data\.js/);
+  assert.match(boot, /new URL\("\.\/data\/manifest\.json", import\.meta\.url\)/);
+  assert.match(boot, /new URL\(city\.catalogUrl, manifestUrl\)/);
+  assert.match(boot, /food-passport:catalog-loaded/);
+  assert.match(shell, /foodPassportData\?\.getCities/);
+});

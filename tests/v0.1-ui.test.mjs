@@ -244,6 +244,16 @@ test("globe texture, labels, and zoom levels share the same visible canvas scale
  assert.ok(js.includes("Math.min(6.2,pinch.zoom"));
 });
 
+test("globe border A is pixel-stepped by default and smooth vector B remains available",async()=>{
+ const js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8"),css=await readFile(new URL("../v0.2.css",import.meta.url),"utf8");
+ assert.match(js,/get\("globeStyle"\)==="vector"\?"vector":"pixel"/);
+ assert.ok(js.includes("Math.round(x/2)*2"),"pixel mode snaps boundary vertices to a discrete grid");
+ assert.ok(js.includes("function drawVectorLand()"),"vector mode draws country polygons as land");
+ assert.ok(js.includes("selectedIso"),"selected country uses the same mode-specific highlight renderer");
+ assert.ok(css.includes('html[data-globe-style="pixel"] .globe-label:hover'));
+ assert.ok(css.includes('html[data-globe-style="vector"] .globe-label[aria-pressed="true"]'));
+});
+
 test("directory random opens a filtered restaurant detail immediately and rerolls without repeats",async()=>{
  const js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
  assert.match(js,/const pool=state\.directoryRows\.filter\(row=>row\.operating_status===\"confirmed_open\"\),chosen=chooseRandomRestaurant\(pool,state\.lastRandomRestaurant\);if\(!chosen\)\{toast\("当前筛选没有可抽选的营业中餐厅"\);return\}state\.lastRandomRestaurant=chosen\.id\|\|chosen\.name;state\.randomPool=\[\.\.\.pool\];openDetail\(chosen,\{random:true\}\)/);

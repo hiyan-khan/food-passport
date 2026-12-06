@@ -11,3 +11,6 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: npm run data:validate
+      - run: npm run data:build
+      - run: git diff --exit-code -- data.js restaurants.json taxonomy.json
