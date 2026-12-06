@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import {SUPPORTED_CITY,availableAreas,centroid,compareRegions,configureTaxonomy,directorySearchRows,distanceKm,doubleTapZoomTarget,flattenRestaurants,formatPrice,globeEntities,groupByContinent,parseFlavors,ratingSummary,regionForCountry,restaurantRegions,resolveCityFromCoordinates,restaurantsForCity,sortAvailability,sortRestaurants,verifiedDishOptions,zoomLevelForZoom} from "./v0.1-core.mjs?fp=fp9";
 let D=Array.isArray(window.__FOOD_DATA)?window.__FOOD_DATA:[];
 let TAXONOMY=configureTaxonomy(window.__FOOD_TAXONOMY||{});
