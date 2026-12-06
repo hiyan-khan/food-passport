@@ -118,9 +118,9 @@ test("brand folding requires an explicit shared brand id and keeps branches inde
   assert.equal(groups.find((group) => !group.brandId).rows[0].id, "c");
 });
 
-test("exploration awards resolve to unique taxonomy anchors for gold globe lights", () => {
+test("exploration awards resolve to unique verified taxonomy anchors for gold globe lights", () => {
   const taxonomy = {
-    countries: [{ id: "ir", name: "Iran", mapAnchor: { lat: 32, lon: 53 } }],
+    countries: [{ id: "ir", name: "Iran" }],
     cuisineRegions: [{ id: "persian", name: "Persian cuisine", mapAnchor: { lat: 30, lon: 52 } }, { id: "unknown", name: "Unknown", mapAnchor: { lat: 0, lon: 0 } }]
   };
   const awards = [
@@ -130,7 +130,7 @@ test("exploration awards resolve to unique taxonomy anchors for gold globe light
     { id: "bad:unknown", type: "cuisine-region", subjectId: "unknown", status: "pending" },
     { id: "bad:id", type: "country", subjectId: "missing", status: "placed" }
   ];
-  assert.deepEqual(explorationAnchorPoints(awards, taxonomy), [
+  assert.deepEqual(explorationAnchorPoints(awards, taxonomy, [{ country_id: "ir", lat: 32, lon: 53 }]), [
     { id: "country:ir", type: "country", subjectId: "ir", name: "Iran", lat: 32, lon: 53 },
     { id: "cuisine-region:persian", type: "cuisine-region", subjectId: "persian", name: "Persian cuisine", lat: 30, lon: 52 }
   ]);
@@ -249,3 +249,4 @@ test("V0.2 enrichment schema reserves brand and evidence-backed dietary fields",
   const template = fs.readFileSync(new URL("../schema/restaurant-enrichment-v0.2.csv", import.meta.url), "utf8");
   assert.match(template, /brand_id,brand_name,brand_name_localized,branch_name,halal_status/);
 });
+
