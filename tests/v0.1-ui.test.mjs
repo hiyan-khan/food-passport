@@ -1,7 +1,8 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, configureTaxonomy, distanceKm, flattenRestaurants, formatPrice, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, zoomLevelForZoom } from "../v0.1-core.mjs";
+import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, configureTaxonomy, distanceKm, flattenRestaurants, formatPrice, globeEntities, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, zoomLevelForZoom } from "../v0.1-core.mjs";
 const source = await readFile(new URL("../data.js", import.meta.url), "utf8");
 const dStart=source.indexOf("const D=")+8,dEnd=source.indexOf(";const T=");
 const data = JSON.parse(source.slice(dStart,dEnd));
@@ -38,10 +39,28 @@ test("region ordering has a stable cultural sequence independent of restaurant c
  assert.ok(compareRegions("东亚","加勒比")<0);assert.ok(compareRegions("加勒比","南美")<0);assert.ok(compareRegions("高加索","东欧")<0);
 });
 test("zoom thresholds switch hierarchy in both directions with hysteresis",()=>{
- assert.equal(zoomLevelForZoom(1.1,"world"),"world");assert.equal(zoomLevelForZoom(1.21,"world"),"continent");
- assert.equal(zoomLevelForZoom(1.55,"continent"),"continent");assert.equal(zoomLevelForZoom(1.66,"continent"),"region");
- assert.equal(zoomLevelForZoom(2.12,"region"),"country");assert.equal(zoomLevelForZoom(2.66,"country"),"local");
- assert.equal(zoomLevelForZoom(2.5,"local"),"local");assert.equal(zoomLevelForZoom(2.4,"local"),"country");assert.equal(zoomLevelForZoom(1.04,"continent"),"world");
+ assert.equal(zoomLevelForZoom(1.1,"world"),"world");assert.equal(zoomLevelForZoom(1.21,"world"),"region");
+ assert.equal(zoomLevelForZoom(1.55,"region"),"region");assert.equal(zoomLevelForZoom(1.66,"region"),"country");
+ assert.equal(zoomLevelForZoom(2.12,"country"),"local");assert.equal(zoomLevelForZoom(2.66,"local"),"local");
+ assert.equal(zoomLevelForZoom(2.5,"restaurant"),"restaurant");assert.equal(zoomLevelForZoom(2.4,"restaurant"),"local");assert.equal(zoomLevelForZoom(1.04,"region"),"world");
+});
+test("globe labels at every precision use the full city data and keep current-city scoping",()=>{
+ const world=globeEntities(data,taxonomy,SUPPORTED_CITY,"world"),regions=globeEntities(data,taxonomy,SUPPORTED_CITY,"region"),countries=globeEntities(data,taxonomy,SUPPORTED_CITY,"country"),local=globeEntities(data,taxonomy,SUPPORTED_CITY,"local"),restaurantGroups=globeEntities(data,taxonomy,SUPPORTED_CITY,"restaurant");
+ assert.ok(world.some(x=>x.name==="亚洲"));assert.ok(regions.some(x=>x.name==="西欧"));assert.ok(regions.some(x=>x.name==="东亚"));
+ assert.ok(countries.some(x=>x.country==="中国"));assert.ok(countries.some(x=>x.country==="法国"));
+ assert.ok(local.some(x=>x.country==="中国"));assert.ok(restaurantGroups.some(x=>x.rows.some(r=>r.cuisine==="中国")));
+ assert.equal(restaurantGroups.reduce((n,x)=>n+x.rows.length,0),allRows.length);
+ for(const name of ["Gatemo Tabum","SERENDIB","BANDARA LANKA","アズ・フィノム","ALLT GOTT","トルカリ","西安麺荘 秦唐記 新川本店"])assert.ok(restaurantGroups.some(g=>g.rows.some(r=>r.name===name)),"restaurant not mapped on the globe: "+name);
+ assert.ok(local.some(x=>x.id==="cn.shaanxi"&&x.anchorLabel.includes("西安")));
+ assert.deepEqual(globeEntities(data,taxonomy,"大阪","restaurant"),[]);
+});
+test("origin map anchors are labeled as representative, sourced centers and never replace shop addresses",()=>{
+ const store=taxonomy.cuisineRegions.find(x=>x.id==="cn.shaanxi"),country=taxonomy.countries.find(x=>x.id==="lk");
+ for(const anchor of [store.mapAnchor,country.mapAnchor]){
+  assert.ok(anchor&&Number.isFinite(anchor.lat)&&Number.isFinite(anchor.lon));assert.equal(anchor.type,"representative-city-center");assert.ok(anchor.source.startsWith("https://"));assert.match(anchor.note,/非东京店铺地址或餐厅坐标|非东京店铺地址/);
+ }
+ const shaanxi=data.find(x=>x.country==="中国").restaurants.find(r=>r.name==="西安麺荘 秦唐記 新川本店");
+ assert.equal(shaanxi.address,"東京都中央区新川1-13-6-1F");assert.equal(shaanxi.rating,null);assert.equal(shaanxi.min,null);
 });
 test("distance sorting requires authorized location and restaurant coordinates",()=>{
  const rows=[{name:"near",lat:35.68,lon:139.76},{name:"far",lat:35.7,lon:139.8},{name:"unknown"}],loc={lat:35.68,lon:139.76};
@@ -74,9 +93,9 @@ test("location resolution only recognizes the supported city and does not save c
 });
 test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
  const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8"),css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
- for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","sort-tabs","sort-note","panel-close","nav-passport-logo","__FOOD_TAXONOMY"])assert.ok(html.includes(s),s);
- for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap"])assert.ok(css.includes(s),s);
- for(const s of ["候选待核查","店铺与菜系已核查","收录 ","已核查 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy"])assert.ok(js.includes(s),s);
+ for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","local-tabs","sort-tabs","sort-note","panel-close","nav-passport-logo","__FOOD_TAXONOMY"])assert.ok(html.includes(s),s);
+ for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap","touch-action:pan-x pan-y","position:sticky"])assert.ok(css.includes(s),s);
+ for(const s of ["候选待核查","店铺与菜系已核查","收录 ","已核查 ","当前筛选 ","pixelTexture","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","zoomLevelForZoom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","globeEntities","refreshCanonicalDirectory","resetAndRefresh","startInertia","scheduleIdleCheck","countryTabs.style.top","localTabs.style.top","state.level===\"world\"&&!spinFrame"])assert.ok(js.includes(s),s);
  assert.ok(!js.includes("rgba(131,196,231,.2)"));assert.ok(!js.includes("strokeStyle=\"rgba(143,207,241,.68)\""));
  for(const banned of ["EXPLORE BY CUISINE","料理目录分布示意","continent-rail","zoom-in","zoom-out"])assert.ok(!html.includes(banned),banned);
 });
