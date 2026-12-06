@@ -218,7 +218,7 @@ test("public restaurant status labels distinguish opening verification from cuis
 test("explore layout uses the full dynamic stage and its dish tags are real controls",async()=>{
  const css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
  assert.match(css,/body\{height:100svh;overflow:hidden;height:100dvh\}/);assert.match(css,/#earth\{position:absolute;width:100%;height:100%;inset:0/);assert.ok(!css.includes(".explore-view.has-focus #earth{top:32%}"));assert.match(css,/\.world-label\{[^}]*pointer-events:none/);
- assert.ok(js.includes("ResizeObserver(resizeCanvas)"));assert.ok(js.includes("state.dishFilter===item.id?null:item.id"));assert.ok(js.includes("verifiedDishOptions(visibleRows,TAXONOMY.dishes||[])"));assert.ok(js.includes("doubleTapZoomTarget(state.zoom,center)"));assert.ok(js.includes("product_region_id||c.region_id)===regionMeta?.id"));
+ assert.ok(js.includes("ResizeObserver(resizeCanvas)"));assert.ok(js.includes("state.dishFilter===item.id?null:item.id"));assert.ok(js.includes("verifiedDishOptions(visibleRows,TAXONOMY.dishes||[])"));assert.ok(js.includes("doubleTapZoomTarget(state.zoom,center)"));assert.ok(js.includes("product_region_id||c.region_id)===state.regionId"));
 });
 test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
  const html=await readFile(new URL("../v0.1.html",import.meta.url),"utf8"),css=await readFile(new URL("../v0.1.css",import.meta.url),"utf8"),js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8"),core=await readFile(new URL("../v0.1-core.mjs",import.meta.url),"utf8");
@@ -238,7 +238,7 @@ test("globe texture, labels, and zoom levels share the same visible canvas scale
  const js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
  assert.deepEqual(globeCanvasTransform(1,200,300),{scale:1,x:0,y:0});
  assert.deepEqual(globeCanvasTransform(2,200,300),{scale:2,x:-200,y:-300});
- assert.equal(globeCanvasTransform(99,200,300).scale,4.2);assert.equal(globeCanvasTransform(0,200,300).scale,.8);
+ assert.equal(globeCanvasTransform(99,200,300).scale,6.2);assert.equal(globeCanvasTransform(0,200,300).scale,.8);
  assert.match(js,/const transform=globeCanvasTransform\(state\.zoom,C,cy\);ctx\.save\(\);ctx\.translate\(transform\.x,transform\.y\);ctx\.scale\(transform\.scale,transform\.scale\);ctx\.drawImage\(pixelCanvas,0,0,S,H\);ctx\.restore\(\)/);
  assert.match(js,/return\[C\+R\*state\.zoom\*Math\.cos\(a\)\*Math\.sin\(h\),cy-R\*state\.zoom\*/);
  assert.match(js,/if\(pointers\.size===2&&pinch\)\{const a=\[\.\.\.pointers\.values\(\)\];state\.zoom=Math\.max\(\.8,Math\.min\(4\.2,pinch\.zoom\*Math\.hypot\(a\[0\]\.x-a\[1\]\.x,a\[0\]\.y-a\[1\]\.y\)\/Math\.max\(1,pinch\.distance\)\)\);syncLevelFromZoom\(\);schedule\(\);return\}/);
