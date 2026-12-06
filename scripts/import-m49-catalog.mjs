@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import { readFile, writeFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
