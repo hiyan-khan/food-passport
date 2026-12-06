@@ -5,6 +5,7 @@ import {
   METRO_AREAS, locationForRestaurant, restaurantsForMetro, validateImportRows,
   dryRunImport, commitImportPlan, rollbackImport, dietaryEligible, groupRestaurantsByBrand, explorationAnchorPoints
 } from "../v0.2-domain.mjs";
+import { isPublicRestaurant } from "../restaurant-eligibility.mjs";
 import {
   claimPassport, createPassportVolume, setActivePage, recordVisit, pendingAwards,
   placeAward, movePlacement, toggleFavorite, explorationSummary, validateUserState, createUserState
@@ -32,6 +33,14 @@ test("metro catalog keeps four prefectures distinct from culinary origin", () =>
   assert.deepEqual(restaurantsForMetro(rows).map((row) => row.id), ["tokyo", "kanagawa"]);
   assert.deepEqual(restaurantsForMetro(rows, { prefectureId: "jp-14" }).map((row) => row.id), ["kanagawa"]);
   assert.deepEqual(restaurantsForMetro(rows, { prefectureId: "jp-13" }).map((row) => row.id), ["tokyo"]);
+});
+
+test("explicitly unresolved candidates are hidden from discovery, dietary filters, and check-ins", () => {
+  const unresolved = { id: "unresolved", city: "Tokyo", operating_status: "confirmed_open", status: "旧目录待复核", verification_note: "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。" };
+  assert.equal(isPublicRestaurant(unresolved), false);
+  assert.deepEqual(restaurantsForMetro([unresolved]), []);
+  assert.equal(dietaryEligible(unresolved), false);
+  assert.throws(() => recordVisit(createUserState(), unresolved), /restaurant_not_eligible/);
 });
 
 test("three locales translate UI labels and fall back to source facts without fabricated translations", () => {
