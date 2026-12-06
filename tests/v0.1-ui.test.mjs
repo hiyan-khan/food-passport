@@ -134,7 +134,15 @@ test("globe labels at every precision use the full city data and keep current-ci
 test("origin map anchors are labeled as representative, sourced centers and never replace shop addresses",()=>{
  const store=taxonomy.cuisineRegions.find(x=>x.id==="cn.shaanxi"),country=taxonomy.countries.find(x=>x.id==="lk");
  for(const anchor of [store.mapAnchor,country.mapAnchor]){
-  assert.ok(anchor&&Number.isFinite(anchor.lat)…220 tokens truncated…name),["near","far","unknown"]);
+  assert.ok(anchor&&Number.isFinite(anchor.lat)&&Number.isFinite(anchor.lon));assert.equal(anchor.type,"representative-city-center");assert.ok(anchor.source.startsWith("https://"));assert.match(anchor.note,/非东京店铺地址或餐厅坐标|非东京店铺地址/);
+ }
+ const shaanxi=data.find(x=>x.country==="中国").restaurants.find(r=>r.name==="西安麺荘 秦唐記 新川本店");
+ assert.equal(shaanxi.address,"東京都中央区新川1-13-6-1F");assert.equal(shaanxi.rating,null);assert.equal(shaanxi.min,null);
+});
+test("distance sorting requires authorized location and restaurant coordinates",()=>{
+ const rows=[{name:"near",lat:35.68,lon:139.76},{name:"far",lat:35.7,lon:139.8},{name:"unknown"}],loc={lat:35.68,lon:139.76};
+ assert.equal(sortAvailability(rows,null).recent,false);assert.equal(sortAvailability(rows,loc).recent,true);
+ assert.deepEqual(sortRestaurants(rows,"recent",{userLocation:loc}).map(r=>r.name),["near","far","unknown"]);
  assert.ok(Math.abs(distanceKm(loc,rows[1])-4.2)<1);
 });
 test("rating and price sort stably, keep missing values last, and never compare ratings across sources",()=>{
@@ -226,4 +234,3 @@ test("official source image is used for all branding contexts",async()=>{
  const transparentLogo=await readFile(new URL("../assets/branding/food-passport-logo-transparent.png",import.meta.url));
  const alpha=pngAlphaStats(transparentLogo);assert.ok(alpha.transparent>0,"outside background is transparent");assert.ok(alpha.opaque>0,"logo remains opaque");
 });
-
