@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import { readFile, writeFile } from "node:fs/promises";
 const data = JSON.parse(await readFile(new URL("../restaurants.json", import.meta.url), "utf8"));
 const taxonomy = JSON.parse(await readFile(new URL("../taxonomy.json", import.meta.url), "utf8"));
