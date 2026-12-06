@@ -223,15 +223,16 @@ test("JSON backup round-trip validates; rejected restoration preserves existing 
   assert.equal((await store.getState()).passport.id, state.passport.id);
 });
 
-test("V0.2 keeps the existing five-tab shell and does not add community features", () => {
+test("V0.2 keeps the five-tab shell, Tokyo entry, Osaka unavailable, and the four-prefecture data model", () => {
   const html = fs.readFileSync(new URL("../v0.2.html", import.meta.url), "utf8");
   const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
-  assert.match(html, /data-tab="explore"[\s\S]*data-tab="restaurants"[\s\S]*data-tab="passport"[\s\S]*data-tab="community"[\s\S]*data-tab="mine"/);
-  assert.match(html, /神奈川县/); assert.match(html, /埼玉县/); assert.match(html, /千叶县/);
+  const domain = fs.readFileSync(new URL("../v0.2-domain.mjs", import.meta.url), "utf8");
+  assert.match(html, /data-tab="explore"[\\s\\S]*data-tab="restaurants"[\\s\\S]*data-tab="passport"[\\s\\S]*data-tab="community"[\\s\\S]*data-tab="mine"/);
+  assert.match(html, /value="东京"/);assert.match(html, /value="大阪" disabled/);
+  for (const id of ["jp-13","jp-14","jp-11","jp-12"]) assert.ok(domain.includes(id), id);
   assert.match(scripts, /communityUnavailable/);
   assert.doesNotMatch(scripts, /signIn|cloudSync|merchantOnboarding|publicProfile/i);
 });
-
 test("global menu is the shared language and dietary preference entry with intentional location/reset actions", () => {
   const html = fs.readFileSync(new URL("../v0.2.html", import.meta.url), "utf8");
   const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
