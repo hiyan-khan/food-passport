@@ -1,7 +1,3 @@
-Warning: truncated output (original token count: 6220)
-Total output lines: 238
-
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
