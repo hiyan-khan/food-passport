@@ -1,3 +1,5 @@
+import { isPublicRestaurant } from "./restaurant-eligibility.mjs";
+
 export const SUPPORTED_CITY = "东京";
 export const METRO_PREFECTURE_IDS = Object.freeze({ "东京": "jp-13", "东京都": "jp-13", Tokyo: "jp-13", "神奈川": "jp-14", "神奈川县": "jp-14", "埼玉": "jp-11", "埼玉县": "jp-11", "千叶": "jp-12", "千叶县": "jp-12" });
 export let REGION_ORDER = [];
@@ -63,12 +65,12 @@ export function allRestaurantsForCity(data, city) {
     return restaurantPrefectureId === prefectureId;
   });
 }
-export function restaurantsForCity(data, city) { return allRestaurantsForCity(data,city).filter((restaurant)=>restaurant.operating_status==="confirmed_open"); }
+export function restaurantsForCity(data, city) { return allRestaurantsForCity(data,city).filter(isPublicRestaurant); }
 export function verifiedDishOptions(rows, dishCatalog = []) {
   const catalog = new Map(dishCatalog.map((dish) => [dish.id, dish]));
   const options = new Map();
   for (const row of rows) {
-    if (row.operating_status !== "confirmed_open") continue;
+    if (!isPublicRestaurant(row)) continue;
     for (const dish of row.verified_menu_items || []) {
       if (!dish?.id || !dish?.label || !/^https:\/\//.test(dish.source || "") || !/^\d{4}-\d{2}-\d{2}$/.test(dish.checked_on || "")) continue;
       if (!options.has(dish.id)) options.set(dish.id, { ...catalog.get(dish.id), id: dish.id, label: dish.label, rows: [] });
@@ -220,7 +222,7 @@ export function sortAvailability(rows, userLocation = null) {
   };
 }
 export function chooseRandomRestaurant(rows, previousId = null, random = Math.random) {
-  const eligible = rows.filter((row) => row?.operating_status === "confirmed_open");
+  const eligible = rows.filter(isPublicRestaurant);
   if (!eligible.length) return null;
   const pool = eligible.length > 1 && eligible.some((row) => row.id === previousId)
     ? eligible.filter((row) => row.id !== previousId)
@@ -278,4 +280,4 @@ export function resolveCityFromCoordinates(lat,lon) {
   if(lat>=35.45&&lat<=35.95&&lon>=139.25&&lon<=140.05)return SUPPORTED_CITY;
   return null;
 }
-export function availableAreas(data) { return [...new Set(allRestaurantsForCity(data,SUPPORTED_CITY).filter((r)=>r.operating_status==="confirmed_open").map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
+export function availableAreas(data) { return [...new Set(allRestaurantsForCity(data,SUPPORTED_CITY).filter(isPublicRestaurant).map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }

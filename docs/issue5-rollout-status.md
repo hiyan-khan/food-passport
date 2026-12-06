@@ -12,8 +12,10 @@ Last updated: 2026-12-07
 ## Tests and live checks
 
 - GitHub Actions run **47666304416**: canonical source, V0.1, previous V0.2, Issue #5 branch tests, data validation, reproducible generated data, and Pages deployment all succeeded.
-- Issue #5 local test suite: **60 passed, 0 failed**. Data validation: **91 unique stable IDs / 91 source records**, 248 countries, 21 local cuisine nodes.
-- Anonymous preview check: manifest and Tokyo package returned public JSON. Live directory shows **85 currently eligible/open records**; South America filter returns **6** and exposes Brazil/Peru subfilters. Random selection opens a restaurant detail directly and “换一家” selects another record. English translation works and was reverted to Chinese after checking.
+- Issue #5 local test suite after the eligibility correction: **61 passed, 0 failed**. The shared public-eligibility gate is used by exploration, filters, random picks, dietary filtering, metro results, and check-ins.
+- Data validation: **91 unique stable IDs / 91 source records**, 248 countries, 21 local cuisine nodes.
+- A live-data audit found **40 rows** with a confirmed-open status but a contradictory explicit note saying they were candidates that had not completed verification. The shared gate now hides those rows while preserving their source history and any existing local user records. This reduces the eligible count to **45**; South America currently has **2 eligible entries** pending evidence review. Do not describe the earlier 85 or six as verified public totals.
+- Anonymous preview check on r12: manifest and Tokyo package returned public JSON. Random selection opened a restaurant detail directly and “换一家” selected another record. English translation worked and was reverted to Chinese after checking. The r13 release reruns these checks after the eligibility correction.
 - Console error/warning check on the live page was empty.
 
 ## Data still awaiting release review
@@ -23,6 +25,6 @@ The uploaded 156-row staging audit was reconciled but not imported. Its audit su
 ## Remaining work
 
 - Resolve release eligibility and approve the staging-to-city import; preserve the old stable IDs where matches are confirmed, retain relocated/closed history, and keep unverified candidates excluded.
-- Continue verifying and growing the public Tokyo set toward 150 currently open restaurants. Current deployable count is 85, so the target is not yet met.
+- Continue verifying and growing the public Tokyo set toward 150 currently open restaurants. The corrected deployable count is 45, so the target is not yet met.
 - Add each future city as a manifest entry and separate validated data package; Osaka remains unavailable.
 - The formal website and V0.1 path were not replaced. This preview awaits product acceptance.
