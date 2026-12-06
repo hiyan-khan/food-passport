@@ -39,17 +39,21 @@ export function groupRestaurantsByBrand(rows = []) {
   return [...groups.values()];
 }
 
-export function explorationAnchorPoints(awards = [], taxonomy = {}) {
+export function explorationAnchorPoints(awards = [], taxonomy = {}, data = []) {
   const countries = new Map((taxonomy?.countries || []).map((item) => [item.id, item]));
   const regions = new Map((taxonomy?.cuisineRegions || []).map((item) => [item.id, item]));
+  const countryAnchors = new Map((data || []).filter((item) => item?.country_id && Number.isFinite(item.lat) && Number.isFinite(item.lon) && !(item.lat === 0 && item.lon === 0)).map((item) => [item.country_id, item]));
   const points = new Map();
   for (const award of awards || []) {
     const catalog = award?.type === "country" ? countries : award?.type === "cuisine-region" ? regions : null;
     const item = catalog?.get(award.subjectId);
     const anchor = item?.mapAnchor || item;
-    if (!item || !Number.isFinite(anchor?.lat) || !Number.isFinite(anchor?.lon) || (anchor.lat === 0 && anchor.lon === 0)) continue;
+    const fallbackCountryId = award?.type === "country" ? award.subjectId : item?.countryId;
+    const countryAnchor = countryAnchors.get(fallbackCountryId);
+    const point = Number.isFinite(anchor?.lat) && Number.isFinite(anchor?.lon) && !(anchor.lat === 0 && anchor.lon === 0) ? anchor : countryAnchor;
+    if (!item || !Number.isFinite(point?.lat) || !Number.isFinite(point?.lon)) continue;
     const key = `${award.type}:${award.subjectId}`;
-    if (!points.has(key)) points.set(key, { id: key, type: award.type, subjectId: award.subjectId, name: item.name, lat: anchor.lat, lon: anchor.lon });
+    if (!points.has(key)) points.set(key, { id: key, type: award.type, subjectId: award.subjectId, name: item.name, lat: point.lat, lon: point.lon });
   }
   return [...points.values()];
 }
@@ -163,3 +167,4 @@ export function rollbackImport(commitResult) {
   if (commitResult?.mode !== "committed" || !Array.isArray(commitResult.rollbackSnapshot)) throw new Error("invalid_rollback_snapshot");
   return clone(commitResult.rollbackSnapshot);
 }
+
