@@ -8,14 +8,14 @@
 - 地球仪、地理与料理树、三语、护照、印章、收藏及个人状态属于全球共享能力。城市目录仅承载本地餐厅与开放状态。不得为每个城市复制页面、脚本或分类树。
 - data/manifest.json 是城市发现和版本入口；data/global/ 是全球字典；data/cities/<city-id>/restaurants.json 是公开目录的唯一维护源。
 - 审核库由内容侧维护；当前在 data/tokyo-catalog-2026-12-06 分支的 data/staging/tokyo-catalog.json。不得另建手工同步副本。审核状态、营业核验状态、发布状态独立；审核源不能直接出现在发布站点。
-- 根目录 restaurants.json、taxonomy.json、data.js 由 scripts/generate-data.mjs 生成，当前仍供兼容版本使用；不可手工编辑。确认 V0.2 不依赖后，可从 V0.2 发布包移除冗余回退文件，但不能破坏正式 V0.1 或回滚能力。
+- V0.2 通过 scripts/generate-data.mjs 生成 dist/。根目录的兼容数据及旧入口由历史 Git 提交和现有正式部署提供回滚；不要重新添加到当前发布包。
 - 新增城市仅增加同 schema 的目录和 manifest 项，保持稳定 ID 和既有用户数据。全球国家/地理层级不随城市变动。
 
 ## 2. 代码清理目标（下一次工程改动实施）
 
 目标是职责清楚、单一实现，而非机械搬文件。建议最终归类为 app/（入口、UI、globe、passport、catalog、i18n、state）、assets/、data/、scripts/、tests/、docs/ 和 .github/；实际模块名按现有代码合理选择，不增加空目录或无意义抽象。根入口可保留必要薄壳。
 
-- 先清点实际文件、静态/动态 import、HTML script、CSS、资源 URL、构建、测试及 Pages workflow 的引用。尤其 v0.2-boot.mjs 引用了 scripts/catalog-validation.mjs，不能直接把 scripts 当纯开发工具移动。
+- 先清点实际文件、静态/动态 import、HTML script、CSS、资源 URL、构建、测试及 Pages workflow 的引用。app/catalog/validation.mjs 同时用于浏览器和构建；scripts/ 存放维护工具。
 - 先统一当前 V0.2 的业务逻辑：公开资格、餐厅聚合、搜索、随机、地理层级、语言、城市状态、用户持久化均各保留一个权威实现；复用现有正确逻辑，不重写已验收功能。
 - 旧版本、旧试验、临时调试、重复实现确认不再被引用后，在同一提交删除；不得用 old、backup、final2、copy 等文件留在活动源码内。不要为了清理而物理删除歇业、迁址、纪念、用户状态或数据历史。
 - 保留正式 V0.1/r20 回滚基线与可复现的发布记录；已发布预览不随源码清理失效。用 Git 历史、明确版本/构建产物维护回滚，而非在 V0.2 反复维护整套旧 UI。

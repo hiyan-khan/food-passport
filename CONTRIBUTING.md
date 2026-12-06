@@ -4,7 +4,7 @@
 
 ## 餐厅与城市数据
 
-V0.2 的公开数据入口是 `data/manifest.json`、`data/global/` 和 `data/cities/<city-id>/restaurants.json`。不要直接编辑根目录的 `restaurants.json`、`taxonomy.json` 或 `data.js`；这些是兼容构建产物。
+V0.2 的公开数据入口是 `data/manifest.json`、`data/global/` 和 `data/cities/<city-id>/restaurants.json`。构建时生成 `dist/` 与版本化目录，直接维护源码数据。
 
 候选餐厅先进入审核库（README 有链接）。保留真实店名、地址、证据链接、核验日期、料理分类及审核编号；发布时匹配稳定门店 ID。已确认的非必要缺项留空或隐藏，不伪造。独立官网不是必备；无独立官网可用可靠公开证据支持营业及身份。未经授权的第三方评分、评论、照片不得复制。歇业、迁址、纪念条目遵循数据政策，不破坏既有收藏、访问与印章。
 
