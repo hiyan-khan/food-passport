@@ -242,7 +242,7 @@ test("globe texture, labels, and zoom levels share the same visible canvas scale
 test("directory random opens a filtered restaurant detail immediately and rerolls without repeats",async()=>{
  const js=await readFile(new URL("../v0.1.mjs",import.meta.url),"utf8");
  assert.match(js,/const pool=state\.directoryRows\.filter\(row=>row\.operating_status===\"confirmed_open\"\),chosen=chooseRandomRestaurant\(pool,state\.lastRandomRestaurant\);if\(!chosen\)\{toast\("当前筛选没有可抽选的营业中餐厅"\);return\}state\.lastRandomRestaurant=chosen\.id\|\|chosen\.name;state\.randomPool=\[\.\.\.pool\];openDetail\(chosen,\{random:true\}\)/);
- assert.match(js,/function rerollRandomRestaurant\(\)\{const chosen=chooseRandomRestaurant\(state\.randomPool,state\.lastRandomRestaurant\);if\(!chosen\)return;state\.lastRandomRestaurant=chosen\.id\|\|chosen\.name;state\.detail=\{\.\.\.chosen\};renderDetail\(chosen\);\$\("#detail-overlay"\)\.scrollTop=0\}/);
+ assert.match(js,/function rerollRandomRestaurant\(\)\{const chosen=chooseRandomRestaurant\(state\.randomPool,state\.lastRandomRestaurant\);if\(!chosen\)return;state\.lastRandomRestaurant=chosen\.id\|\|chosen\.name;state\.detail=\{\.\.\.chosen\};window\.__FOOD_ACTIVE_RESTAURANT=state\.detail;renderDetail\(chosen\);\$\("#detail-overlay"\)\.scrollTop=0\}/);
  assert.match(js,/id="detail-reroll" class="detail-reroll" type="button"/);
  assert.ok(js.includes('state.randomMode=false;state.randomPool=[]'),"closing detail clears random mode while leaving directory filters intact");
  assert.ok(!js.includes("今天吃："),"random should no longer only show a toast");
@@ -269,3 +269,4 @@ test("official source image is used for all branding contexts",async()=>{
  const transparentLogo=await readFile(new URL("../assets/branding/food-passport-logo-transparent.png",import.meta.url));
  const alpha=pngAlphaStats(transparentLogo);assert.ok(alpha.transparent>0,"outside background is transparent");assert.ok(alpha.opaque>0,"logo remains opaque");
 });
+
