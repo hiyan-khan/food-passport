@@ -1,22 +1,23 @@
+import { taxonomy as catalogTaxonomy } from "./fixtures/current-catalog.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   METRO_AREAS, locationForRestaurant, restaurantsForMetro, validateImportRows,
   dryRunImport, commitImportPlan, rollbackImport, dietaryEligible, groupRestaurantsByBrand, explorationAnchorPoints
-} from "../v0.2-domain.mjs";
-import { isPublicRestaurant } from "../restaurant-eligibility.mjs";
+} from "../app/catalog/domain.mjs";
+import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 import {
   claimPassport, createPassportVolume, setActivePage, recordVisit, pendingAwards,
   placeAward, movePlacement, toggleFavorite, explorationSummary, validateUserState, createUserState
-} from "../v0.2-passport.mjs";
-import { migrateUserState, createBackupEnvelope, parseBackup, createUserStore } from "../v0.2-store.mjs";
-import { SUPPORTED_LOCALES, translate, localizedField, saveLocalePreference, localePreference } from "../v0.2-i18n.mjs";
-import { parseCsv, normalizeImportInput, planRestaurantImport } from "../v0.2-import.mjs";
-import { configureTaxonomy, globeEntities } from "../v0.1-core.mjs";
-import { localizedTaxonomyLabel } from "../v0.2-i18n.mjs";
+} from "../app/passport/model.mjs";
+import { migrateUserState, createBackupEnvelope, parseBackup, createUserStore } from "../app/passport/store.mjs";
+import { SUPPORTED_LOCALES, translate, localizedField, saveLocalePreference, localePreference } from "../app/i18n.mjs";
+import { parseCsv, normalizeImportInput, planRestaurantImport } from "../scripts/import-restaurants.mjs";
+import { configureTaxonomy, globeEntities } from "../app/catalog/queries.mjs";
+import { localizedTaxonomyLabel } from "../app/i18n.mjs";
 
-const config = JSON.parse(fs.readFileSync(new URL("../passport.config.json", import.meta.url), "utf8"));
+const config = JSON.parse(fs.readFileSync(new URL("../app/passport/config.json", import.meta.url), "utf8"));
 const stableIds = (() => { let index = 0; return (prefix) => `${prefix}-test-${++index}`; })();
 
 test("metro catalog keeps four prefectures distinct from culinary origin", () => {
@@ -233,9 +234,9 @@ test("JSON backup round-trip validates; rejected restoration preserves existing 
 });
 
 test("V0.2 keeps the five-tab shell, Tokyo entry, Osaka unavailable, and the four-prefecture data model", () => {
-  const html = fs.readFileSync(new URL("../v0.2.html", import.meta.url), "utf8");
-  const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
-  const domain = fs.readFileSync(new URL("../v0.2-domain.mjs", import.meta.url), "utf8");
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const scripts = fs.readFileSync(new URL("../app/shell.mjs", import.meta.url), "utf8");
+  const domain = fs.readFileSync(new URL("../app/catalog/domain.mjs", import.meta.url), "utf8");
   for (const tab of ["explore","restaurants","passport","community","mine"]) assert.ok(html.includes(`data-tab="${tab}"`), tab);
   assert.match(html, /value="tokyo"/);assert.match(html, /value="osaka" disabled/);
   for (const id of ["jp-13","jp-14","jp-11","jp-12"]) assert.ok(domain.includes(id), id);
@@ -243,13 +244,13 @@ test("V0.2 keeps the five-tab shell, Tokyo entry, Osaka unavailable, and the fou
   assert.doesNotMatch(scripts, /signIn|cloudSync|merchantOnboarding|publicProfile/i);
 });
 test("global menu is the shared language and dietary preference entry with intentional location/reset actions", () => {
-  const html = fs.readFileSync(new URL("../v0.2.html", import.meta.url), "utf8");
-  const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
-  const v1 = fs.readFileSync(new URL("../v0.1.mjs", import.meta.url), "utf8");
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const scripts = fs.readFileSync(new URL("../app/shell.mjs", import.meta.url), "utf8");
+  const v1 = fs.readFileSync(new URL("../app/explore.mjs", import.meta.url), "utf8");
   for (const id of ["global-menu-button", "global-language", "global-halal", "global-vegetarian", "global-locate", "global-reset-globe", "global-about-open"]) assert.ok(html.includes(`id="${id}"`), id);
-  assert.match(scripts, /foodPassportV01\?\.setDietaryFilters/);
-  assert.match(scripts, /foodPassportV01\.locate\(\)/);
-  assert.match(scripts, /foodPassportV01\?\.resetGlobe\(\)/);
+  assert.match(scripts, /foodPassportExplore\?\.setDietaryFilters/);
+  assert.match(scripts, /foodPassportExplore\.locate\(\)/);
+  assert.match(scripts, /foodPassportExplore\?\.resetGlobe\(\)/);
   assert.match(scripts, /foodPassportMenu/);
   assert.match(v1, /function currentData\(\)/);
   assert.match(v1, /groupRestaurantsByBrand\(ordered\)/);
@@ -295,26 +296,39 @@ test("geographic tags keep cuisine origin layers, recursively aggregate active c
   assert.deepEqual(local.map(x => x.geographyName).sort(), ["内蒙古", "陕西"]);
   assert.equal(local.find(x => x.id === "cn.inner-mongolia").rows.length, 1);
   assert.ok(local.every(x => x.countryId === "cn"));
-  assert.equal(globeEntities(data, taxonomy, "大阪", "country", { regionId: "east" }).length, 0);
+  assert.ok(globeEntities(data, taxonomy, "大阪", "country", { regionId: "east" }).every((node) => node.rows.length === 0));
 });
 
 test("geographic place labels and culinary titles are independent and translated in all supported locales", () => {
-  assert.equal(localizedTaxonomyLabel("zh-CN", "geography", "cn.inner-mongolia", "Inner Mongolia"), "内蒙古");
-  assert.equal(localizedTaxonomyLabel("ja-JP", "geography", "cn.inner-mongolia", "Inner Mongolia"), "内モンゴル");
-  assert.equal(localizedTaxonomyLabel("en-US", "continent", "亚洲", "亚洲"), "Asia");
-  assert.equal(localizedTaxonomyLabel("ja-JP", "region", "东亚", "东亚"), "東アジア");
-  assert.equal(localizedTaxonomyLabel("en-US", "geography", "cn.inner-mongolia", "Inner Mongolia"), "Inner Mongolia");
-  assert.equal(localizedTaxonomyLabel("zh-CN", "cuisines", "cn.inner-mongolia", "cuisine"), "蒙餐");
+  const inner = catalogTaxonomy.cuisineRegions.find((item) => item.id === "cn.inner-mongolia");
+  assert.equal(localizedTaxonomyLabel("zh-CN", "geography", "cn.inner-mongolia", "Inner Mongolia", inner), "内蒙古");
+  assert.equal(localizedTaxonomyLabel("ja-JP", "geography", "cn.inner-mongolia", "Inner Mongolia", inner), "内モンゴル");
+  assert.equal(localizedTaxonomyLabel("en-US", "continent", "亚洲", "亚洲", { names: catalogTaxonomy.continentNames["亚洲"] }), "Asia");
+  assert.equal(localizedTaxonomyLabel("ja-JP", "region", "东亚", "东亚", catalogTaxonomy.culturalRegions.find((region) => region.id === "东亚")), "東アジア");
+  assert.equal(localizedTaxonomyLabel("en-US", "geography", "cn.inner-mongolia", "Inner Mongolia", inner), "Inner Mongolia");
+  assert.equal(localizedTaxonomyLabel("zh-CN", "cuisines", "cn.inner-mongolia", "cuisine", inner), "蒙餐");
   assert.equal(localizedTaxonomyLabel("ja-JP", "country", "vn", "Vietnam", { isoAlpha2Code: "VN" }), "ベトナム");
 });
 
 test("passport experience has a closed cover, one paper page, and no default stamp coordinates", () => {
-  const scripts = fs.readFileSync(new URL("../v0.2.mjs", import.meta.url), "utf8");
-  const styles = fs.readFileSync(new URL("../v0.2.css", import.meta.url), "utf8");
+  const scripts = fs.readFileSync(new URL("../app/shell.mjs", import.meta.url), "utf8");
+  const styles = fs.readFileSync(new URL("../app/shell.css", import.meta.url), "utf8");
   assert.match(scripts, /passportOpen=false/);
   assert.match(scripts, /v02-single-page/);
   assert.match(scripts, /stamp-placement-paper/);
   assert.match(scripts, /placeAward\(user,\{awardId,volumeId:volume\.id,pageIndex,x:placementDraft\.x,y:placementDraft\.y\}/);
   assert.doesNotMatch(scripts, /v02-book-spread/);
   assert.match(styles, /passport-cover-open/);
+});
+
+test("legacy formal-site favorites are merged once into stable IDs and retain the old data", async () => {
+  const { importLegacyFavorites } = await import("../app/passport/store.mjs");
+  const state = { favorites: [{ restaurantId: "already-saved" }], settings: { reminders: true } };
+  const keys = ["旧名|東京", "旧名|東京", "invalid"];
+  const index = { "旧名|東京": "stable-id" };
+  const next = importLegacyFavorites(state, keys, index);
+  assert.deepEqual(next.favorites, [{ restaurantId: "already-saved" }, { restaurantId: "stable-id", legacyName: "旧名" }]);
+  assert.equal(next.settings.reminders, true);
+  assert.equal(importLegacyFavorites(next, keys, index), next);
+  assert.equal(state.favorites.length, 1);
 });

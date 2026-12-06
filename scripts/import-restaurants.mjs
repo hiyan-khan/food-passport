@@ -1,4 +1,4 @@
-import { dryRunImport, commitImportPlan, rollbackImport } from "./v0.2-domain.mjs";
+import { dryRunImport, commitImportPlan, rollbackImport } from "../app/catalog/domain.mjs";
 
 export function parseCsv(text) {
   const rows = []; let row = [], cell = "", quoted = false;

@@ -1,4 +1,4 @@
-import { isPublicRestaurant } from "./restaurant-eligibility.mjs";
+import { isPublicRestaurant } from "./eligibility.mjs";
 
 export const DATA_SCHEMA_VERSION = 2;
 export const METRO_AREAS = [

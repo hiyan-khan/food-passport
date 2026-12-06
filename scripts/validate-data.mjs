@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-import { validateCityCatalog, validateManifest } from "./catalog-validation.mjs";
+import { validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = async (path) => JSON.parse(await readFile(resolve(root, path), "utf8"));
@@ -14,7 +14,7 @@ for (const city of manifest.cities || []) {
   if (city.status !== "open" || !city.catalogUrl) continue;
   try {
     const catalog = await read(`data/${city.catalogUrl}`);
-    const result = validateCityCatalog(catalog, { expectedCityId: city.id, countries: geography.countries, cuisineRegions: cuisines.cuisineRegions });
+    const result = validateCityCatalog(catalog, { expectedCityId: city.id, expectedVersion: city.dataVersion, countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions });
     errors.push(...result.errors.map((error) => `${city.id}: ${error}`));
     console.log(`${city.id}: ${result.uniqueRestaurantCount} unique stable IDs / ${result.restaurantCount} records`);
   } catch (error) {

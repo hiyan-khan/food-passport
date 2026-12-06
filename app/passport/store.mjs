@@ -1,5 +1,5 @@
-import { DATA_SCHEMA_VERSION, clone } from "./v0.2-domain.mjs";
-import { createUserState, validateUserState } from "./v0.2-passport.mjs";
+import { DATA_SCHEMA_VERSION, clone } from "../catalog/domain.mjs";
+import { createUserState, validateUserState } from "./model.mjs";
 
 export const USER_DB_NAME = "food-passport-private";
 export const USER_DB_VERSION = 2;
@@ -19,6 +19,21 @@ export function migrateUserState(input, fromVersion = 1) {
   state.passport = state.passport && typeof state.passport === "object" ? state.passport : null;
   state.settings = { ...(state.settings || {}), reminders: state.settings?.reminders === true, dietaryPreferences: { halal: state.settings?.dietaryPreferences?.halal === true, vegetarian: state.settings?.dietaryPreferences?.vegetarian === true } };
   return state;
+}
+
+export function importLegacyFavorites(state, keys, index) {
+  if (state.settings?.legacyFavoritesImported || !Array.isArray(keys) || !Object.keys(index || {}).length) return state;
+  const next = clone(state);
+  const saved = new Set(next.favorites.map((item) => item.restaurantId));
+  for (const key of keys) {
+    if (typeof key !== "string" || !Object.hasOwn(index, key)) continue;
+    const restaurantId = index[key];
+    if (saved.has(restaurantId)) continue;
+    saved.add(restaurantId);
+    next.favorites.push({ restaurantId, legacyName: key.split("|")[0] });
+  }
+  next.settings = { ...next.settings, legacyFavoritesImported: true };
+  return next;
 }
 
 export function createBackupEnvelope(state, exportedAt = new Date().toISOString()) {

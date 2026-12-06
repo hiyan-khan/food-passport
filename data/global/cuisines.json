@@ -5,7 +5,17 @@
     {
       "id": "bd.bengal",
       "countryId": "bd",
-      "name": "孟加拉／孟加拉地区"
+      "name": "孟加拉／孟加拉地区",
+      "geographyNames": {
+        "zh-CN": "孟加拉地区",
+        "ja-JP": "ベンガル地方",
+        "en-US": "Bengal region"
+      },
+      "culinaryNames": {
+        "zh-CN": "孟加拉料理",
+        "ja-JP": "ベンガル料理",
+        "en-US": "Bengali cuisine"
+      }
     },
     {
       "id": "cn.beijing",
@@ -20,6 +30,16 @@
         "coordinateSystem": "WGS-84",
         "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
         "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+      },
+      "geographyNames": {
+        "zh-CN": "北京",
+        "ja-JP": "北京",
+        "en-US": "Beijing"
+      },
+      "culinaryNames": {
+        "zh-CN": "北京菜",
+        "ja-JP": "北京料理",
+        "en-US": "Beijing cuisine"
       }
     },
     {
@@ -35,6 +55,16 @@
         "coordinateSystem": "WGS-84",
         "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
         "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+      },
+      "geographyNames": {
+        "zh-CN": "湖南",
+        "ja-JP": "湖南",
+        "en-US": "Hunan"
+      },
+      "culinaryNames": {
+        "zh-CN": "湖南菜",
+        "ja-JP": "湖南料理",
+        "en-US": "Hunan cuisine"
       }
     },
     {
@@ -67,22 +97,62 @@
         "coordinateSystem": "WGS-84",
         "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
         "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+      },
+      "geographyNames": {
+        "zh-CN": "内蒙古",
+        "ja-JP": "内モンゴル",
+        "en-US": "Inner Mongolia"
+      },
+      "culinaryNames": {
+        "zh-CN": "蒙餐",
+        "ja-JP": "内モンゴル料理",
+        "en-US": "Inner Mongolian cuisine"
       }
     },
     {
       "id": "cn.lanzhou",
       "countryId": "cn",
-      "name": "兰州"
+      "name": "兰州",
+      "geographyNames": {
+        "zh-CN": "兰州",
+        "ja-JP": "蘭州",
+        "en-US": "Lanzhou"
+      },
+      "culinaryNames": {
+        "zh-CN": "兰州料理",
+        "ja-JP": "蘭州料理",
+        "en-US": "Lanzhou cuisine"
+      }
     },
     {
       "id": "cn.northeast",
       "countryId": "cn",
-      "name": "中国东北"
+      "name": "中国东北",
+      "geographyNames": {
+        "zh-CN": "中国东北",
+        "ja-JP": "中国東北部",
+        "en-US": "Northeast China"
+      },
+      "culinaryNames": {
+        "zh-CN": "东北菜",
+        "ja-JP": "中国東北料理",
+        "en-US": "Northeastern Chinese cuisine"
+      }
     },
     {
       "id": "cn.qiqihar",
       "countryId": "cn",
-      "name": "齐齐哈尔"
+      "name": "齐齐哈尔",
+      "geographyNames": {
+        "zh-CN": "齐齐哈尔",
+        "ja-JP": "チチハル",
+        "en-US": "Qiqihar"
+      },
+      "culinaryNames": {
+        "zh-CN": "齐齐哈尔料理",
+        "ja-JP": "チチハル料理",
+        "en-US": "Qiqihar cuisine"
+      }
     },
     {
       "id": "cn.shaanxi",
@@ -97,7 +167,17 @@
         "source": "https://amap.com/ssr/city-map/xian-610100",
         "note": "用于陕西菜系文化产地示意；非东京店铺地址或餐厅坐标。"
       },
-      "geographyName": "陕西"
+      "geographyName": "陕西",
+      "geographyNames": {
+        "zh-CN": "陕西",
+        "ja-JP": "陝西",
+        "en-US": "Shaanxi"
+      },
+      "culinaryNames": {
+        "zh-CN": "陕西菜",
+        "ja-JP": "陝西料理",
+        "en-US": "Shaanxi cuisine"
+      }
     },
     {
       "id": "cn.shanxi",
@@ -112,6 +192,16 @@
         "coordinateSystem": "WGS-84",
         "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
         "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+      },
+      "geographyNames": {
+        "zh-CN": "山西",
+        "ja-JP": "山西",
+        "en-US": "Shanxi"
+      },
+      "culinaryNames": {
+        "zh-CN": "山西菜",
+        "ja-JP": "山西料理",
+        "en-US": "Shanxi cuisine"
       }
     },
     {
@@ -127,12 +217,32 @@
         "coordinateSystem": "WGS-84",
         "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
         "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+      },
+      "geographyNames": {
+        "zh-CN": "四川",
+        "ja-JP": "四川",
+        "en-US": "Sichuan"
+      },
+      "culinaryNames": {
+        "zh-CN": "川菜",
+        "ja-JP": "四川料理",
+        "en-US": "Sichuan cuisine"
       }
     },
     {
       "id": "cn.tibet",
       "countryId": "cn",
-      "name": "西藏"
+      "name": "西藏",
+      "geographyNames": {
+        "zh-CN": "西藏",
+        "ja-JP": "チベット",
+        "en-US": "Tibet"
+      },
+      "culinaryNames": {
+        "zh-CN": "藏餐",
+        "ja-JP": "チベット料理",
+        "en-US": "Tibetan cuisine"
+      }
     },
     {
       "id": "cn.xinjiang-uyghur",
@@ -167,7 +277,17 @@
         "source": "https://ungegn.un.org/dashboard/cities/details?id=2411",
         "note": "以新疆首府乌鲁木齐作代表城市中心，用于菜系原产地示意；非东京店铺地址或餐厅坐标。"
       },
-      "geographyName": "新疆"
+      "geographyName": "新疆",
+      "geographyNames": {
+        "zh-CN": "新疆",
+        "ja-JP": "新疆",
+        "en-US": "Xinjiang"
+      },
+      "culinaryNames": {
+        "zh-CN": "新疆维吾尔料理",
+        "ja-JP": "新疆ウイグル料理",
+        "en-US": "Xinjiang Uyghur cuisine"
+      }
     },
     {
       "id": "ir.persian",
@@ -191,12 +311,32 @@
           "url": "https://kenkou-uplus.metro.tokyo.lg.jp/shspot/detail/sh954.html"
         }
       ],
-      "reviewedOn": "2026-12-06"
+      "reviewedOn": "2026-12-06",
+      "geographyNames": {
+        "zh-CN": "伊朗",
+        "ja-JP": "イラン",
+        "en-US": "Iran"
+      },
+      "culinaryNames": {
+        "zh-CN": "波斯料理",
+        "ja-JP": "ペルシャ料理",
+        "en-US": "Persian cuisine"
+      }
     },
     {
       "id": "cn.yanbian",
       "countryId": "cn",
-      "name": "延边"
+      "name": "延边",
+      "geographyNames": {
+        "zh-CN": "延边",
+        "ja-JP": "延辺",
+        "en-US": "Yanbian"
+      },
+      "culinaryNames": {
+        "zh-CN": "延边料理",
+        "ja-JP": "延辺料理",
+        "en-US": "Yanbian cuisine"
+      }
     },
     {
       "id": "cn.yunnan",
@@ -211,12 +351,32 @@
         "coordinateSystem": "WGS-84",
         "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-1-states-provinces/",
         "note": "地理区域示意点；非东京餐厅位置。Natural Earth 1:50m Admin 1 representative point."
+      },
+      "geographyNames": {
+        "zh-CN": "云南",
+        "ja-JP": "雲南",
+        "en-US": "Yunnan"
+      },
+      "culinaryNames": {
+        "zh-CN": "云南料理",
+        "ja-JP": "雲南料理",
+        "en-US": "Yunnan cuisine"
       }
     },
     {
       "id": "fr.bretagne",
       "countryId": "fr",
-      "name": "布列塔尼"
+      "name": "布列塔尼",
+      "geographyNames": {
+        "zh-CN": "布列塔尼",
+        "ja-JP": "ブルターニュ",
+        "en-US": "Brittany"
+      },
+      "culinaryNames": {
+        "zh-CN": "布列塔尼料理",
+        "ja-JP": "ブルターニュ料理",
+        "en-US": "Breton cuisine"
+      }
     },
     {
       "id": "in.north",
@@ -234,7 +394,17 @@
           "label": "Incredible India：Food and Cuisine",
           "url": "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/experiences/food-and-cuisine.html"
         }
-      ]
+      ],
+      "geographyNames": {
+        "zh-CN": "北印度",
+        "ja-JP": "北インド",
+        "en-US": "North India"
+      },
+      "culinaryNames": {
+        "zh-CN": "北印度料理",
+        "ja-JP": "北インド料理",
+        "en-US": "North Indian cuisine"
+      }
     },
     {
       "id": "in.south",
@@ -252,22 +422,356 @@
           "label": "Incredible India：Chennai and Tamil Nadu food guide",
           "url": "https://www.incredibleindia.gov.in/en/tamil-nadu/chennai/a-foodies-guide-to-trying-local"
         }
-      ]
+      ],
+      "geographyNames": {
+        "zh-CN": "南印度",
+        "ja-JP": "南インド",
+        "en-US": "South India"
+      },
+      "culinaryNames": {
+        "zh-CN": "南印度料理",
+        "ja-JP": "南インド料理",
+        "en-US": "South Indian cuisine"
+      }
     },
     {
       "id": "jp.fukuoka",
       "countryId": "jp",
-      "name": "福冈"
+      "name": "福冈",
+      "geographyNames": {
+        "zh-CN": "福冈",
+        "ja-JP": "福岡",
+        "en-US": "Fukuoka"
+      },
+      "culinaryNames": {
+        "zh-CN": "福冈料理",
+        "ja-JP": "福岡料理",
+        "en-US": "Fukuoka cuisine"
+      }
     },
     {
       "id": "jp.miyazaki",
       "countryId": "jp",
-      "name": "宫崎"
+      "name": "宫崎",
+      "geographyNames": {
+        "zh-CN": "宫崎",
+        "ja-JP": "宮崎",
+        "en-US": "Miyazaki"
+      },
+      "culinaryNames": {
+        "zh-CN": "宫崎料理",
+        "ja-JP": "宮崎料理",
+        "en-US": "Miyazaki cuisine"
+      }
     },
     {
       "id": "se.nordic",
       "countryId": "se",
-      "name": "北欧（瑞典风味）"
+      "name": "北欧（瑞典风味）",
+      "geographyNames": {
+        "zh-CN": "北欧地区",
+        "ja-JP": "北欧地域",
+        "en-US": "Nordic region"
+      },
+      "culinaryNames": {
+        "zh-CN": "北欧料理（瑞典风味）",
+        "ja-JP": "北欧料理（スウェーデン風）",
+        "en-US": "Nordic cuisine (Swedish style)"
+      }
+    },
+    {
+      "id": "mm.shan",
+      "countryId": "mm",
+      "name": "掸邦",
+      "geographyName": "掸邦",
+      "culinaryName": "掸邦料理",
+      "geographyNames": {
+        "zh-CN": "掸邦",
+        "ja-JP": "シャン州",
+        "en-US": "Shan State"
+      },
+      "culinaryNames": {
+        "zh-CN": "掸邦料理",
+        "ja-JP": "シャン料理",
+        "en-US": "Shan cuisine"
+      },
+      "mapAnchor": {
+        "lat": 21.5,
+        "lon": 98
+      }
+    },
+    {
+      "id": "gb.england",
+      "countryId": "gb",
+      "name": "英格兰",
+      "geographyName": "英格兰",
+      "culinaryName": "英格兰料理",
+      "geographyNames": {
+        "zh-CN": "英格兰",
+        "ja-JP": "イングランド",
+        "en-US": "England"
+      },
+      "culinaryNames": {
+        "zh-CN": "英格兰料理",
+        "ja-JP": "イングランド料理",
+        "en-US": "English cuisine"
+      },
+      "mapAnchor": {
+        "lat": 52.5,
+        "lon": -1.4
+      }
+    },
+    {
+      "id": "cn.shanghai",
+      "countryId": "cn",
+      "name": "上海",
+      "geographyName": "上海",
+      "culinaryName": "上海本帮菜",
+      "geographyNames": {
+        "zh-CN": "上海",
+        "ja-JP": "上海",
+        "en-US": "Shanghai"
+      },
+      "culinaryNames": {
+        "zh-CN": "上海本帮菜",
+        "ja-JP": "上海料理",
+        "en-US": "Shanghai cuisine"
+      },
+      "mapAnchor": {
+        "lat": 31.23,
+        "lon": 121.47
+      }
+    },
+    {
+      "id": "jp.tokyo",
+      "countryId": "jp",
+      "name": "东京",
+      "geographyName": "东京",
+      "culinaryName": "东京料理",
+      "geographyNames": {
+        "zh-CN": "东京",
+        "ja-JP": "東京",
+        "en-US": "Tokyo"
+      },
+      "culinaryNames": {
+        "zh-CN": "东京料理",
+        "ja-JP": "東京の郷土料理",
+        "en-US": "Tokyo cuisine"
+      },
+      "mapAnchor": {
+        "lat": 35.68,
+        "lon": 139.76
+      }
+    },
+    {
+      "id": "jp.osaka",
+      "countryId": "jp",
+      "name": "大阪",
+      "geographyName": "大阪",
+      "culinaryName": "大阪料理",
+      "geographyNames": {
+        "zh-CN": "大阪",
+        "ja-JP": "大阪",
+        "en-US": "Osaka"
+      },
+      "culinaryNames": {
+        "zh-CN": "大阪料理",
+        "ja-JP": "大阪の郷土料理",
+        "en-US": "Osaka cuisine"
+      },
+      "mapAnchor": {
+        "lat": 34.69,
+        "lon": 135.5
+      }
+    },
+    {
+      "id": "jp.hokkaido",
+      "countryId": "jp",
+      "name": "北海道",
+      "geographyName": "北海道",
+      "culinaryName": "北海道料理",
+      "geographyNames": {
+        "zh-CN": "北海道",
+        "ja-JP": "北海道",
+        "en-US": "Hokkaido"
+      },
+      "culinaryNames": {
+        "zh-CN": "北海道料理",
+        "ja-JP": "北海道の郷土料理",
+        "en-US": "Hokkaido cuisine"
+      },
+      "mapAnchor": {
+        "lat": 43.22,
+        "lon": 142.84
+      }
+    },
+    {
+      "id": "jp.hiroshima",
+      "countryId": "jp",
+      "name": "广岛",
+      "geographyName": "广岛",
+      "culinaryName": "广岛料理",
+      "geographyNames": {
+        "zh-CN": "广岛",
+        "ja-JP": "広島",
+        "en-US": "Hiroshima"
+      },
+      "culinaryNames": {
+        "zh-CN": "广岛料理",
+        "ja-JP": "広島の郷土料理",
+        "en-US": "Hiroshima cuisine"
+      },
+      "mapAnchor": {
+        "lat": 34.4,
+        "lon": 132.46
+      }
+    },
+    {
+      "id": "jp.akita",
+      "countryId": "jp",
+      "name": "秋田",
+      "geographyName": "秋田",
+      "culinaryName": "秋田料理",
+      "geographyNames": {
+        "zh-CN": "秋田",
+        "ja-JP": "秋田",
+        "en-US": "Akita"
+      },
+      "culinaryNames": {
+        "zh-CN": "秋田料理",
+        "ja-JP": "秋田の郷土料理",
+        "en-US": "Akita cuisine"
+      },
+      "mapAnchor": {
+        "lat": 39.72,
+        "lon": 140.1
+      }
+    },
+    {
+      "id": "jp.miyagi",
+      "countryId": "jp",
+      "name": "宫城",
+      "geographyName": "宫城",
+      "culinaryName": "宫城料理",
+      "geographyNames": {
+        "zh-CN": "宫城",
+        "ja-JP": "宮城",
+        "en-US": "Miyagi"
+      },
+      "culinaryNames": {
+        "zh-CN": "宫城料理",
+        "ja-JP": "宮城の郷土料理",
+        "en-US": "Miyagi cuisine"
+      },
+      "mapAnchor": {
+        "lat": 38.27,
+        "lon": 140.87
+      }
+    },
+    {
+      "id": "jp.aichi",
+      "countryId": "jp",
+      "name": "爱知",
+      "geographyName": "爱知",
+      "culinaryName": "爱知料理",
+      "geographyNames": {
+        "zh-CN": "爱知",
+        "ja-JP": "愛知",
+        "en-US": "Aichi"
+      },
+      "culinaryNames": {
+        "zh-CN": "爱知料理",
+        "ja-JP": "愛知の郷土料理",
+        "en-US": "Aichi cuisine"
+      },
+      "mapAnchor": {
+        "lat": 35.18,
+        "lon": 136.91
+      }
+    },
+    {
+      "id": "jp.kagawa",
+      "countryId": "jp",
+      "name": "香川",
+      "geographyName": "香川",
+      "culinaryName": "香川料理",
+      "geographyNames": {
+        "zh-CN": "香川",
+        "ja-JP": "香川",
+        "en-US": "Kagawa"
+      },
+      "culinaryNames": {
+        "zh-CN": "香川料理",
+        "ja-JP": "香川の郷土料理",
+        "en-US": "Kagawa cuisine"
+      },
+      "mapAnchor": {
+        "lat": 34.34,
+        "lon": 134.04
+      }
+    },
+    {
+      "id": "jp.nagasaki",
+      "countryId": "jp",
+      "name": "长崎",
+      "geographyName": "长崎",
+      "culinaryName": "长崎料理",
+      "geographyNames": {
+        "zh-CN": "长崎",
+        "ja-JP": "長崎",
+        "en-US": "Nagasaki"
+      },
+      "culinaryNames": {
+        "zh-CN": "长崎料理",
+        "ja-JP": "長崎の郷土料理",
+        "en-US": "Nagasaki cuisine"
+      },
+      "mapAnchor": {
+        "lat": 32.75,
+        "lon": 129.87
+      }
+    },
+    {
+      "id": "jp.kochi",
+      "countryId": "jp",
+      "name": "高知",
+      "geographyName": "高知",
+      "culinaryName": "高知料理",
+      "geographyNames": {
+        "zh-CN": "高知",
+        "ja-JP": "高知",
+        "en-US": "Kochi"
+      },
+      "culinaryNames": {
+        "zh-CN": "高知料理",
+        "ja-JP": "高知の郷土料理",
+        "en-US": "Kochi cuisine"
+      },
+      "mapAnchor": {
+        "lat": 33.56,
+        "lon": 133.53
+      }
+    },
+    {
+      "id": "jp.kanagawa",
+      "countryId": "jp",
+      "name": "神奈川",
+      "geographyName": "神奈川",
+      "culinaryName": "神奈川料理",
+      "geographyNames": {
+        "zh-CN": "神奈川",
+        "ja-JP": "神奈川",
+        "en-US": "Kanagawa"
+      },
+      "culinaryNames": {
+        "zh-CN": "神奈川料理",
+        "ja-JP": "神奈川の郷土料理",
+        "en-US": "Kanagawa cuisine"
+      },
+      "mapAnchor": {
+        "lat": 35.45,
+        "lon": 139.64
+      }
     }
   ],
   "dishes": [
@@ -339,5 +843,232 @@
         }
       ]
     }
-  ]
+  ],
+  "countryCuisines": {
+    "uz": {
+      "flag": "🇺🇿",
+      "emoji": "🍚",
+      "description": "抓饭、烤羊肉、烤包子"
+    },
+    "ru": {
+      "flag": "🇷🇺",
+      "emoji": "🥣",
+      "description": "红菜汤、俄式包子、奶油炖肉"
+    },
+    "ge": {
+      "flag": "🇬🇪",
+      "emoji": "🥟",
+      "description": "奶酪面包、汤饺、炖肉"
+    },
+    "tr": {
+      "flag": "🇹🇷",
+      "emoji": "🥙",
+      "description": "烤肉、船形披萨、鹰嘴豆泥"
+    },
+    "lb": {
+      "flag": "",
+      "emoji": "🧆",
+      "description": "烤肉、炸鹰嘴豆丸子"
+    },
+    "jo": {
+      "flag": "🇯🇴",
+      "emoji": "🍖",
+      "description": "酸奶酱炖羊肉饭"
+    },
+    "ir": {
+      "flag": "🇮🇷",
+      "emoji": "🍢",
+      "description": "波斯烤羊肉、藏红花米饭"
+    },
+    "ma": {
+      "flag": "🇲🇦",
+      "emoji": "🍲",
+      "description": "塔吉锅、库斯库斯"
+    },
+    "et": {
+      "flag": "🇪🇹",
+      "emoji": "🥘",
+      "description": "Injera 酸面饼、香料炖肉"
+    },
+    "vn": {
+      "flag": "🇻🇳",
+      "emoji": "🍜",
+      "description": "河粉、炸春卷、越南煎饼"
+    },
+    "mm": {
+      "flag": "🇲🇲",
+      "emoji": "🍜",
+      "description": "掸邦米粉、咖喱"
+    },
+    "np": {
+      "flag": "🇳🇵",
+      "emoji": "🥟",
+      "description": "蒸饺、豆汤饭"
+    },
+    "in": {
+      "flag": "🇮🇳",
+      "emoji": "🍛",
+      "description": "咖喱、烤饼、烤鸡",
+      "names": {
+        "zh-CN": "印度料理",
+        "ja-JP": "インド料理",
+        "en-US": "Indian cuisine"
+      }
+    },
+    "th": {
+      "flag": "🇹🇭",
+      "emoji": "🍛",
+      "description": "冬阴功、鸡肉饭、炒粉"
+    },
+    "id": {
+      "flag": "🇮🇩",
+      "emoji": "🍢",
+      "description": "炒饭、椰汁炖肉、沙嗲"
+    },
+    "sg": {
+      "flag": "🇸🇬",
+      "emoji": "🍗",
+      "description": "海南鸡饭、熟海鲜"
+    },
+    "us": {
+      "flag": "🇺🇸",
+      "emoji": "🍔",
+      "description": "汉堡、烤肋排、炸鸡"
+    },
+    "mx": {
+      "flag": "🇲🇽",
+      "emoji": "🌮",
+      "description": "塔可、慢炖猪肉"
+    },
+    "br": {
+      "flag": "🇧🇷",
+      "emoji": "🥩",
+      "description": "巴西烤肉放题"
+    },
+    "pe": {
+      "flag": "🇵🇪",
+      "emoji": "🍖",
+      "description": "炒牛肉、烤鸡"
+    },
+    "jm": {
+      "flag": "🇯🇲",
+      "emoji": "🍗",
+      "description": "香辣烤鸡、炖牛尾"
+    },
+    "pt": {
+      "flag": "🇵🇹",
+      "emoji": "🐟",
+      "description": "烤鳕鱼、葡式蛋挞"
+    },
+    "gr": {
+      "flag": "🇬🇷",
+      "emoji": "🍆",
+      "description": "茄子肉酱焗菜、烤肉"
+    },
+    "es": {
+      "flag": "🇪🇸",
+      "emoji": "🥘",
+      "description": "海鲜饭、熟食小盘"
+    },
+    "mn": {
+      "flag": "🇲🇳",
+      "emoji": "🥟",
+      "description": "盐水煮羊肉、布兹蒸包、胡舒尔炸肉饼"
+    },
+    "cn": {
+      "flag": "🇨🇳",
+      "emoji": "🥟",
+      "description": "各地特色：东北羊肉、川菜、粤菜、西北面食",
+      "names": {
+        "zh-CN": "中餐",
+        "ja-JP": "中国料理",
+        "en-US": "Chinese cuisine"
+      }
+    },
+    "jp": {
+      "flag": "🇯🇵",
+      "emoji": "🍤",
+      "description": "天妇罗、炸猪排、鳗鱼、寿喜烧、拉面"
+    },
+    "kr": {
+      "flag": "🇰🇷",
+      "emoji": "🍲",
+      "description": "汤饭、烤肉、年糕、炸鸡"
+    },
+    "fr": {
+      "flag": "🇫🇷",
+      "emoji": "🍽️",
+      "description": "法式炖肉、油封鸭、洋葱汤"
+    },
+    "at": {
+      "flag": "🇦🇹",
+      "emoji": "🍽️",
+      "description": "奥地利料理、维也纳传统甜点"
+    },
+    "it": {
+      "flag": "🇮🇹",
+      "emoji": "🍕",
+      "description": "拿坡里披萨、意面、烩饭"
+    },
+    "de": {
+      "flag": "🇩🇪",
+      "emoji": "🌭",
+      "description": "香肠、猪肘、炸肉排"
+    },
+    "eg": {
+      "flag": "🇪🇬",
+      "emoji": "🍚",
+      "description": "库沙里、烤肉、炖菜"
+    },
+    "ng": {
+      "flag": "🇳🇬",
+      "emoji": "🍛",
+      "description": "西非香料饭、炖肉"
+    },
+    "au": {
+      "flag": "🇦🇺",
+      "emoji": "🥞",
+      "description": "澳式早午餐、松饼"
+    },
+    "bt": {
+      "flag": "🇧🇹",
+      "emoji": "🥟",
+      "description": "不丹家常料理"
+    },
+    "lk": {
+      "flag": "🇱🇰",
+      "emoji": "🍛",
+      "description": "斯里兰卡料理"
+    },
+    "hu": {
+      "flag": "🇭🇺",
+      "emoji": "🍲",
+      "description": "匈牙利料理"
+    },
+    "se": {
+      "flag": "🇸🇪",
+      "emoji": "🐟",
+      "description": "瑞典及北欧料理"
+    },
+    "bd": {
+      "flag": "🇧🇩",
+      "emoji": "🍛",
+      "description": "孟加拉地方家常料理"
+    },
+    "kh": {
+      "flag": "🇰🇭",
+      "emoji": "🍜",
+      "description": "柬埔寨料理"
+    },
+    "hr": {
+      "flag": "🇭🇷",
+      "emoji": "🍲",
+      "description": "克罗地亚地方料理"
+    },
+    "pl": {
+      "flag": "🇵🇱",
+      "emoji": "🍩",
+      "description": "波兰甜甜圈与店内轻食"
+    }
+  }
 }

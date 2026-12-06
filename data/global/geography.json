@@ -6,151 +6,276 @@
       "id": "东亚",
       "name": "东亚",
       "parentContinent": "亚洲",
-      "order": 0
+      "order": 0,
+      "names": {
+        "zh-CN": "东亚",
+        "ja-JP": "東アジア",
+        "en-US": "East Asia"
+      }
     },
     {
       "id": "东南亚",
       "name": "东南亚",
       "parentContinent": "亚洲",
-      "order": 1
+      "order": 1,
+      "names": {
+        "zh-CN": "东南亚",
+        "ja-JP": "東南アジア",
+        "en-US": "Southeast Asia"
+      }
     },
     {
       "id": "南亚",
       "name": "南亚",
       "parentContinent": "亚洲",
-      "order": 2
+      "order": 2,
+      "names": {
+        "zh-CN": "南亚",
+        "ja-JP": "南アジア",
+        "en-US": "South Asia"
+      }
     },
     {
       "id": "中亚",
       "name": "中亚",
       "parentContinent": "亚洲",
-      "order": 3
+      "order": 3,
+      "names": {
+        "zh-CN": "中亚",
+        "ja-JP": "中央アジア",
+        "en-US": "Central Asia"
+      }
     },
     {
       "id": "中东",
       "name": "中东",
       "parentContinent": "亚洲",
-      "order": 4
+      "order": 4,
+      "names": {
+        "zh-CN": "中东",
+        "ja-JP": "中東",
+        "en-US": "Middle East"
+      }
     },
     {
       "id": "高加索",
       "name": "高加索",
       "parentContinent": "亚洲",
-      "order": 5
+      "order": 5,
+      "names": {
+        "zh-CN": "高加索",
+        "ja-JP": "コーカサス",
+        "en-US": "Caucasus"
+      }
     },
     {
       "id": "东欧",
       "name": "东欧",
       "parentContinent": "欧洲",
-      "order": 6
+      "order": 6,
+      "names": {
+        "zh-CN": "东欧",
+        "ja-JP": "東ヨーロッパ",
+        "en-US": "Eastern Europe"
+      }
     },
     {
       "id": "西欧",
       "name": "西欧",
       "parentContinent": "欧洲",
-      "order": 7
+      "order": 7,
+      "names": {
+        "zh-CN": "西欧",
+        "ja-JP": "西ヨーロッパ",
+        "en-US": "Western Europe"
+      }
     },
     {
       "id": "中欧",
       "name": "中欧",
       "parentContinent": "欧洲",
-      "order": 8
+      "order": 8,
+      "names": {
+        "zh-CN": "中欧",
+        "ja-JP": "中央ヨーロッパ",
+        "en-US": "Central Europe"
+      }
     },
     {
       "id": "北欧",
       "name": "北欧",
       "parentContinent": "欧洲",
-      "order": 9
+      "order": 9,
+      "names": {
+        "zh-CN": "北欧",
+        "ja-JP": "北ヨーロッパ",
+        "en-US": "Northern Europe"
+      }
     },
     {
       "id": "南欧",
       "name": "南欧",
       "parentContinent": "欧洲",
-      "order": 10
+      "order": 10,
+      "names": {
+        "zh-CN": "南欧",
+        "ja-JP": "南ヨーロッパ",
+        "en-US": "Southern Europe"
+      }
     },
     {
       "id": "巴尔干",
       "name": "巴尔干",
       "parentContinent": "欧洲",
-      "order": 11
+      "order": 11,
+      "names": {
+        "zh-CN": "巴尔干",
+        "ja-JP": "バルカン半島",
+        "en-US": "Balkans"
+      }
     },
     {
       "id": "北美",
       "name": "北美",
       "parentContinent": "北美洲",
-      "order": 12
+      "order": 12,
+      "names": {
+        "zh-CN": "北美",
+        "ja-JP": "北アメリカ",
+        "en-US": "North America"
+      }
     },
     {
       "id": "中美洲",
       "name": "中美洲",
       "parentContinent": "北美洲",
-      "order": 13
+      "order": 13,
+      "names": {
+        "zh-CN": "中美洲",
+        "ja-JP": "中央アメリカ",
+        "en-US": "Central America"
+      }
     },
     {
       "id": "加勒比",
       "name": "加勒比",
       "parentContinent": "北美洲",
-      "order": 14
+      "order": 14,
+      "names": {
+        "zh-CN": "加勒比",
+        "ja-JP": "カリブ海地域",
+        "en-US": "Caribbean"
+      }
     },
     {
       "id": "南美",
       "name": "南美",
       "parentContinent": "南美洲",
-      "order": 15
+      "order": 15,
+      "names": {
+        "zh-CN": "南美",
+        "ja-JP": "南アメリカ",
+        "en-US": "South America"
+      }
     },
     {
       "id": "北非",
       "name": "北非",
       "parentContinent": "非洲",
-      "order": 16
+      "order": 16,
+      "names": {
+        "zh-CN": "北非",
+        "ja-JP": "北アフリカ",
+        "en-US": "North Africa"
+      }
     },
     {
       "id": "东非",
       "name": "东非",
       "parentContinent": "非洲",
-      "order": 17
+      "order": 17,
+      "names": {
+        "zh-CN": "东非",
+        "ja-JP": "東アフリカ",
+        "en-US": "East Africa"
+      }
     },
     {
       "id": "西非",
       "name": "西非",
       "parentContinent": "非洲",
-      "order": 18
+      "order": 18,
+      "names": {
+        "zh-CN": "西非",
+        "ja-JP": "西アフリカ",
+        "en-US": "West Africa"
+      }
     },
     {
       "id": "中非",
       "name": "中非",
       "parentContinent": "非洲",
-      "order": 19
+      "order": 19,
+      "names": {
+        "zh-CN": "中非",
+        "ja-JP": "中央アフリカ",
+        "en-US": "Central Africa"
+      }
     },
     {
       "id": "南部非洲",
       "name": "南部非洲",
       "parentContinent": "非洲",
-      "order": 20
+      "order": 20,
+      "names": {
+        "zh-CN": "南部非洲",
+        "ja-JP": "南部アフリカ",
+        "en-US": "Southern Africa"
+      }
     },
     {
       "id": "澳新",
       "name": "澳新",
       "parentContinent": "大洋洲",
-      "order": 21
+      "order": 21,
+      "names": {
+        "zh-CN": "澳新",
+        "ja-JP": "オーストラリア・ニュージーランド",
+        "en-US": "Australasia"
+      }
     },
     {
       "id": "美拉尼西亚",
       "name": "美拉尼西亚",
       "parentContinent": "大洋洲",
-      "order": 22
+      "order": 22,
+      "names": {
+        "zh-CN": "美拉尼西亚",
+        "ja-JP": "メラネシア",
+        "en-US": "Melanesia"
+      }
     },
     {
       "id": "密克罗尼西亚",
       "name": "密克罗尼西亚",
       "parentContinent": "大洋洲",
-      "order": 23
+      "order": 23,
+      "names": {
+        "zh-CN": "密克罗尼西亚",
+        "ja-JP": "ミクロネシア",
+        "en-US": "Micronesia"
+      }
     },
     {
       "id": "波利尼西亚",
       "name": "波利尼西亚",
       "parentContinent": "大洋洲",
-      "order": 24
+      "order": 24,
+      "names": {
+        "zh-CN": "波利尼西亚",
+        "ja-JP": "ポリネシア",
+        "en-US": "Polynesia"
+      }
     }
   ],
   "countries": [
@@ -183,6 +308,10 @@
         "isoAlpha2Code": "AF",
         "isoAlpha3Code": "AFG",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 34.164,
+        "lon": 66.497
       }
     },
     {
@@ -214,6 +343,10 @@
         "isoAlpha2Code": "AL",
         "isoAlpha3Code": "ALB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 40.655,
+        "lon": 20.114
       }
     },
     {
@@ -243,6 +376,10 @@
         "isoAlpha2Code": "AQ",
         "isoAlpha3Code": "ATA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -79.843,
+        "lon": 35.885
       }
     },
     {
@@ -274,6 +411,10 @@
         "isoAlpha2Code": "DZ",
         "isoAlpha3Code": "DZA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 27.397,
+        "lon": 2.808
       }
     },
     {
@@ -305,6 +446,10 @@
         "isoAlpha2Code": "AS",
         "isoAlpha3Code": "ASM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -14.327,
+        "lon": -170.747
       }
     },
     {
@@ -336,6 +481,10 @@
         "isoAlpha2Code": "AD",
         "isoAlpha3Code": "AND",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 42.548,
+        "lon": 1.539
       }
     },
     {
@@ -367,6 +516,10 @@
         "isoAlpha2Code": "AO",
         "isoAlpha3Code": "AGO",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -12.183,
+        "lon": 17.984
       }
     },
     {
@@ -398,6 +551,10 @@
         "isoAlpha2Code": "AG",
         "isoAlpha3Code": "ATG",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 17.352,
+        "lon": -61.791
       }
     },
     {
@@ -429,6 +586,10 @@
         "isoAlpha2Code": "AZ",
         "isoAlpha3Code": "AZE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 40.402,
+        "lon": 47.211
       }
     },
     {
@@ -460,6 +621,10 @@
         "isoAlpha2Code": "AR",
         "isoAlpha3Code": "ARG",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -33.501,
+        "lon": -64.173
       }
     },
     {
@@ -491,7 +656,11 @@
       "isoAlpha3Code": "AUS",
       "m49Code": "036",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": -25,
+        "lon": 134
+      }
     },
     {
       "id": "at",
@@ -562,6 +731,10 @@
         "isoAlpha2Code": "BS",
         "isoAlpha3Code": "BHS",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 26.402,
+        "lon": -77.147
       }
     },
     {
@@ -593,6 +766,10 @@
         "isoAlpha2Code": "BH",
         "isoAlpha3Code": "BHR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 26.056,
+        "lon": 50.555
       }
     },
     {
@@ -664,6 +841,10 @@
         "isoAlpha2Code": "AM",
         "isoAlpha3Code": "ARM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 40.459,
+        "lon": 44.801
       }
     },
     {
@@ -695,6 +876,10 @@
         "isoAlpha2Code": "BB",
         "isoAlpha3Code": "BRB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 13.164,
+        "lon": -59.569
       }
     },
     {
@@ -726,6 +911,10 @@
         "isoAlpha2Code": "BE",
         "isoAlpha3Code": "BEL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 50.785,
+        "lon": 4.8
       }
     },
     {
@@ -757,6 +946,10 @@
         "isoAlpha2Code": "BM",
         "isoAlpha3Code": "BMU",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 32.297,
+        "lon": -64.764
       }
     },
     {
@@ -828,6 +1021,10 @@
         "isoAlpha2Code": "BO",
         "isoAlpha3Code": "BOL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -16.666,
+        "lon": -64.593
       }
     },
     {
@@ -859,6 +1056,10 @@
         "isoAlpha2Code": "BA",
         "isoAlpha3Code": "BIH",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 44.091,
+        "lon": 18.068
       }
     },
     {
@@ -890,6 +1091,10 @@
         "isoAlpha2Code": "BW",
         "isoAlpha3Code": "BWA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -22.103,
+        "lon": 24.179
       }
     },
     {
@@ -952,7 +1157,11 @@
       "isoAlpha3Code": "BRA",
       "m49Code": "076",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": -12,
+        "lon": -52
+      }
     },
     {
       "id": "bz",
@@ -983,6 +1192,10 @@
         "isoAlpha2Code": "BZ",
         "isoAlpha3Code": "BLZ",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 17.202,
+        "lon": -88.713
       }
     },
     {
@@ -1014,6 +1227,10 @@
         "isoAlpha2Code": "IO",
         "isoAlpha3Code": "IOT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -6.191,
+        "lon": 71.348
       }
     },
     {
@@ -1045,6 +1262,10 @@
         "isoAlpha2Code": "SB",
         "isoAlpha3Code": "SLB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -8.03,
+        "lon": 159.17
       }
     },
     {
@@ -1076,6 +1297,10 @@
         "isoAlpha2Code": "VG",
         "isoAlpha3Code": "VGB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 18.427,
+        "lon": -64.637
       }
     },
     {
@@ -1107,6 +1332,10 @@
         "isoAlpha2Code": "BN",
         "isoAlpha3Code": "BRN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 4.448,
+        "lon": 114.552
       }
     },
     {
@@ -1138,6 +1367,10 @@
         "isoAlpha2Code": "BG",
         "isoAlpha3Code": "BGR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 42.509,
+        "lon": 25.157
       }
     },
     {
@@ -1169,7 +1402,11 @@
       "isoAlpha3Code": "MMR",
       "m49Code": "104",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 21,
+        "lon": 96
+      }
     },
     {
       "id": "bi",
@@ -1200,6 +1437,10 @@
         "isoAlpha2Code": "BI",
         "isoAlpha3Code": "BDI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -3.333,
+        "lon": 29.917
       }
     },
     {
@@ -1231,6 +1472,10 @@
         "isoAlpha2Code": "BY",
         "isoAlpha3Code": "BLR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 53.822,
+        "lon": 28.418
       }
     },
     {
@@ -1262,7 +1507,11 @@
       "isoAlpha3Code": "KHM",
       "m49Code": "116",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 11.56,
+        "lon": 104.93
+      }
     },
     {
       "id": "cm",
@@ -1293,6 +1542,10 @@
         "isoAlpha2Code": "CM",
         "isoAlpha3Code": "CMR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 4.585,
+        "lon": 12.473
       }
     },
     {
@@ -1324,6 +1577,10 @@
         "isoAlpha2Code": "CA",
         "isoAlpha3Code": "CAN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 60.324,
+        "lon": -101.911
       }
     },
     {
@@ -1355,6 +1612,10 @@
         "isoAlpha2Code": "CV",
         "isoAlpha3Code": "CPV",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 15.075,
+        "lon": -23.639
       }
     },
     {
@@ -1386,6 +1647,10 @@
         "isoAlpha2Code": "KY",
         "isoAlpha3Code": "CYM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 19.32,
+        "lon": -81.241
       }
     },
     {
@@ -1417,6 +1682,10 @@
         "isoAlpha2Code": "CF",
         "isoAlpha3Code": "CAF",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 6.99,
+        "lon": 20.907
       }
     },
     {
@@ -1488,6 +1757,10 @@
         "isoAlpha2Code": "TD",
         "isoAlpha3Code": "TCD",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 15.143,
+        "lon": 18.645
       }
     },
     {
@@ -1519,6 +1792,10 @@
         "isoAlpha2Code": "CL",
         "isoAlpha3Code": "CHL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -38.152,
+        "lon": -72.319
       }
     },
     {
@@ -1558,7 +1835,11 @@
       "isoAlpha3Code": "CHN",
       "m49Code": "156",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 35,
+        "lon": 103
+      }
     },
     {
       "id": "cx",
@@ -1651,6 +1932,10 @@
         "isoAlpha2Code": "CO",
         "isoAlpha3Code": "COL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 3.373,
+        "lon": -73.174
       }
     },
     {
@@ -1682,6 +1967,10 @@
         "isoAlpha2Code": "KM",
         "isoAlpha3Code": "COM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -11.728,
+        "lon": 43.318
       }
     },
     {
@@ -1744,6 +2033,10 @@
         "isoAlpha2Code": "CG",
         "isoAlpha3Code": "COG",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 0.142,
+        "lon": 15.9
       }
     },
     {
@@ -1775,6 +2068,10 @@
         "isoAlpha2Code": "CD",
         "isoAlpha3Code": "COD",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -1.858,
+        "lon": 23.459
       }
     },
     {
@@ -1806,6 +2103,10 @@
         "isoAlpha2Code": "CK",
         "isoAlpha3Code": "COK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -21.216,
+        "lon": -159.786
       }
     },
     {
@@ -1837,6 +2138,10 @@
         "isoAlpha2Code": "CR",
         "isoAlpha3Code": "CRI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 10.065,
+        "lon": -84.078
       }
     },
     {
@@ -1869,7 +2174,11 @@
       "isoAlpha3Code": "HRV",
       "m49Code": "191",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 45.81,
+        "lon": 15.98
+      }
     },
     {
       "id": "cu",
@@ -1900,6 +2209,10 @@
         "isoAlpha2Code": "CU",
         "isoAlpha3Code": "CUB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 21.334,
+        "lon": -77.976
       }
     },
     {
@@ -1931,6 +2244,10 @@
         "isoAlpha2Code": "CY",
         "isoAlpha3Code": "CYP",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 34.913,
+        "lon": 33.084
       }
     },
     {
@@ -1962,6 +2279,10 @@
         "isoAlpha2Code": "CZ",
         "isoAlpha3Code": "CZE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 49.882,
+        "lon": 15.378
       }
     },
     {
@@ -1993,6 +2314,10 @@
         "isoAlpha2Code": "BJ",
         "isoAlpha3Code": "BEN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 10.325,
+        "lon": 2.352
       }
     },
     {
@@ -2024,6 +2349,10 @@
         "isoAlpha2Code": "DK",
         "isoAlpha3Code": "DNK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 55.967,
+        "lon": 9.018
       }
     },
     {
@@ -2055,6 +2384,10 @@
         "isoAlpha2Code": "DM",
         "isoAlpha3Code": "DMA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 15.459,
+        "lon": -61.345
       }
     },
     {
@@ -2086,6 +2419,10 @@
         "isoAlpha2Code": "DO",
         "isoAlpha3Code": "DOM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 19.104,
+        "lon": -70.654
       }
     },
     {
@@ -2117,6 +2454,10 @@
         "isoAlpha2Code": "EC",
         "isoAlpha3Code": "ECU",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -1.259,
+        "lon": -78.188
       }
     },
     {
@@ -2148,6 +2489,10 @@
         "isoAlpha2Code": "SV",
         "isoAlpha3Code": "SLV",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 13.685,
+        "lon": -88.89
       }
     },
     {
@@ -2179,6 +2524,10 @@
         "isoAlpha2Code": "GQ",
         "isoAlpha3Code": "GNQ",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 2.333,
+        "lon": 8.99
       }
     },
     {
@@ -2210,7 +2559,11 @@
       "isoAlpha3Code": "ETH",
       "m49Code": "231",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 9,
+        "lon": 40
+      }
     },
     {
       "id": "er",
@@ -2241,6 +2594,10 @@
         "isoAlpha2Code": "ER",
         "isoAlpha3Code": "ERI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 15.787,
+        "lon": 38.286
       }
     },
     {
@@ -2272,6 +2629,10 @@
         "isoAlpha2Code": "EE",
         "isoAlpha3Code": "EST",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 58.725,
+        "lon": 25.867
       }
     },
     {
@@ -2303,6 +2664,10 @@
         "isoAlpha2Code": "FO",
         "isoAlpha3Code": "FRO",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 62.186,
+        "lon": -7.058
       }
     },
     {
@@ -2334,6 +2699,10 @@
         "isoAlpha2Code": "FK",
         "isoAlpha3Code": "FLK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -51.609,
+        "lon": -58.739
       }
     },
     {
@@ -2365,6 +2734,10 @@
         "isoAlpha2Code": "GS",
         "isoAlpha3Code": "SGS",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -55.683,
+        "lon": -31.063
       }
     },
     {
@@ -2396,6 +2769,10 @@
         "isoAlpha2Code": "FJ",
         "isoAlpha3Code": "FJI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -17.826,
+        "lon": 177.975
       }
     },
     {
@@ -2427,6 +2804,10 @@
         "isoAlpha2Code": "FI",
         "isoAlpha3Code": "FIN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 63.252,
+        "lon": 27.276
       }
     },
     {
@@ -2458,6 +2839,10 @@
         "isoAlpha2Code": "AX",
         "isoAlpha3Code": "ALA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 60.156,
+        "lon": 19.87
       }
     },
     {
@@ -2489,7 +2874,11 @@
       "isoAlpha3Code": "FRA",
       "m49Code": "250",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 46,
+        "lon": 2
+      }
     },
     {
       "id": "gf",
@@ -2551,6 +2940,10 @@
         "isoAlpha2Code": "PF",
         "isoAlpha3Code": "PYF",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -17.628,
+        "lon": -149.462
       }
     },
     {
@@ -2582,6 +2975,10 @@
         "isoAlpha2Code": "TF",
         "isoAlpha3Code": "ATF",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -49.304,
+        "lon": 69.122
       }
     },
     {
@@ -2613,6 +3010,10 @@
         "isoAlpha2Code": "DJ",
         "isoAlpha3Code": "DJI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 11.976,
+        "lon": 42.499
       }
     },
     {
@@ -2644,6 +3045,10 @@
         "isoAlpha2Code": "GA",
         "isoAlpha3Code": "GAB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -0.438,
+        "lon": 11.836
       }
     },
     {
@@ -2675,7 +3080,11 @@
       "isoAlpha3Code": "GEO",
       "m49Code": "268",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 42,
+        "lon": 43
+      }
     },
     {
       "id": "gm",
@@ -2706,6 +3115,10 @@
         "isoAlpha2Code": "GM",
         "isoAlpha3Code": "GMB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 13.642,
+        "lon": -14.998
       }
     },
     {
@@ -2737,6 +3150,10 @@
         "isoAlpha2Code": "PS",
         "isoAlpha3Code": "PSE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 32.047,
+        "lon": 35.291
       }
     },
     {
@@ -2768,7 +3185,11 @@
       "isoAlpha3Code": "DEU",
       "m49Code": "276",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 51,
+        "lon": 10
+      }
     },
     {
       "id": "gh",
@@ -2799,6 +3220,10 @@
         "isoAlpha2Code": "GH",
         "isoAlpha3Code": "GHA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 7.718,
+        "lon": -1.037
       }
     },
     {
@@ -2861,6 +3286,10 @@
         "isoAlpha2Code": "KI",
         "isoAlpha3Code": "KIR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 1.82,
+        "lon": -157.385
       }
     },
     {
@@ -2893,7 +3322,11 @@
       "isoAlpha3Code": "GRC",
       "m49Code": "300",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 39,
+        "lon": 22
+      }
     },
     {
       "id": "gl",
@@ -2924,6 +3357,10 @@
         "isoAlpha2Code": "GL",
         "isoAlpha3Code": "GRL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 74.319,
+        "lon": -39.335
       }
     },
     {
@@ -2955,6 +3392,10 @@
         "isoAlpha2Code": "GD",
         "isoAlpha3Code": "GRD",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 12.113,
+        "lon": -61.68
       }
     },
     {
@@ -3017,6 +3458,10 @@
         "isoAlpha2Code": "GU",
         "isoAlpha3Code": "GUM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 13.354,
+        "lon": 144.704
       }
     },
     {
@@ -3048,6 +3493,10 @@
         "isoAlpha2Code": "GT",
         "isoAlpha3Code": "GTM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 14.982,
+        "lon": -90.497
       }
     },
     {
@@ -3079,6 +3528,10 @@
         "isoAlpha2Code": "GN",
         "isoAlpha3Code": "GIN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 10.619,
+        "lon": -10.016
       }
     },
     {
@@ -3110,6 +3563,10 @@
         "isoAlpha2Code": "GY",
         "isoAlpha3Code": "GUY",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 5.124,
+        "lon": -58.943
       }
     },
     {
@@ -3141,6 +3598,10 @@
         "isoAlpha2Code": "HT",
         "isoAlpha3Code": "HTI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 19.264,
+        "lon": -72.224
       }
     },
     {
@@ -3172,6 +3633,10 @@
         "isoAlpha2Code": "HM",
         "isoAlpha3Code": "HMD",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -53.103,
+        "lon": 73.505
       }
     },
     {
@@ -3203,6 +3668,10 @@
         "isoAlpha2Code": "VA",
         "isoAlpha3Code": "VAT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 41.903,
+        "lon": 12.453
       }
     },
     {
@@ -3234,6 +3703,10 @@
         "isoAlpha2Code": "HN",
         "isoAlpha3Code": "HND",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 14.795,
+        "lon": -86.888
       }
     },
     {
@@ -3265,6 +3738,10 @@
         "isoAlpha2Code": "HK",
         "isoAlpha3Code": "HKG",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 22.449,
+        "lon": 114.098
       }
     },
     {
@@ -3336,6 +3813,10 @@
         "isoAlpha2Code": "IS",
         "isoAlpha3Code": "ISL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 64.779,
+        "lon": -18.674
       }
     },
     {
@@ -3375,7 +3856,11 @@
       "isoAlpha3Code": "IND",
       "m49Code": "356",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 21,
+        "lon": 78
+      }
     },
     {
       "id": "id",
@@ -3406,7 +3891,11 @@
       "isoAlpha3Code": "IDN",
       "m49Code": "360",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": -5,
+        "lon": 118
+      }
     },
     {
       "id": "ir",
@@ -3437,7 +3926,11 @@
       "isoAlpha3Code": "IRN",
       "m49Code": "364",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 32,
+        "lon": 53
+      }
     },
     {
       "id": "iq",
@@ -3468,6 +3961,10 @@
         "isoAlpha2Code": "IQ",
         "isoAlpha3Code": "IRQ",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 33.094,
+        "lon": 43.262
       }
     },
     {
@@ -3499,6 +3996,10 @@
         "isoAlpha2Code": "IE",
         "isoAlpha3Code": "IRL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 53.079,
+        "lon": -7.799
       }
     },
     {
@@ -3530,6 +4031,10 @@
         "isoAlpha2Code": "IL",
         "isoAlpha3Code": "ISR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 30.911,
+        "lon": 34.848
       }
     },
     {
@@ -3561,7 +4066,11 @@
       "isoAlpha3Code": "ITA",
       "m49Code": "380",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 42,
+        "lon": 12
+      }
     },
     {
       "id": "ci",
@@ -3592,6 +4101,10 @@
         "isoAlpha2Code": "CI",
         "isoAlpha3Code": "CIV",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 7.491,
+        "lon": -5.569
       }
     },
     {
@@ -3623,7 +4136,11 @@
       "isoAlpha3Code": "JAM",
       "m49Code": "388",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 18,
+        "lon": -77
+      }
     },
     {
       "id": "jp",
@@ -3662,7 +4179,11 @@
       "isoAlpha3Code": "JPN",
       "m49Code": "392",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 36,
+        "lon": 138
+      }
     },
     {
       "id": "kz",
@@ -3693,6 +4214,10 @@
         "isoAlpha2Code": "KZ",
         "isoAlpha3Code": "KAZ",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 49.054,
+        "lon": 68.686
       }
     },
     {
@@ -3724,7 +4249,11 @@
       "isoAlpha3Code": "JOR",
       "m49Code": "400",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 31,
+        "lon": 36
+      }
     },
     {
       "id": "ke",
@@ -3755,6 +4284,10 @@
         "isoAlpha2Code": "KE",
         "isoAlpha3Code": "KEN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 0.549,
+        "lon": 37.908
       }
     },
     {
@@ -3786,6 +4319,10 @@
         "isoAlpha2Code": "KP",
         "isoAlpha3Code": "PRK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 39.885,
+        "lon": 126.445
       }
     },
     {
@@ -3817,7 +4354,11 @@
       "isoAlpha3Code": "KOR",
       "m49Code": "410",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 36,
+        "lon": 128
+      }
     },
     {
       "id": "kw",
@@ -3848,6 +4389,10 @@
         "isoAlpha2Code": "KW",
         "isoAlpha3Code": "KWT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 29.414,
+        "lon": 47.314
       }
     },
     {
@@ -3879,6 +4424,10 @@
         "isoAlpha2Code": "KG",
         "isoAlpha3Code": "KGZ",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 41.669,
+        "lon": 74.533
       }
     },
     {
@@ -3910,6 +4459,10 @@
         "isoAlpha2Code": "LA",
         "isoAlpha3Code": "LAO",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 19.432,
+        "lon": 102.534
       }
     },
     {
@@ -3944,7 +4497,11 @@
       "isoAlpha3Code": "LBN",
       "m49Code": "422",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 34,
+        "lon": 36
+      }
     },
     {
       "id": "ls",
@@ -3975,6 +4532,10 @@
         "isoAlpha2Code": "LS",
         "isoAlpha3Code": "LSO",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -29.48,
+        "lon": 28.247
       }
     },
     {
@@ -4006,6 +4567,10 @@
         "isoAlpha2Code": "LV",
         "isoAlpha3Code": "LVA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 57.067,
+        "lon": 25.459
       }
     },
     {
@@ -4037,6 +4602,10 @@
         "isoAlpha2Code": "LR",
         "isoAlpha3Code": "LBR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 6.447,
+        "lon": -9.46
       }
     },
     {
@@ -4068,6 +4637,10 @@
         "isoAlpha2Code": "LY",
         "isoAlpha3Code": "LBY",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 26.639,
+        "lon": 18.011
       }
     },
     {
@@ -4099,6 +4672,10 @@
         "isoAlpha2Code": "LI",
         "isoAlpha3Code": "LIE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 47.111,
+        "lon": 9.559
       }
     },
     {
@@ -4130,6 +4707,10 @@
         "isoAlpha2Code": "LT",
         "isoAlpha3Code": "LTU",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 55.104,
+        "lon": 24.09
       }
     },
     {
@@ -4161,6 +4742,10 @@
         "isoAlpha2Code": "LU",
         "isoAlpha3Code": "LUX",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 49.734,
+        "lon": 6.078
       }
     },
     {
@@ -4192,6 +4777,10 @@
         "isoAlpha2Code": "MO",
         "isoAlpha3Code": "MAC",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 22.13,
+        "lon": 113.556
       }
     },
     {
@@ -4223,6 +4812,10 @@
         "isoAlpha2Code": "MG",
         "isoAlpha3Code": "MDG",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -18.628,
+        "lon": 46.704
       }
     },
     {
@@ -4254,6 +4847,10 @@
         "isoAlpha2Code": "MW",
         "isoAlpha3Code": "MWI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -13.387,
+        "lon": 33.608
       }
     },
     {
@@ -4285,6 +4882,10 @@
         "isoAlpha2Code": "MY",
         "isoAlpha3Code": "MYS",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 2.529,
+        "lon": 113.837
       }
     },
     {
@@ -4316,6 +4917,10 @@
         "isoAlpha2Code": "MV",
         "isoAlpha3Code": "MDV",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 4.174,
+        "lon": 73.508
       }
     },
     {
@@ -4347,6 +4952,10 @@
         "isoAlpha2Code": "ML",
         "isoAlpha3Code": "MLI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 18.693,
+        "lon": -2.038
       }
     },
     {
@@ -4378,6 +4987,10 @@
         "isoAlpha2Code": "MT",
         "isoAlpha3Code": "MLT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 35.893,
+        "lon": 14.433
       }
     },
     {
@@ -4440,6 +5053,10 @@
         "isoAlpha2Code": "MR",
         "isoAlpha3Code": "MRT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 19.587,
+        "lon": -9.74
       }
     },
     {
@@ -4471,6 +5088,10 @@
         "isoAlpha2Code": "MU",
         "isoAlpha3Code": "MUS",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -20.3,
+        "lon": 57.566
       }
     },
     {
@@ -4502,7 +5123,11 @@
       "isoAlpha3Code": "MEX",
       "m49Code": "484",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 23,
+        "lon": -102
+      }
     },
     {
       "id": "mc",
@@ -4533,6 +5158,10 @@
         "isoAlpha2Code": "MC",
         "isoAlpha3Code": "MCO",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 43.74,
+        "lon": 7.398
       }
     },
     {
@@ -4567,7 +5196,11 @@
       "isoAlpha3Code": "MNG",
       "m49Code": "496",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 47,
+        "lon": 104
+      }
     },
     {
       "id": "md",
@@ -4598,6 +5231,10 @@
         "isoAlpha2Code": "MD",
         "isoAlpha3Code": "MDA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 47.435,
+        "lon": 28.488
       }
     },
     {
@@ -4629,6 +5266,10 @@
         "isoAlpha2Code": "ME",
         "isoAlpha3Code": "MNE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 42.803,
+        "lon": 19.144
       }
     },
     {
@@ -4660,6 +5301,10 @@
         "isoAlpha2Code": "MS",
         "isoAlpha3Code": "MSR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 16.737,
+        "lon": -62.188
       }
     },
     {
@@ -4691,7 +5336,11 @@
       "isoAlpha3Code": "MAR",
       "m49Code": "504",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 32,
+        "lon": -7
+      }
     },
     {
       "id": "mz",
@@ -4722,6 +5371,10 @@
         "isoAlpha2Code": "MZ",
         "isoAlpha3Code": "MOZ",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -13.943,
+        "lon": 37.838
       }
     },
     {
@@ -4753,6 +5406,10 @@
         "isoAlpha2Code": "OM",
         "isoAlpha3Code": "OMN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 22.12,
+        "lon": 57.337
       }
     },
     {
@@ -4784,6 +5441,10 @@
         "isoAlpha2Code": "NA",
         "isoAlpha3Code": "NAM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -20.575,
+        "lon": 17.108
       }
     },
     {
@@ -4815,6 +5476,10 @@
         "isoAlpha2Code": "NR",
         "isoAlpha3Code": "NRU",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -0.52,
+        "lon": 166.933
       }
     },
     {
@@ -4846,7 +5511,11 @@
       "isoAlpha3Code": "NPL",
       "m49Code": "524",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 28,
+        "lon": 84
+      }
     },
     {
       "id": "nl",
@@ -4877,6 +5546,10 @@
         "isoAlpha2Code": "NL",
         "isoAlpha3Code": "NLD",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 52.422,
+        "lon": 5.611
       }
     },
     {
@@ -4908,6 +5581,10 @@
         "isoAlpha2Code": "CW",
         "isoAlpha3Code": "CUW",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 12.145,
+        "lon": -68.921
       }
     },
     {
@@ -4939,6 +5616,10 @@
         "isoAlpha2Code": "AW",
         "isoAlpha3Code": "ABW",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 12.517,
+        "lon": -69.973
       }
     },
     {
@@ -4970,6 +5651,10 @@
         "isoAlpha2Code": "SX",
         "isoAlpha3Code": "SXM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 18.041,
+        "lon": -63.07
       }
     },
     {
@@ -5032,6 +5717,10 @@
         "isoAlpha2Code": "NC",
         "isoAlpha3Code": "NCL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -21.065,
+        "lon": 165.084
       }
     },
     {
@@ -5063,6 +5752,10 @@
         "isoAlpha2Code": "VU",
         "isoAlpha3Code": "VUT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -15.372,
+        "lon": 166.909
       }
     },
     {
@@ -5094,6 +5787,10 @@
         "isoAlpha2Code": "NZ",
         "isoAlpha3Code": "NZL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -39.759,
+        "lon": 172.787
       }
     },
     {
@@ -5125,6 +5822,10 @@
         "isoAlpha2Code": "NI",
         "isoAlpha3Code": "NIC",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 12.671,
+        "lon": -85.069
       }
     },
     {
@@ -5156,6 +5857,10 @@
         "isoAlpha2Code": "NE",
         "isoAlpha3Code": "NER",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 17.446,
+        "lon": 9.504
       }
     },
     {
@@ -5187,7 +5892,11 @@
       "isoAlpha3Code": "NGA",
       "m49Code": "566",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 9,
+        "lon": 8
+      }
     },
     {
       "id": "nu",
@@ -5218,6 +5927,10 @@
         "isoAlpha2Code": "NU",
         "isoAlpha3Code": "NIU",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -19.046,
+        "lon": -169.863
       }
     },
     {
@@ -5249,6 +5962,10 @@
         "isoAlpha2Code": "NF",
         "isoAlpha3Code": "NFK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -29.033,
+        "lon": 167.955
       }
     },
     {
@@ -5280,6 +5997,10 @@
         "isoAlpha2Code": "NO",
         "isoAlpha3Code": "NOR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 61.357,
+        "lon": 9.68
       }
     },
     {
@@ -5311,6 +6032,10 @@
         "isoAlpha2Code": "MP",
         "isoAlpha3Code": "MNP",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 15.188,
+        "lon": 145.734
       }
     },
     {
@@ -5373,6 +6098,10 @@
         "isoAlpha2Code": "FM",
         "isoAlpha3Code": "FSM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 6.888,
+        "lon": 158.234
       }
     },
     {
@@ -5404,6 +6133,10 @@
         "isoAlpha2Code": "MH",
         "isoAlpha3Code": "MHL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 7.083,
+        "lon": 171.194
       }
     },
     {
@@ -5435,6 +6168,10 @@
         "isoAlpha2Code": "PW",
         "isoAlpha3Code": "PLW",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 7.518,
+        "lon": 134.58
       }
     },
     {
@@ -5466,6 +6203,10 @@
         "isoAlpha2Code": "PK",
         "isoAlpha3Code": "PAK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 29.328,
+        "lon": 68.546
       }
     },
     {
@@ -5497,6 +6238,10 @@
         "isoAlpha2Code": "PA",
         "isoAlpha3Code": "PAN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 8.722,
+        "lon": -80.352
       }
     },
     {
@@ -5528,6 +6273,10 @@
         "isoAlpha2Code": "PG",
         "isoAlpha3Code": "PNG",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -5.695,
+        "lon": 143.91
       }
     },
     {
@@ -5559,6 +6308,10 @@
         "isoAlpha2Code": "PY",
         "isoAlpha3Code": "PRY",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -21.675,
+        "lon": -60.146
       }
     },
     {
@@ -5590,7 +6343,11 @@
       "isoAlpha3Code": "PER",
       "m49Code": "604",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": -10,
+        "lon": -76
+      }
     },
     {
       "id": "ph",
@@ -5621,6 +6378,10 @@
         "isoAlpha2Code": "PH",
         "isoAlpha3Code": "PHL",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 11.198,
+        "lon": 122.465
       }
     },
     {
@@ -5652,6 +6413,10 @@
         "isoAlpha2Code": "PN",
         "isoAlpha3Code": "PCN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -24.365,
+        "lon": -128.318
       }
     },
     {
@@ -5683,7 +6448,11 @@
       "isoAlpha3Code": "POL",
       "m49Code": "616",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 52.23,
+        "lon": 21.01
+      }
     },
     {
       "id": "pt",
@@ -5714,7 +6483,11 @@
       "isoAlpha3Code": "PRT",
       "m49Code": "620",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 39,
+        "lon": -8
+      }
     },
     {
       "id": "gw",
@@ -5745,6 +6518,10 @@
         "isoAlpha2Code": "GW",
         "isoAlpha3Code": "GNB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 12.164,
+        "lon": -14.524
       }
     },
     {
@@ -5776,6 +6553,10 @@
         "isoAlpha2Code": "TL",
         "isoAlpha3Code": "TLS",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -8.804,
+        "lon": 125.855
       }
     },
     {
@@ -5807,6 +6588,10 @@
         "isoAlpha2Code": "PR",
         "isoAlpha3Code": "PRI",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 18.235,
+        "lon": -66.481
       }
     },
     {
@@ -5838,6 +6623,10 @@
         "isoAlpha2Code": "QA",
         "isoAlpha3Code": "QAT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 25.237,
+        "lon": 51.144
       }
     },
     {
@@ -5900,6 +6689,10 @@
         "isoAlpha2Code": "RO",
         "isoAlpha3Code": "ROU",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 45.733,
+        "lon": 24.973
       }
     },
     {
@@ -5931,7 +6724,11 @@
       "isoAlpha3Code": "RUS",
       "m49Code": "643",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 57,
+        "lon": 55
+      }
     },
     {
       "id": "rw",
@@ -5962,6 +6759,10 @@
         "isoAlpha2Code": "RW",
         "isoAlpha3Code": "RWA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -1.897,
+        "lon": 30.104
       }
     },
     {
@@ -5993,6 +6794,10 @@
         "isoAlpha2Code": "BL",
         "isoAlpha3Code": "BLM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 17.902,
+        "lon": -62.833
       }
     },
     {
@@ -6024,6 +6829,10 @@
         "isoAlpha2Code": "SH",
         "isoAlpha3Code": "SHN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -15.95,
+        "lon": -5.713
       }
     },
     {
@@ -6055,6 +6864,10 @@
         "isoAlpha2Code": "KN",
         "isoAlpha3Code": "KNA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 17.337,
+        "lon": -62.758
       }
     },
     {
@@ -6086,6 +6899,10 @@
         "isoAlpha2Code": "AI",
         "isoAlpha3Code": "AIA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 18.243,
+        "lon": -63.026
       }
     },
     {
@@ -6117,6 +6934,10 @@
         "isoAlpha2Code": "LC",
         "isoAlpha3Code": "LCA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 13.892,
+        "lon": -60.98
       }
     },
     {
@@ -6148,6 +6969,10 @@
         "isoAlpha2Code": "MF",
         "isoAlpha3Code": "MAF",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 18.081,
+        "lon": -63.049
       }
     },
     {
@@ -6179,6 +7004,10 @@
         "isoAlpha2Code": "PM",
         "isoAlpha3Code": "SPM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 47.04,
+        "lon": -56.332
       }
     },
     {
@@ -6210,6 +7039,10 @@
         "isoAlpha2Code": "VC",
         "isoAlpha3Code": "VCT",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 13.088,
+        "lon": -61.336
       }
     },
     {
@@ -6241,6 +7074,10 @@
         "isoAlpha2Code": "SM",
         "isoAlpha3Code": "SMR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 43.934,
+        "lon": 12.441
       }
     },
     {
@@ -6272,6 +7109,10 @@
         "isoAlpha2Code": "ST",
         "isoAlpha3Code": "STP",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 0.971,
+        "lon": 7.021
       }
     },
     {
@@ -6303,6 +7144,10 @@
         "isoAlpha2Code": "SA",
         "isoAlpha3Code": "SAU",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 23.807,
+        "lon": 44.7
       }
     },
     {
@@ -6334,6 +7179,10 @@
         "isoAlpha2Code": "SN",
         "isoAlpha3Code": "SEN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 15.138,
+        "lon": -14.779
       }
     },
     {
@@ -6365,6 +7214,10 @@
         "isoAlpha2Code": "RS",
         "isoAlpha3Code": "SRB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 44.19,
+        "lon": 20.788
       }
     },
     {
@@ -6396,6 +7249,10 @@
         "isoAlpha2Code": "SC",
         "isoAlpha3Code": "SYC",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -4.677,
+        "lon": 55.48
       }
     },
     {
@@ -6427,6 +7284,10 @@
         "isoAlpha2Code": "SL",
         "isoAlpha3Code": "SLE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 8.617,
+        "lon": -11.764
       }
     },
     {
@@ -6458,7 +7319,11 @@
       "isoAlpha3Code": "SGP",
       "m49Code": "702",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 1,
+        "lon": 104
+      }
     },
     {
       "id": "sk",
@@ -6489,6 +7354,10 @@
         "isoAlpha2Code": "SK",
         "isoAlpha3Code": "SVK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 48.734,
+        "lon": 19.05
       }
     },
     {
@@ -6520,7 +7389,11 @@
       "isoAlpha3Code": "VNM",
       "m49Code": "704",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 16,
+        "lon": 107
+      }
     },
     {
       "id": "si",
@@ -6551,6 +7424,10 @@
         "isoAlpha2Code": "SI",
         "isoAlpha3Code": "SVN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 46.061,
+        "lon": 14.915
       }
     },
     {
@@ -6582,6 +7459,10 @@
         "isoAlpha2Code": "SO",
         "isoAlpha3Code": "SOM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 3.569,
+        "lon": 45.192
       }
     },
     {
@@ -6613,6 +7494,10 @@
         "isoAlpha2Code": "ZA",
         "isoAlpha3Code": "ZAF",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -29.709,
+        "lon": 23.666
       }
     },
     {
@@ -6644,6 +7529,10 @@
         "isoAlpha2Code": "ZW",
         "isoAlpha3Code": "ZWE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -18.912,
+        "lon": 29.925
       }
     },
     {
@@ -6675,7 +7564,11 @@
       "isoAlpha3Code": "ESP",
       "m49Code": "724",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 40,
+        "lon": -4
+      }
     },
     {
       "id": "ss",
@@ -6706,6 +7599,10 @@
         "isoAlpha2Code": "SS",
         "isoAlpha3Code": "SSD",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 7.23,
+        "lon": 30.39
       }
     },
     {
@@ -6737,6 +7634,10 @@
         "isoAlpha2Code": "SD",
         "isoAlpha3Code": "SDN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 16.331,
+        "lon": 29.261
       }
     },
     {
@@ -6768,6 +7669,10 @@
         "isoAlpha2Code": "EH",
         "isoAlpha3Code": "ESH",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 23.968,
+        "lon": -12.63
       }
     },
     {
@@ -6799,6 +7704,10 @@
         "isoAlpha2Code": "SR",
         "isoAlpha3Code": "SUR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 4.144,
+        "lon": -55.911
       }
     },
     {
@@ -6861,6 +7770,10 @@
         "isoAlpha2Code": "SZ",
         "isoAlpha3Code": "SWZ",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -26.534,
+        "lon": 31.467
       }
     },
     {
@@ -6932,6 +7845,10 @@
         "isoAlpha2Code": "CH",
         "isoAlpha3Code": "CHE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 46.719,
+        "lon": 7.464
       }
     },
     {
@@ -6963,7 +7880,11 @@
       "isoAlpha3Code": "SYR",
       "m49Code": "760",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 35.007,
+        "lon": 38.278
+      }
     },
     {
       "id": "tj",
@@ -6994,6 +7915,10 @@
         "isoAlpha2Code": "TJ",
         "isoAlpha3Code": "TJK",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 38.2,
+        "lon": 72.587
       }
     },
     {
@@ -7025,7 +7950,11 @@
       "isoAlpha3Code": "THA",
       "m49Code": "764",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 15,
+        "lon": 101
+      }
     },
     {
       "id": "tg",
@@ -7056,6 +7985,10 @@
         "isoAlpha2Code": "TG",
         "isoAlpha3Code": "TGO",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 8.807,
+        "lon": 1.058
       }
     },
     {
@@ -7118,6 +8051,10 @@
         "isoAlpha2Code": "TO",
         "isoAlpha3Code": "TON",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -21.21,
+        "lon": -175.163
       }
     },
     {
@@ -7149,6 +8086,10 @@
         "isoAlpha2Code": "TT",
         "isoAlpha3Code": "TTO",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 10.999,
+        "lon": -60.918
       }
     },
     {
@@ -7180,6 +8121,10 @@
         "isoAlpha2Code": "AE",
         "isoAlpha3Code": "ARE",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 23.466,
+        "lon": 54.547
       }
     },
     {
@@ -7211,6 +8156,10 @@
         "isoAlpha2Code": "TN",
         "isoAlpha3Code": "TUN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 33.687,
+        "lon": 9.008
       }
     },
     {
@@ -7242,7 +8191,11 @@
       "isoAlpha3Code": "TUR",
       "m49Code": "792",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 39,
+        "lon": 35
+      }
     },
     {
       "id": "tm",
@@ -7273,6 +8226,10 @@
         "isoAlpha2Code": "TM",
         "isoAlpha3Code": "TKM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 39.855,
+        "lon": 58.677
       }
     },
     {
@@ -7304,6 +8261,10 @@
         "isoAlpha2Code": "TC",
         "isoAlpha3Code": "TCA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 21.817,
+        "lon": -71.753
       }
     },
     {
@@ -7335,6 +8296,10 @@
         "isoAlpha2Code": "TV",
         "isoAlpha3Code": "TUV",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -8.514,
+        "lon": 179.21
       }
     },
     {
@@ -7366,6 +8331,10 @@
         "isoAlpha2Code": "UG",
         "isoAlpha3Code": "UGA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 1.973,
+        "lon": 32.949
       }
     },
     {
@@ -7397,7 +8366,11 @@
       "isoAlpha3Code": "UKR",
       "m49Code": "804",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 49.725,
+        "lon": 32.141
+      }
     },
     {
       "id": "mk",
@@ -7428,6 +8401,10 @@
         "isoAlpha2Code": "MK",
         "isoAlpha3Code": "MKD",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 41.558,
+        "lon": 21.556
       }
     },
     {
@@ -7459,7 +8436,11 @@
       "isoAlpha3Code": "EGY",
       "m49Code": "818",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 26,
+        "lon": 30
+      }
     },
     {
       "id": "gb",
@@ -7490,6 +8471,10 @@
         "isoAlpha2Code": "GB",
         "isoAlpha3Code": "GBR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 54.403,
+        "lon": -2.116
       }
     },
     {
@@ -7521,6 +8506,10 @@
         "isoAlpha2Code": "GG",
         "isoAlpha3Code": "GGY",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 49.464,
+        "lon": -2.562
       }
     },
     {
@@ -7552,6 +8541,10 @@
         "isoAlpha2Code": "JE",
         "isoAlpha3Code": "JEY",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 49.221,
+        "lon": -2.09
       }
     },
     {
@@ -7583,6 +8576,10 @@
         "isoAlpha2Code": "IM",
         "isoAlpha3Code": "IMN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 54.221,
+        "lon": -4.53
       }
     },
     {
@@ -7614,6 +8611,10 @@
         "isoAlpha2Code": "TZ",
         "isoAlpha3Code": "TZA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -6.052,
+        "lon": 34.959
       }
     },
     {
@@ -7645,7 +8646,11 @@
       "isoAlpha3Code": "USA",
       "m49Code": "840",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 39,
+        "lon": -99
+      }
     },
     {
       "id": "vi",
@@ -7676,6 +8681,10 @@
         "isoAlpha2Code": "VI",
         "isoAlpha3Code": "VIR",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 17.747,
+        "lon": -64.779
       }
     },
     {
@@ -7707,6 +8716,10 @@
         "isoAlpha2Code": "BF",
         "isoAlpha3Code": "BFA",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 12.673,
+        "lon": -1.364
       }
     },
     {
@@ -7738,6 +8751,10 @@
         "isoAlpha2Code": "UY",
         "isoAlpha3Code": "URY",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -32.961,
+        "lon": -55.967
       }
     },
     {
@@ -7769,7 +8786,11 @@
       "isoAlpha3Code": "UZB",
       "m49Code": "860",
       "classificationStatus": "existing-curated-assignment",
-      "mappingBasis": "Existing project cultural taxonomy mapping"
+      "mappingBasis": "Existing project cultural taxonomy mapping",
+      "mapAnchor": {
+        "lat": 41,
+        "lon": 64
+      }
     },
     {
       "id": "ve",
@@ -7800,6 +8821,10 @@
         "isoAlpha2Code": "VE",
         "isoAlpha3Code": "VEN",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 7.182,
+        "lon": -64.599
       }
     },
     {
@@ -7831,6 +8856,10 @@
         "isoAlpha2Code": "WF",
         "isoAlpha3Code": "WLF",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -14.286,
+        "lon": -178.137
       }
     },
     {
@@ -7862,6 +8891,10 @@
         "isoAlpha2Code": "WS",
         "isoAlpha3Code": "WSM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -13.639,
+        "lon": -172.438
       }
     },
     {
@@ -7893,6 +8926,10 @@
         "isoAlpha2Code": "YE",
         "isoAlpha3Code": "YEM",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 15.328,
+        "lon": 45.874
       }
     },
     {
@@ -7924,6 +8961,10 @@
         "isoAlpha2Code": "ZM",
         "isoAlpha3Code": "ZMB",
         "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": -14.661,
+        "lon": 26.395
       }
     }
   ],
@@ -7982,5 +9023,38 @@
     "countryCatalogUpdated": "2026-12-06",
     "mappingPolicy": "Restaurant records use an explicit primaryRegionId and optional culturalTags. M49 region fields only describe geographic/statistical affiliation. M49-derived fallback assignments use intermediate regions where available and must be culturally reviewed before being presented as verified cuisine origins."
   },
-  "boundaryResourceUrl": "../../assets/maps/ne-110m-admin0.geojson"
+  "boundaryResourceUrl": "../../assets/maps/ne-50m-admin0.geojson",
+  "ownershipResourceUrl": "../../assets/maps/country-ownership.png",
+  "continentNames": {
+    "亚洲": {
+      "zh-CN": "亚洲",
+      "ja-JP": "アジア",
+      "en-US": "Asia"
+    },
+    "欧洲": {
+      "zh-CN": "欧洲",
+      "ja-JP": "ヨーロッパ",
+      "en-US": "Europe"
+    },
+    "非洲": {
+      "zh-CN": "非洲",
+      "ja-JP": "アフリカ",
+      "en-US": "Africa"
+    },
+    "大洋洲": {
+      "zh-CN": "大洋洲",
+      "ja-JP": "オセアニア",
+      "en-US": "Oceania"
+    },
+    "北美洲": {
+      "zh-CN": "北美洲",
+      "ja-JP": "北アメリカ",
+      "en-US": "North America"
+    },
+    "南美洲": {
+      "zh-CN": "南美洲",
+      "ja-JP": "南アメリカ",
+      "en-US": "South America"
+    }
+  }
 }

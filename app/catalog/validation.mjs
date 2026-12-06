@@ -1,0 +1,65 @@
+const SUPPORTED_STATUS = new Set(["confirmed_open", "relocated", "unknown", "permanently_closed"]);
+const WEB_PROTOCOLS = new Set(["https:", "http:"]);
+
+export function validateManifest(manifest) {
+  const errors = [];
+  if (manifest?.schemaVersion !== "1.0.0") errors.push("manifest schemaVersion must be 1.0.0");
+  if (!manifest?.global?.geographyUrl || !manifest?.global?.cuisinesUrl) errors.push("manifest must reference shared geography and cuisine resources");
+  if (!Array.isArray(manifest?.cities) || !manifest.cities.length) errors.push("manifest must list cities");
+  const ids = new Set();
+  for (const city of manifest?.cities || []) {
+    if (!city.id || ids.has(city.id)) errors.push("city IDs must be present and unique");
+    ids.add(city.id);
+    for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
+      if (!city.names?.[locale]) errors.push(`city ${city.id || "(missing id)"} is missing ${locale} name`);
+    }
+    if (!["open", "unavailable"].includes(city.status)) errors.push(`city ${city.id} has unsupported status`);
+    if (city.status === "open" && !city.catalogUrl) errors.push(`open city ${city.id} must have a catalogUrl`);
+    if (city.status === "unavailable" && city.catalogUrl) errors.push(`unavailable city ${city.id} must not publish a catalogUrl`);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateCityCatalog(catalog, { expectedCityId, expectedVersion, countries = [], culturalRegions = [], cuisineRegions = [] } = {}) {
+  const errors = [];
+  const rows = Array.isArray(catalog?.restaurants) ? catalog.restaurants : [];
+  if (catalog?.schemaVersion !== "2.0.0") errors.push("catalog schemaVersion must be 2.0.0");
+  if (!catalog?.cityId || catalog.cityId !== expectedCityId) errors.push(`catalog cityId must be ${expectedCityId}`);
+  if (!catalog?.dataVersion || (expectedVersion && catalog.dataVersion !== expectedVersion)) errors.push("catalog dataVersion must match the manifest");
+  if (!Array.isArray(catalog?.restaurants)) errors.push("catalog must contain a restaurants array");
+  const countryIds = new Set(countries.map((x) => x.id));
+  const areaIds = new Set(culturalRegions.map((region) => region.id));
+  const cuisineIds = new Map(cuisineRegions.map((x) => [x.id, x.countryId]));
+  const ids = new Set();
+  const legacyKeys = new Set();
+  for (const row of rows) {
+    const id = row.id;
+    if (typeof id !== "string" || !id.trim() || ids.has(id)) errors.push(`missing or duplicate stable restaurant id: ${id}`);
+    ids.add(id);
+    if (row.legacy_favorite_key) {
+      if (typeof row.legacy_favorite_key !== "string" || legacyKeys.has(row.legacy_favorite_key)) errors.push(`invalid or duplicate legacy favorite key on ${id}`);
+      legacyKeys.add(row.legacy_favorite_key);
+    }
+    if (!row.name || typeof row.name !== "string") errors.push(`restaurant ${id} is missing name`);
+    if (row.address !== undefined && typeof row.address !== "string") errors.push(`restaurant ${id} has an invalid address`);
+    if (!SUPPORTED_STATUS.has(row.operating_status)) errors.push(`unsupported operating status on ${id}`);
+    if (row.release_status && !["verified", "held", "memorial"].includes(row.release_status)) errors.push(`unsupported release status on ${id}`);
+    const associations = [row.country_id, ...(row.cuisine_country_ids || [])].filter(Boolean);
+    if ((!row.country_id && !row.cuisine_area_id) || (row.cuisine_area_id && !areaIds.has(row.cuisine_area_id))) errors.push(`missing or unknown cuisine origin on ${id}`);
+    for (const countryId of associations) if (!countryIds.has(countryId)) errors.push(`unknown restaurant country id: ${countryId}`);
+    for (const localId of row.cuisine_region_ids || []) if (!associations.includes(cuisineIds.get(localId))) errors.push(`invalid cuisine-region id for ${id}: ${localId}`);
+    const links = [...(row.source_links || []), ...(row.operating_status_sources || []), row.official_source, row.source, row.map_url].filter(Boolean);
+    for (const href of links) {
+      try { if (!WEB_PROTOCOLS.has(new URL(href).protocol)) errors.push(`unsupported source protocol on ${id}`); }
+      catch { errors.push(`invalid source URL on ${id}`); }
+    }
+    if (row.release_status === "verified" && (!row.address?.trim() || !row.map_url ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(row.operating_status_checked || "") ||
+        !row.operating_status_sources?.length ||
+        !["zh-CN", "ja-JP", "en-US"].every((locale) => row.description_localized?.[locale]?.trim()))) {
+      errors.push(`incomplete publication evidence on ${id}`);
+    }
+  }
+  if (catalog?.publishedRecordCount !== undefined && catalog.publishedRecordCount !== rows.length) errors.push("publishedRecordCount does not match restaurants");
+  return { valid: errors.length === 0, errors, restaurantCount: rows.length, uniqueRestaurantCount: ids.size };
+}
