@@ -49,7 +49,36 @@ export function centroid(items) {
   return { lat:Math.atan2(z,Math.hypot(x,y))*180/Math.PI,lon:Math.atan2(y,x)*180/Math.PI };
 }
 export function parseFlavors(description = "") { return description.split(/[、，,/·]+/).map((x)=>x.trim()).filter(Boolean); }
-export function restaurantsForCity(data, city) { return city===SUPPORTED_CITY?flattenRestaurants(data):[]; }
+export function allRestaurantsForCity(data, city) { return city===SUPPORTED_CITY?flattenRestaurants(data):[]; }
+export function restaurantsForCity(data, city) { return allRestaurantsForCity(data,city).filter((restaurant)=>restaurant.operating_status==="confirmed_open"); }
+export function verifiedDishOptions(rows, dishCatalog = []) {
+  const catalog = new Map(dishCatalog.map((dish) => [dish.id, dish]));
+  const options = new Map();
+  for (const row of rows) {
+    if (row.operating_status !== "confirmed_open") continue;
+    for (const dish of row.verified_menu_items || []) {
+      if (!dish?.id || !dish?.label || !/^https:\/\//.test(dish.source || "") || !/^\d{4}-\d{2}-\d{2}$/.test(dish.checked_on || "")) continue;
+      if (!options.has(dish.id)) options.set(dish.id, { ...catalog.get(dish.id), id: dish.id, label: dish.label, rows: [] });
+      const option = options.get(dish.id);
+      if (!option.rows.some((item) => (item.id || item.name + "|" + item.area) === (row.id || row.name + "|" + row.area))) option.rows.push(row);
+    }
+  }
+  return [...options.values()].sort((a, b) => a.label.localeCompare(b.label, "zh-CN"));
+}
+export function directorySearchRows(rows, query, taxonomy = {}) {
+  const q = String(query || "").trim().toLocaleLowerCase();
+  if (!q) return rows;
+  const countryByName = new Map((taxonomy.countries || []).flatMap((c) => [[c.name, c], ...(c.aliases || []).map((alias) => [alias, c])]));
+  const regions = new Map((taxonomy.cuisineRegions || []).map((item) => [item.id, item]));
+  const dishes = new Map((taxonomy.dishes || []).map((item) => [item.id, item]));
+  return rows.filter((row) => {
+    const country = countryByName.get(row.cuisine);
+    const terms = [row.name, row.cuisine, row.dish, row.area, ...(country?.aliases || [])];
+    for (const id of row.cuisine_region_ids || []) { const region = regions.get(id); if (region) terms.push(region.name, ...(region.aliases || []), region.culinaryName); }
+    for (const item of row.verified_menu_items || []) { const dish = dishes.get(item.id); terms.push(item.label, item.menu_item, ...(dish?.aliases || [])); }
+    return terms.filter(Boolean).some((term) => String(term).toLocaleLowerCase().includes(q));
+  });
+}
 export function restaurantRegions(data, city = SUPPORTED_CITY) {
   const groups = new Map();
   const seenStores = new Set();
@@ -72,6 +101,10 @@ export function zoomLevelForZoom(zoom, currentLevel = "world") {
   while (index < ZOOM_UP.length && zoom >= ZOOM_UP[index]) index++;
   while (index > 0 && zoom < ZOOM_DOWN[index - 1]) index--;
   return LEVELS[index];
+}
+export function doubleTapZoomTarget(zoom, center = true) {
+  const steps = [1, 1.42, 2.02, 2.48, 3.05, 3.6];
+  return center ? steps.find((value) => value > zoom + 0.03) || 4.2 : [...steps].reverse().find((value) => value < zoom - 0.03) || 0.8;
 }
 export function globeEntities(data, taxonomy, city, level) {
   const countries = taxonomy?.countries || [];
@@ -206,5 +239,4 @@ export function resolveCityFromCoordinates(lat,lon) {
   if(lat>=35.45&&lat<=35.95&&lon>=139.25&&lon<=140.05)return SUPPORTED_CITY;
   return null;
 }
-export function availableAreas(data) { return [...new Set(flattenRestaurants(data).map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
-
+export function availableAreas(data) { return [...new Set(allRestaurantsForCity(data,SUPPORTED_CITY).filter((r)=>r.operating_status==="confirmed_open").map((r)=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN")); }
