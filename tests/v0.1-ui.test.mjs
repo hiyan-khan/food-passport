@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { inflateSync } from "node:zlib";
-import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, compareRegions, configureTaxonomy, directorySearchRows, distanceKm, doubleTapZoomTarget, flattenRestaurants, formatPrice, globeEntities, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, verifiedDishOptions, zoomLevelForZoom } from "../v0.1-core.mjs";
+import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, chooseRandomRestaurant, compareRegions, configureTaxonomy, directorySearchRows, distanceKm, doubleTapZoomTarget, flattenRestaurants, formatPrice, globeEntities, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, verifiedDishOptions, zoomLevelForZoom } from "../v0.1-core.mjs";
 const source = await readFile(new URL("../data.js", import.meta.url), "utf8");
 const dStart=source.indexOf("const D=")+8,dEnd=source.indexOf(";const T=");
 const data = JSON.parse(source.slice(dStart,dEnd));
@@ -161,6 +161,13 @@ test("newest sort uses only explicit collection dates and recommendation uses so
 test("representative flavors and area choices come only from project records",()=>{
  assert.deepEqual(parseFlavors("烤肉、船形披萨，鹰嘴豆泥"),["烤肉","船形披萨","鹰嘴豆泥"]);
  assert.deepEqual(availableAreas(data),[...new Set(activeRows.map(r=>r.area))].sort((a,b)=>a.localeCompare(b,"zh-CN")));
+});
+test("random restaurant stays inside confirmed filtered results and avoids an immediate repeat",()=>{
+ const candidates=[{id:"a",operating_status:"confirmed_open"},{id:"b",operating_status:"confirmed_open"},{id:"closed",operating_status:"permanently_closed"}];
+ assert.equal(chooseRandomRestaurant(candidates,"a",()=>0).id,"b");
+ assert.equal(chooseRandomRestaurant(candidates,"a",()=>0.99).id,"b");
+ assert.equal(chooseRandomRestaurant([{id:"a",operating_status:"confirmed_open"}],"a",()=>0).id,"a");
+ assert.equal(chooseRandomRestaurant([{id:"closed",operating_status:"permanently_closed"}],null,()=>0),null);
 });
 test("prices, rating provenance, and missing values remain explicit",()=>{
  assert.equal(formatPrice({min:null,max:null}),"预算暂无资料");assert.match(ratingSummary({rating:4.1,count:12,source:"Tabelog",checked:"2025-01-01"}),/历史网页快照/);assert.match(ratingSummary({rating:null}),/待核查/);
