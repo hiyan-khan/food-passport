@@ -29,6 +29,8 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
     const url = new URL(request.url);
     if (url.origin !== root.origin) return;
     url.search = "";
+    // WebKit can keep an SVG symbol fragment in the worker request URL.
+    url.hash = "";
     const key = request.mode === "navigate" && (url.href === root.href || url.href === entry) ? entry : url.href;
     if (!publicUrls.has(key)) return;
     event.respondWith((async () => {

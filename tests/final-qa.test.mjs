@@ -41,7 +41,7 @@ test("small brand typos suggest candidates only when exact matches are absent in
 test("the offline worker serves only its own preview's exact public bundle", async () => {
   const root = "https://example.com/project/preview/r10/";
   const sibling = "https://example.com/project/preview/r9/";
-  const paths = ["index.html", "app/boot.mjs", "data/manifest.json"];
+  const paths = ["index.html", "app/boot.mjs", "data/manifest.json", "assets/passports/marks.svg"];
   const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
     .replace("/* offline-files */ []", JSON.stringify(paths)).replace("offline-build-version", "new");
   const prefix = (url) => `food-passport-public:${encodeURIComponent(url)}:`;
@@ -65,6 +65,7 @@ test("the offline worker serves only its own preview's exact public bundle", asy
   assert.deepEqual(removed, [prefix(root) + "old"]);
   assert.equal(await delivered("fetch", root + "?globeStyle=pixel", { mode: "navigate" }), root + "index.html");
   assert.equal(await delivered("fetch", root + "data/manifest.json"), root + "data/manifest.json");
+  assert.equal(await delivered("fetch", root + "assets/passports/marks.svg#europe"), root + "assets/passports/marks.svg");
   for (const url of [sibling, root + "api/profile", "https://example.com/project/", "https://other.example/restaurants.json"]) {
     assert.equal(delivered("fetch", url), undefined, url);
   }
