@@ -1,0 +1,1514 @@
+[
+  {
+    "category": "发布",
+    "id": "V01 发布标记和实载数据版本",
+    "status": "pass",
+    "actual": "验收测试 · 独立数据\nfood-passport-acceptance-issue4-r9\nZoom 1.00 · Layer world · Focus — · Coverage 0%\nCamera 20.00, 78.14 · Labels 4\nList filter —\nData tokyo-2026-12-06-v02-review · Verified open 150\nCatalog 1705 ms · Map 2608 ms · Interactive 2099 ms · JSON parse 73 ms"
+  },
+  {
+    "category": "搜索",
+    "id": "S00 首次访问首页",
+    "status": "pass"
+  },
+  {
+    "category": "搜索",
+    "id": "S01 \"YurTuz\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S02 \"yurtuz\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S03 \"  YurTuz  \"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S04 \"Yur\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S05 \"ゆりつず\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S06 \"抓饭\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 3 家 · 展示 3 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S07 \"冰煮羊\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S08 \"维吾尔抓饭\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S09 \"羊肉串\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 4 家 · 展示 4 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S10 \"烤包子\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S11 \"大盘鸡\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S12 \"手工拉条子\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S13 \"新疆\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 2 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S14 \"門前仲町\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S15 \"越中島駅\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S16 \"POKHARA\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S17 \"pokhara\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S18 \"ポカラ\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S19 \"新大久保\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 4 家 · 展示 4 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S20 \"尼泊尔\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 3 家 · 展示 3 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S21 \"Nepal\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 3 家 · 展示 3 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S22 \"ネパール\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 3 家 · 展示 3 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S23 \"GARAKU\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S24 \"garaku\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S25 \"汤咖喱\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S26 \"スープカレー\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S27 \"北海道\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 3 家 · 展示 2 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S28 \"蛋包饭\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S29 \"オムライス\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S30 \"煉瓦亭\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S31 \"银座\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 8 家 · 展示 8 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S32 \"銀座\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 8 家 · 展示 8 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S33 \"ONE LOVE Jamaican Kitchen\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S34 \"牙买加\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S35 \"下北泽\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S36 \"Los Barbados\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S37 \"塞内加尔\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 2 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S38 \"yinega\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S39 \"肯尼亚\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 2 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S40 \"Little Ethiopia\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S41 \"埃塞俄比亚\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 2 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S42 \"チャイカ\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S43 \"俄罗斯\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 3 家 · 展示 3 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S44 \"高田马场\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 5 家 · 展示 5 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S45 \"GOCCHI BATTA\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S46 \"巴西\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 6 家 · 展示 6 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S47 \"Cristiano\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S48 \"葡萄牙\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S49 \"PEP spanish bar\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S50 \"西班牙\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S51 \"吉祥寺\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 5 家 · 展示 5 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S52 \"ニルワナム\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S53 \"神谷町\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 1 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S54 \"北京烤鸭\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 3 家 · 展示 2 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S55 \"内蒙古\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 4 家 · 展示 4 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S56 \"TA-IM\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S57 \"新大久保 尼泊尔\"",
+    "status": "fail",
+    "actual": "{\"q\":\"新大久保 尼泊尔\",\"target\":\"POKHARA\",\"visibleCards\":0,\"summary\":\"东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌\",\"examples\":[]}"
+  },
+  {
+    "category": "搜索",
+    "id": "S58 \"北海道 汤咖喱\"",
+    "status": "fail",
+    "actual": "{\"q\":\"北海道 汤咖喱\",\"target\":\"GARAKU\",\"visibleCards\":0,\"summary\":\"东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌\",\"examples\":[]}"
+  },
+  {
+    "category": "搜索",
+    "id": "S59 \"新疆 羊肉串\"",
+    "status": "fail",
+    "actual": "{\"q\":\"新疆 羊肉串\",\"target\":\"YurTuz\",\"visibleCards\":0,\"summary\":\"东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌\",\"examples\":[]}"
+  },
+  {
+    "category": "搜索",
+    "id": "S60 \"尼泊尔　新大久保\"",
+    "status": "fail",
+    "actual": "{\"q\":\"尼泊尔　新大久保\",\"target\":\"POKHARA\",\"visibleCards\":0,\"summary\":\"东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌\",\"examples\":[]}"
+  },
+  {
+    "category": "搜索",
+    "id": "S61 \"Pokara\"",
+    "status": "fail",
+    "actual": "{\"q\":\"Pokara\",\"target\":\"POKHARA\",\"visibleCards\":0,\"summary\":\"东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌\",\"examples\":[]}"
+  },
+  {
+    "category": "搜索",
+    "id": "S62 \"Yur Tuz\"",
+    "status": "fail",
+    "actual": "{\"q\":\"Yur Tuz\",\"target\":\"YurTuz\",\"visibleCards\":0,\"summary\":\"东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌\",\"examples\":[]}"
+  },
+  {
+    "category": "搜索",
+    "id": "S63 \"GARAK\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 2 家 · 展示 1 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S64 \"zzqa_no_restaurant_8450\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S65 \"火星石头餐厅零号\"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S66 \"   \"",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 150 家 · 展示 146 个品牌"
+  },
+  {
+    "category": "搜索",
+    "id": "S67 品牌折叠与分店展开",
+    "status": "pass",
+    "actual": [
+      "TA-IM",
+      "以色列料理 · 2 家有效门店，点击查看",
+      "TA-IM（タイーム）恵比寿本店"
+    ]
+  },
+  {
+    "category": "搜索",
+    "id": "S68 区域筛选",
+    "status": "pass",
+    "actual": 14
+  },
+  {
+    "category": "搜索",
+    "id": "S69 受筛选约束的随机选餐",
+    "status": "pass",
+    "actual": [
+      "POKHARA（ポカラ）",
+      "ニルワナム 神谷町店",
+      "Gatemo Tabum",
+      "AANGAN アーガン",
+      "MONSOON INDIAN RESTAURANT",
+      "エリックサウス 八重洲店",
+      "SERENDIB",
+      "BANDARA LANKA",
+      "メヘマーン サラエ",
+      "キャラヴァンサライ包",
+      "カラチの空",
+      "CR Currypot",
+      "CHANI’S KITCHEN",
+      "トルカリ",
+      "料理与推荐",
+      "资料说明"
+    ]
+  },
+  {
+    "category": "搜索",
+    "id": "S70 清真筛选及清除",
+    "status": "pass",
+    "actual": {
+      "on": "当前启用：整店清真",
+      "filtered": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌",
+      "restored": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 150 家 · 展示 146 个品牌"
+    }
+  },
+  {
+    "category": "搜索",
+    "id": "S71 素食筛选及清除",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+  },
+  {
+    "category": "地球仪",
+    "id": "G01 世界→亚洲→东亚→中国",
+    "status": "pass",
+    "actual": "世界\n›\n亚洲\n›\n东亚\n›\n中国"
+  },
+  {
+    "category": "地球仪",
+    "id": "G02 中国→内蒙古",
+    "status": "pass",
+    "actual": "世界\n›\n亚洲\n›\n东亚\n›\n中国\n›\n内蒙古"
+  },
+  {
+    "category": "地球仪",
+    "id": "G03 中国→新疆",
+    "status": "pass",
+    "actual": "世界\n›\n亚洲\n›\n东亚\n›\n中国\n›\n新疆"
+  },
+  {
+    "category": "地球仪",
+    "id": "G04 日本→北海道",
+    "status": "fail",
+    "actual": "在国家视角和五次地球仪拖动后未找到 北海道，末次可见 [\"中国 · 21\",\"日本 · 19\",\"韩国 · 1\"]",
+    "location": "    at region (/workspace/scratch/fp-qa/qa/run.cjs:293:14)"
+  },
+  {
+    "category": "地球仪",
+    "id": "G05 日本→大阪",
+    "status": "pass",
+    "actual": "世界\n›\n亚洲\n›\n东亚\n›\n日本\n›\n大阪"
+  },
+  {
+    "category": "地球仪",
+    "id": "G06 日本→东京",
+    "status": "pass",
+    "actual": "世界\n›\n亚洲\n›\n东亚\n›\n日本\n›\n东京"
+  },
+  {
+    "category": "地球仪",
+    "id": "G07 连续旋转和快速拖动",
+    "status": "pass",
+    "actual": [
+      "亚洲 · 95|欧洲 · 26|非洲 · 12|南美洲 · 12|北美洲 · 6",
+      "欧洲 · 26|非洲 · 12|南美洲 · 12|北美洲 · 6",
+      "大洋洲 · 1|南美洲 · 12|北美洲 · 6",
+      "亚洲 · 95|欧洲 · 26|大洋洲 · 1|北美洲 · 6",
+      "亚洲 · 95|欧洲 · 26|非洲 · 12|大洋洲 · 1",
+      "亚洲 · 95|欧洲 · 26|非洲 · 12|南美洲 · 12",
+      "亚洲 · 95|欧洲 · 26|非洲 · 12|南美洲 · 12|北美洲 · 6",
+      "南美洲 · 12|北美洲 · 6",
+      "亚洲 · 95|欧洲 · 26|大洋洲 · 1|北美洲 · 6",
+      "亚洲 · 95|欧洲 · 26|非洲 · 12|大洋洲 · 1"
+    ]
+  },
+  {
+    "category": "地球仪",
+    "id": "G09 可见标签样本无 0 家覆盖",
+    "status": "pass",
+    "actual": [
+      "亚洲 · 95",
+      "非洲 · 12",
+      "欧洲 · 26",
+      "南美洲 · 12",
+      "北美洲 · 6",
+      "大洋洲 · 1"
+    ]
+  },
+  {
+    "category": "地球仪",
+    "id": "G10 标签遮挡与矩形重叠抽样",
+    "status": "pass"
+  },
+  {
+    "category": "地球仪",
+    "id": "G11 国家浮窗与详情反复关闭重开",
+    "status": "pass"
+  },
+  {
+    "category": "地球仪",
+    "id": "G12 移动端双指放大缩小",
+    "status": "pass"
+  },
+  {
+    "category": "地球仪",
+    "id": "G04b 北海道定位复核（关闭浮窗并向北拖动）",
+    "status": "pass",
+    "actual": {
+      "diag": "验收测试 · 独立数据\nfood-passport-acceptance-issue4-r9\nZoom 5.65 · Layer local · Focus jp · Coverage 81%\nCamera 36.00, 138.00 · Labels 9\nList filter country/jp (open)\nData tokyo-2026-12-06-v02-review · Verified open 150\nCatalog 1829 ms · Map 2429 ms · Interactive 2611 ms · JSON parse 64 ms",
+      "samples": [
+        [
+          "大阪 · 1",
+          "广岛 · 1",
+          "秋田 · 1",
+          "宫城 · 1",
+          "爱知 · 1",
+          "香川 · 1",
+          "长崎 · 1",
+          "高知 · 1",
+          "神奈川 · 1"
+        ],
+        [
+          "东京 · 4",
+          "北海道 · 3",
+          "秋田 · 1",
+          "宫城 · 1",
+          "爱知 · 1"
+        ]
+      ]
+    }
+  },
+  {
+    "category": "地球仪",
+    "id": "G08b 斯里兰卡旋转到北美后隐藏标签",
+    "status": "pass",
+    "actual": [
+      "非洲 · 12",
+      "南美洲 · 12",
+      "北美洲 · 6"
+    ]
+  },
+  {
+    "category": "护照",
+    "id": "P01 首次打开领取护照",
+    "status": "pass"
+  },
+  {
+    "category": "护照",
+    "id": "P02 收藏与取消收藏",
+    "status": "pass"
+  },
+  {
+    "category": "护照",
+    "id": "P03 首次模拟打卡",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-12-07"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P04 国家章及地方料理章授予",
+    "status": "pass",
+    "actual": "×\n第 1 页\n‹ ›\n待领取印章 · 3\n旅程开始\nFP\n旅程开始\n盖章\n中餐\nCN\n中餐\n盖章\n新疆维吾尔料理\nCN.\n新疆维吾尔料理\n盖章\n已保存在此设备。没有上传位置、照片或记录。"
+  },
+  {
+    "category": "护照",
+    "id": "P05 同店第二次打卡",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-12-06"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P06 同店重复打卡未重复授章",
+    "status": "pass",
+    "actual": "×\n第 1 页\n‹ ›\n待领取印章 · 3\n旅程开始\nFP\n旅程开始\n盖章\n中餐\nCN\n中餐\n盖章\n新疆维吾尔料理\nCN.\n新疆维吾尔料理\n盖章\n已保存在此设备。没有上传位置、照片或记录。"
+  },
+  {
+    "category": "护照",
+    "id": "P-V02 ONE LOVE Jamaican Kitchen",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-12-05"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V03 yinega",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-12-04"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V04 Los Barbados",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V05 チャイカ",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V06 Little Ethiopia",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V07 POKHARA",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-30"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V08 ニルワナム 神谷町店",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-29"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V09 海南鶏飯食堂 麻布十番本店",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-28"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V10 アジアンビストロDai",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-27"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V11 GOCCHI BATTA",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-26"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V12 Cristiano",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-25"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V13 PEP spanish bar",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-24"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V14 民福・北京火考鴨店",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-23"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V15 タシデレ",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-22"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V16 煉瓦亭",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-21"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V17 お好み焼みっちゃん総本店",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-20"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V18 あきた美彩館",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-19"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V19 仙臺たんや利久",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-18"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V20 長崎飯店",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-17"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V22 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-16"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V23 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-15"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V24 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-14"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V25 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-13"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V26 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-12"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V27 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-11"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V28 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-10"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V29 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-09"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P-V30 重复 YurTuz",
+    "status": "pass",
+    "actual": {
+      "title": "料理与推荐",
+      "date": "2026-11-08"
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P07 30 次到访和 20 家餐厅到访历史",
+    "status": "pass",
+    "actual": {
+      "history": 30,
+      "distinct": 20
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P08 刷新恢复到访与护照",
+    "status": "pass"
+  },
+  {
+    "category": "护照",
+    "id": "P09 护照沉浸模式和按钮翻页",
+    "status": "pass",
+    "actual": {
+      "full": "passport-immersive",
+      "browserFullscreen": false
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P11 取消盖章保留待领取状态",
+    "status": "pass"
+  },
+  {
+    "category": "护照",
+    "id": "P12 自由盖章与边缘位置",
+    "status": "pass",
+    "actual": [
+      {
+        "text": "旅程开始FP",
+        "style": "left:8.484848484848486%;top:6.109160331367402%"
+      }
+    ]
+  },
+  {
+    "category": "护照",
+    "id": "P13 中餐及新疆章相同位置盖章",
+    "status": "pass",
+    "actual": [
+      {
+        "text": "旅程开始FP",
+        "style": "left:8.484848484848486%;top:6.109160331367402%"
+      },
+      {
+        "text": "中餐CN",
+        "style": "left:55.45454545454545%;top:52.144275964783695%"
+      },
+      {
+        "text": "新疆维吾尔料理CN.",
+        "style": "left:55.45454545454545%;top:52.144275964783695%"
+      }
+    ]
+  },
+  {
+    "category": "护照",
+    "id": "P14 撤销一次到访且保留已有有效来源的章",
+    "status": "pass"
+  },
+  {
+    "category": "护照",
+    "id": "P15 撤销最后一笔关联到访，移除新疆章并保留中餐章",
+    "status": "pass",
+    "actual": "旅程开始\nFP\n中餐\nCN"
+  },
+  {
+    "category": "护照",
+    "id": "P16 寻找歇业纪念餐厅入口",
+    "status": "pass",
+    "actual": [
+      {
+        "q": "歇业",
+        "summary": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+      },
+      {
+        "q": "永久歇业",
+        "summary": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+      },
+      {
+        "q": "纪念",
+        "summary": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+      },
+      {
+        "q": "閉店",
+        "summary": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+      },
+      {
+        "q": "permanently closed",
+        "summary": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+      }
+    ]
+  },
+  {
+    "category": "护照",
+    "id": "P18 关闭浏览器并用相同隔离用户目录重开",
+    "status": "pass",
+    "actual": {
+      "before": 19,
+      "after": 19
+    }
+  },
+  {
+    "category": "护照",
+    "id": "P17a 歇业样本从常规目录中排除",
+    "status": "pass",
+    "actual": "东京 · 有效收录 150 家 · 营业已核验 150 家 · 当前筛选 0 家 · 展示 0 个品牌"
+  },
+  {
+    "category": "护照",
+    "id": "P17b 歇业纪念餐厅详情无打卡或授章入口",
+    "status": "pass",
+    "actual": "🍽️\nSmachnogo Tokyo\n\n🇺🇦 乌克兰料理\n\n已歇业 · 期待重返\n\n评分待核查\n人均参考\n预算暂无资料\n地址\n東京都港区西新橋1-19-8 ACN虎ノ門ビル2F\n营业时间\n暂无资料\n距离\n暂无可靠距离数据\n料理与推荐\n\n原餐厅2023年9月底歇业，2024年10月21日曾举办一日限定活动，未确认恢复常态营业。\n\n资料说明\n\n营业时间和价格请以餐厅最新信息为准。\n\n地图导航 ↗\n资料来源 ↗\n营业核验来源 ↗\n最近车站\n虎ノ門（旧址）\n整店清真\n暂无资料\n素食友好\n暂无资料\n收藏餐厅"
+  },
+  {
+    "category": "护照",
+    "id": "P10 护照纸面左右拖动翻页",
+    "status": "pass"
+  },
+  {
+    "category": "护照",
+    "id": "P19 手机触屏护照左右翻页",
+    "status": "pass"
+  },
+  {
+    "category": "三语",
+    "id": "L zh-CN 导航、地图、列表、详情、预算、护照、我的",
+    "status": "pass",
+    "actual": {
+      "navigation": [
+        "探索",
+        "餐厅",
+        "护照",
+        "社区",
+        "我的"
+      ],
+      "detailClose": "关闭",
+      "passport": "×\n第 1 页\n‹ ›\n待领取印章 · 1"
+    }
+  },
+  {
+    "category": "三语",
+    "id": "L ja-JP 导航、地图、列表、详情、预算、护照、我的",
+    "status": "pass",
+    "actual": {
+      "navigation": [
+        "探索",
+        "レストラン",
+        "パスポート",
+        "コミュニティ",
+        "マイページ"
+      ],
+      "detailClose": "閉じる",
+      "passport": "×\n1 ページ\n‹ ›\n未配置のスタンプ · 1"
+    }
+  },
+  {
+    "category": "三语",
+    "id": "L en-US 导航、地图、列表、详情、预算、护照、我的",
+    "status": "pass",
+    "actual": {
+      "navigation": [
+        "Explore",
+        "Restaurants",
+        "Passport",
+        "Community",
+        "My Passport"
+      ],
+      "detailClose": "Close",
+      "passport": "×\nPage 1\n‹ ›\nStamps to place · 1"
+    }
+  },
+  {
+    "category": "三语",
+    "id": "L04 语言切换保留检索和筛选",
+    "status": "pass",
+    "actual": {
+      "selected": [
+        "南アジア",
+        "すべて",
+        "おすすめ"
+      ],
+      "after": "POKHARA"
+    }
+  },
+  {
+    "category": "三语",
+    "id": "L05 手机三语无页面横向溢出",
+    "status": "pass",
+    "actual": [
+      {
+        "lang": "zh-CN",
+        "entry": 4,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "zh-CN",
+        "entry": 0,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "zh-CN",
+        "entry": 1,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "ja-JP",
+        "entry": 4,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "ja-JP",
+        "entry": 0,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "ja-JP",
+        "entry": 1,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "en-US",
+        "entry": 4,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "en-US",
+        "entry": 0,
+        "content": 360,
+        "view": 360
+      },
+      {
+        "lang": "en-US",
+        "entry": 1,
+        "content": 360,
+        "view": 360
+      }
+    ]
+  },
+  {
+    "category": "三语",
+    "id": "L06 英文搜索单条结果使用单数",
+    "status": "fail",
+    "actual": "Tokyo · 150 listings · 150 verified open · 1 matches · 1 brands",
+    "location": "    at /workspace/scratch/fp-qa/qa/run.cjs:455:12"
+  },
+  {
+    "category": "三语",
+    "id": "L07 日语个人中心收藏标题使用名词",
+    "status": "fail",
+    "actual": "[\"パスポート一覧\",\"お気に入りに追加\",\"訪問履歴\"]",
+    "location": "    at /workspace/scratch/fp-qa/qa/run.cjs:462:12"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium desktop 冷启动",
+    "status": "pass",
+    "actual": {
+      "profile": "Chromium desktop",
+      "label": "cold",
+      "globeReadyMs": 1530,
+      "interactiveMs": 2218,
+      "firstPaint": 648,
+      "fcp": 648,
+      "lcp": 1116,
+      "longTaskCount": 5,
+      "longTaskMaxMs": 263,
+      "resources": 26,
+      "transferredBytes": 1643889,
+      "encodedBytes": 1636089,
+      "decodedBytes": 2281873,
+      "memoryBytes": 23100000
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium desktop 重开",
+    "status": "pass",
+    "actual": {
+      "profile": "Chromium desktop",
+      "label": "repeat",
+      "globeReadyMs": 829,
+      "interactiveMs": 1502,
+      "firstPaint": 368,
+      "fcp": 368,
+      "lcp": 368,
+      "longTaskCount": 4,
+      "longTaskMaxMs": 357,
+      "resources": 26,
+      "transferredBytes": 300,
+      "encodedBytes": 1636089,
+      "decodedBytes": 2281873,
+      "memoryBytes": 23100000
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium desktop 持续操作120秒",
+    "status": "pass",
+    "actual": {
+      "drags": 245,
+      "startHeapBytes": 8089124,
+      "endHeapBytes": 9242968,
+      "frames": 7060,
+      "p95FrameGapMs": 16.799999999999272,
+      "maxFrameGapMs": 133.3000000000029,
+      "over50ms": 22
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium Android 冷启动",
+    "status": "pass",
+    "actual": {
+      "profile": "Chromium Android",
+      "label": "cold",
+      "globeReadyMs": 1425,
+      "interactiveMs": 1789,
+      "firstPaint": 548,
+      "fcp": 548,
+      "lcp": 800,
+      "longTaskCount": 2,
+      "longTaskMaxMs": 196,
+      "resources": 26,
+      "transferredBytes": 1643889,
+      "encodedBytes": 1636089,
+      "decodedBytes": 2281873,
+      "memoryBytes": 21700000
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium Android 重开",
+    "status": "pass",
+    "actual": {
+      "profile": "Chromium Android",
+      "label": "repeat",
+      "globeReadyMs": 404,
+      "interactiveMs": 626,
+      "firstPaint": 164,
+      "fcp": 164,
+      "lcp": 164,
+      "longTaskCount": 4,
+      "longTaskMaxMs": 113,
+      "resources": 26,
+      "transferredBytes": 300,
+      "encodedBytes": 1636089,
+      "decodedBytes": 2281873,
+      "memoryBytes": 21700000
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium Android 慢速4G冷启动",
+    "status": "pass",
+    "actual": {
+      "profile": "Chromium Android",
+      "label": "slow-4g",
+      "globeReadyMs": 2563,
+      "interactiveMs": 2823,
+      "firstPaint": 536,
+      "fcp": 536,
+      "lcp": 536,
+      "longTaskCount": 2,
+      "longTaskMaxMs": 116,
+      "resources": 24,
+      "transferredBytes": 248162,
+      "encodedBytes": 240962,
+      "decodedBytes": 886746,
+      "memoryBytes": 21700000
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium Android 断网时已打开页面可搜索",
+    "status": "pass"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium Android 断网重开与用户提示",
+    "status": "fail",
+    "actual": "page.reload: net::ERR_INTERNET_DISCONNECTED，未到达应用离线界面"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Chromium Android 恢复网络与缓存重载",
+    "status": "pass",
+    "actual": {
+      "profile": "Chromium Android",
+      "label": "online-recovery",
+      "globeReadyMs": 481,
+      "interactiveMs": 855,
+      "firstPaint": 144,
+      "fcp": 144,
+      "lcp": 144,
+      "longTaskCount": 3,
+      "longTaskMaxMs": 218,
+      "resources": 26,
+      "transferredBytes": 300,
+      "encodedBytes": 1636089,
+      "decodedBytes": 2281873,
+      "memoryBytes": 23100000
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Firefox desktop 冷启动",
+    "status": "pass",
+    "actual": {
+      "profile": "Firefox desktop",
+      "label": "cold",
+      "globeReadyMs": 2734,
+      "interactiveMs": 5120,
+      "firstPaint": null,
+      "fcp": 1191,
+      "lcp": 1191,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 28,
+      "transferredBytes": 1683788,
+      "encodedBytes": 1675388,
+      "decodedBytes": 2321172,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Firefox desktop 重开",
+    "status": "pass",
+    "actual": {
+      "profile": "Firefox desktop",
+      "label": "repeat",
+      "globeReadyMs": 3049,
+      "interactiveMs": 6648,
+      "firstPaint": null,
+      "fcp": 1218,
+      "lcp": 1218,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 28,
+      "transferredBytes": 680,
+      "encodedBytes": 1675388,
+      "decodedBytes": 2321172,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "Firefox desktop 搜索、打开详情并关闭",
+    "status": "pass"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPhone 冷启动",
+    "status": "pass",
+    "actual": {
+      "profile": "WebKit iPhone",
+      "label": "cold",
+      "globeReadyMs": 13003,
+      "interactiveMs": 16375,
+      "firstPaint": null,
+      "fcp": 2542.0000000000005,
+      "lcp": 2542.0000000000005,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 27,
+      "transferredBytes": 1644409,
+      "encodedBytes": 1636309,
+      "decodedBytes": 2282343,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPhone 重开",
+    "status": "pass",
+    "actual": {
+      "profile": "WebKit iPhone",
+      "label": "repeat",
+      "globeReadyMs": 1718,
+      "interactiveMs": 3523,
+      "firstPaint": null,
+      "fcp": 465,
+      "lcp": 465,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 27,
+      "transferredBytes": 128569,
+      "encodedBytes": 126769,
+      "decodedBytes": 613602,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPhone 搜索、打开详情并关闭",
+    "status": "pass"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPhone small 冷启动",
+    "status": "pass",
+    "actual": {
+      "profile": "WebKit iPhone small",
+      "label": "cold",
+      "globeReadyMs": 2843,
+      "interactiveMs": 5555,
+      "firstPaint": null,
+      "fcp": 1300,
+      "lcp": 1300,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 27,
+      "transferredBytes": 1644409,
+      "encodedBytes": 1636309,
+      "decodedBytes": 2282343,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPhone small 重开",
+    "status": "pass",
+    "actual": {
+      "profile": "WebKit iPhone small",
+      "label": "repeat",
+      "globeReadyMs": 1429,
+      "interactiveMs": 2720,
+      "firstPaint": null,
+      "fcp": 250,
+      "lcp": 250,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 27,
+      "transferredBytes": 128869,
+      "encodedBytes": 126769,
+      "decodedBytes": 613602,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPhone small 搜索、打开详情并关闭",
+    "status": "pass"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPad 冷启动",
+    "status": "pass",
+    "actual": {
+      "profile": "WebKit iPad",
+      "label": "cold",
+      "globeReadyMs": 5702,
+      "interactiveMs": 13693,
+      "firstPaint": null,
+      "fcp": 2390,
+      "lcp": 2390,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 27,
+      "transferredBytes": 1644409,
+      "encodedBytes": 1636309,
+      "decodedBytes": 2282343,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPad 重开",
+    "status": "pass",
+    "actual": {
+      "profile": "WebKit iPad",
+      "label": "repeat",
+      "globeReadyMs": 1693,
+      "interactiveMs": 3867,
+      "firstPaint": null,
+      "fcp": 109,
+      "lcp": 109,
+      "longTaskCount": 0,
+      "longTaskMaxMs": 0,
+      "resources": 27,
+      "transferredBytes": 128569,
+      "encodedBytes": 126769,
+      "decodedBytes": 613602,
+      "memoryBytes": null
+    }
+  },
+  {
+    "category": "性能与兼容",
+    "id": "WebKit iPad 搜索、打开详情并关闭",
+    "status": "pass"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "N01 主目录请求失败时恢复会话缓存",
+    "status": "pass",
+    "actual": "正在使用上次有效的餐厅目录。重试\nFood Passport\n当前城市\n东京 · 已开放\n大阪 · 未开放\n从地球，找到下一餐\n\n点亮地区，发现餐厅\n\n亚洲 · 95\n非洲 · 12\n探索\n餐厅\n护照\n社区\n我的"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "U01 实体 iPhone 与 iOS Safari",
+    "status": "untested",
+    "actual": "本轮可用 WebKit Linux WPE 与触屏视口模拟；无 iPhone 真机。"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "U02 实体 Android 手机",
+    "status": "untested",
+    "actual": "本轮可用 Chromium Android 尺寸与触屏模拟；无 Android 真机。"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "U03 实体 iPad 与 iPadOS Safari",
+    "status": "untested",
+    "actual": "本轮可用 WebKit Linux WPE 与 iPad 尺寸模拟；无 iPad 真机。"
+  },
+  {
+    "category": "性能与兼容",
+    "id": "U04 系统级内存与长时间泄漏判断",
+    "status": "untested",
+    "actual": "只有 Chromium JS 堆与 120 秒样本。"
+  },
+  {
+    "category": "地球仪",
+    "id": "U05 全世界逐国边界与闪烁长时间定位",
+    "status": "untested",
+    "actual": "本轮做前景样本、位置碰撞和多次旋转抽样，无逐国地理标注对照或全摄像机角度帧扫描。"
+  }
+]

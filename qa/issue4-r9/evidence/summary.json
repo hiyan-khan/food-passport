@@ -1,0 +1,35 @@
+{
+  "total": 168,
+  "executed": 163,
+  "status": {
+    "pass": 153,
+    "fail": 10,
+    "untested": 5
+  },
+  "byCategory": {
+    "发布": {
+      "pass": 1
+    },
+    "搜索": {
+      "pass": 66,
+      "fail": 6
+    },
+    "地球仪": {
+      "pass": 12,
+      "fail": 1,
+      "untested": 1
+    },
+    "护照": {
+      "pass": 48
+    },
+    "三语": {
+      "pass": 5,
+      "fail": 2
+    },
+    "性能与兼容": {
+      "pass": 21,
+      "fail": 1,
+      "untested": 4
+    }
+  }
+}

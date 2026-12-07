@@ -1,0 +1,47 @@
+{
+  "diagnostics": "验收测试 · 独立数据\nfood-passport-acceptance-issue4-r9\nZoom 1.00 · Layer world · Focus — · Coverage 0%\nCamera 20.00, 78.14 · Labels 4\nList filter —\nData tokyo-2026-12-06-v02-review · Verified open 150\nCatalog 1705 ms · Map 2608 ms · Interactive 2099 ms · JSON parse 73 ms",
+  "assets": [
+    {
+      "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/app/release-mode.mjs",
+      "status": 200,
+      "bytes": 183,
+      "sha256": "bf766d258e6b60ab17554e914782ad629dc1917cf3667398f340aa684b8d0d03"
+    },
+    {
+      "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/data/manifest.json",
+      "status": 200,
+      "bytes": 877,
+      "sha256": "77e1023a6d14fdc8bb19141c363c8c7a2ba8b6b3d58a643e37efba19e5390a8f"
+    },
+    {
+      "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/app/explore.mjs",
+      "status": 200,
+      "bytes": 53411,
+      "sha256": "433e7d9e3afd3f2a623ba3e5ca7fc8d7c11d02dd837911042c888273fefc1797"
+    },
+    {
+      "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/data/global/geography-779019aeb92cd41b.json",
+      "status": 200,
+      "bytes": 338205,
+      "sha256": "f638cb0680eb7e871ab2a54b2c63b6ca57ab8b0cd84ddd8e67253e41bec8e48b"
+    },
+    {
+      "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/app/catalog/queries.mjs",
+      "status": 200,
+      "bytes": 17882,
+      "sha256": "a5b3e97cfe9fa397940db00c72c4441372dc6c2b4cadede0fe38bd145f49f792"
+    },
+    {
+      "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/data/global/cuisines-fc2e37c3df00a9f9.json",
+      "status": 200,
+      "bytes": 21855,
+      "sha256": "815f1e86f613012eaac7d08cb763b71e191dcc9090105048a278392f0d59e66e"
+    },
+    {
+      "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/data/cities/tokyo/tokyo-2026-12-06-v02-review.json",
+      "status": 200,
+      "bytes": 251342,
+      "sha256": "c292b1db896020e31e46daee53f90b1833f92ea04fa1b4edfc969af44c3bc843"
+    }
+  ]
+}
