@@ -1,8 +1,8 @@
 {
-  "total": 168,
-  "executed": 163,
+  "total": 169,
+  "executed": 164,
   "status": {
-    "pass": 153,
+    "pass": 154,
     "fail": 10,
     "untested": 5
   },
@@ -15,7 +15,7 @@
       "fail": 6
     },
     "地球仪": {
-      "pass": 12,
+      "pass": 13,
       "fail": 1,
       "untested": 1
     },

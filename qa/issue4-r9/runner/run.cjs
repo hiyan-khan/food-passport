@@ -752,6 +752,18 @@ async function geography(p) {
     await p.locator('#global-menu-close').click();
     return data;
   }
+  await check('G09b 东亚国家层级隐藏无覆盖的朝鲜标签',async()=>{
+    await go('亚洲');await go('东亚');
+    const labels=await lab.allTextContents();
+    const kinds=await lab.evaluateAll(elements=>elements.map(el=>el.dataset.kind));
+    await shot(p,'east-asia-country-labels');
+    assert.ok(labels.some(t=>t.startsWith('韩国 ·')),JSON.stringify(labels));
+    assert.ok(kinds.includes('country'),JSON.stringify(kinds));
+    assert.ok(!labels.some(t=>/朝鲜|北朝鲜/.test(t)),JSON.stringify(labels));
+    return labels;
+  });
+  await p.reload();
+  await lab.first().waitFor();
   await check('G04b 北海道定位复核（关闭浮窗并向北拖动）',async()=>{
     await go('亚洲');await go('东亚');await go('日本');
     const samples=[await lab.allTextContents()];
