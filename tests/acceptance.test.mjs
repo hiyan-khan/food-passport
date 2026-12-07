@@ -56,7 +56,7 @@ test("immutable catalogs reuse validated JSON while mutable manifests revalidate
 
 test("every dish has three searchable labels and descriptions", () => {
   for (const dish of taxonomy.dishes) {
-    const row = { name: "Fixture", verified_menu_items: [{ id: dish.id }] };
+    const row = { name: "Fixture", verified_menu_items: [{ id: dish.id, source: "https://example.com/menu", checked_on: "2026-12-07" }] };
     for (const locale of SUPPORTED_LOCALES) {
       assert.ok(dish.names[locale]);
       assert.ok(dish.descriptions[locale]);

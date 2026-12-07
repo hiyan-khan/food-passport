@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { validateAbout, validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 
 const args = process.argv.slice(2);
 const acceptance = args[0] === "--acceptance" ? args[1] : null;
-if (args.length && (!/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || "") || args.length !== 2)) {
-  throw new Error("Use --acceptance food-passport-acceptance-<release> to build an isolated preview.");
+const offline = args[2] === "--offline";
+if (args.length && (!/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || "") || args.length !== (offline ? 3 : 2))) {
+  throw new Error("Use --acceptance food-passport-acceptance-<release> [--offline] to build an isolated preview.");
 }
 
 const root = new URL("../", import.meta.url);
@@ -42,7 +43,8 @@ for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
 }
 if (acceptance) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
-  await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`));
+  await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`)
+    .replace("offlineEnabled = false", `offlineEnabled = ${offline}`));
 }
 await writeFile(fromBuild(".nojekyll"), "");
 await mkdir(fromBuild("data/global/"), { recursive: true });
@@ -66,7 +68,7 @@ const mapIndex = boundaries.features.map(({ properties, geometry }) => {
     });
   return { iso3: properties.iso3, owner: properties.rasterId, points };
 });
-for (const [key, data] of Object.entries({ geography: { ...geography, mapIndex }, cuisines, about })) {
+for (const [key, data] of Object.entries({ geography, cuisines, about, cameraIndex: { mapIndex } })) {
   const contentVersion = createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 16);
   const path = `global/${key}-${contentVersion}.json`;
   manifest.global[`${key}Url`] = path;
@@ -90,5 +92,17 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
   console.log(`${city.id}: ${openCount} searchable stores, ${restaurants.length - openCount} memorial entries (${city.dataVersion})`);
 }
 await write("data/manifest.json", manifest);
+if (offline) {
+  const paths = (await readdir(pending, { recursive: true })).map((path) => path.replaceAll("\\", "/"))
+    .filter((path) => /^(?:app\/|data\/|assets\/icons\/).+\.(?:json|mjs|css|png)$/.test(path))
+    .concat("index.html", "manifest.webmanifest", "assets/maps/country-ownership.png",
+      "assets/branding/food-passport-mark.png", "assets/branding/food-passport-cover.png").sort();
+  const hashes = await Promise.all(paths.map(async (path) => createHash("sha256").update(path)
+    .update(await readFile(fromBuild(path))).digest("hex")));
+  const worker = await readFile(fromSource("scripts/offline-worker.js"), "utf8");
+  const build = createHash("sha256").update(worker).update(hashes.join("")).digest("hex").slice(0, 20);
+  await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", JSON.stringify(paths))
+    .replace("offline-build-version", build));
+}
 await rm(output, { recursive: true, force: true });
 await rename(pending, output);

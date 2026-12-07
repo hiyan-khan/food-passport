@@ -16,7 +16,7 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Food Passport">
-        <img class="brand-logo" src="./assets/branding/food-passport-logo-transparent.png" alt="Food Passport 官方护照标志">
+        <img class="brand-logo" src="./assets/branding/food-passport-mark.png" alt="Food Passport 官方护照标志">
         <span class="brand-name">Food Passport</span>
       </a>
       <div class="city-tools">
@@ -40,7 +40,6 @@
         <button id="about-close" class="icon-button" type="button" aria-label="关闭" autofocus>×</button>
       </header>
       <div class="about-body">
-        <label class="global-menu-language" for="about-language"><span id="about-language-label">界面语言</span><select id="about-language"></select></label>
         <p id="about-status" role="status" hidden></p>
         <button type="button" id="about-retry" class="v02-quiet" hidden>重试</button>
         <div id="about-copy"></div>
@@ -48,7 +47,7 @@
     </dialog>
     <main class="main-content">
       <section id="explore-view" class="view explore-view" aria-label="探索">
-        <div class="world-label"><h1>从地球，找到下一餐</h1><p>点亮地区，发现餐厅</p></div>
+        <div class="world-label"><h1>从地球，找到下一餐</h1><p>点亮地区，发现餐厅</p><p id="map-status" role="status">正在准备地球仪…</p></div>
         <button id="world-view" class="world-reset" type="button" aria-label="回到世界视角" title="世界视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18m0-18c-4 4-4 14 0 18"/></svg></button>
         <div class="globe-stage"><canvas id="earth" aria-label="料理地球仪" role="img" tabindex="0"></canvas><div id="globe-labels" class="globe-labels"></div>
           <div id="focus-panel" class="focus-panel" hidden>
@@ -62,16 +61,17 @@
         <div id="region-tabs" class="region-tabs" aria-label="一级区域筛选"></div>
         <div id="country-tabs" class="country-tabs" aria-label="二级国家筛选" hidden></div>
         <div id="sort-tabs" class="directory-sort" aria-label="餐厅排序"></div><p id="sort-note" class="sort-note" aria-live="polite"></p>
+        <p id="directory-search-status" class="directory-search-status" role="status" hidden></p>
         <div id="all-restaurants" class="restaurant-feed"></div>
       </section>
       <section id="placeholder-view" class="view placeholder-view" hidden>
-        <div class="placeholder-card"><img class="placeholder-logo" src="./assets/icons/pwa-192.png" alt="Food Passport 官方标志"><span class="eyebrow" id="placeholder-kicker">FOOD PASSPORT</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p></div>
+        <div class="placeholder-card"><img class="placeholder-logo" src="./assets/icons/pwa-192.png" alt="Food Passport 官方标志" loading="lazy" decoding="async"><span class="eyebrow" id="placeholder-kicker">FOOD PASSPORT</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p></div>
       </section>
     </main>
     <nav class="bottom-nav" inert aria-label="主导航">
       <button class="nav-item is-active" data-tab="explore" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18m0-18c-4 4-4 14 0 18"/></svg><span>探索</span></button>
       <button class="nav-item" data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v4m3-4v4m3-4v4a3 3 0 0 1-6 0M8 10v11M18 3c-2 2-3 5-3 8h3m0-8v18"/></svg><span>餐厅</span></button>
-      <button class="nav-item nav-passport" data-tab="passport" type="button" aria-label="护照"><img class="nav-passport-logo" src="./assets/branding/food-passport-logo-transparent.png" alt=""><span>护照</span></button>
+      <button class="nav-item nav-passport" data-tab="passport" type="button" aria-label="护照"><img class="nav-passport-logo" src="./assets/branding/food-passport-mark.png" alt=""><span>护照</span></button>
       <button class="nav-item" data-tab="community" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H9l-5 4V6Z"/><path d="M8 10h8m-8 3h5"/></svg><span>社区</span></button>
       <button class="nav-item" data-tab="mine" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>我的</span></button>
     </nav>

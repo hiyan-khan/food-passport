@@ -1,4 +1,4 @@
-import { preferenceKey } from "./release-mode.mjs";
+import { offlineEnabled, preferenceKey } from "./release-mode.mjs";
 import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "./catalog/runtime.mjs";
 import { validateAbout, validateManifest } from "./catalog/validation.mjs";
 
@@ -25,16 +25,17 @@ let loadState = "";
 let selection = 0;
 
 const statuses = {
-  "zh-CN": ["正在读取餐厅目录…", "餐厅目录暂时无法读取。", "正在使用上次有效的餐厅目录。", "重试"],
-  "ja-JP": ["レストラン情報を読み込み中…", "レストラン情報を読み込めません。", "最終更新時のレストラン情報を表示しています。", "再試行"],
-  "en-US": ["Loading restaurants…", "Restaurant data is unavailable.", "Showing the last available restaurant directory.", "Retry"]
+  "zh-CN": { loading: "正在读取餐厅目录…", error: "餐厅目录暂时无法读取。", cached: "正在使用上次有效的餐厅目录。", offline: "已离线，正在显示已保存的餐厅目录。", retry: "重试" },
+  "ja-JP": { loading: "レストラン情報を読み込み中…", error: "レストラン情報を読み込めません。", cached: "最終更新時のレストラン情報を表示しています。", offline: "オフラインです。保存済みの店舗情報を表示しています。", retry: "再試行" },
+  "en-US": { loading: "Loading restaurants…", error: "Restaurant data is unavailable.", cached: "Showing the last available restaurant directory.", offline: "Offline. Showing the saved restaurant directory.", retry: "Retry" }
 };
 function showStatus() {
   const copy = statuses[window.__FOOD_PASSPORT_LOCALE || document.documentElement.lang] || statuses["zh-CN"];
-  banner.hidden = !loadState;
-  message.textContent = copy[["loading", "error", "cached"].indexOf(loadState)] || "";
-  retry.textContent = copy[3];
-  retry.hidden = loadState === "loading";
+  const status = current && !navigator.onLine ? "offline" : loadState;
+  banner.hidden = !status;
+  message.textContent = copy[status] || "";
+  retry.textContent = copy.retry;
+  retry.hidden = status === "loading";
 }
 
 function savedCity() {
@@ -141,6 +142,8 @@ window.foodPassportData = Object.freeze({
 
 retry.onclick = refresh;
 window.addEventListener("food-passport:language", showStatus);
+window.addEventListener("offline", showStatus);
+window.addEventListener("online", () => { showStatus(); refresh(); });
 loadState = "loading";
 showStatus();
 const loading = refresh();
@@ -155,9 +158,19 @@ if (!(await loading) && !current) {
   } catch { /* the retry banner remains available */ }
 }
 await Promise.all([explore, shell]);
-window.dispatchEvent(new Event("food-passport:ui-ready"));
 showStatus();
 
 document.querySelector(".bottom-nav")?.removeAttribute("inert");
 document.documentElement.dataset.appReady = "true";
 performance.mark("app-ready");
+
+window.dispatchEvent(new Event("food-passport:ui-ready"));
+
+if (offlineEnabled && "serviceWorker" in navigator) {
+  const worker = new URL("../offline-worker.js", import.meta.url);
+  const register = () => navigator.serviceWorker.register(worker, { scope: new URL("./", worker).href, updateViaCache: "none" })
+    .catch((error) => console.warn("Offline preparation unavailable", error));
+  // Let the catalog and first map frame finish before fetching the offline bundle.
+  const idle = () => typeof requestIdleCallback === "function" ? requestIdleCallback(register, { timeout: 1800 }) : setTimeout(register, 300);
+  if (document.readyState === "complete") idle(); else window.addEventListener("load", idle, { once: true });
+}

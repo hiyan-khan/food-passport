@@ -211,9 +211,9 @@ test("restaurant search covers restaurant names, cuisine aliases, verified dishe
  assert.deepEqual(directorySearchRows([sainuu],"冰煮羊",taxonomy).map(row=>row.id),[sainuu.id]);assert.deepEqual(directorySearchRows([sainuu],"内蒙菜",taxonomy).map(row=>row.id),[sainuu.id]);assert.deepEqual(directorySearchRows([india],"印度",taxonomy).map(row=>row.id),[india.id]);
  assert.equal(doubleTapZoomTarget(1,true),1.72);assert.equal(doubleTapZoomTarget(2.02,true),3.15);assert.equal(doubleTapZoomTarget(2.48,false),1.72);assert.equal(doubleTapZoomTarget(1,false),.8);
 });
-test("public restaurant status labels distinguish opening verification from cuisine verification",async()=>{
+test("normal restaurant cards omit verification notices and preserve the memorial state",async()=>{
  const js=await readFile(new URL("../app/explore.mjs",import.meta.url),"utf8");
- assert.ok(js.includes("function operatingStatusLabel(row)"));assert.ok(js.includes("operatingVerified"));assert.ok(js.includes("operating_status_checked"));assert.ok(js.includes("detail-sources"));assert.ok(js.includes("directoryCounts"));assert.ok(!js.includes("候选待核查"));
+ assert.doesNotMatch(js,/operatingVerified|operating_status_checked/); assert.match(js,/row.memorial.*t\("memorialStatus"\)/);assert.ok(js.includes("detail-sources"));assert.ok(js.includes("directoryCounts"));assert.ok(!js.includes("候选待核查"));
 });
 test("explore layout uses the full dynamic stage and its dish tags are real controls",async()=>{
  const css=await readFile(new URL("../app/explore.css",import.meta.url),"utf8"),js=await readFile(new URL("../app/explore.mjs",import.meta.url),"utf8");
@@ -224,7 +224,7 @@ test("round-two UI preserves the brand while adding gestures, sort controls, and
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),css=await readFile(new URL("../app/explore.css",import.meta.url),"utf8"),js=await readFile(new URL("../app/explore.mjs",import.meta.url),"utf8"),core=await readFile(new URL("../app/catalog/queries.mjs",import.meta.url),"utf8");
  for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","directory-advanced","directory-query","directory-random","filter-local","filter-dish","filter-budget","filter-distance","sort-tabs","sort-note","panel-close","nav-passport-logo"])assert.ok(html.includes(s),s);
  for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap","touch-action:pan-x pan-y","position:sticky"])assert.ok(css.includes(s),s);
- for(const s of ["operatingVerified","restaurantDetails","directoryCounts","emptyDirectory","pixelGlobe","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","updateCamera","semanticLevel","doubleTapZoomTarget","directorySearchRows","noRandom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","refreshCanonicalDirectory","resetAndRefresh","startInertia","countryTabs.style.top"])assert.ok(js.includes(s),s);
+ for(const s of ["memorialStatus","restaurantDetails","directoryCounts","emptyDirectory","pixelGlobe","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","updateCamera","semanticLevel","doubleTapZoomTarget","directorySearchResults","noRandom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","refreshCanonicalDirectory","resetAndRefresh","startInertia","countryTabs.style.top"])assert.ok(js.includes(s),s);
  assert.match(js,/function swipeDownStart\(e,kind\)\{const target=e\.target;if\(target\.closest\("button,a,input,select,textarea,summary"\)\)return;/);
  assert.ok(core.includes("m49_geography"));
  assert.match(html,/data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v4m3-4v4m3-4v4a3 3 0 0 1-6 0M8 10v11M18 3c-2 2-3 5-3 8h3m0-8v18"\/><\/svg><span>餐厅<\/span><\/button>/);
@@ -258,15 +258,15 @@ test("directory random opens a filtered restaurant detail immediately and reroll
 test("official source image is used for all branding contexts",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
  const manifest=JSON.parse(await readFile(new URL("../manifest.webmanifest",import.meta.url),"utf8"));
- assert.match(html,/class="brand-logo" src="\.\/assets\/branding\/food-passport-logo-transparent\.png"/);
- assert.match(html,/class="nav-passport-logo" src="\.\/assets\/branding\/food-passport-logo-transparent\.png"/);
+ assert.match(html,/class="brand-logo" src="\.\/assets\/branding\/food-passport-mark\.png"/);
+ assert.match(html,/class="nav-passport-logo" src="\.\/assets\/branding\/food-passport-mark\.png"/);
  assert.match(html,/rel="icon" type="image\/png" sizes="32x32" href="\.\/assets\/icons\/favicon-32\.png"/);
  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\.\/assets\/icons\/apple-touch-icon\.png"/);
  assert.match(html,/rel="manifest" href="\.\/manifest\.webmanifest"/);
  assert.match(html,/app\/boot\.mjs/);assert.match(html,/app\/explore\.css/);
  assert.equal(manifest.icons.length,2);
  assert.deepEqual(manifest.icons.map(x=>x.sizes),["192x192","512x512"]);
- for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/branding/food-passport-logo-transparent.png",1254],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
+ for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/branding/food-passport-logo-transparent.png",1254],["../assets/branding/food-passport-mark.png",144],["../assets/branding/food-passport-cover.png",512],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
   const png=await readFile(new URL(file,import.meta.url));
   assert.equal(png.toString("ascii",1,4),"PNG");
   assert.equal(png.readUInt32BE(16),size,file+" width");

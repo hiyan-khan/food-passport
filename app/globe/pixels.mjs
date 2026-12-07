@@ -19,6 +19,8 @@ export function sampleOwnership(texture, lat, lon) {
   return texture.data[(y * texture.width + x) * 4];
 }
 
+const oceanColor = [6, 30, 56], highlightColor = [102, 163, 171], landColor = [82, 192, 235];
+
 export function createPixelGlobe() {
   const canvas = document.createElement("canvas");
   const pixels = canvas.getContext("2d");
@@ -58,7 +60,7 @@ export function createPixelGlobe() {
         const at = index * 4;
         owners[index] = owner;
         const light = .66 + .34 * depth;
-        const color = owner === 0 ? [6, 30, 56] : selected.has(owner) ? [102, 163, 171] : [82, 192, 235];
+        const color = owner === 0 ? oceanColor : selected.has(owner) ? highlightColor : landColor;
         frame.data[at] = color[0] * light;
         frame.data[at + 1] = color[1] * light;
         frame.data[at + 2] = color[2] * light;

@@ -81,22 +81,78 @@ export function verifiedDishOptions(rows, dishCatalog = []) {
   }
   return [...options.values()].sort((a, b) => a.label.localeCompare(b.label, "zh-CN"));
 }
-export function directorySearchRows(rows, query, taxonomy = {}) {
-  const q = String(query || "").trim().toLocaleLowerCase();
-  if (!q) return rows;
-  const countryByName = new Map((taxonomy.countries || []).flatMap((c) => [[c.name, c], ...(c.aliases || []).map((alias) => [alias, c])]));
+function normalizeSearch(value) {
+  return typeof value === "string" ? value.normalize("NFKC").toLowerCase().trim() : "";
+}
+
+function brandNames(row) {
+  const names = [row.name, row.branch_name, row.name_original, row.official_name_en,
+    row.brand_name, row.brand_name_localized, row.name_localized, row.localized?.name];
+  return names.flatMap((value) => typeof value === "object" && value ? Object.values(value) : value)
+    .map(normalizeSearch).filter(Boolean);
+}
+
+function latinBrandKeys(names) {
+  // Include the full Latin spelling and individual brand words from bilingual names.
+  return new Set(names.flatMap((name) => (name.match(/[a-z0-9]+(?:[ .'’-]+[a-z0-9]+)*/g) || [])
+    .flatMap((phrase) => [phrase.replace(/[^a-z0-9]/g, ""), ...phrase.match(/[a-z0-9]+/g)])));
+}
+
+function oneBrandTypo(query, brand) {
+  if (!/^[a-z]{5,24}$/.test(brand) || Math.abs(query.length - brand.length) > 1) return false;
+  let at = 0;
+  while (at < query.length && at < brand.length && query[at] === brand[at]) at++;
+  if (query.length > brand.length) return query.slice(at + 1) === brand.slice(at);
+  if (brand.length > query.length) return brand.slice(at + 1) === query.slice(at);
+  return query.slice(at + 1) === brand.slice(at + 1) ||
+    (query[at] === brand[at + 1] && query[at + 1] === brand[at] && query.slice(at + 2) === brand.slice(at + 2));
+}
+
+export function directorySearchResults(rows, query, taxonomy = {}) {
+  const text = normalizeSearch(query);
+  if (!text) return { rows, suggestions: false };
+  const words = text.split(/\s+/u);
+  const compactBrand = /^[a-z0-9]+(?:\s+[a-z0-9]+)*$/.test(text) ? words.join("") : "";
+  const allowTypo = /^[a-z]{5,24}$/.test(text);
+  const countries = new Map((taxonomy.countries || []).map((country) => [country.id, country]));
+  const countryNames = new Map((taxonomy.countries || []).flatMap((country) => [[country.name, country.id], ...(country.aliases || []).map((alias) => [alias, country.id])]));
   const regions = new Map((taxonomy.cuisineRegions || []).map((item) => [item.id, item]));
   const dishes = new Map((taxonomy.dishes || []).map((item) => [item.id, item]));
-  return rows.filter((row) => {
-    const country = countryByName.get(row.cuisine) || taxonomy.countries?.find((item) => item.id === row.country_id);
-    const localizedTerms = Object.values(row.localized || {}).flatMap((field) => Object.values(field || {}));
-    const brandTerms = typeof row.brand_name === "object" ? Object.values(row.brand_name) : [row.brand_name];
-    const localizedBrandTerms = typeof row.brand_name_localized === "object" ? Object.values(row.brand_name_localized) : [row.brand_name_localized];
-    const terms = [row.name, row.branch_name, row.name_original, row.official_name_en, row.cuisine, row.dish, row.area, row.municipality_name, ...brandTerms, ...localizedBrandTerms, ...[row.station_names].flat(), ...(row.search_aliases || []), ...localizedTerms, ...(country?.aliases || []), row.address, ...Object.values(row.description_localized || {}), ...SUPPORTED_LOCALES.map(locale => localizedTaxonomyLabel(locale, "country", country?.id, country?.name, country))];
-    for (const id of row.cuisine_region_ids || []) { const region = regions.get(id); if (region) terms.push(region.name, ...(region.aliases || []), region.culinaryName, ...Object.values(region.geographyNames || {}), ...Object.values(region.culinaryNames || {})); }
-    for (const item of row.verified_menu_items || []) { const dish = dishes.get(item.id); terms.push(item.label, item.menu_item, ...Object.values(dish?.names || {}), ...(dish?.aliases || [])); }
-    return terms.filter(Boolean).some((term) => String(term).toLocaleLowerCase().includes(q));
-  });
+  const exact = [], candidates = [];
+  for (const row of rows) {
+    const brands = brandNames(row);
+    const keys = compactBrand ? latinBrandKeys(brands) : null;
+    const localized = Object.values(row.localized || {}).flatMap((field) => Object.values(field || {}));
+    const terms = [...brands, row.cuisine, row.dish, row.area, row.municipality, row.municipality_name,
+      ...[row.station_names].flat(), ...Object.values(row.station_names_localized || {}),
+      ...(row.search_aliases || []), ...localized, row.address, ...Object.values(row.address_localized || {}), ...Object.values(row.description_localized || {})];
+    for (const id of new Set([row.country_id || countryNames.get(row.cuisine), ...(row.cuisine_country_ids || [])])) {
+      const country = countries.get(id);
+      if (!country) continue;
+      terms.push(country.name, ...(country.aliases || []), ...SUPPORTED_LOCALES.flatMap((locale) => [
+        localizedTaxonomyLabel(locale, "country", id, country.name, country),
+        localizedTaxonomyLabel(locale, "countryCuisines", id, country.name, taxonomy.countryCuisines?.[id])
+      ]));
+    }
+    for (const id of row.cuisine_region_ids || []) {
+      const region = regions.get(id);
+      if (region) terms.push(region.name, ...(region.aliases || []), region.culinaryName,
+        ...Object.values(region.geographyNames || {}), ...Object.values(region.culinaryNames || {}));
+    }
+    for (const item of row.verified_menu_items || []) {
+      if (!item?.id || !/^https:\/\//.test(item.source || "") || !/^\d{4}-\d{2}-\d{2}$/.test(item.checked_on || "")) continue;
+      const dish = dishes.get(item.id);
+      terms.push(item.label, item.menu_item, ...Object.values(dish?.names || {}), ...(dish?.aliases || []));
+    }
+    const fields = terms.map(normalizeSearch).filter(Boolean);
+    if (keys?.has(compactBrand) || words.every((word) => fields.some((field) => field.includes(word)))) exact.push(row);
+    else if (allowTypo && [...keys].some((brand) => oneBrandTypo(text, brand))) candidates.push(row);
+  }
+  return exact.length ? { rows: exact, suggestions: false } : { rows: candidates, suggestions: candidates.length > 0 };
+}
+
+export function directorySearchRows(rows, query, taxonomy) {
+  return directorySearchResults(rows, query, taxonomy).rows;
 }
 export function restaurantRegions(data, city = SUPPORTED_CITY) {
   const groups = new Map();

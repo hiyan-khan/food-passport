@@ -2,7 +2,7 @@ import { acceptanceNamespace } from "./release-mode.mjs";
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
 import { flattenRestaurants } from "./catalog/queries.mjs";
 import { localizedRestaurantField } from "./catalog/details.mjs";
-import { translate, SUPPORTED_LOCALES, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
+import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites } from "./passport/store.mjs";
 import { claimPassport, recordVisit, pendingAwards, activeVolume, createPassportVolume, setActivePage, placeAward, toggleFavorite, explorationSummary } from "./passport/model.mjs";
 
@@ -71,8 +71,6 @@ function applyShellLanguage() {
 function renderAbout() {
   q("#about-title").textContent = t("aboutFoodPassport");
   q("#about-close").setAttribute("aria-label", t("close"));
-  q("#about-language-label").textContent = t("language");
-  q("#about-language").value = user.locale;
   const status = q("#about-status"), retry = q("#about-retry");
   status.hidden = Boolean(aboutCopy);
   status.textContent = t(aboutLoading ? "aboutLoading" : "aboutLoadError");
@@ -132,10 +130,7 @@ function bindGlobalMenu() {
   });
   window.addEventListener("popstate", () => { if (menuOpen) closeGlobalMenu(true); });
   const updateLanguage = async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); if (activeTab === "passport") renderPassport(); else if (activeTab === "mine") renderMine(); };
-  const globalLanguage = q("#global-language"), aboutLanguage = q("#about-language");
-  aboutLanguage.replaceChildren(...[...globalLanguage.options].map((item) => item.cloneNode(true)));
-  globalLanguage.addEventListener("change", updateLanguage);
-  aboutLanguage.addEventListener("change", updateLanguage);
+  q("#global-language").addEventListener("change", updateLanguage);
   q("#global-halal")?.addEventListener("change", updateDietaryPreferences);
   q("#global-vegetarian")?.addEventListener("change", updateDietaryPreferences);
   q("#global-filter-clear")?.addEventListener("click", async () => { q("#global-halal").checked = false; q("#global-vegetarian").checked = false; await updateDietaryPreferences(); });
@@ -179,7 +174,7 @@ function renderPlacement(placement) {
 }
 
 function passportCover() {
-  return `<button class="v02-passport-cover" id="passport-cover-toggle" type="button" aria-label="${esc(t("openPassport"))}"><img src="./assets/branding/food-passport-logo-transparent.png" alt=""><span>Food Passport</span></button>`;
+  return `<button class="v02-passport-cover" id="passport-cover-toggle" type="button" aria-label="${esc(t("openPassport"))}"><img src="./assets/branding/food-passport-cover.png" alt=""><span>Food Passport</span></button>`;
 }
 
 let passportReturnTab = "explore";
@@ -228,7 +223,7 @@ function renderPassport() {
     <section class="v02-paper-page v02-single-page" data-page-index="${current}" tabindex="0" aria-label="${esc(t("pageNumber", { page: current + 1 }))}">
       <span class="v02-page-number">${esc(t("pageNumber", { page: current + 1 }))}</span><div class="v02-stamp-layer">${placements}</div>
     </section>
-    ${passportOpening ? '<div class="v02-passport-flip-cover" aria-hidden="true"><img src="./assets/branding/food-passport-logo-transparent.png" alt=""></div>' : ""}`;
+    ${passportOpening ? '<div class="v02-passport-flip-cover" aria-hidden="true"><img src="./assets/branding/food-passport-cover.png" alt=""></div>' : ""}`;
   const pageControls = opened ? `<div class="passport-page-controls"><button id="page-prev" type="button" aria-label="${esc(t("previousPage"))}" ${current <= 0 ? "disabled" : ""}>‹</button>
     <button id="page-next" type="button" aria-label="${esc(t("nextPage"))}" ${current >= volume.pageCount - 1 ? "disabled" : ""}>›</button></div>` : "";
   const stageState = opened ? (passportOpening ? "is-opening" : "is-open") : "is-closed";
@@ -390,8 +385,7 @@ function renderVisits() {
 
 function renderMine() {
   const summary = explorationSummary(user);
-  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t("localOnly"))}</p></div></header><section class="v02-card"><label class="v02-language-label" for="v02-language">${esc(t("language"))}<select id="v02-language">${SUPPORTED_LOCALES.map((locale) => `<option value="${locale}" ${locale === user.locale ? "selected" : ""}>${locale === "zh-CN" ? "简体中文" : locale === "ja-JP" ? "日本語" : "English"}</option>`).join("")}</select></label></section><section class="v02-stats"><article><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></article><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><strong>${esc(t("passportBooks"))} ${volume.number}</strong><small>${esc(t("prototypePages", { count: volume.pageCount }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favorite"))}</h2>${renderFavorites()}</section><section class="v02-card"><h2>${esc(t("visitHistory"))}</h2>${renderVisits()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section></div>`;
-  q("#v02-language").addEventListener("change", async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); renderV02Screen("mine"); });
+  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t("localOnly"))}</p></div></header><section class="v02-stats"><article><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></article><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><strong>${esc(t("passportBooks"))} ${volume.number}</strong><small>${esc(t("prototypePages", { count: volume.pageCount }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section><section class="v02-card"><h2>${esc(t("visitHistory"))}</h2>${renderVisits()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section></div>`;
   q("#mine-passport").addEventListener("click", () => enterPassport("mine"));
   if (acceptance) {
     q(".v02-backup")?.remove();

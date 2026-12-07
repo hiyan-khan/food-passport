@@ -27,7 +27,7 @@
         {
           "title": "隐私政策",
           "paragraphs": [
-            "当前静态版本不要求注册 Food Passport 账户。语言、城市、饮食偏好、收藏、护照、印章、到访日期、用户自行填写的感想及可选照片等，按实际功能存储在浏览器 IndexedDB 或 localStorage；目录加载可能使用 sessionStorage 和浏览器缓存。当前实现没有向 Food Passport 后端上传这些个人记录的流程；照片为可选，不是打卡前提。仅在用户主动请求定位时调用浏览器定位权限，当前实现将位置用于本地城市判断及可用的距离功能；拒绝权限仍可手动探索。定位服务提供者及浏览器自身的处理遵循其政策。",
+            "当前静态版本不要求注册 Food Passport 账户。语言、城市、饮食偏好、收藏、护照、印章、到访日期、用户自行填写的感想及可选照片等，按实际功能存储在浏览器 IndexedDB 或 localStorage；目录加载可能使用 sessionStorage 和浏览器缓存。支持离线的预览使用限于该预览路径的 Service Worker 保存公开页面与餐厅目录。当前实现没有向 Food Passport 后端上传这些个人记录的流程；照片为可选，不是打卡前提。仅在用户主动请求定位时调用浏览器定位权限，当前实现将位置用于本地城市判断及可用的距离功能；拒绝权限仍可手动探索。定位服务提供者及浏览器自身的处理遵循其政策。",
             "站点由 GitHub Pages 托管，访问时托管方可能为安全等目的记录 IP 地址等访问数据。用户点击 Google Maps、食べログ、餐厅官网或其他外链后，将由相应服务根据其条款处理数据。请勿在打卡感想或反馈中填写不必要的个人敏感资料。当前个人记录随设备及浏览器存储保留，清除站点数据、卸载或更换设备可能导致记录丢失；V0.2 的非验收构建提供备份导出和恢复功能。删除站点数据会影响同一网站来源下的其他相关本地记录，请先备份。验收版使用独立测试命名空间，不用于正式个人记录。未来如增加账号、分析工具、云同步或社区，将在启用前更新本政策并按适用法律办理通知、同意等事项。"
           ]
         },
@@ -76,7 +76,7 @@
         {
           "title": "プライバシーポリシー",
           "paragraphs": [
-            "現在の静的サイトでは Food Passport のアカウント登録は不要です。言語、都市、食事条件、お気に入り、パスポート、スタンプ、訪問日、任意のメモや写真等は、機能に応じてブラウザの IndexedDB または localStorage に保存されます。カタログの読み込みには sessionStorage やブラウザキャッシュを使用する場合があります。現在の実装には、これらの個人記録を Food Passport のサーバーに送信する処理はありません。写真は任意です。位置情報は利用者が操作した場合にのみブラウザの許可を求め、現在の実装では都市の判定と利用可能な距離機能に端末内で使用します。許可しなくても手動で探索できます。ブラウザや測位サービス提供者による処理には各サービスの方針が適用されます。",
+            "現在の静的サイトでは Food Passport のアカウント登録は不要です。言語、都市、食事条件、お気に入り、パスポート、スタンプ、訪問日、任意のメモや写真等は、機能に応じてブラウザの IndexedDB または localStorage に保存されます。カタログの読み込みには sessionStorage やブラウザキャッシュを使用する場合があります。オフライン対応のプレビューでは、そのパスに限定された Service Worker が公開ページと店舗カタログを保存します。現在の実装には、これらの個人記録を Food Passport のサーバーに送信する処理はありません。写真は任意です。位置情報は利用者が操作した場合にのみブラウザの許可を求め、現在の実装では都市の判定と利用可能な距離機能に端末内で使用します。許可しなくても手動で探索できます。ブラウザや測位サービス提供者による処理には各サービスの方針が適用されます。",
             "本サイトは GitHub Pages でホストされており、ホスティング事業者はセキュリティ等のために IP アドレス等を記録する場合があります。Google Maps、食べログ、店舗サイト等の外部リンクを開いた場合は、各サービスの規約・方針が適用されます。メモや問い合わせに不要な機微情報を記載しないでください。記録は端末・ブラウザの保存状態に依存し、サイトデータの削除や端末変更等で失われる場合があります。V0.2 のテスト版以外ではバックアップの書き出しと復元ができます。同じオリジンのサイトデータを削除すると関連記録にも影響する可能性があるため、事前にバックアップしてください。テスト版は独立した保存領域を使用します。アカウント、分析、クラウド同期、コミュニティ等の追加時には事前に方針を更新し、適用法令に従って必要な通知・同意等を行います。"
           ]
         },
@@ -125,7 +125,7 @@
         {
           "title": "Privacy policy",
           "paragraphs": [
-            "The current static site does not require a Food Passport account. Language, city and dietary preferences, favorites, passport and stamps, visit dates, optional notes and optional photos are stored in browser IndexedDB or localStorage as appropriate. Catalog loading may use sessionStorage and browser caches. The current implementation does not upload these personal records to a Food Passport backend. Photos are optional. Geolocation is requested through the browser only after a user action, and the current implementation uses it locally for city selection and supported distance features. Manual exploration remains available if permission is denied. Browser and location-service providers may process information under their own policies.",
+            "The current static site does not require a Food Passport account. Language, city and dietary preferences, favorites, passport and stamps, visit dates, optional notes and optional photos are stored in browser IndexedDB or localStorage as appropriate. Catalog loading may use sessionStorage and browser caches. Offline-enabled previews use a service worker scoped to that preview to store public pages and the restaurant catalog. The current implementation does not upload these personal records to a Food Passport backend. Photos are optional. Geolocation is requested through the browser only after a user action, and the current implementation uses it locally for city selection and supported distance features. Manual exploration remains available if permission is denied. Browser and location-service providers may process information under their own policies.",
             "GitHub Pages hosts the site; the hosting provider may log IP addresses and other access data for security and related purposes. When you follow links to Google Maps, Tabelog, restaurants or other services, their own terms and privacy policies apply. Avoid entering unnecessary sensitive information in notes or feedback. Records remain subject to device and browser storage: clearing site data or changing devices may remove them. The standard, non-acceptance V0.2 build offers backup export and restore. Clearing site data can also affect related records on the same origin, so back up first. Acceptance builds use separate test storage. If accounts, analytics, cloud sync or community features are added, the policy must be updated before activation and applicable notice and consent requirements addressed."
           ]
         },

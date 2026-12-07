@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import { directorySearchResults, restaurantsForCity } from "../app/catalog/queries.mjs";
+import { data, taxonomy } from "./fixtures/current-catalog.mjs";
+
+const active = restaurantsForCity(data, "tokyo");
+const search = (query, rows = active) => directorySearchResults(rows, query, taxonomy);
+const name = (row) => row.name;
+
+test("Unicode, full-width, case and reordered terms match across fields of the same store", () => {
+  for (const [query, expected] of [["新大久保 尼泊尔", /POKHARA/], ["尼泊尔　新大久保", /POKHARA/], ["北海道 汤咖喱", /GARAKU/],
+    ["新疆 羊肉串", /YurTuz/], ["ＰＯＫＨＡＲＡ　ＮｅＰａＬ", /POKHARA/], ["NePAL\u2003\tポカラ", /POKHARA/], ["Yur Tuz", /YurTuz/]]) {
+    const result = search(query);
+    assert.ok(result.rows.some((row) => expected.test(name(row))), query);
+    assert.equal(result.suggestions, false, query);
+  }
+  assert.deepEqual(search("新大久保 YurTuz"), { rows: [], suggestions: false });
+  assert.deepEqual(search("海南鶏飯食堂 吉祥寺"), { rows: [], suggestions: false });
+});
+
+test("small brand typos suggest candidates only when exact matches are absent in the current dataset", () => {
+  const result = search("Pokara");
+  assert.equal(result.suggestions, true);
+  assert.deepEqual(result.rows.map(name), ["POKHARA（ポカラ）"]);
+  const exact = { name: "Pokara", brand_name: "Example" };
+  assert.deepEqual(search("Pokara", [...active, exact]), { rows: [exact], suggestions: false });
+  for (const query of ["Pokarazz", "Poka", "Pokara Mars", "Napal", "zzqa_no_restaurant_8450"]) {
+    if (query === "Poka") assert.equal(search(query).suggestions, false, query);
+    else assert.deepEqual(search(query), { rows: [], suggestions: false }, query);
+  }
+  const store = { name: "Fixture", verified_menu_items: [{ id: "cn.ice-boiled-lamb" }] };
+  assert.deepEqual(search("Ice-boiled lamb hot pot", [store]).rows, []);
+});
+
+test("the offline worker serves only its own preview's exact public bundle", async () => {
+  const root = "https://example.com/project/preview/r10/";
+  const sibling = "https://example.com/project/preview/r9/";
+  const paths = ["index.html", "app/boot.mjs", "data/manifest.json"];
+  const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
+    .replace("/* offline-files */ []", JSON.stringify(paths)).replace("offline-build-version", "new");
+  const prefix = (url) => `food-passport-public:${encodeURIComponent(url)}:`;
+  const listeners = new Map(), installed = [], removed = [];
+  const cache = { addAll: (requests) => { installed.push(...requests); }, match: (url) => url };
+  const caches = { keys: () => [prefix(root) + "old", prefix(root) + "new", prefix(sibling) + "old", "private-cache"],
+    delete: (key) => removed.push(key), open: () => cache };
+  const execution = (scope, add) => vm.runInNewContext(worker, { URL, Request, caches,
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {} }, addEventListener: add } });
+  execution(root, (type, fn) => listeners.set(type, fn));
+  const delivered = (type, url, props = {}) => {
+    let pending;
+    const callback = (promise) => { pending = promise; };
+    listeners.get(type)({ request: { url, method: "GET", headers: new Headers(), ...props }, waitUntil: callback, respondWith: callback });
+    return pending;
+  };
+  await delivered("install");
+  assert.deepEqual(installed.map((req) => req.url), paths.map((path) => root + path));
+  assert.ok(installed.every((req) => req.credentials === "omit"));
+  await delivered("activate");
+  assert.deepEqual(removed, [prefix(root) + "old"]);
+  assert.equal(await delivered("fetch", root + "?globeStyle=pixel", { mode: "navigate" }), root + "index.html");
+  assert.equal(await delivered("fetch", root + "data/manifest.json"), root + "data/manifest.json");
+  for (const url of [sibling, root + "api/profile", "https://example.com/project/", "https://other.example/restaurants.json"]) {
+    assert.equal(delivered("fetch", url), undefined, url);
+  }
+  assert.equal(delivered("fetch", root + "app/boot.mjs", { method: "POST" }), undefined);
+  assert.equal(delivered("fetch", root + "app/boot.mjs", { headers: new Headers({ authorization: "test" }) }), undefined);
+  execution("https://example.com/project/", () => assert.fail("Worker must reject a site-wide scope"));
+});
