@@ -5,7 +5,8 @@
 | 入口 | 用途 |
 |---|---|
 | [正式站](https://hiyan1118.github.io/tokyofoodpassport.github.io/) | 当前已发布版本 |
-| [V0.2 公开验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-pr7-r1/) | [PR #7 内容接入验收报告](docs/PR-7-ACCEPTANCE.md) |
+| [V0.2 r10 公开验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r10/) | [V0.2 最终收尾验收报告](docs/V0.2-R10-ACCEPTANCE.md) |
+| [V0.2 内容预览](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-pr7-r1/) | [PR #7 内容接入验收报告](docs/PR-7-ACCEPTANCE.md) |
 | [V0.2 修正 9](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/) | [跨洲旋转与标签覆盖回归报告](docs/ISSUE-4-R9-ACCEPTANCE.md) |
 | [V0.1 r20](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.1-r20.html) | 界面回滚基线 |
 | [V0.2 r13 A](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-r13/a.html?globeStyle=pixel) / [B](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-r13/b.html?globeStyle=vector) | 历史验收对照 |
