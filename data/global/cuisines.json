@@ -772,6 +772,90 @@
         "lat": 35.45,
         "lon": 139.64
       }
+    },
+    {
+      "id": "th.north",
+      "countryId": "th",
+      "name": "泰国北部",
+      "geographyName": "泰国北部",
+      "culinaryName": "泰北料理",
+      "geographyNames": {
+        "zh-CN": "泰国北部",
+        "ja-JP": "タイ北部",
+        "en-US": "Northern Thailand"
+      },
+      "culinaryNames": {
+        "zh-CN": "泰北料理",
+        "ja-JP": "タイ北部料理",
+        "en-US": "Northern Thai cuisine"
+      },
+      "mapAnchor": {
+        "lat": 18.8,
+        "lon": 98.98
+      }
+    },
+    {
+      "id": "vn.south",
+      "countryId": "vn",
+      "name": "越南南部",
+      "geographyName": "越南南部",
+      "culinaryName": "越南南部料理",
+      "geographyNames": {
+        "zh-CN": "越南南部",
+        "ja-JP": "ベトナム南部",
+        "en-US": "Southern Vietnam"
+      },
+      "culinaryNames": {
+        "zh-CN": "越南南部料理",
+        "ja-JP": "ベトナム南部料理",
+        "en-US": "Southern Vietnamese cuisine"
+      },
+      "mapAnchor": {
+        "lat": 10.78,
+        "lon": 106.7
+      }
+    },
+    {
+      "id": "it.campania",
+      "countryId": "it",
+      "name": "坎帕尼亚",
+      "geographyName": "坎帕尼亚",
+      "culinaryName": "那不勒斯料理",
+      "geographyNames": {
+        "zh-CN": "坎帕尼亚",
+        "ja-JP": "カンパニア州",
+        "en-US": "Campania"
+      },
+      "culinaryNames": {
+        "zh-CN": "那不勒斯料理",
+        "ja-JP": "ナポリ料理",
+        "en-US": "Neapolitan cuisine"
+      },
+      "mapAnchor": {
+        "lat": 40.85,
+        "lon": 14.27
+      }
+    },
+    {
+      "id": "br.south",
+      "countryId": "br",
+      "name": "巴西南部",
+      "geographyName": "巴西南部",
+      "culinaryName": "巴西南部串烤料理",
+      "geographyNames": {
+        "zh-CN": "巴西南部",
+        "ja-JP": "ブラジル南部",
+        "en-US": "Southern Brazil"
+      },
+      "culinaryNames": {
+        "zh-CN": "巴西南部串烤料理",
+        "ja-JP": "ブラジル南部のシュラスコ料理",
+        "en-US": "Southern Brazilian churrasco"
+      },
+      "mapAnchor": {
+        "lat": -30.03,
+        "lon": -51.23
+      }
     }
   ],
   "dishes": [
