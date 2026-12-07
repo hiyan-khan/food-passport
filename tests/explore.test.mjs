@@ -218,13 +218,13 @@ test("public restaurant status labels distinguish opening verification from cuis
 test("explore layout uses the full dynamic stage and its dish tags are real controls",async()=>{
  const css=await readFile(new URL("../app/explore.css",import.meta.url),"utf8"),js=await readFile(new URL("../app/explore.mjs",import.meta.url),"utf8");
  assert.match(css,/body\{height:100svh;overflow:hidden;height:100dvh\}/);assert.match(css,/#earth\{position:absolute;width:100%;height:100%;inset:0/);assert.ok(!css.includes(".explore-view.has-focus #earth{top:32%}"));assert.match(css,/\.world-label\{[^}]*pointer-events:none/);
- assert.ok(js.includes("ResizeObserver(resizeCanvas)"));assert.ok(js.includes("state.dishFilter===item.id?null:item.id"));assert.ok(js.includes("verifiedDishOptions(visibleRows, TAXONOMY.dishes || [])"));assert.ok(js.includes("doubleTapZoomTarget(state.zoom,center)"));assert.ok(js.includes("index().rowsFor(scope.kind, scope.id)"));
+ assert.ok(js.includes("ResizeObserver(schedule)"));assert.ok(js.includes("state.dishFilter===item.id?null:item.id"));assert.ok(js.includes("verifiedDishOptions(visibleRows, TAXONOMY.dishes || [])"));assert.ok(js.includes("doubleTapZoomTarget(camera.zoom, center)"));assert.ok(js.includes("index().rowsFor(scope.kind, scope.id)"));
 });
 test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),css=await readFile(new URL("../app/explore.css",import.meta.url),"utf8"),js=await readFile(new URL("../app/explore.mjs",import.meta.url),"utf8"),core=await readFile(new URL("../app/catalog/queries.mjs",import.meta.url),"utf8");
  for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","directory-advanced","directory-query","directory-random","filter-local","filter-dish","filter-budget","filter-distance","sort-tabs","sort-note","panel-close","nav-passport-logo"])assert.ok(html.includes(s),s);
  for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap","touch-action:pan-x pan-y","position:sticky"])assert.ok(css.includes(s),s);
- for(const s of ["operatingVerified","operatingSource","directoryCounts","emptyDirectory","pixelGlobe","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","syncLevelFromZoom","semanticLevel","doubleTapZoomTarget","directorySearchRows","noRandom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","refreshCanonicalDirectory","resetAndRefresh","startInertia","countryTabs.style.top"])assert.ok(js.includes(s),s);
+ for(const s of ["operatingVerified","operatingSource","directoryCounts","emptyDirectory","pixelGlobe","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","updateCamera","semanticLevel","doubleTapZoomTarget","directorySearchRows","noRandom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","refreshCanonicalDirectory","resetAndRefresh","startInertia","countryTabs.style.top"])assert.ok(js.includes(s),s);
  assert.match(js,/function swipeDownStart\(e,kind\)\{const target=e\.target;if\(target\.closest\("button,a,input,select,textarea,summary"\)\)return;/);
  assert.ok(core.includes("m49_geography"));
  assert.match(html,/data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v4m3-4v4m3-4v4a3 3 0 0 1-6 0M8 10v11M18 3c-2 2-3 5-3 8h3m0-8v18"\/><\/svg><span>餐厅<\/span><\/button>/);
@@ -237,7 +237,7 @@ test("round-two UI preserves the brand while adding gestures, sort controls, and
 test("map uses the same projection and selected-country ownership for raster boundaries", async () => {
   const ui = await readFile(new URL("../app/explore.mjs", import.meta.url), "utf8");
   const raster = await readFile(new URL("../app/globe/pixels.mjs", import.meta.url), "utf8");
-  assert.match(ui, /projectUnit\(lat, lon, state.lat, state.lon\)/);
+  assert.match(ui, /projectUnit\(lat, lon, camera.lat, camera.lon\)/);
   assert.match(ui, /pixelGlobe\(ctx, ownership, /);
   assert.match(ui, /get\("globeStyle"\)==="vector"\?"vector":"pixel"/);
   assert.match(raster, /right && right !== owner/);
@@ -276,3 +276,45 @@ test("official source image is used for all branding contexts",async()=>{
  const alpha=pngAlphaStats(transparentLogo);assert.ok(alpha.transparent>0,"outside background is transparent");assert.ok(alpha.opaque>0,"logo remains opaque");
 });
 
+
+test("map labels depend on eligible city coverage at every level and rebuild for new catalogs", async () => {
+  const { explorationCatalog } = await import("../app/catalog/queries.mjs");
+  const index = explorationCatalog(data, taxonomy, "tokyo");
+  const asia = index.labels("world").find((item) => item.id === "亚洲");
+  const east = index.labels("region").find((item) => item.id === "东亚");
+  const country = index.labels("country");
+  for (const id of ["cn", "jp", "mn", "mm", "us", "mx"]) assert.ok(country.some((item) => item.id === id));
+  for (const id of ["kp", "tj", "kz", "ca"]) {
+    assert.ok(index.entities("country").some((item) => item.id === id), "retains geography");
+    assert.ok(!country.some((item) => item.id === id), "hides zero restaurant labels");
+  }
+  assert.ok(index.labels("local", "lk").length === 0);
+  assert.ok(index.labels("local", "jp").every((item) => item.rows.length > 0));
+  const fixture = { city_id: "fixture", id: "fixture-kp", name: "Fixture", country_id: "kp", operating_status: "confirmed_open", release_status: "verified" };
+  const group = { country_id: "kp", country: "朝鲜", restaurants: [fixture, fixture, { ...fixture, id: "closed", operating_status: "permanently_closed" }] };
+  const added = explorationCatalog([...data, group], taxonomy, "fixture");
+  assert.deepEqual(added.labels("country").map((item) => [item.id, item.rows.length]), [["kp", 1]]);
+  assert.deepEqual(added.labels("region").map((item) => [item.id, item.rows.length]), [[east.id, 1]]);
+  assert.deepEqual(added.labels("world").map((item) => [item.id, item.rows.length]), [[asia.id, 1]]);
+  assert.equal(explorationCatalog(data, taxonomy, "fixture").labels("country").length, 0);
+});
+
+test("country focus keeps a small country without local labels in context", async () => {
+  const { countryFocusZoom, GLOBE_STOPS } = await import("../app/globe/camera.mjs");
+  assert.equal(countryFocusZoom(.025, false), 4.1);
+  assert.ok(countryFocusZoom(.025, true) >= GLOBE_STOPS.local.enter);
+  assert.ok(countryFocusZoom(.8, false) >= GLOBE_STOPS.country.enter);
+});
+
+test("long map labels stay inside the safe area and near their geographic anchors", async () => {
+  const { placeGlobeLabel } = await import("../app/globe/labels.mjs");
+  const viewport = { left: 5, right: 380, top: 95, bottom: 610 };
+  const drawer = { left: 10, right: 370, top: 330, bottom: 610 };
+  const occupied = { left: 140, right: 310, top: 160, bottom: 202 };
+  assert.equal(placeGlobeLabel([{ x: 220, y: 62 }], 190, 38, viewport, [drawer], 36), null);
+  assert.equal(placeGlobeLabel([{ x: 230, y: 480 }], 190, 38, viewport, [drawer], 36), null);
+  const position = placeGlobeLabel([{ x: 220, y: 182 }, { x: 195, y: 280 }], 190, 38, viewport, [drawer, occupied], 36);
+  assert.ok(position.box.top >= occupied.bottom + 5);
+  assert.ok(position.box.bottom + 5 <= drawer.top);
+  assert.ok(position.box.left >= viewport.left && position.box.right <= viewport.right);
+});

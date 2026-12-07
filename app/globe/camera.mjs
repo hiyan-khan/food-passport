@@ -47,6 +47,12 @@ export const GLOBE_STOPS = Object.freeze({
   local: { enter: 5.5, exit: 4.95, coverage: .6, retainedCoverage: .54 }
 });
 
+export function countryFocusZoom(span, hasLocal) {
+  const minimum = hasLocal ? GLOBE_STOPS.local.enter + .15 : 3.15;
+  const maximum = hasLocal ? MAX_ZOOM : 4.1;
+  return Math.min(maximum, Math.max(minimum, span > 0 ? .76 / span : minimum));
+}
+
 export function semanticLevel(zoom, previous, focus, coverage) {
   const { region, country, local } = GLOBE_STOPS;
   if (zoom < (previous === "world" ? region.enter : region.exit)) return "world";

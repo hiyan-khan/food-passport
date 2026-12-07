@@ -176,8 +176,18 @@ export function explorationCatalog(data, taxonomy, city) {
     geographyName: node.geographyName || node.name, cuisineName: node.culinaryName || node.cuisineName || node.name,
     countryId: node.countryId, rows: rowsFor("local", node.id)
   }));
+  const covered = {
+    world: continentNodes.filter((node) => node.rows.length),
+    region: regionNodes.filter((node) => node.rows.length),
+    country: countryNodes.filter((node) => node.rows.length),
+    local: localNodes
+  };
   return {
     rowsFor,
+    hasCoverage: (kind, id) => sets.has(`${kind}:${id}`),
+    labels(level, countryId) {
+      return level === "local" ? covered.local.filter((node) => node.countryId === countryId) : covered[level] || [];
+    },
     entities(level, scope = {}) {
       if (level === "world") return continentNodes;
       if (level === "region") return regionNodes.filter((region) => !scope.continent || region.continent === scope.continent);
