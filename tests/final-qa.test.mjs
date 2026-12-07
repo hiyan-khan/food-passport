@@ -45,12 +45,25 @@ test("the offline worker serves only its own preview's exact public bundle", asy
   const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
     .replace("/* offline-files */ []", JSON.stringify(paths)).replace("offline-build-version", "new");
   const prefix = (url) => `food-passport-public:${encodeURIComponent(url)}:`;
-  const listeners = new Map(), installed = [], removed = [];
-  const cache = { addAll: (requests) => { installed.push(...requests); }, match: (url) => url };
+  const listeners = new Map(), installed = [], removed = [], networkRequests = [];
+  const onlineHome = new Response("online", { headers: { "content-type": "text/html; charset=utf-8" } });
+  let networkHome = onlineHome;
+  let cachedHome = new Response("offline", { headers: { "content-type": "text/html" } });
+  let skipped = false;
+  const cache = {
+    addAll(requests) { installed.push(...requests); },
+    match: (url) => url === root ? cachedHome : url
+  };
   const caches = { keys: () => [prefix(root) + "old", prefix(root) + "new", prefix(sibling) + "old", "private-cache"],
     delete: (key) => removed.push(key), open: () => cache };
-  const execution = (scope, add) => vm.runInNewContext(worker, { URL, Request, caches,
-    self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {} }, addEventListener: add } });
+  const execution = (scope, add) => vm.runInNewContext(worker, { URL, Request, Response, caches,
+    async fetch(url, options) {
+      networkRequests.push([url.href, options]);
+      if (!networkHome) throw new TypeError("offline");
+      return networkHome;
+    },
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {} },
+      skipWaiting() { assert.equal(installed.length, paths.length); skipped = true; }, addEventListener: add } });
   execution(root, (type, fn) => listeners.set(type, fn));
   const delivered = (type, url, props = {}) => {
     let pending;
@@ -59,11 +72,30 @@ test("the offline worker serves only its own preview's exact public bundle", asy
     return pending;
   };
   await delivered("install");
-  assert.deepEqual(installed.map((req) => req.url), paths.map((path) => root + path));
-  assert.ok(installed.every((req) => req.credentials === "omit"));
+  assert.deepEqual(installed.map((req) => req.url), [root, ...paths.slice(1).map((path) => root + path)]);
+  assert.ok(installed.every((req) => req.credentials === "omit" && req.redirect === "error"));
+  assert.ok(skipped);
   await delivered("activate");
   assert.deepEqual(removed, [prefix(root) + "old"]);
-  assert.equal(await delivered("fetch", root + "?globeStyle=pixel", { mode: "navigate" }), root + "index.html");
+  const home = (path = "") => delivered("fetch", root + path, { mode: "navigate" });
+  assert.equal(await home("?globeStyle=pixel"), onlineHome);
+  assert.equal(await home("index.html?globeStyle=vector"), onlineHome);
+  assert.deepEqual(networkRequests.map(([url]) => url), [root + "?globeStyle=pixel", root + "?globeStyle=vector"]);
+  assert.ok(networkRequests.every(([, options]) => options.redirect === "error" && options.cache === "no-cache"));
+  networkHome = null;
+  assert.equal(await home(), cachedHome);
+  assert.equal(await home("index.html"), cachedHome);
+  networkHome = new Response("unavailable", { status: 503 });
+  assert.equal(await home(), cachedHome);
+  Object.defineProperty(cachedHome, "redirected", { value: true });
+  assert.equal((await home()).type, "error");
+  cachedHome = Response.redirect(root);
+  assert.equal((await home()).type, "error");
+  cachedHome = new Response("{}");
+  assert.equal((await home()).type, "error");
+  networkHome = onlineHome;
+  assert.equal(await home(), onlineHome);
+  assert.equal(home("data/manifest.json"), undefined);
   assert.equal(await delivered("fetch", root + "data/manifest.json"), root + "data/manifest.json");
   assert.equal(await delivered("fetch", root + "assets/passports/marks.svg#europe"), root + "assets/passports/marks.svg");
   for (const url of [sibling, root + "api/profile", "https://example.com/project/", "https://other.example/restaurants.json"]) {
