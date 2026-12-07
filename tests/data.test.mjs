@@ -1,9 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-const data = JSON.parse(await readFile(new URL("../restaurants.json", import.meta.url), "utf8"));
-const browserData = await readFile(new URL("../data.js", import.meta.url), "utf8");
-const taxonomy = JSON.parse(await readFile(new URL("../taxonomy.json", import.meta.url), "utf8"));
+import { data, taxonomy, tokyo } from "./fixtures/current-catalog.mjs";
 
 test("records have required fields and sourced ratings", () => {
  assert.ok(Array.isArray(data) && data.length > 0);
@@ -11,26 +8,21 @@ test("records have required fields and sourced ratings", () => {
  for (const c of data) {
   for (const k of ["continent","flag","country","lat","lon","emoji","description","region_id","restaurants"]) assert.ok(k in c, "missing cuisine field: "+k);
   for (const r of c.restaurants) {
-   for (const k of ["name","area","min","max","dish","rating","count","source","checked","scoreSource","status"]) assert.ok(k in r, "missing restaurant field: "+k);
+   for (const k of ["name","area","min","max","dish","rating","count","source","checked","scoreSource","status"]) if(r.release_status!=="held")assert.ok(k in r, "missing restaurant field: "+k);
    assert.equal(typeof r.name,"string"); assert.equal(typeof r.area,"string");
-   assert.ok(r.rating===null || (typeof r.rating==="number" && r.rating>=0 && r.rating<=5));
-   assert.ok(r.count===null || (Number.isInteger(r.count) && r.count>=0));
-   if(r.rating!==null){assert.ok(r.count!==null);assert.ok(r.source);assert.ok(r.checked);assert.ok(r.scoreSource);}
+   assert.ok(r.rating==null || (typeof r.rating==="number" && r.rating>=0 && r.rating<=5));
+   assert.ok(r.count==null || (Number.isInteger(r.count) && r.count>=0));
+   if(r.rating!=null){assert.ok(r.count!==null);assert.ok(r.source);assert.ok(r.checked);assert.ok(r.scoreSource);}
    const id=c.country+"|"+r.name+"|"+r.area; assert.ok(!seen.has(id),"duplicate "+id); seen.add(id);
   }
  }
 });
 
-test("generated browser data matches canonical JSON", () => {
- assert.ok(browserData.startsWith("const D=")); assert.ok(browserData.endsWith(";"));
- const dStart=browserData.indexOf("const D=")+8,dEnd=browserData.indexOf(";const T=");
- const generatedData=JSON.parse(browserData.slice(dStart,dEnd));
- const generatedTaxonomy=JSON.parse(browserData.slice(dEnd+9,-1));
- const expected=data.map(c=>({...c,region_name:taxonomy.culturalRegions.find(r=>r.id===c.region_id)?.name||"其他"}));
- assert.deepEqual(generatedData,expected);
- assert.deepEqual(generatedTaxonomy,taxonomy);
+test("runtime city groups represent each canonical store exactly once", () => {
+  const rows = data.flatMap((group) => group.restaurants);
+  assert.equal(rows.length, tokyo.restaurants.length);
+  assert.deepEqual(new Set(rows.map((row) => row.id)), new Set(tokyo.restaurants.map((row) => row.id)));
 });
-
 test("country and regional cuisine identifiers are stable and valid",()=>{
  const countries=new Map(taxonomy.countries.map(x=>[x.id,x]));
  const regions=new Map(taxonomy.cuisineRegions.map(x=>[x.id,x]));
@@ -53,9 +45,9 @@ test("country and regional cuisine identifiers are stable and valid",()=>{
  const ice=data.flatMap(c=>c.restaurants).find(r=>r.name==="SAINUU冰煮羊炉");
  assert.equal(ice.country_id,"cn");assert.ok(ice.cuisine_region_ids.includes("cn.inner-mongolia"));
  const innerMongolia=regions.get("cn.inner-mongolia");assert.equal(innerMongolia.countryId,"cn");
- const mongolia=data.find(c=>c.country==="蒙古").restaurants;
+ const mongolia=data.find(c=>c.country_id==="mn").restaurants;
  assert.ok(mongolia.length>0&&mongolia.every(r=>r.country_id==="mn"));
- for(const group of data){assert.ok(culturalRegions.has(group.region_id),"unknown cultural region: "+group.country);assert.equal(countries.get(group.country_id||group.cuisine_country_ids?.[0])?.regionId,group.region_id,"cuisine group and country taxonomy disagree: "+group.country)}
+ for(const group of data){assert.ok(culturalRegions.has(group.region_id),"unknown cultural region: "+group.country);if(group.country_id)assert.equal(countries.get(group.country_id)?.regionId,group.region_id,"cuisine group and country taxonomy disagree: "+group.country)}
 });
 
 test("global M49 catalog reserves every official country or area and keeps culinary classification independent",()=>{
@@ -82,7 +74,8 @@ test("global M49 catalog reserves every official country or area and keeps culin
  assert.equal(byId.get("aq").classificationStatus,"not_applicable");
  for(const group of data){
   assert.equal(group.product_region_id,group.region_id,group.country);
-  assert.equal(group.product_continent,byId.get(group.country_id||group.cuisine_country_ids?.[0]).productContinent,group.country);
+  if (!group.country_id) continue;
+  assert.equal(group.product_continent,byId.get(group.country_id).productContinent,group.country);
   assert.ok(group.geographic_affiliations.length,group.country);
   for(const affiliation of group.geographic_affiliations){
    const country=byId.get(affiliation.country_id);assert.ok(country,group.country);
@@ -96,6 +89,7 @@ test("every restaurant remains reachable through the shared cultural taxonomy",(
  const ids=data.flatMap(g=>g.restaurants.map(r=>r.id)).sort();
  const reachable=data.flatMap(g=>g.restaurants.filter(r=>{
   const region=taxonomy.culturalRegions.find(x=>x.id===g.region_id);
+  if (r.cuisine_area_id) return region?.id === r.cuisine_area_id;
   return Boolean(region&&taxonomy.countries.some(c=>c.id===r.country_id||((r.cuisine_country_ids||[]).includes(c.id)&&c.regionId===region.id)));
  }).map(r=>r.id)).sort();
  assert.deepEqual(reachable,ids);

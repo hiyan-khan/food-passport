@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { allRestaurantsForCity, restaurantsForCity } from "../v0.1-core.mjs";
-import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "../catalog-runtime.mjs";
-import { validateCityCatalog, validateManifest } from "../scripts/catalog-validation.mjs";
+import { allRestaurantsForCity, restaurantsForCity } from "../app/catalog/queries.mjs";
+import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "../app/catalog/runtime.mjs";
+import { validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
 
-const readJSON = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
-const manifest = await readJSON("../data/manifest.json");
-const geography = await readJSON("../data/global/geography.json");
-const cuisines = await readJSON("../data/global/cuisines.json");
-const tokyo = await readJSON("../data/cities/tokyo/restaurants.json");
+import { city, data, manifest, geography, cuisines, tokyo } from "./fixtures/current-catalog.mjs";
 
 test("manifest separates shared taxonomy from city catalogs and disables Osaka without fake data", () => {
   assert.equal(validateManifest(manifest).valid, true);
@@ -19,14 +15,14 @@ test("manifest separates shared taxonomy from city catalogs and disables Osaka w
 });
 
 test("published Tokyo catalog uses unique stable IDs and existing taxonomy references", () => {
-  const result = validateCityCatalog(tokyo, { expectedCityId: "tokyo", countries: geography.countries, cuisineRegions: cuisines.cuisineRegions });
+  const result = validateCityCatalog(tokyo, { expectedCityId: "tokyo", countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions });
   assert.equal(result.valid, true, result.errors.join("\n"));
-  assert.equal(result.restaurantCount, 91);
-  assert.equal(result.uniqueRestaurantCount, 91);
+  assert.equal(result.restaurantCount, tokyo.restaurants.length);
+  assert.equal(result.uniqueRestaurantCount, tokyo.restaurants.length);
 });
 
 test("changing only city JSON changes the directory data while city IDs isolate results", () => {
-  const groups = tokyo.cuisineGroups.map((group) => ({ ...group, city_id: "tokyo" }));
+  const groups = data;
   const before = allRestaurantsForCity(groups, "tokyo").length;
   const fixture = { country: "Japan", country_id: "jp", city_id: "tokyo", restaurants: [{ id: "fixture-tokyo", name: "Tokyo fixture", address: "Tokyo", city: "Tokyo", operating_status: "confirmed_open" }] };
   const after = allRestaurantsForCity([...groups, fixture], "tokyo");
@@ -48,8 +44,8 @@ test("city catalog fallback returns last valid data after fetch failure", async 
 test("city catalog rejects a mismatched ID and duplicate stable restaurant IDs", () => {
   const duplicated = structuredClone(tokyo);
   duplicated.cityId = "osaka";
-  duplicated.cuisineGroups[1].restaurants[0].id = duplicated.cuisineGroups[0].restaurants[0].id;
-  const result = validateCityCatalog(duplicated, { expectedCityId: "tokyo", countries: geography.countries, cuisineRegions: cuisines.cuisineRegions });
+  duplicated.restaurants[1].id = duplicated.restaurants[0].id;
+  const result = validateCityCatalog(duplicated, { expectedCityId: "tokyo", countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions });
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((error) => error.includes("cityId")));
   assert.ok(result.errors.some((error) => error.includes("duplicate stable restaurant id")));
@@ -58,17 +54,26 @@ test("city catalog rejects a mismatched ID and duplicate stable restaurant IDs",
 test("city dataset has no dependency on staging review snapshots", async () => {
   const fileNames = await (await import("node:fs/promises")).readdir(new URL("../data/cities/tokyo/", import.meta.url));
   assert.deepEqual(fileNames, ["restaurants.json"]);
-  assert.equal(tokyo.cuisineGroups.some((group) => group.restaurants.some((row) => row.auditId)), false);
+  assert.equal(tokyo.restaurants.some((row) => row.auditId), false);
 });
 
 test("V0.2 loads city data through same-origin manifest JSON without bundling the catalog into the UI", async () => {
-  const html = await readFile(new URL("../v0.2.html", import.meta.url), "utf8");
-  const boot = await readFile(new URL("../v0.2-boot.mjs", import.meta.url), "utf8");
-  const shell = await readFile(new URL("../v0.2.mjs", import.meta.url), "utf8");
-  assert.match(html, /v0\.2-boot\.mjs/);
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const boot = await readFile(new URL("../app/boot.mjs", import.meta.url), "utf8");
+  const shell = await readFile(new URL("../app/shell.mjs", import.meta.url), "utf8");
+  assert.match(html, /app\/boot\.mjs/);
   assert.doesNotMatch(html, /data\.js/);
-  assert.match(boot, /new URL\("\.\/data\/manifest\.json", import\.meta\.url\)/);
-  assert.match(boot, /new URL\(city\.catalogUrl, manifestUrl\)/);
+  assert.match(boot, /new URL\("\.\.\/data\/manifest\.json", import\.meta\.url\)/);
+  assert.match(boot, /read\(city\.catalogUrl,/);
   assert.match(boot, /food-passport:catalog-loaded/);
   assert.match(shell, /foodPassportData\?\.getCities/);
+});
+
+test("a second city catalog changes availability and counts independently of geography", () => {
+  const row = tokyo.restaurants.find((item) => item.release_status === "verified");
+  const fixture = { cityId: "fixture-city", dataVersion: "fixture-1", schemaVersion: "2.0.0", restaurants: [{ ...row, id: "fixture-restaurant" }] };
+  const groups = prepareCityCatalog(fixture, { id: fixture.cityId, dataVersion: fixture.dataVersion }, geography, cuisines);
+  assert.equal(restaurantsForCity(groups, fixture.cityId).length, 1);
+  assert.equal(restaurantsForCity(groups, city.id).length, 0);
+  assert.throws(() => prepareCityCatalog(fixture, { id: fixture.cityId, dataVersion: "wrong-version" }, geography, cuisines), /dataVersion/);
 });

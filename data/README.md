@@ -1,8 +1,8 @@
 # Data package
 
-- `data/manifest.json` is the city availability and data-version index.
-- `data/global/geography.json` and `data/global/cuisines.json` are the shared taxonomy source files. They are independent of any city catalog.
-- `data/cities/<city-id>/restaurants.json` is the city catalog source. Add or update eligible records here; keep stable restaurant IDs and taxonomy IDs.
-- The Tokyo file is the current V0.2 published catalog snapshot (91 historical/current records). The 2026-12-06 staging audit snapshot is not copied here: every staged row still has `releaseStatus: review_required`, so none is approved for public directory import.
-- Run `npm run data:validate` and `npm run data:build` before publishing. Generated `restaurants.json`, `taxonomy.json`, and `data.js` are compatibility artifacts, not independent sources of truth.
-- Use a new dataVersion and retain the prior versioned Pages files for rollback. The site fetches its same-origin manifest and catalog; no client token or paid service is needed.
+- `manifest.json` lists city IDs, translated city names, availability and catalog versions. Set an open city's `catalogUrl` to its source JSON. Unavailable cities have a null URL.
+- `global/geography.json` holds the world taxonomy, country anchors and boundary references. `global/cuisines.json` contains cuisine nodes, translated culinary names and dish references shared by every city.
+- `cities/<city-id>/restaurants.json` uses catalog schema 2.0.0. It stores flat `restaurants` records with stable IDs. Location fields describe the restaurant; country, regional and local cuisine IDs describe culinary origin. `app/catalog/validation.mjs` is the shared validator.
+- The Tokyo catalog includes active, held and historical records for ID continuity. Operating status and release status are independent. Use `verified` for confirmed public rows and `memorial` for separately approved historical entries.
+- Feed verified updates into the canonical city JSON after [review](../docs/v0.2-tokyo-data.md). Keep the original audit on the content branch. Set the matching city and catalog `dataVersion` to a new value to publish an update. Advance `manifestVersion` for shared taxonomy changes.
+- Run `npm run data:validate` and `npm run data:build`. The build produces versioned city files, a manifest and the app. It exports selected public fields, projects the same release to the Pages project subpath, and leaves the previous completed release available through the Pages artifact and browser cache.

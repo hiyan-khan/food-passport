@@ -2,6 +2,8 @@ name: Data and code checks
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -13,4 +15,8 @@ jobs:
       - run: npm test
       - run: npm run data:validate
       - run: npm run data:build
-      - run: git diff --exit-code -- data.js restaurants.json taxonomy.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: food-passport
+          path: dist/
+          include-hidden-files: true

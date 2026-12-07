@@ -1,7 +1,7 @@
 services:
-  tokyo-food-passport:
+  food-passport:
     build: .
-    container_name: tokyo-food-passport-preview
+    container_name: food-passport-preview
     restart: unless-stopped
     ports:
       - "127.0.0.1:18080:80"
