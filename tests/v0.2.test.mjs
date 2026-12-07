@@ -8,8 +8,8 @@ import {
 } from "../app/catalog/domain.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 import {
-  claimPassport, createPassportVolume, setActivePage, recordVisit, pendingAwards,
-  placeAward, movePlacement, toggleFavorite, explorationSummary, validateUserState, createUserState
+  claimPassport, setActivePage, recordVisit, pendingAwards,
+  placeAward, toggleFavorite, explorationSummary, validateUserState, createUserState
 } from "../app/passport/model.mjs";
 import { migrateUserState, createBackupEnvelope, parseBackup, createUserStore } from "../app/passport/store.mjs";
 import { SUPPORTED_LOCALES, translate, localizedField, saveLocalePreference, localePreference } from "../app/i18n.mjs";
@@ -56,11 +56,11 @@ test("three locales translate UI labels and fall back to source facts without fa
 });
 
 test("passport claim and journey award are idempotent and use provisional configuration", () => {
-  const first = claimPassport(createUserState(), { config, now: "2026-12-06T00:00:00.000Z", idFactory: stableIds });
-  const again = claimPassport(first, { config, idFactory: stableIds });
+  const first = claimPassport(createUserState(), { continentId: "asia", config, now: "2026-12-06T00:00:00.000Z", idFactory: stableIds });
+  const again = claimPassport(first, { continentId: "europe", config, idFactory: stableIds });
   assert.equal(first.passport.id, again.passport.id);
   assert.equal(first.volumes[0].pageCount, config.prototype.pageCount);
-  assert.equal(first.volumes[0].themeStatus, "prototype");
+  assert.equal(first.volumes[0].themeId, "asia");
   assert.equal(first.awards.filter((award) => award.type === "journey").length, 1);
   assert.equal(pendingAwards(first).length, 1);
   assert.equal(validateUserState(first).valid, true);
@@ -89,22 +89,18 @@ test("closed or ambiguous restaurants cannot create visit records or exploration
 });
 
 test("passport pages, pending stamps, placement and normalized free movement work", () => {
-  let state = claimPassport(createUserState(), { config, idFactory: stableIds });
+  let state = claimPassport(createUserState(), { continentId: "asia", config, idFactory: stableIds });
   state = setActivePage(state, 999);
   assert.equal(state.volumes[0].activePage, state.volumes[0].pageCount - 1);
-  const second = createPassportVolume(state, { config, idFactory: stableIds });
-  state = second.state;
-  assert.equal(second.volume.number, 2);
   const award = pendingAwards(state)[0];
   const placed = placeAward(state, { awardId: award.id, pageIndex: 1, x: 2, y: -.5 }, { idFactory: stableIds });
   assert.equal(placed.placed, true);
   assert.equal(placed.placement.x, 1);
   assert.equal(placed.placement.y, 0);
   assert.equal(placed.state.awards.find((item) => item.id === award.id).status, "placed");
-  const moved = movePlacement(placed.state, placed.placement.id, .25, .75);
-  assert.equal(moved.placements[0].x, placed.placement.x);
-  assert.equal(moved.placements[0].y, placed.placement.y);
-  assert.equal(validateUserState(moved).valid, true);
+  const retry = placeAward(placed.state, { awardId: award.id, pageIndex: 0, x: .25, y: .75 }, { idFactory: stableIds });
+  assert.deepEqual(retry.state.placements, placed.state.placements);
+  assert.equal(validateUserState(retry.state).valid, true);
 });
 
 test("global dietary filters require source, check date, scope, and affirmative whole-store/menu evidence", () => {
@@ -149,10 +145,10 @@ test("exploration awards resolve to unique verified taxonomy anchors for gold gl
 });
 
 test("check-in to stamp placement to exploration history survives save, refresh hydration, and backup restore", async () => {
-  const restaurant = { id: "branch-a", name: "Verified restaurant", operating_status: "confirmed_open", verification_level: "店铺与菜系已核实", country_id: "jp", cuisine_region_ids: ["jp-kansai"], brand_id: "verified-brand", brand_name: "Verified Brand" };
+  const restaurant = { id: "branch-a", name: "Verified restaurant", operating_status: "confirmed_open", verification_level: "店铺与菜系已核实", country_id: "jp", cuisine_region_ids: ["jp.osaka"], brand_id: "verified-brand", brand_name: "Verified Brand" };
   let state = createUserState();
-  const first = recordVisit(state, restaurant, { visitedOn: "2026-12-06", note: "test visit" }, { idFactory: stableIds, config });
-  state = claimPassport(first.state, { idFactory: stableIds, config });
+  const first = recordVisit(state, restaurant, { visitedOn: "2026-12-06", note: "test visit" }, { idFactory: stableIds, config, taxonomy: catalogTaxonomy });
+  state = claimPassport(first.state, { continentId: "asia", idFactory: stableIds, config });
   assert.equal(pendingAwards(state).length, 3);
   const awards = [...pendingAwards(state)];
   for (let index = 0; index < awards.length; index++) state = placeAward(state, { awardId: awards[index].id, pageIndex: index }, { idFactory: stableIds }).state;
@@ -203,7 +199,7 @@ test("CSV/JSON importer supports quoted cells, dry-run, de-duplication, source c
 test("schema migration retains old user records and normalizes missing V2 fields", () => {
   const old = { schemaVersion: 1, visits: [{ id: "v1" }], favorites: [{ restaurantId: "r1" }], volumes: [{ id: "b1" }] };
   const migrated = migrateUserState(old, 1);
-  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.schemaVersion, 3);
   assert.deepEqual(migrated.visits, old.visits);
   assert.deepEqual(migrated.favorites, old.favorites);
   assert.equal(migrated.passport, null);
@@ -214,7 +210,7 @@ test("schema migration retains old user records and normalizes missing V2 fields
 });
 
 test("JSON backup round-trip validates; rejected restoration preserves existing local state", async () => {
-  const state = claimPassport(createUserState(), { config, idFactory: stableIds });
+  const state = claimPassport(createUserState(), { continentId: "asia", config, idFactory: stableIds });
   const envelope = createBackupEnvelope(state, "2026-12-06T01:00:00.000Z");
   assert.equal(parseBackup(JSON.stringify(envelope)).valid, true);
   assert.equal(parseBackup("not json").valid, false);
@@ -320,7 +316,8 @@ test("passport experience has a closed cover, one paper page, and no default sta
   assert.doesNotMatch(scripts, /v02-book-spread/);
   assert.match(styles, /passport-cover-open/);
   assert.match(styles, /passport-immersive/);
-  assert.match(scripts, /page\.onpointerup/);
+  assert.match(scripts, /bindPaperTurn/);
+  assert.match(fs.readFileSync(new URL("../app/passport/paper-turn.mjs", import.meta.url), "utf8"), /pointercancel/);
   assert.match(scripts, /event\.key === "ArrowRight"/);
 });
 

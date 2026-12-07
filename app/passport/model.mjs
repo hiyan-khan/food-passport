@@ -1,8 +1,12 @@
-import { DATA_SCHEMA_VERSION, clone } from "../catalog/domain.mjs";
+import { clone } from "../catalog/domain.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
+import { continents, starterContinents } from "./themes.mjs";
+
+export const USER_SCHEMA_VERSION = 3;
+
 export function createUserState() {
-  return { schemaVersion: DATA_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], settings: { reminders: false } };
+  return { schemaVersion: USER_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], settings: { reminders: false } };
 }
 
 function defaultId(prefix) {
@@ -19,14 +23,67 @@ function pageCount(config) {
 function awardId(type, subject) { return `${type}:${subject}`; }
 function awardExists(state, id) { return state.awards.some((award) => award.id === id); }
 
-export function claimPassport(state, { config, now = new Date().toISOString(), idFactory = defaultId } = {}) {
-  const next = clone(state || createUserState());
-  if (next.passport) return next;
-  const volumeId = idFactory("volume"), pageTotal = pageCount(config);
-  next.passport = { id: idFactory("passport"), claimedAt: now, activeVolumeId: volumeId };
-  next.volumes.push({ id: volumeId, number: 1, pageCount: pageTotal, pageIds: Array.from({ length: pageTotal }, (_, index) => `${volumeId}-page-${index + 1}`), activePage: 0, theme: config?.prototype?.coverTheme || "forest-green-gold-paper", themeStatus: "prototype", createdAt: now });
+function ensurePassport(state, now, idFactory) {
+  state.passport ??= { id: idFactory("passport"), claimedAt: now, activeVolumeId: null, starterContinentId: null };
+  return state.passport;
+}
+
+function unlockContinent(state, continentId, { config, now, idFactory, reason, sourceVisitId = null }) {
+  const owned = state.volumes.find((volume) => volume.continentId === continentId);
+  if (owned) return owned;
+  ensurePassport(state, now, idFactory);
+  const id = idFactory("volume"), count = pageCount(config);
+  const volume = { id, number: 1, continentId, themeId: continentId, pageCount: count,
+    pageIds: Array.from({ length: count }, (_, index) => `${id}-page-${index + 1}`), activePage: 0,
+    createdAt: now, unlockedAt: now, unlockReason: reason, sourceVisitId };
+  state.volumes.push(volume);
+  return volume;
+}
+
+function unlockCommemorative(state, options) {
+  if (starterContinents.every((id) => state.volumes.some((volume) => volume.continentId === id))) {
+    unlockContinent(state, "antarctica", { ...options, reason: "commemorative" });
+  }
+}
+
+function continentResolver(taxonomy = {}) {
+  const countries = new Map((taxonomy.countries || []).map(({ id, productContinent }) => [id, taxonomy.continentIds?.[productContinent]]));
+  const regions = new Map((taxonomy.cuisineRegions || []).map(({ id, countryId }) => [id, countryId]));
+  return ({ type, subjectId }) => {
+    const country = type === "country" ? subjectId : type === "cuisine-region" ? regions.get(subjectId) : null;
+    const id = countries.get(country);
+    return starterContinents.includes(id) ? id : null;
+  };
+}
+
+export function claimPassport(state, { continentId, config, now = new Date().toISOString(), idFactory = defaultId } = {}) {
+  if (!starterContinents.includes(continentId) || state.passport?.starterContinentId) return state;
+  const next = clone(state);
+  const volume = unlockContinent(next, continentId, { config, now, idFactory, reason: "starter" });
+  Object.assign(next.passport, { activeVolumeId: volume.id, starterContinentId: continentId });
   const id = awardId("journey", "begins");
-  if (config?.awards?.journeyBegins !== false && !awardExists(next, id)) next.awards.push({ id, type: "journey", subjectId: "journey-begins", titleKey: "journeyBegins", status: "pending", awardedAt: now, sourceVisitId: null });
+  const existing = next.awards.find((award) => award.id === id);
+  if (existing?.status === "pending") existing.continentId = continentId;
+  if (!existing && config?.awards?.journeyBegins !== false) {
+    next.awards.push({ id, type: "journey", subjectId: "journey-begins", continentId, titleKey: "journeyBegins", status: "pending", awardedAt: now, sourceVisitId: null });
+  }
+  unlockCommemorative(next, { config, now, idFactory });
+  return next;
+}
+
+export function completePassportMigration(state, taxonomy, { config, now = new Date().toISOString(), idFactory = defaultId } = {}) {
+  if (!taxonomy?.continentIds) return state;
+  const resolve = continentResolver(taxonomy);
+  const routes = state.awards.filter((award) => !award.continentId && resolve(award));
+  if (!routes.length) return state;
+  const next = clone(state);
+  const byAward = new Map(next.awards.map((award) => [award.id, award]));
+  for (const award of routes) {
+    const continentId = resolve(award);
+    byAward.get(award.id).continentId = continentId;
+    unlockContinent(next, continentId, { config, now, idFactory, reason: "legacy" });
+  }
+  unlockCommemorative(next, { config, now, idFactory });
   return next;
 }
 
@@ -40,8 +97,8 @@ export function awardCandidatesForRestaurant(row) {
   const ids = (row.passport_award_cuisine_region_ids || row.cuisine_region_ids || []).filter((id) => typeof id === "string" && id.trim());
   const regionIds = [...new Set(ids)];
   const candidates = [];
-  if (countryId && countries.size <= 1) candidates.push({ type: "country", subjectId: countryId });
-  if (regionIds.length === 1 && row.cuisine_region_status !== "unverified") candidates.push({ type: "cuisine-region", subjectId: regionIds[0] });
+  if (countryId && (countries.size <= 1 || row.passport_award_country_id)) candidates.push({ type: "country", subjectId: countryId });
+  if (regionIds.length === 1 && (countries.size <= 1 || row.passport_award_cuisine_region_ids?.length) && row.cuisine_region_status !== "unverified") candidates.push({ type: "cuisine-region", subjectId: regionIds[0] });
   return candidates;
 }
 
@@ -50,53 +107,55 @@ export function enabledAwardCandidates(row, config = {}) {
     config.awards?.[item.type === "country" ? "firstCountryVisit" : "firstVerifiedLocalCuisineVisit"] !== false);
 }
 
-export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {} } = {}) {
+export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {}, taxonomy } = {}) {
   if (!isPublicRestaurant(row) || typeof row.id !== "string" || !row.id) throw new Error("restaurant_not_eligible_for_checkin");
   const next = clone(state || createUserState());
   const visitId = idFactory("visit"), date = /^\d{4}-\d{2}-\d{2}$/.test(details.visitedOn || "") ? details.visitedOn : now.slice(0, 10);
   const visit = { id: visitId, restaurantId: row.id, visitedOn: date, note: typeof details.note === "string" ? details.note.trim().slice(0, 2000) : "", photoData: typeof details.photoData === "string" && details.photoData.startsWith("data:image/") ? details.photoData : null, createdAt: now, storage: "device-only" };
   next.visits.push(visit);
+  const resolve = continentResolver(taxonomy);
+  const before = next.volumes.length;
   for (const item of enabledAwardCandidates(row, config)) {
-    const id = awardId(item.type, item.subjectId);
-    if (!awardExists(next, id)) next.awards.push({ id, ...item, title: row.localized?.cuisine?.[next.locale] || row.cuisine || row.country || item.subjectId, status: "pending", awardedAt: now, sourceVisitId: visitId });
+    const id = awardId(item.type, item.subjectId), continentId = resolve(item);
+    if (taxonomy?.continentIds && !continentId) continue;
+    if (continentId) unlockContinent(next, continentId, { config, now, idFactory, reason: "visit", sourceVisitId: visitId });
+    if (!awardExists(next, id)) next.awards.push({ id, ...item, continentId,
+      title: row.localized?.cuisine?.[next.locale] || row.cuisine || row.country || item.subjectId,
+      status: "pending", awardedAt: now, sourceVisitId: visitId });
   }
-  return { state: next, visit, newAwards: next.awards.filter((award) => award.sourceVisitId === visitId) };
+  unlockCommemorative(next, { config, now, idFactory });
+  return { state: next, visit, newAwards: next.awards.filter((award) => award.sourceVisitId === visitId), unlocked: next.volumes.slice(before) };
 }
 
-export function pendingAwards(state) { return (state?.awards || []).filter((award) => award.status === "pending"); }
+export function pendingAwards(state, volume) {
+  return (state?.awards || []).filter((award) => award.status === "pending" &&
+    (!volume || (volume.continentId && award.continentId === volume.continentId)));
+}
 export function activeVolume(state) { return (state?.volumes || []).find((volume) => volume.id === state?.passport?.activeVolumeId) || null; }
 
-export function createPassportVolume(state, { config, now = new Date().toISOString(), idFactory = defaultId } = {}) {
-  const next = clone(state || createUserState());
-  const id = idFactory("volume"), number = next.volumes.length + 1, count = pageCount(config);
-  const volume = { id, number, pageCount: count, pageIds: Array.from({ length: count }, (_, index) => `${id}-page-${index + 1}`), activePage: 0, theme: config?.prototype?.coverTheme || "forest-green-gold-paper", themeStatus: "prototype", createdAt: now };
-  next.volumes.push(volume);
-  if (!next.passport) next.passport = { id: idFactory("passport"), claimedAt: now, activeVolumeId: id };
-  else next.passport.activeVolumeId = id;
-  return { state: next, volume };
+export function selectPassportVolume(state, volumeId) {
+  if (!state.passport || !state.volumes.some((volume) => volume.id === volumeId && volume.continentId) ||
+      state.passport.activeVolumeId === volumeId) return state;
+  return { ...state, passport: { ...state.passport, activeVolumeId: volumeId } };
 }
 
 export function setActivePage(state, pageIndex, volumeId = state?.passport?.activeVolumeId) {
-  const next = clone(state), volume = next.volumes.find((item) => item.id === volumeId);
-  if (!volume || !Number.isInteger(pageIndex)) return next;
-  volume.activePage = Math.max(0, Math.min(volume.pageCount - 1, pageIndex));
-  return next;
+  const volume = state.volumes.find((item) => item.id === volumeId);
+  if (!volume || !Number.isInteger(pageIndex)) return state;
+  const activePage = Math.max(0, Math.min(volume.pageCount - 1, pageIndex));
+  if (activePage === volume.activePage) return state;
+  return { ...state, volumes: state.volumes.map((book) => book === volume ? { ...book, activePage } : book) };
 }
 
 export function placeAward(state, { awardId: id, volumeId = state?.passport?.activeVolumeId, pageIndex, x = .5, y = .5 }, { now = new Date().toISOString(), idFactory = defaultId } = {}) {
   const next = clone(state), award = next.awards.find((item) => item.id === id), volume = next.volumes.find((item) => item.id === volumeId);
-  if (!award || award.status !== "pending" || !volume || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount) return { state: next, placement: null, placed: false };
+  if (!award || award.status !== "pending" || !volume?.continentId || award.continentId !== volume.continentId || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount) return { state: next, placement: null, placed: false };
   const placement = { id: idFactory("placement"), awardId: award.id, volumeId, pageId: volume.pageIds[pageIndex], pageIndex, x: bounded(x), y: bounded(y), placedAt: now };
   next.placements.push(placement);
   award.status = "placed";
   award.placementId = placement.id;
   volume.activePage = pageIndex;
   return { state: next, placement, placed: true };
-}
-
-export function movePlacement(state, placementId, x, y) {
-  // A placed stamp is fixed in this prototype; future repositioning needs product approval.
-  return clone(state);
 }
 
 export function toggleFavorite(state, restaurantId, { now = new Date().toISOString() } = {}) {
@@ -114,11 +173,24 @@ export function explorationSummary(state) {
 export function validateUserState(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return { valid: false, errors: ["not_an_object"] };
   const errors = [];
-  if (value.schemaVersion !== DATA_SCHEMA_VERSION) errors.push("unsupported_schema_version");
+  if (value.schemaVersion !== USER_SCHEMA_VERSION) errors.push("unsupported_schema_version");
   for (const key of ["volumes", "visits", "awards", "placements", "favorites"]) if (!Array.isArray(value[key])) errors.push(`invalid_${key}`);
-  const volumeIds = new Set((value.volumes || []).map((item) => item.id));
-  for (const placement of value.placements || []) {
-    if (!volumeIds.has(placement.volumeId)) errors.push("placement_volume_missing");
+  if (errors.length) return { valid: false, errors };
+  const volumes = new Map(value.volumes.map((item) => [item?.id, item]));
+  if (volumes.size !== value.volumes.length || volumes.has(undefined)) errors.push("invalid_volume_ids");
+  for (const volume of volumes.values()) {
+    if (!volume || !Array.isArray(volume.pageIds) || !Number.isInteger(volume.pageCount) || volume.pageCount < 1 ||
+        volume.pageIds.length !== volume.pageCount || new Set(volume.pageIds).size !== volume.pageCount ||
+        !Number.isInteger(volume.activePage) || volume.activePage < 0 || volume.activePage >= volume.pageCount ||
+        (volume.continentId ? !continents.includes(volume.continentId) || volume.themeId !== volume.continentId : volume.themeId !== "archive")) {
+      errors.push("invalid_volume");
+    }
+  }
+  if (value.passport?.activeVolumeId && !volumes.has(value.passport.activeVolumeId)) errors.push("active_volume_missing");
+  for (const placement of value.placements) {
+    const volume = volumes.get(placement?.volumeId);
+    if (!volume) { errors.push("placement_volume_missing"); continue; }
+    if (volume.pageIds?.[placement.pageIndex] !== placement.pageId) errors.push("placement_page_missing");
     if (![placement.x, placement.y].every((point) => Number.isFinite(point) && point >= 0 && point <= 1)) errors.push("placement_out_of_bounds");
   }
   if (value.locale && !["zh-CN", "ja-JP", "en-US"].includes(value.locale)) errors.push("unsupported_locale");
