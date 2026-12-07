@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "dataVersion": "tokyo-2026-12-06-v02-review",
+  "dataVersion": "tokyo-2026-12-07-content-r1",
   "cityId": "tokyo",
   "publishedRecordCount": 156,
   "restaurants": [
@@ -1280,12 +1280,15 @@
       "next_operating_review": "2027-03-06",
       "source_links": [
         "https://comsaigon-hachiouji.owst.jp/",
-        "https://tabelog.com/tokyo/A1329/A132904/13231141/"
+        "https://tabelog.com/tokyo/A1329/A132904/13231141/",
+        "https://hachioji.keizai.biz/headline/2745/"
       ],
       "release_status": "verified",
       "address": "東京都八王子市明神町4-7-2 内藤落合ビル3F",
       "prefecture_id": "jp-13",
-      "cuisine_region_ids": [],
+      "cuisine_region_ids": [
+        "vn.south"
+      ],
       "description_localized": {
         "zh-CN": "京王八王子站旁的越南餐厅，以西贡风味为主题，提供河粉、越南煎饼及传统饮品。",
         "ja-JP": "京王八王子駅そばで、サイゴンの食文化をテーマにフォーやバインセオなどを提供する。",
@@ -1863,12 +1866,15 @@
       "next_operating_review": "2027-03-06",
       "source_links": [
         "https://thailanna.foodre.jp/",
-        "https://tabelog.com/tokyo/A1329/A132904/13051562/"
+        "https://tabelog.com/tokyo/A1329/A132904/13051562/",
+        "https://tabelog.com/tokyo/A1329/A132904/13051562/dtlmenu/"
       ],
       "release_status": "verified",
       "address": "東京都八王子市中町10-14 町田ビル2F",
       "prefecture_id": "jp-13",
-      "cuisine_region_ids": [],
+      "cuisine_region_ids": [
+        "th.north"
+      ],
       "description_localized": {
         "zh-CN": "八王子的泰国料理餐厅，提供家庭风味菜肴；顾客提及泰北咖喱面，地方菜系归属需进一步核验。",
         "ja-JP": "八王子でタイの家庭料理を提供する店。口コミにカオソーイが見られるが、北部料理の位置付けは要確認。",
@@ -2719,7 +2725,9 @@
       "official_source": "https://barbacoa.jp/pages/shinjuku",
       "source_links": [
         "https://barbacoa.jp/pages/shinjuku",
-        "https://tabelog.com/tokyo/A1304/A130401/13171124/"
+        "https://tabelog.com/tokyo/A1304/A130401/13171124/",
+        "https://barbacoa.jp/pages/concept",
+        "https://www.roppongihills.com/sp/dining/restaurant/barbacoa/"
       ],
       "verification_level": "店铺与菜系已核实",
       "operating_status_sources": [
@@ -2750,7 +2758,9 @@
       "operating_status_evidence": "店方发布的门店页面核对现址及营业/预约信息；已对照其他所列来源",
       "next_operating_review": "2027-03-06",
       "prefecture_id": "jp-13",
-      "cuisine_region_ids": [],
+      "cuisine_region_ids": [
+        "br.south"
+      ],
       "description_localized": {
         "zh-CN": "新宿三丁目的巴西串烤餐厅，服务员在桌边切分烤肉，搭配自助餐台。",
         "ja-JP": "新宿三丁目のブラジル式シュラスコ店。焼き上げた肉をテーブルで切り分ける。",
@@ -5049,12 +5059,15 @@
       "next_operating_review": "2027-03-06",
       "source_links": [
         "https://www.instagram.com/da.isa_nakameguro/",
-        "https://tabelog.com/tokyo/A1317/A131701/13304230/"
+        "https://tabelog.com/tokyo/A1317/A131701/13304230/",
+        "https://www.tablecheck.com/ja/da-isa"
       ],
       "release_status": "verified",
       "address": "東京都目黒区青葉台1-14-17",
       "prefecture_id": "jp-13",
-      "cuisine_region_ids": [],
+      "cuisine_region_ids": [
+        "it.campania"
+      ],
       "description_localized": {
         "zh-CN": "中目黑的那不勒斯风格披萨店，提供经典披萨。",
         "ja-JP": "中目黒のナポリピッツァ専門店。",
@@ -5791,7 +5804,8 @@
       "source": "https://dobro.co.jp/",
       "official_source": "https://dobro.co.jp/",
       "source_links": [
-        "https://dobro.co.jp/"
+        "https://dobro.co.jp/",
+        "https://tabelog.com/tokyo/A1310/A131002/13326346/"
       ],
       "checked": "2026-12-06",
       "scoreSource": null,
@@ -7401,7 +7415,8 @@
       "source": "https://elrancho-official.com/",
       "source_links": [
         "https://elrancho-official.com/",
-        "https://elrancho-official.com/policy.html"
+        "https://elrancho-official.com/policy.html",
+        "https://tabelog.com/tokyo/A1317/A131702/13182305/"
       ],
       "official_source": "https://elrancho-official.com/",
       "operating_status": "confirmed_open",
@@ -7460,7 +7475,8 @@
       "source": "https://bananasbistrojp.owst.jp/",
       "source_links": [
         "https://bananasbistrojp.owst.jp/",
-        "https://bananasbistrojp.owst.jp/foods"
+        "https://bananasbistrojp.owst.jp/foods",
+        "https://tabelog.com/tokyo/A1304/A130401/13314461/"
       ],
       "official_source": "https://bananasbistrojp.owst.jp/",
       "operating_status": "confirmed_open",
@@ -7566,7 +7582,8 @@
       },
       "source": "https://rasamalaysiacuisine-ginza.owst.jp/",
       "source_links": [
-        "https://rasamalaysiacuisine-ginza.owst.jp/"
+        "https://rasamalaysiacuisine-ginza.owst.jp/",
+        "https://tabelog.com/tokyo/A1301/A130101/13223152/"
       ],
       "official_source": "https://rasamalaysiacuisine-ginza.owst.jp/",
       "operating_status": "confirmed_open",
@@ -7617,7 +7634,8 @@
       },
       "source": "https://www.mkkopitiam.com/",
       "source_links": [
-        "https://www.mkkopitiam.com/"
+        "https://www.mkkopitiam.com/",
+        "https://tabelog.com/tokyo/A1302/A130204/13287392/"
       ],
       "official_source": "https://www.mkkopitiam.com/",
       "operating_status": "confirmed_open",
@@ -8116,7 +8134,8 @@
       "source_links": [
         "https://www.cous-cous.tokyo/",
         "https://www.cous-cous.tokyo/menu",
-        "https://www.cous-cous.tokyo/contact"
+        "https://www.cous-cous.tokyo/contact",
+        "https://tabelog.com/tokyo/A1314/A131401/13185752/"
       ],
       "official_source": "https://www.cous-cous.tokyo/",
       "operating_status": "confirmed_open",
@@ -8581,7 +8600,8 @@
       "source": "https://kushinobo-isetan8.owst.jp/",
       "source_links": [
         "https://kushinobo-isetan8.owst.jp/",
-        "https://www.mistore.jp/store/shinjuku/isetankaikan/shop_kushinobo.html"
+        "https://www.mistore.jp/store/shinjuku/isetankaikan/shop_kushinobo.html",
+        "https://tabelog.com/tokyo/A1304/A130401/13000957/"
       ],
       "official_source": "https://kushinobo-isetan8.owst.jp/",
       "operating_status": "confirmed_open",
@@ -8634,7 +8654,8 @@
       },
       "source": "https://www.s-garaku.com/shoplist.php",
       "source_links": [
-        "https://www.s-garaku.com/shoplist.php"
+        "https://www.s-garaku.com/shoplist.php",
+        "https://tabelog.com/tokyo/A1329/A132904/13176366/"
       ],
       "official_source": "https://www.s-garaku.com/shoplist.php",
       "operating_status": "confirmed_open",
@@ -8690,7 +8711,8 @@
       },
       "source": "https://www.s-garaku.com/shoplist.php",
       "source_links": [
-        "https://www.s-garaku.com/shoplist.php"
+        "https://www.s-garaku.com/shoplist.php",
+        "https://tabelog.com/tokyo/A1319/A131902/13220492/"
       ],
       "official_source": "https://www.s-garaku.com/shoplist.php",
       "operating_status": "confirmed_open",
@@ -8748,7 +8770,8 @@
       "source_links": [
         "https://micchan.jp/",
         "https://micchan.jp/shopinfo",
-        "https://www.tablecheck.com/shops/micchan-shimbashi/reserve"
+        "https://www.tablecheck.com/shops/micchan-shimbashi/reserve",
+        "https://tabelog.com/tokyo/A1301/A130103/13229716/"
       ],
       "official_source": "https://micchan.jp/",
       "operating_status": "confirmed_open",
@@ -8916,7 +8939,8 @@
       },
       "source": "https://www.yabaton.com/stores/tokyo-ginza",
       "source_links": [
-        "https://www.yabaton.com/stores/tokyo-ginza"
+        "https://www.yabaton.com/stores/tokyo-ginza",
+        "https://tabelog.com/tokyo/A1301/A130101/13166108/"
       ],
       "official_source": "https://www.yabaton.com/stores/tokyo-ginza",
       "operating_status": "confirmed_open",
@@ -8970,7 +8994,8 @@
       "source": "https://dozeu.com/",
       "source_links": [
         "https://dozeu.com/",
-        "https://dozeu.com/history/"
+        "https://dozeu.com/history/",
+        "https://tabelog.com/tokyo/A1311/A131102/13003684/"
       ],
       "official_source": "https://dozeu.com/",
       "operating_status": "confirmed_open",
@@ -9025,7 +9050,8 @@
       "source": "https://www.fukagawajuku.com/",
       "source_links": [
         "https://www.fukagawajuku.com/",
-        "https://koto-kanko.jp/fukagawameshi/introduction/detail.php?shop_id=FS0009"
+        "https://koto-kanko.jp/fukagawameshi/introduction/detail.php?shop_id=FS0009",
+        "https://tabelog.com/tokyo/A1313/A131303/13003010/"
       ],
       "official_source": "https://www.fukagawajuku.com/",
       "operating_status": "confirmed_open",
@@ -9079,7 +9105,8 @@
       },
       "source": "https://sapporo-jingisukan.info/ueno-okatimati",
       "source_links": [
-        "https://sapporo-jingisukan.info/ueno-okatimati"
+        "https://sapporo-jingisukan.info/ueno-okatimati",
+        "https://tabelog.com/tokyo/A1311/A131101/13296541/"
       ],
       "official_source": "https://sapporo-jingisukan.info/ueno-okatimati",
       "operating_status": "confirmed_open",
@@ -9131,7 +9158,8 @@
       },
       "source": "https://kagawa-ippuku.jp/store/",
       "source_links": [
-        "https://kagawa-ippuku.jp/store/"
+        "https://kagawa-ippuku.jp/store/",
+        "https://tabelog.com/tokyo/A1310/A131002/13185500/"
       ],
       "official_source": "https://kagawa-ippuku.jp/store/",
       "operating_status": "confirmed_open",
@@ -9185,7 +9213,8 @@
       "source_links": [
         "https://nagasaki-hanten.jp/shibuya.html",
         "https://nagasaki-hanten.jp/nagasaki.html",
-        "https://nagasaki-hanten.jp/access.html"
+        "https://nagasaki-hanten.jp/access.html",
+        "https://tabelog.com/tokyo/A1303/A130301/13281342/"
       ],
       "official_source": "https://nagasaki-hanten.jp/shibuya.html",
       "operating_status": "confirmed_open",
@@ -9238,7 +9267,8 @@
       "source": "https://shop.myojinmaru.jp/shop_guide/",
       "source_links": [
         "https://shop.myojinmaru.jp/shop_guide/",
-        "https://myojinmaru.jp/"
+        "https://myojinmaru.jp/",
+        "https://tabelog.com/tokyo/A1320/A132001/13308067/"
       ],
       "official_source": "https://shop.myojinmaru.jp/shop_guide/",
       "operating_status": "confirmed_open",
@@ -9291,7 +9321,8 @@
       "source": "https://www.hotel-newgrand.co.jp/the-cafe/",
       "source_links": [
         "https://www.hotel-newgrand.co.jp/the-cafe/",
-        "https://www.hotel-newgrand.co.jp/origin/"
+        "https://www.hotel-newgrand.co.jp/origin/",
+        "https://tabelog.com/kanagawa/A1401/A140105/14000136/"
       ],
       "official_source": "https://www.hotel-newgrand.co.jp/the-cafe/",
       "operating_status": "confirmed_open",
@@ -9403,7 +9434,8 @@
         "https://www.yurtuz.com/",
         "https://www.yurtuz.com/menu/",
         "https://www.yurtuz.com/reserve/",
-        "https://minamisuna1.com/35370/"
+        "https://minamisuna1.com/35370/",
+        "https://tabelog.com/tokyo/A1313/A131304/13320728/"
       ],
       "official_source": "https://www.yurtuz.com/",
       "operating_status": "confirmed_open",
