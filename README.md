@@ -5,7 +5,8 @@
 | 入口 | 用途 |
 |---|---|
 | [正式站](https://hiyan1118.github.io/tokyofoodpassport.github.io/) | 当前已发布版本 |
-| [V0.2 公开验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/) | [Issue #4 修正 8、9 回归报告](docs/ISSUE-4-R9-ACCEPTANCE.md) |
+| [V0.2 公开验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-pr7-r1/) | [PR #7 内容接入验收报告](docs/PR-7-ACCEPTANCE.md) |
+| [V0.2 修正 9](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/) | [跨洲旋转与标签覆盖回归报告](docs/ISSUE-4-R9-ACCEPTANCE.md) |
 | [V0.1 r20](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.1-r20.html) | 界面回滚基线 |
 | [V0.2 r13 A](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-r13/a.html?globeStyle=pixel) / [B](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-r13/b.html?globeStyle=vector) | 历史验收对照 |
 | [交互要求 #4](https://github.com/hiyan-khan/tokyo-food-globe/issues/4) / [数据要求 #5](https://github.com/hiyan-khan/tokyo-food-globe/issues/5) | 产品验收 |
@@ -29,7 +30,7 @@ python -m http.server 3000 --directory dist
 
 - `index.html`、`app/` — 全球站点骨架、地图渲染、翻译、护照及本地存储。
 - `data/manifest.json` — 城市、开放状态和发布版本。
-- `data/global/` — 世界地理层级、地名、料理分类及地图资源引用。
+- `data/global/` — 世界地理层级、地名、料理分类、地图资源引用及三语关于页面。
 - `data/cities/<city-id>/restaurants.json` — 城市餐厅公开目录的维护源。
 - `scripts/` — 导入计划、校验和构建。
 - `assets/` — 品牌、应用图标、授权地图素材。
