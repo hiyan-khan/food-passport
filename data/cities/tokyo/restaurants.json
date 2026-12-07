@@ -7416,7 +7416,8 @@
       "source_links": [
         "https://elrancho-official.com/",
         "https://elrancho-official.com/policy.html",
-        "https://tabelog.com/tokyo/A1317/A131702/13182305/"
+        "https://tabelog.com/tokyo/A1317/A131702/13182305/",
+        "https://elrancho-official.com/access.html"
       ],
       "official_source": "https://elrancho-official.com/",
       "operating_status": "confirmed_open",
@@ -7455,7 +7456,8 @@
         "restaurant",
         "bar"
       ],
-      "municipality": "目黑区"
+      "municipality": "目黑区",
+      "station_names": "学芸大学駅 徒歩7分"
     },
     {
       "id": "tokyo-ph-a8dc4dc8df9a6092",
@@ -9356,7 +9358,8 @@
       "venue_services": [
         "restaurant",
         "cafe"
-      ]
+      ],
+      "station_names": "元町・中華街駅"
     },
     {
       "id": "tokyo-np-023ef9f495f0c2a5",
