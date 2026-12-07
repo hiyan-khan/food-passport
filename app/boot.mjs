@@ -1,4 +1,5 @@
-import { offlineEnabled, preferenceKey } from "./release-mode.mjs";
+import { cloudCatalogKey, offlineEnabled, preferenceKey } from "./release-mode.mjs";
+import { resolveCatalogSource } from "./catalog/cloud.mjs";
 import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "./catalog/runtime.mjs";
 import { validateAbout, validateManifest } from "./catalog/validation.mjs";
 
@@ -58,8 +59,23 @@ function cityRequest(city) {
 
 async function loadCity(release, city) {
   const next = await cityRequest(city);
-  const groups = prepareCityCatalog(next.catalog, city, release.geography, release.cuisines);
-  return { ...release, ...next, groups };
+  return selectCatalog({ ...release, ...next });
+}
+
+async function selectCatalog(release) {
+  const { city, geography, cuisines } = release;
+  let groups;
+  const validate = (catalog) => {
+    groups = prepareCityCatalog(catalog, { ...city, dataVersion: catalog.dataVersion }, geography, cuisines);
+    return true;
+  };
+  const cacheKey = preferenceKey("food-passport:last-good-cloud:" + city.id + ":" + release.manifest.taxonomyVersion);
+  const selected = await resolveCatalogSource(city, release.catalog, validate, cloudCatalogKey, undefined, {
+    read: () => JSON.parse(localStorage.getItem(cacheKey)),
+    write: (catalog) => localStorage.setItem(cacheKey, JSON.stringify(catalog))
+  });
+  if (selected.catalogSource === "static") validate(selected.catalog);
+  return { ...release, ...selected, groups };
 }
 
 async function loadRelease(preferredCity) {
@@ -72,14 +88,14 @@ async function loadRelease(preferredCity) {
     sharedRequest(manifest, "cuisines", (value) => Array.isArray(value?.cuisineRegions) && Array.isArray(value?.dishes)),
     cityRequest(city)
   ]);
-  const groups = prepareCityCatalog(next.catalog, city, geography.value, cuisines.value);
-  return { manifest, geography: geography.value, cuisines: cuisines.value, ...next, groups,
-    usedFallback: next.usedFallback || usedFallback || geography.usedFallback || cuisines.usedFallback };
+  return selectCatalog({ manifest, geography: geography.value, cuisines: cuisines.value, ...next,
+    usedFallback: next.usedFallback || usedFallback || geography.usedFallback || cuisines.usedFallback });
 }
 
 function install(release) {
   current = release;
   const { manifest, geography, cuisines, city, catalog, groups, usedFallback } = release;
+  document.documentElement.dataset.catalogSource = release.catalogSource || 'static';
   window.__FOOD_CITY_ID = city.id;
   window.__FOOD_DATA = groups;
   window.__FOOD_TAXONOMY = { ...geography, ...cuisines, version: manifest.taxonomyVersion };
@@ -92,7 +108,7 @@ function install(release) {
   showStatus();
   performance.mark("catalog-ready");
   window.dispatchEvent(new CustomEvent("food-passport:catalog-loaded", {
-    detail: { cityId: city.id, count: catalog.restaurants.length, dataVersion: city.dataVersion }
+    detail: { cityId: city.id, count: catalog.restaurants.length, dataVersion: catalog.dataVersion }
   }));
 }
 

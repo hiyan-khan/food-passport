@@ -1,3 +1,4 @@
+import { publishedFields } from "../app/catalog/published-fields.mjs";
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { validateAbout, validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
@@ -8,6 +9,13 @@ const acceptance = args[0] === "--acceptance" ? args[1] : null;
 const offline = args[2] === "--offline";
 if (args.length && (!/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || "") || args.length !== (offline ? 3 : 2))) {
   throw new Error("Use --acceptance food-passport-acceptance-<release> [--offline] to build an isolated preview.");
+}
+
+const cloudKey = process.env.FOOD_PASSPORT_BUILD_CLOUD_PREVIEW === "1"
+  ? process.env.FOOD_PASSPORT_DEV_PUBLISHABLE_KEY : null;
+if (process.env.FOOD_PASSPORT_BUILD_CLOUD_PREVIEW === "1" &&
+    (!acceptance || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(cloudKey || ""))) {
+  throw new Error("Cloud builds require an isolated acceptance namespace and a Supabase publishable key.");
 }
 
 const root = new URL("../", import.meta.url);
@@ -25,16 +33,7 @@ const validation = validateManifest(manifest);
 if (!validation.valid) throw new Error(validation.errors.join("; "));
 if (!validateAbout(about)) throw new Error("Incomplete trilingual About content");
 
-const publishedFields = [
-  "id", "name", "name_original", "name_localized", "branch_name", "brand_id", "brand_name", "brand_name_localized",
-  "city", "prefecture_id", "prefectureId", "municipality", "area", "address", "address_localized", "station_names", "venue_services",
-  "country_id", "cuisine_area_id", "cuisine_country_ids", "cuisine_region_ids", "cuisine_region_status",
-  "passport_award_country_id", "passport_award_cuisine_region_ids", "description_localized", "dish", "verified_menu_items",
-  "min", "max", "collected_on", "lat", "lon", "price_source", "hours", "closed_days", "seat_count", "english_menu",
-  "halal_status", "halal_scope", "halal_source_url", "halal_checked_on", "vegetarian_status", "vegetarian_scope",
-  "vegetarian_source_url", "vegetarian_checked_on", "source", "official_source", "source_links", "operating_status",
-  "operating_status_sources", "operating_status_checked", "release_status", "map_url", "memorial"
-];
+
 
 await rm(pending, { recursive: true, force: true });
 await mkdir(pending, { recursive: true });
@@ -44,7 +43,8 @@ for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
 if (acceptance) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
   await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`)
-    .replace("offlineEnabled = false", `offlineEnabled = ${offline}`));
+    .replace("offlineEnabled = false", `offlineEnabled = ${offline}`)
+    .replace("cloudCatalogKey = null", `cloudCatalogKey = ${JSON.stringify(cloudKey)}`));
 }
 await writeFile(fromBuild(".nojekyll"), "");
 await mkdir(fromBuild("data/global/"), { recursive: true });
