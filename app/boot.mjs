@@ -1,11 +1,15 @@
+import { preferenceKey } from "./release-mode.mjs";
 import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "./catalog/runtime.mjs";
 import { validateManifest } from "./catalog/validation.mjs";
 
 const manifestUrl = new URL("../data/manifest.json", import.meta.url);
 const memoryCache = new Map();
 const storage = (() => { try { return sessionStorage; } catch { return null; } })();
-const read = (url, key, validate) => fetchJsonWithFallback(new URL(url, manifestUrl).href, key, { memoryCache, storage, validate });
-const lastReleaseKey = "food-passport:last-good-release";
+const read = (url, key, validate, immutable = false) => fetchJsonWithFallback(new URL(url, manifestUrl).href, key, {
+  memoryCache, storage: null, validate, immutable, cache: immutable ? "force-cache" : "no-cache"
+});
+const lastReleaseKey = preferenceKey(`food-passport:last-good-release:${manifestUrl.pathname}`);
+let savedReleaseVersion;
 const banner = document.createElement("div");
 banner.className = "data-load-error";
 banner.hidden = true;
@@ -34,30 +38,40 @@ function showStatus() {
 }
 
 function savedCity() {
-  try { return localStorage.getItem("food-passport-city"); } catch { return null; }
+  try { return localStorage.getItem(preferenceKey("food-passport-city")); } catch { return null; }
+}
+
+function cityRequest(city) {
+  const versioned = new URL(city.catalogUrl, manifestUrl).pathname.endsWith(`/${city.dataVersion}.json`);
+  return read(city.catalogUrl, `city:${city.id}:${city.dataVersion}`,
+    (catalog) => catalog?.cityId === city.id && catalog?.dataVersion === city.dataVersion && Array.isArray(catalog.restaurants), versioned)
+    .then(({ value: catalog, usedFallback }) => ({ city, catalog, usedFallback }));
 }
 
 async function loadCity(release, city) {
-  const { geography, cuisines } = release;
-  const prepare = (value) => prepareCityCatalog(value, city, geography, cuisines);
-  const { value: catalog, usedFallback } = await read(city.catalogUrl, `city:${city.id}:${city.dataVersion}`, (value) => {
-    prepare(value);
-    return true;
-  });
-  return { ...release, city, catalog, groups: prepare(catalog), usedFallback };
+  const next = await cityRequest(city);
+  const groups = prepareCityCatalog(next.catalog, city, release.geography, release.cuisines);
+  return { ...release, ...next, groups };
 }
 
 async function loadRelease(preferredCity) {
   const { value: manifest, usedFallback } = await read(manifestUrl, "manifest", (value) => validateManifest(value).valid);
-  const [geography, cuisines] = await Promise.all([
-    read(manifest.global.geographyUrl, `geography:${manifest.manifestVersion}`, (value) => Array.isArray(value?.countries) && Array.isArray(value?.culturalRegions)),
-    read(manifest.global.cuisinesUrl, `cuisines:${manifest.manifestVersion}`, (value) => Array.isArray(value?.cuisineRegions) && Array.isArray(value?.dishes))
-  ]);
   const candidate = resolveCity(manifest, preferredCity);
   const city = candidate?.status === "open" ? candidate : manifest.cities.find((item) => item.status === "open");
   if (!city) throw new Error("No open city is configured");
-  const next = await loadCity({ manifest, geography: geography.value, cuisines: cuisines.value }, city);
-  return { ...next, usedFallback: next.usedFallback || usedFallback || geography.usedFallback || cuisines.usedFallback };
+  const resource = (key, validate) => {
+    const version = manifest.global[`${key}Version`];
+    return read(manifest.global[`${key}Url`], `${key}:${version || manifest.manifestVersion}`,
+      (value) => (!version || value?.contentVersion === version) && validate(value), Boolean(version));
+  };
+  const [geography, cuisines, next] = await Promise.all([
+    resource("geography", (value) => Array.isArray(value?.countries) && Array.isArray(value?.culturalRegions)),
+    resource("cuisines", (value) => Array.isArray(value?.cuisineRegions) && Array.isArray(value?.dishes)),
+    cityRequest(city)
+  ]);
+  const groups = prepareCityCatalog(next.catalog, city, geography.value, cuisines.value);
+  return { manifest, geography: geography.value, cuisines: cuisines.value, ...next, groups,
+    usedFallback: next.usedFallback || usedFallback || geography.usedFallback || cuisines.usedFallback };
 }
 
 function install(release) {
@@ -66,9 +80,14 @@ function install(release) {
   window.__FOOD_CITY_ID = city.id;
   window.__FOOD_DATA = groups;
   window.__FOOD_TAXONOMY = { ...geography, ...cuisines, version: manifest.taxonomyVersion };
-  try { storage?.setItem(lastReleaseKey, JSON.stringify({ manifest, geography, cuisines, catalog, city })); } catch { /* optional cache */ }
+  const version = `${manifest.manifestVersion}:${manifest.global.geographyVersion}:${manifest.global.cuisinesVersion}:${city.id}:${city.dataVersion}`;
+  if (savedReleaseVersion !== version) {
+    savedReleaseVersion = version;
+    try { storage?.setItem(lastReleaseKey, JSON.stringify({ manifest, geography, cuisines, catalog, city })); } catch { /* optional cache */ }
+  }
   loadState = usedFallback ? "cached" : "";
   showStatus();
+  performance.mark("catalog-ready");
   window.dispatchEvent(new CustomEvent("food-passport:catalog-loaded", {
     detail: { cityId: city.id, count: catalog.restaurants.length, dataVersion: city.dataVersion }
   }));
@@ -105,7 +124,7 @@ window.foodPassportData = Object.freeze({
       const next = await loadCity(current, city);
       if (request !== selection) return { ok: false, superseded: true };
       install(next);
-      try { localStorage.setItem("food-passport-city", city.id); } catch { /* optional preference */ }
+      try { localStorage.setItem(preferenceKey("food-passport-city"), city.id); } catch { /* optional preference */ }
       return { ok: true, city, groups: next.groups };
     } catch {
       return { ok: false, city };
@@ -117,7 +136,10 @@ retry.onclick = refresh;
 window.addEventListener("food-passport:language", showStatus);
 loadState = "loading";
 showStatus();
-if (!(await refresh()) && !current) {
+const loading = refresh();
+const explore = import("./explore.mjs");
+const shell = import("./shell.mjs");
+if (!(await loading) && !current) {
   try {
     const release = JSON.parse(storage?.getItem(lastReleaseKey));
     const city = resolveCity(release.manifest, release.city.id);
@@ -125,9 +147,10 @@ if (!(await refresh()) && !current) {
     install({ ...release, city, usedFallback: true, groups: prepareCityCatalog(release.catalog, city, release.geography, release.cuisines) });
   } catch { /* the retry banner remains available */ }
 }
-await import("./explore.mjs");
-await import("./shell.mjs");
+await Promise.all([explore, shell]);
+window.dispatchEvent(new Event("food-passport:ui-ready"));
 showStatus();
 
 document.querySelector(".bottom-nav")?.removeAttribute("inert");
 document.documentElement.dataset.appReady = "true";
+performance.mark("app-ready");

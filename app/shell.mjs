@@ -1,3 +1,4 @@
+import { acceptanceNamespace } from "./release-mode.mjs";
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
 import { flattenRestaurants } from "./catalog/queries.mjs";
 import { translate, SUPPORTED_LOCALES, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
@@ -6,15 +7,22 @@ import { claimPassport, recordVisit, pendingAwards, activeVolume, createPassport
 
 const q = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-const store = createUserStore();
+const store = createUserStore({ namespace: acceptanceNamespace });
+const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
 let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true, coverTheme: "forest-green-gold-paper" }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true } };
-try { config = await fetch(new URL("./passport/config.json", import.meta.url)).then((response) => response.ok ? response.json() : config); } catch { /* prototype defaults remain available offline */ }
-let user = await store.getState();
+const [initialUser, suppliedConfig, acceptance] = await Promise.all([
+  store.getState(),
+  fetch(new URL("./passport/config.json", import.meta.url)).then((response) => response.ok ? response.json() : null).catch(() => null),
+  acceptanceModule
+]);
+let user = initialUser;
+if (suppliedConfig) config = suppliedConfig;
 if (!user.locale) user.locale = localePreference();
 let activeTab = "explore", renderToken = 0, menuOpen = false, menuReturnFocus = null, passportOpen = false, passportOpening = false, placementDraft = null;
 user.settings = { ...(user.settings || {}), dietaryPreferences: { halal: user.settings?.dietaryPreferences?.halal === true, vegetarian: user.settings?.dietaryPreferences?.vegetarian === true } };
 let restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
 async function migrateFormalFavorites() {
+  if (acceptanceNamespace) return;
   let keys;
   try { keys = JSON.parse(localStorage.getItem("tokyo-food-fav")); } catch { return; }
   const next = importLegacyFavorites(user, keys, window.foodPassportData.getLegacyFavorites());
@@ -134,43 +142,154 @@ function passportCover() {
   return `<button class="v02-passport-cover" id="passport-cover-toggle" type="button" aria-label="${esc(t("openPassport"))}"><img src="./assets/branding/food-passport-logo-transparent.png" alt=""><span>Food Passport</span></button>`;
 }
 
+let passportReturnTab = "explore";
+let passportReturnFocus = null;
+let turningPage = false;
+let pageDirection = 0;
+
+function enterPassport(previous = activeTab) {
+  if (previous !== "passport") {
+    passportReturnTab = previous;
+    passportReturnFocus = document.activeElement;
+  }
+  passportOpen = false;
+  passportOpening = false;
+  document.body.classList.add("passport-immersive");
+  renderV02Screen("passport");
+  q("#passport-cover-toggle")?.focus({ preventScroll: true });
+}
+
+function leavePassport() {
+  if (q("#v02-stamp-dialog")) return;
+  passportOpen = false;
+  passportOpening = false;
+  pageDirection = 0;
+  document.body.classList.remove("passport-immersive");
+  q("#placeholder-view").removeAttribute("role");
+  q("#placeholder-view").removeAttribute("aria-modal");
+  q("#placeholder-view").removeAttribute("aria-label");
+  if (["mine", "community"].includes(passportReturnTab)) renderV02Screen(passportReturnTab);
+  else q(`.nav-item[data-tab="${passportReturnTab}"]`)?.click();
+  if (passportReturnFocus?.isConnected) passportReturnFocus.focus({ preventScroll: true });
+  else q(`.nav-item[data-tab="${passportReturnTab}"]`)?.focus({ preventScroll: true });
+}
+
 function renderPassport() {
   const host = q("#placeholder-view");
-  if (!user.passport) { host.innerHTML = `<div class="v02-screen v02-passport-home"><div class="v02-passport-stage is-closed">${passportCover()}</div>${renderPendingSection()}</div>`; bindPassportActions(); return; }
+  host.setAttribute("role", "dialog");
+  host.setAttribute("aria-modal", "true");
+  host.setAttribute("aria-label", t("passport"));
   const volume = activeVolume(user);
-  if (!volume) { user = claimPassport(user, { config }); persist(); return renderPassport(); }
-  const current = Math.max(0, Math.min(volume.pageCount - 1, volume.activePage || 0));
-  if (!passportOpen) {
-    host.innerHTML = `<div class="v02-screen v02-passport-home"><div class="v02-passport-stage is-closed">${passportCover()}</div>${renderPendingSection()}</div>`;
-    bindPassportActions(); return;
-  }
-  const placements = user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === current).map(renderPlacement).join("");
+  const current = volume?.activePage || 0;
+  const opened = Boolean(passportOpen && volume);
+  const placements = opened ? user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === current).map(renderPlacement).join("") : "";
+  const close = `<button id="passport-cover-close" class="passport-exit" type="button" aria-label="${esc(t("close"))}">×</button>`;
+  const readPage = `
+    <section class="v02-paper-page v02-single-page" data-page-index="${current}" tabindex="0" aria-label="${esc(t("pageNumber", { page: current + 1 }))}">
+      <span class="v02-page-number">${esc(t("pageNumber", { page: current + 1 }))}</span><div class="v02-stamp-layer">${placements}</div>
+    </section>
+    ${passportOpening ? '<div class="v02-passport-flip-cover" aria-hidden="true"><img src="./assets/branding/food-passport-logo-transparent.png" alt=""></div>' : ""}`;
+  const pageControls = opened ? `<div class="passport-page-controls"><button id="page-prev" type="button" aria-label="${esc(t("previousPage"))}" ${current <= 0 ? "disabled" : ""}>‹</button>
+    <button id="page-next" type="button" aria-label="${esc(t("nextPage"))}" ${current >= volume.pageCount - 1 ? "disabled" : ""}>›</button></div>` : "";
+  const stageState = opened ? (passportOpening ? "is-opening" : "is-open") : "is-closed";
+  const turn = pageDirection > 0 ? "turn-next" : pageDirection < 0 ? "turn-prev" : "";
   host.innerHTML = `<div class="v02-screen v02-passport-home">
-    <div class="v02-book-controls"><button class="v02-quiet" id="page-prev" type="button" ${current <= 0 ? "disabled" : ""}>‹ ${esc(t("previousPage"))}</button><span>${esc(t("pageNumber", { page: current + 1 }))}</span><button class="v02-quiet" id="page-next" type="button" ${current >= volume.pageCount - 1 ? "disabled" : ""}>${esc(t("nextPage"))} ›</button><button class="v02-quiet" id="passport-cover-close" type="button" aria-label="${esc(t("close"))}">×</button></div>
-    <div class="v02-passport-stage ${passportOpening ? "is-opening" : "is-open"}">
-      <section class="v02-paper-page v02-single-page" data-page-index="${current}" aria-label="${esc(t("pageNumber", { page: current + 1 }))}"><span class="v02-page-number">${esc(t("pageNumber", { page: current + 1 }))}</span><div class="v02-stamp-layer">${placements}</div></section>
-      <div class="v02-passport-flip-cover" aria-hidden="true"><img src="./assets/branding/food-passport-logo-transparent.png" alt=""></div>
-    </div>
-    ${renderPendingSection()}</div>`;
-  const stage=q(".v02-passport-stage");if(passportOpening&&stage){stage.addEventListener("animationend",()=>{passportOpening=false;stage.classList.remove("is-opening")},{once:true});setTimeout(()=>{passportOpening=false;stage.classList.remove("is-opening")},850)}
+    ${close}<div class="v02-passport-stage ${stageState} ${turn}">${opened ? readPage : passportCover()}</div>
+    ${pageControls}${opened ? renderPendingSection() : ""}</div>`;
+  if (passportOpening) {
+    const cover = q(".v02-passport-flip-cover", host);
+    const finish = () => { passportOpening = false; cover?.remove(); };
+    cover?.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 850);
+  }
   bindPassportActions();
 }
+
+async function turnPage(direction) {
+  const volume = activeVolume(user);
+  if (!passportOpen || !volume || turningPage || q("#v02-stamp-dialog")) return;
+  const index = (volume.activePage || 0) + direction;
+  if (index < 0 || index >= volume.pageCount) return;
+  turningPage = true;
+  try {
+    await persist(setActivePage(user, index));
+    if (activeTab !== "passport") return;
+    pageDirection = direction;
+    renderPassport();
+    q(".v02-single-page")?.focus({ preventScroll: true });
+  } finally {
+    turningPage = false;
+    pageDirection = 0;
+  }
+}
+
+function bindPageSwipe() {
+  const page = q(".v02-single-page");
+  if (!page) return;
+  let start;
+  page.onpointerdown = (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    page.setPointerCapture(event.pointerId);
+  };
+  page.onpointermove = (event) => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > Math.abs(dy) * 1.3) page.style.setProperty("--page-drag", `${dx * .22}px`);
+  };
+  page.onpointerup = (event) => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = null;
+    page.style.removeProperty("--page-drag");
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) turnPage(dx < 0 ? 1 : -1);
+  };
+  page.onpointercancel = () => { start = null; page.style.removeProperty("--page-drag"); };
+}
+
 function renderPendingSection() {
   const pending = pendingAwards(user);
   const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong></div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
-  return `<section class="v02-pending"><h2>${esc(t("pendingStamps"))} <span>${pending.length}</span></h2>${entries || `<p class="v02-empty">${esc(t("noPendingStamps"))}</p>`}</section>`;
+  return pending.length ? `<details class="v02-pending"><summary>${esc(t("pendingStamps"))} · ${pending.length}</summary>${entries}</details>` : "";
 }
 
 function bindPassportActions() {
-  q("#passport-cover-toggle")?.addEventListener("click", async () => {
+  q("#passport-cover-toggle")?.addEventListener("click", async (event) => {
+    event.currentTarget.disabled = true;
     if (!user.passport) await persist(claimPassport(user, { config }));
-    passportOpen=true;passportOpening=!matchMedia("(prefers-reduced-motion: reduce)").matches;renderPassport();
+    if (activeTab !== "passport") return;
+    passportOpen = true;
+    passportOpening = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    renderPassport();
+    q(".v02-single-page")?.focus({ preventScroll: true });
   });
-  q("#passport-cover-close")?.addEventListener("click",()=>{passportOpen=false;passportOpening=false;renderPassport()});
-  q("#page-prev")?.addEventListener("click", async () => { const volume = activeVolume(user); await persist(setActivePage(user, Math.max(0, volume.activePage - 1))); renderPassport(); });
-  q("#page-next")?.addEventListener("click", async () => { const volume = activeVolume(user); await persist(setActivePage(user, Math.min(volume.pageCount - 1, volume.activePage + 1))); renderPassport(); });
-  document.querySelectorAll("[data-preview-award]").forEach((button) => button.addEventListener("click", () => openStampPreview(button.dataset.previewAward)));
+  q("#passport-cover-close")?.addEventListener("click", leavePassport);
+  q("#page-prev")?.addEventListener("click", () => turnPage(-1));
+  q("#page-next")?.addEventListener("click", () => turnPage(1));
+  bindPageSwipe();
+  for (const button of document.querySelectorAll("[data-preview-award]")) {
+    button.addEventListener("click", () => openStampPreview(button.dataset.previewAward));
+  }
 }
+
+document.addEventListener("keydown", (event) => {
+  if (activeTab !== "passport" || q("#v02-stamp-dialog")) return;
+  if (event.key === "Escape") { event.preventDefault(); leavePassport(); }
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    turnPage(event.key === "ArrowLeft" ? -1 : 1);
+  }
+  if (event.key === "Tab") {
+    const items = [...q("#placeholder-view").querySelectorAll("button:not([disabled]), summary, [tabindex='0']")].filter(el => el.getClientRects().length);
+    const extremity = event.shiftKey ? items.at(0) : items.at(-1);
+    if (extremity && document.activeElement === extremity) {
+      event.preventDefault();
+      (event.shiftKey ? items.at(-1) : items.at(0))?.focus();
+    }
+  }
+});
 
 function openStampPreview(awardId) {
   const award=user.awards.find((item)=>item.id===awardId), volume=activeVolume(user);
@@ -193,11 +312,10 @@ function localizedDetailFacts(row) {
   const items = [];
   const add = (label, value) => { if (value != null && value !== "" && value !== false) items.push(`<div class="v02-detail-fact"><small>${esc(label)}</small><span>${esc(value === true ? "✓" : value)}</span></div>`); };
   add(user.locale === "en-US" ? "Original name" : user.locale === "ja-JP" ? "原語店名" : "原文店名", row.name_original);
-  add("Official English name", row.official_name_en);
-  add(user.locale === "en-US" ? "Address" : user.locale === "ja-JP" ? "住所" : "完整地址", localizedRestaurant(row, "address"));
+  add(t("officialEnglishName"), row.official_name_en);
   add(user.locale === "en-US" ? "Nearest station" : user.locale === "ja-JP" ? "最寄り駅" : "最近车站", localizedRestaurant(row, "station_names"));
-  add("Lunch (JPY)", row.lunch_min_jpy != null ? `${row.lunch_min_jpy}–${row.lunch_max_jpy ?? row.lunch_min_jpy}` : null);
-  add("Dinner (JPY)", row.dinner_min_jpy != null ? `${row.dinner_min_jpy}–${row.dinner_max_jpy ?? row.dinner_min_jpy}` : null);
+  add(t("lunchBudget"), row.lunch_min_jpy != null ? `${row.lunch_min_jpy}–${row.lunch_max_jpy ?? row.lunch_min_jpy}` : null);
+  add(t("dinnerBudget"), row.dinner_min_jpy != null ? `${row.dinner_min_jpy}–${row.dinner_max_jpy ?? row.dinner_min_jpy}` : null);
   const venueLabels = {
     "zh-CN": { restaurant: "餐厅", cafe: "咖啡厅", izakaya: "居酒屋", wineBar: "葡萄酒吧", shishaBar: "水烟吧", bar: "酒吧", regionalShop: "地方特产销售" },
     "ja-JP": { restaurant: "レストラン", cafe: "カフェ", izakaya: "居酒屋", wineBar: "ワインバー", shishaBar: "シーシャバー", bar: "バー", regionalShop: "物産販売" },
@@ -205,7 +323,6 @@ function localizedDetailFacts(row) {
   };
   const venues = (row.venue_services || []).map((key) => venueLabels[user.locale]?.[key]).filter(Boolean);
   if (venues.length) add("◆ " + t("venueServices"), venues.join(" · "));
-  add(user.locale === "en-US" ? "Opening hours" : user.locale === "ja-JP" ? "営業時間" : "营业时间", localizedRestaurant(row, "hours"));
   add(user.locale === "en-US" ? "Closed days" : user.locale === "ja-JP" ? "定休日" : "定休日", localizedRestaurant(row, "closed_days"));
   add(user.locale === "en-US" ? "Seats" : user.locale === "ja-JP" ? "席数" : "席位", row.seat_count);
   add(user.locale === "en-US" ? "English menu" : user.locale === "ja-JP" ? "英語メニュー" : "英文菜单", row.english_menu);
@@ -255,7 +372,7 @@ function addDetailTools() {
     submit.disabled = true;
     let photoData = null; const file = form.elements.photo.files?.[0];
     if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
-    try { const result = recordVisit(user, row, { visitedOn: date, note, photoData }, { config }); await persist(result.state); renderPassportIfVisible(); toast(t("checkInSaved")); }
+    try { const result = recordVisit(user, row, { visitedOn: date, note, photoData }, { config }); if (acceptance) acceptance.markTestVisit(result.visit, row, acceptanceNamespace, config); await persist(result.state); renderPassportIfVisible(); toast(t("checkInSaved")); }
     catch { toast(t("invalidBackup")); }
     finally { submit.disabled = false; }
   });
@@ -266,17 +383,35 @@ function renderFavorites() {
   return items.length ? `<ul class="v02-record-list">${items.map((row) => `<li><strong>${esc(localizedRestaurant(row, "name", row.name))}</strong><small>${esc([row.cuisine, row.area].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 function renderVisits() {
-  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); return `<li><strong>${esc(localizedRestaurant(row, "name", row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small></li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
+  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); return `<li><strong>${esc(localizedRestaurant(row, "name", row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small>${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}</li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 
 function renderMine() {
   const summary = explorationSummary(user);
   q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t("localOnly"))}</p></div></header><section class="v02-card"><label class="v02-language-label" for="v02-language">${esc(t("language"))}<select id="v02-language">${SUPPORTED_LOCALES.map((locale) => `<option value="${locale}" ${locale === user.locale ? "selected" : ""}>${locale === "zh-CN" ? "简体中文" : locale === "ja-JP" ? "日本語" : "English"}</option>`).join("")}</select></label></section><section class="v02-stats"><article><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></article><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><strong>${esc(t("passportBooks"))} ${volume.number}</strong><small>${esc(t("prototypePages", { count: volume.pageCount }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favorite"))}</h2>${renderFavorites()}</section><section class="v02-card"><h2>${esc(t("visitHistory"))}</h2>${renderVisits()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section></div>`;
   q("#v02-language").addEventListener("change", async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); renderV02Screen("mine"); });
-  q("#mine-passport").addEventListener("click", () => renderV02Screen("passport"));
-  q("#backup-export").addEventListener("click", exportBackup);
-  q("#backup-import-button").addEventListener("click", () => q("#backup-import-file").click());
-  q("#backup-import-file").addEventListener("change", importBackupFile);
+  q("#mine-passport").addEventListener("click", () => enterPassport("mine"));
+  if (acceptance) {
+    q(".v02-backup")?.remove();
+    for (const button of q("#placeholder-view").querySelectorAll("[data-undo-visit]")) {
+      button.onclick = async () => {
+        const copy = acceptance.acceptanceText(user.locale);
+        if (!window.confirm(copy.prompt)) return;
+        const next = acceptance.undoTestVisit(user, button.dataset.undoVisit, acceptanceNamespace);
+        if (next === user) return;
+        button.disabled = true;
+        try {
+          await persist(next);
+          renderMine();
+          toast(copy.undone);
+        } finally { button.disabled = false; }
+      };
+    }
+  } else {
+    q("#backup-export").addEventListener("click", exportBackup);
+    q("#backup-import-button").addEventListener("click", () => q("#backup-import-file").click());
+    q("#backup-import-file").addEventListener("change", importBackupFile);
+  }
 }
 
 function exportBackup() {
@@ -303,7 +438,7 @@ function renderPassportIfVisible() { if (activeTab === "passport") renderPasspor
 document.addEventListener("click", (event) => {
   const button = event.target.closest(".nav-item"); if (!button) return;
   const tab = button.dataset.tab;
-  if (["passport", "mine", "community"].includes(tab)) { event.preventDefault(); event.stopImmediatePropagation(); renderV02Screen(tab); }
+  if (["passport", "mine", "community"].includes(tab)) { event.preventDefault(); event.stopImmediatePropagation(); if (tab === "passport") enterPassport(); else renderV02Screen(tab); }
   else if (["explore", "restaurants"].includes(tab)) { q("#placeholder-view").classList.remove("v02-host"); activeTab = tab; applyShellLanguage(); setTimeout(applyShellLanguage, 0); }
 }, true);
 
@@ -315,3 +450,21 @@ applyShellLanguage();
 await migrateFormalFavorites().catch(console.error);
 window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
 window.foodPassportExplore?.setExplorationAwards(user.awards || []);
+
+window.addEventListener("food-passport:ui-ready", async () => {
+  applyShellLanguage();
+  window.foodPassportExplore?.setDietaryFilters(user.settings.dietaryPreferences);
+  window.foodPassportExplore?.setExplorationAwards(user.awards);
+  if (acceptance) {
+    const { globeDiagnostics } = await import("./explore.mjs");
+    acceptance.mountDebug({
+      namespace: acceptanceNamespace,
+      globe: globeDiagnostics,
+      labels: () => acceptance.acceptanceText(user.locale),
+      catalog: () => ({
+        version: window.foodPassportData.getCity()?.dataVersion,
+        count: restaurantRows.filter(isPublicRestaurant).length
+      })
+    });
+  }
+}, { once: true });

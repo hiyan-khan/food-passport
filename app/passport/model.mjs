@@ -45,14 +45,18 @@ export function awardCandidatesForRestaurant(row) {
   return candidates;
 }
 
+export function enabledAwardCandidates(row, config = {}) {
+  return awardCandidatesForRestaurant(row).filter((item) =>
+    config.awards?.[item.type === "country" ? "firstCountryVisit" : "firstVerifiedLocalCuisineVisit"] !== false);
+}
+
 export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {} } = {}) {
   if (!isPublicRestaurant(row) || typeof row.id !== "string" || !row.id) throw new Error("restaurant_not_eligible_for_checkin");
   const next = clone(state || createUserState());
   const visitId = idFactory("visit"), date = /^\d{4}-\d{2}-\d{2}$/.test(details.visitedOn || "") ? details.visitedOn : now.slice(0, 10);
   const visit = { id: visitId, restaurantId: row.id, visitedOn: date, note: typeof details.note === "string" ? details.note.trim().slice(0, 2000) : "", photoData: typeof details.photoData === "string" && details.photoData.startsWith("data:image/") ? details.photoData : null, createdAt: now, storage: "device-only" };
   next.visits.push(visit);
-  for (const item of awardCandidatesForRestaurant(row)) {
-    if (config?.awards?.[`first${item.type === "country" ? "CountryVisit" : "VerifiedLocalCuisineVisit"}`] === false) continue;
+  for (const item of enabledAwardCandidates(row, config)) {
     const id = awardId(item.type, item.subjectId);
     if (!awardExists(next, id)) next.awards.push({ id, ...item, title: row.localized?.cuisine?.[next.locale] || row.cuisine || row.country || item.subjectId, status: "pending", awardedAt: now, sourceVisitId: visitId });
   }

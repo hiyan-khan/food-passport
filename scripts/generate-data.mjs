@@ -1,6 +1,13 @@
+import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
+
+const args = process.argv.slice(2);
+const acceptance = args[0] === "--acceptance" ? args[1] : null;
+if (args.length && (!/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || "") || args.length !== 2)) {
+  throw new Error("Use --acceptance food-passport-acceptance-<release> to build an isolated preview.");
+}
 
 const root = new URL("../", import.meta.url);
 const output = new URL("dist/", root);
@@ -29,12 +36,41 @@ const publishedFields = [
 await rm(pending, { recursive: true, force: true });
 await mkdir(pending, { recursive: true });
 for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
-  await cp(fromSource(path), fromBuild(path), { recursive: true });
+  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) => acceptance || !source.endsWith("/acceptance.mjs") });
+}
+if (acceptance) {
+  const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
+  await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`));
 }
 await writeFile(fromBuild(".nojekyll"), "");
 await mkdir(fromBuild("data/global/"), { recursive: true });
-await write("data/" + manifest.global.geographyUrl, geography);
-await write("data/" + manifest.global.cuisinesUrl, cuisines);
+// Country outlines for camera framing use a small sample of the full vector
+// shapes. Pixel mode uses the raster and this index, while vector mode loads
+// the original geometry only when explicitly selected.
+const boundaries = await read("assets/maps/ne-50m-admin0.geojson");
+function outlineArea(points) {
+  return Math.abs(points.reduce((sum, [x, y], index) => {
+    const [nextX, nextY] = points[(index + 1) % points.length];
+    return sum + x * nextY - nextX * y;
+  }, 0));
+}
+const mapIndex = boundaries.features.map(({ properties, geometry }) => {
+  const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  const outlines = polygons.map(([points]) => ({ points, area: outlineArea(points) })).sort((a, b) => b.area - a.area);
+  const points = outlines.slice(0, 6).filter(({ area }) => area >= outlines[0].area * .025)
+    .flatMap(({ points }) => {
+      const step = Math.max(1, Math.ceil(points.length / 38));
+      return points.filter((_, index) => index % step === 0).map((point) => point.map((n) => Math.round(n * 100) / 100));
+    });
+  return { iso3: properties.iso3, owner: properties.rasterId, points };
+});
+for (const [key, data] of Object.entries({ geography: { ...geography, mapIndex }, cuisines })) {
+  const contentVersion = createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 16);
+  const path = `global/${key}-${contentVersion}.json`;
+  manifest.global[`${key}Url`] = path;
+  manifest.global[`${key}Version`] = contentVersion;
+  await writeFile(fromBuild("data/" + path), JSON.stringify({ ...data, contentVersion }));
+}
 for (const city of manifest.cities.filter((item) => item.status === "open")) {
   const catalog = await read(`data/${city.catalogUrl}`);
   const result = validateCityCatalog(catalog, {

@@ -54,13 +54,22 @@ export async function fetchJsonWithFallback(url, cacheKey, {
   fetchImpl = globalThis.fetch,
   memoryCache = new Map(),
   storage = globalThis.sessionStorage,
+  cache = "no-cache",
+  immutable = false,
   validate = () => true
 } = {}) {
+  if (immutable && memoryCache.has(cacheKey)) {
+    const value = memoryCache.get(cacheKey);
+    if (validate(value) === true) return { value, usedFallback: false, networkError: null };
+  }
   let networkError = null;
   try {
-    const response = await fetchImpl(url, { cache: "no-store" });
+    const response = await fetchImpl(url, { cache });
     if (!response?.ok) throw new Error(`HTTP ${response?.status ?? "error"}`);
-    const value = await response.json();
+    const text = typeof response.text === "function" ? await response.text() : null;
+    const start = performance.now();
+    const value = text === null ? await response.json() : JSON.parse(text);
+    performance.measure("catalog-json-parse", { start, end: performance.now(), detail: { url } });
     const verdict = validate(value);
     if (verdict !== true) throw new Error(typeof verdict === "string" ? verdict : "invalid JSON payload");
     memoryCache.set(cacheKey, value);

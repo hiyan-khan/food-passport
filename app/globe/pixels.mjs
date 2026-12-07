@@ -12,20 +12,30 @@ export async function loadOwnership(url) {
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
+export function sampleOwnership(texture, lat, lon) {
+  if (!texture) return 0;
+  const x = Math.floor((((lon / 360 + .5) % 1 + 1) % 1) * texture.width);
+  const y = Math.max(0, Math.min(texture.height - 1, Math.floor((.5 - lat / 180) * texture.height)));
+  return texture.data[(y * texture.width + x) * 4];
+}
+
 export function createPixelGlobe() {
   const canvas = document.createElement("canvas");
   const pixels = canvas.getContext("2d");
+  let frame, owners;
   return function draw(context, texture, { width, height, centerX, centerY, radius, zoom, lat, lon, selected }) {
     // The scene stays on a visible pixel grid, even when the map zoom increases.
     const step = context.canvas.clientWidth < 450 ? (zoom < 1.7 ? 3 : 2) : (zoom < 1.7 ? 2.5 : 1.5);
     const w = Math.ceil(width / step);
     const h = Math.ceil(height / step);
-    if (canvas.width !== w || canvas.height !== h) {
+    if (!frame || canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
+      frame = pixels.createImageData(w, h);
+      owners = new Uint16Array(w * h);
     }
-    const frame = pixels.createImageData(w, h);
-    const owners = new Uint16Array(w * h);
+    frame.data.fill(0);
+    owners.fill(0);
     const tilt = lat * radians;
     const rotation = lon / 360;
     const cos = Math.cos(tilt);

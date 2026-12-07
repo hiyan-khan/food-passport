@@ -60,23 +60,25 @@ function transactionDone(transaction) {
   return new Promise((resolve, reject) => { transaction.oncomplete = () => resolve(); transaction.onabort = transaction.onerror = () => reject(transaction.error || new Error("indexeddb_transaction_failed")); });
 }
 
-export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage = globalThis.localStorage, dbName = USER_DB_NAME } = {}) {
+export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage = globalThis.localStorage, dbName = USER_DB_NAME, namespace = null } = {}) {
+  const fallbackKey = namespace ? `${namespace}:${FALLBACK_KEY}` : FALLBACK_KEY;
+  const readLocalRecord = () => localStorage?.getItem(fallbackKey) || (!namespace && localStorage?.getItem(LEGACY_KEY));
   let database = null, readyPromise = null;
   function readFallback() {
-    try { const value = localStorage?.getItem(FALLBACK_KEY) || localStorage?.getItem(LEGACY_KEY); return value ? migrateUserState(JSON.parse(value), 1) : createUserState(); }
+    try { const value = readLocalRecord(); return value ? migrateUserState(JSON.parse(value), 1) : createUserState(); }
     catch { return createUserState(); }
   }
   function writeFallback(state) {
     const value = JSON.stringify(state); let old = null;
-    try { old = localStorage?.getItem(FALLBACK_KEY) ?? null; } catch { /* keep fallback readable even when storage access is restricted */ }
-    try { if (!localStorage) throw new Error("storage_unavailable"); localStorage.setItem(FALLBACK_KEY, value); }
-    catch (error) { try { if (old == null) localStorage?.removeItem(FALLBACK_KEY); else localStorage?.setItem(FALLBACK_KEY, old); } catch { /* original value is best-effort restored */ } throw error; }
+    try { old = localStorage?.getItem(fallbackKey) ?? null; } catch { /* keep fallback readable even when storage access is restricted */ }
+    try { if (!localStorage) throw new Error("storage_unavailable"); localStorage.setItem(fallbackKey, value); }
+    catch (error) { try { if (old == null) localStorage?.removeItem(fallbackKey); else localStorage?.setItem(fallbackKey, old); } catch { /* original value is best-effort restored */ } throw error; }
     return clone(state);
   }
   async function open() {
     if (!indexedDB) return null;
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(dbName, USER_DB_VERSION);
+      const request = indexedDB.open(namespace ? `${namespace}:${dbName}` : dbName, USER_DB_VERSION);
       request.onupgradeneeded = (event) => {
         const db = request.result;
         if (!db.objectStoreNames.contains("profile")) db.createObjectStore("profile", { keyPath: "key" });
@@ -96,7 +98,7 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
       const tx = db.transaction("profile", "readonly"), record = await requestValue(tx.objectStore("profile").get(PROFILE_KEY)); await transactionDone(tx);
       if (record?.data) return migrateUserState(record.data, Number(record.data.schemaVersion) || 1);
       let legacy = null;
-      try { legacy = localStorage?.getItem(FALLBACK_KEY) || localStorage?.getItem(LEGACY_KEY); } catch { /* ignored */ }
+      try { legacy = readLocalRecord(); } catch { /* ignored */ }
       const legacyData = legacy ? JSON.parse(legacy) : null;
       const state = legacyData ? migrateUserState(legacyData, Number(legacyData.schemaVersion) || 1) : createUserState();
       await putState(state);

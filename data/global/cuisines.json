@@ -793,7 +793,17 @@
           "label": "呼和浩特晚报专题资料",
           "url": "https://static.0471tv.org.cn/wb/pc/att/202306/12/15fc114b-4bbe-470e-af59-fb593cca8aa8.pdf"
         }
-      ]
+      ],
+      "names": {
+        "zh-CN": "冰煮羊",
+        "ja-JP": "氷煮羊肉鍋",
+        "en-US": "Ice-boiled lamb hot pot"
+      },
+      "descriptions": {
+        "zh-CN": "以冰块与羊肉入锅加热的火锅；当地报道记载了这道菜在内蒙古的地方背景，SAINUU 当前菜单列有该羊肉锅。",
+        "ja-JP": "氷と羊肉を一緒に加熱する内モンゴルの火鍋です。",
+        "en-US": "An Inner Mongolian hot pot made by heating ice and lamb together."
+      }
     },
     {
       "id": "cn.uyghur-polo",
@@ -809,7 +819,17 @@
           "url": "https://www.hotpepper.jp/strJ000839180/"
         }
       ],
-      "reviewedOn": "2026-12-06"
+      "reviewedOn": "2026-12-06",
+      "names": {
+        "zh-CN": "维吾尔抓饭",
+        "ja-JP": "ウイグル風ピラフ",
+        "en-US": "Uyghur polo"
+      },
+      "descriptions": {
+        "zh-CN": "以米、羊肉、洋葱等炖煮的维吾尔风味米饭；此记录仅关联菜单明确列出的门店。",
+        "ja-JP": "米、羊肉、玉ねぎなどを炊き合わせるウイグル料理です。",
+        "en-US": "A Uyghur rice dish cooked with lamb, onions and other ingredients."
+      }
     },
     {
       "id": "tr.lamb-grill",
@@ -825,7 +845,17 @@
           "label": "Bosphorus Hassan 官方菜单",
           "url": "https://www.bosphorushasan.com/alacarte.html"
         }
-      ]
+      ],
+      "names": {
+        "zh-CN": "烤羊肉",
+        "ja-JP": "羊肉のグリル",
+        "en-US": "Grilled lamb"
+      },
+      "descriptions": {
+        "zh-CN": "按餐厅公开菜单标记的羊肉烤制菜品；具体部位与调味以各店菜单为准。",
+        "ja-JP": "羊肉を焼いた料理です。部位や味付けは店によって異なります。",
+        "en-US": "Grilled lamb. Cuts and seasoning vary by restaurant."
+      }
     },
     {
       "id": "uz.plov",
@@ -841,7 +871,17 @@
           "label": "Samarkand Terrace 官方菜单",
           "url": "https://samarkandterrace.jp/"
         }
-      ]
+      ],
+      "names": {
+        "zh-CN": "抓饭",
+        "ja-JP": "プロフ",
+        "en-US": "Plov"
+      },
+      "descriptions": {
+        "zh-CN": "以米饭与肉类、蔬菜及香料同锅烹制的中亚抓饭；配方随地区和店家而异。",
+        "ja-JP": "米、肉、野菜、香辛料を炊き合わせる中央アジアの料理です。",
+        "en-US": "A Central Asian rice dish cooked with meat, vegetables and spices."
+      }
     }
   ],
   "countryCuisines": {

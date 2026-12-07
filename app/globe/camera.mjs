@@ -14,9 +14,9 @@ export function projectUnit(lat, lon, cameraLat, cameraLon) {
 
 export function projectedCountry(feature, cameraLat, cameraLon) {
   if (!feature) return null;
-  const polygons = feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+  const points = feature.points || (feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] : feature.geometry.coordinates).flatMap(([outline]) => outline);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const [lon, lat] of polygons.flatMap((polygon) => polygon[0])) {
+  for (const [lon, lat] of points) {
     const [x, y, z] = projectUnit(lat, lon, cameraLat, cameraLon);
     if (z <= 0) continue;
     minX = Math.min(minX, x);
@@ -37,16 +37,33 @@ export function countryCoverage(bounds, radius, width, height) {
   const clippedY = Math.max(0, Math.min(maxY, vertical) - Math.max(minY, -vertical));
   return {
     size: Math.max(clippedX / (2 * horizontal), clippedY / (2 * vertical)),
-    visible: clippedX >= (maxX - minX) * .35 && clippedY >= (maxY - minY) * .35
+    visible: clippedX > 0 && clippedY > 0
   };
 }
 
+export const GLOBE_STOPS = Object.freeze({
+  region: { enter: 1.5, exit: 1.35 },
+  country: { enter: 2.8, exit: 2.52 },
+  local: { enter: 5.5, exit: 4.95, coverage: .6, retainedCoverage: .54 }
+});
+
 export function semanticLevel(zoom, previous, focus, coverage) {
-  const worldCutoff = previous === "world" ? 1.2 : 1.08;
-  const countryCutoff = previous === "world" || previous === "region" ? 1.65 : 1.50;
-  if (zoom < worldCutoff) return "world";
-  if (!focus && zoom < countryCutoff) return "region";
-  const localCutoff = previous === "local" ? .48 : .59;
-  if (focus && coverage?.visible && coverage.size >= localCutoff) return "local";
+  const { region, country, local } = GLOBE_STOPS;
+  if (zoom < (previous === "world" ? region.enter : region.exit)) return "world";
+  if (zoom < (["world", "region"].includes(previous) ? country.enter : country.exit)) return "region";
+  const retainingLocal = previous === "local";
+  if (focus && coverage?.visible &&
+      zoom >= (retainingLocal ? local.exit : local.enter) &&
+      coverage.size >= (retainingLocal ? local.retainedCoverage : local.coverage)) return "local";
   return "country";
+}
+
+export function unproject(x, y, cameraLat, cameraLon) {
+  if (x * x + y * y > 1) return null;
+  const z = Math.sqrt(1 - x * x - y * y);
+  const tilt = cameraLat * radians;
+  return {
+    lat: Math.asin(Math.max(-1, Math.min(1, y * Math.cos(tilt) + z * Math.sin(tilt)))) / radians,
+    lon: cameraLon + Math.atan2(x, z * Math.cos(tilt) - y * Math.sin(tilt)) / radians
+  };
 }

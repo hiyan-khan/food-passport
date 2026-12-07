@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES, translate, localizedTaxonomyLabel } from "../i18n.mjs";
 import { isPublicRestaurant } from "./eligibility.mjs";
 
 export const SUPPORTED_CITY = "东京";
@@ -87,13 +88,13 @@ export function directorySearchRows(rows, query, taxonomy = {}) {
   const regions = new Map((taxonomy.cuisineRegions || []).map((item) => [item.id, item]));
   const dishes = new Map((taxonomy.dishes || []).map((item) => [item.id, item]));
   return rows.filter((row) => {
-    const country = countryByName.get(row.cuisine);
+    const country = countryByName.get(row.cuisine) || taxonomy.countries?.find((item) => item.id === row.country_id);
     const localizedTerms = Object.values(row.localized || {}).flatMap((field) => Object.values(field || {}));
     const brandTerms = typeof row.brand_name === "object" ? Object.values(row.brand_name) : [row.brand_name];
     const localizedBrandTerms = typeof row.brand_name_localized === "object" ? Object.values(row.brand_name_localized) : [row.brand_name_localized];
-    const terms = [row.name, row.branch_name, row.name_original, row.official_name_en, row.cuisine, row.dish, row.area, row.municipality_name, ...brandTerms, ...localizedBrandTerms, ...(row.station_names || []), ...(row.search_aliases || []), ...localizedTerms, ...(country?.aliases || [])];
-    for (const id of row.cuisine_region_ids || []) { const region = regions.get(id); if (region) terms.push(region.name, ...(region.aliases || []), region.culinaryName); }
-    for (const item of row.verified_menu_items || []) { const dish = dishes.get(item.id); terms.push(item.label, item.menu_item, ...(dish?.aliases || [])); }
+    const terms = [row.name, row.branch_name, row.name_original, row.official_name_en, row.cuisine, row.dish, row.area, row.municipality_name, ...brandTerms, ...localizedBrandTerms, ...[row.station_names].flat(), ...(row.search_aliases || []), ...localizedTerms, ...(country?.aliases || []), row.address, ...Object.values(row.description_localized || {}), ...SUPPORTED_LOCALES.map(locale => localizedTaxonomyLabel(locale, "country", country?.id, country?.name, country))];
+    for (const id of row.cuisine_region_ids || []) { const region = regions.get(id); if (region) terms.push(region.name, ...(region.aliases || []), region.culinaryName, ...Object.values(region.geographyNames || {}), ...Object.values(region.culinaryNames || {})); }
+    for (const item of row.verified_menu_items || []) { const dish = dishes.get(item.id); terms.push(item.label, item.menu_item, ...Object.values(dish?.names || {}), ...(dish?.aliases || [])); }
     return terms.filter(Boolean).some((term) => String(term).toLocaleLowerCase().includes(q));
   });
 }
@@ -112,8 +113,8 @@ export function restaurantRegions(data, city = SUPPORTED_CITY) {
   return [...groups].map(([name,countries])=>({name,countries:[...countries].map(([country,restaurants])=>({country,restaurants}))})).sort((a,b)=>compareRegions(a.name,b.name));
 }
 export function doubleTapZoomTarget(zoom, center = true) {
-  const steps = [1, 1.42, 2.02, 2.48, 3.05, 3.6];
-  return center ? steps.find((value) => value > zoom + 0.03) || 6.0 : [...steps].reverse().find((value) => value < zoom - 0.03) || 0.8;
+  const steps = [1, 1.72, 3.15, 5.7, 8, 12, 20, 32];
+  return center ? steps.find((value) => value > zoom + 0.03) || 32 : [...steps].reverse().find((value) => value < zoom - 0.03) || 0.8;
 }
 export function explorationCatalog(data, taxonomy, city) {
   const countries = taxonomy.countries || [];
@@ -249,18 +250,19 @@ export function sortRestaurants(rows, sort = "recommended", { userLocation = nul
   });
   return result.map(({row})=>row);
 }
-export function formatPrice(restaurant) {
-  const {min,max}=restaurant;
-  if(Number.isFinite(min)&&Number.isFinite(max))return "¥"+min.toLocaleString("ja-JP")+"–"+max.toLocaleString("ja-JP")+" / 人";
-  if(Number.isFinite(min))return "¥"+min.toLocaleString("ja-JP")+" 起 / 人";
-  return "预算暂无资料";
+export function formatPrice(restaurant, locale = "zh-CN") {
+  const { min, max } = restaurant;
+  if (!Number.isFinite(min)) return translate(locale, "budgetUnknown");
+  return translate(locale, Number.isFinite(max) ? "priceRange" : "priceFrom", {
+    min: min.toLocaleString(locale), max: max?.toLocaleString(locale), unit: translate(locale, "perPerson")
+  });
 }
-export function ratingSummary(restaurant) {
-  if(!Number.isFinite(restaurant.rating))return "评分待核查";
-  const source=restaurant.scoreSource||restaurant.source||"来源待标注";
-  const count=Number.isFinite(restaurant.count)?" · "+restaurant.count.toLocaleString("ja-JP")+" 人评价":"";
-  const checked=restaurant.checked?" · 核查 "+restaurant.checked:"";
-  return source+" "+restaurant.rating+" / 5"+count+checked+" · 历史网页快照";
+export function ratingSummary(restaurant, locale = "zh-CN") {
+  if (!Number.isFinite(restaurant.rating)) return translate(locale, "ratingUnknown");
+  const source = restaurant.scoreSource || restaurant.source || translate(locale, "ratingSourceUnknown");
+  const count = Number.isFinite(restaurant.count) ? translate(locale, "ratingCount", { count: restaurant.count.toLocaleString(locale) }) : null;
+  const checked = restaurant.checked ? translate(locale, "checkedDate", { date: restaurant.checked }) : null;
+  return [`${source} ${restaurant.rating} / 5`, count, checked, translate(locale, "historicRating")].filter(Boolean).join(" · ");
 }
 export function resolveCityFromCoordinates(lat,lon) {
   if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;

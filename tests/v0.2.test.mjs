@@ -313,12 +313,15 @@ test("geographic place labels and culinary titles are independent and translated
 test("passport experience has a closed cover, one paper page, and no default stamp coordinates", () => {
   const scripts = fs.readFileSync(new URL("../app/shell.mjs", import.meta.url), "utf8");
   const styles = fs.readFileSync(new URL("../app/shell.css", import.meta.url), "utf8");
-  assert.match(scripts, /passportOpen=false/);
+  assert.match(scripts, /passportOpen\s*=\s*false/);
   assert.match(scripts, /v02-single-page/);
   assert.match(scripts, /stamp-placement-paper/);
   assert.match(scripts, /placeAward\(user,\{awardId,volumeId:volume\.id,pageIndex,x:placementDraft\.x,y:placementDraft\.y\}/);
   assert.doesNotMatch(scripts, /v02-book-spread/);
   assert.match(styles, /passport-cover-open/);
+  assert.match(styles, /passport-immersive/);
+  assert.match(scripts, /page\.onpointerup/);
+  assert.match(scripts, /event\.key === "ArrowRight"/);
 });
 
 test("legacy formal-site favorites are merged once into stable IDs and retain the old data", async () => {

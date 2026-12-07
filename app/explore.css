@@ -8,3 +8,5 @@
 .globe-label { max-width: 50%; }
 .globe-label[data-covered="false"] { color: #a6becd; }
 .memorial-row { margin-top: .65rem; }
+
+.globe-label { touch-action: none; }
