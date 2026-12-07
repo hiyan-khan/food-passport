@@ -367,6 +367,10 @@
       "id": "fr.bretagne",
       "countryId": "fr",
       "name": "布列塔尼",
+      "mapAnchor": {
+        "lat": 48.11,
+        "lon": -1.68
+      },
       "geographyNames": {
         "zh-CN": "布列塔尼",
         "ja-JP": "ブルターニュ",
@@ -423,6 +427,10 @@
           "url": "https://www.incredibleindia.gov.in/en/tamil-nadu/chennai/a-foodies-guide-to-trying-local"
         }
       ],
+      "mapAnchor": {
+        "lat": 12.97,
+        "lon": 77.59
+      },
       "geographyNames": {
         "zh-CN": "南印度",
         "ja-JP": "南インド",

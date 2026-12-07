@@ -1,6 +1,7 @@
 import { acceptanceNamespace } from "./release-mode.mjs";
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
 import { flattenRestaurants } from "./catalog/queries.mjs";
+import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, SUPPORTED_LOCALES, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites } from "./passport/store.mjs";
 import { claimPassport, recordVisit, pendingAwards, activeVolume, createPassportVolume, setActivePage, placeAward, toggleFavorite, explorationSummary } from "./passport/model.mjs";
@@ -19,6 +20,7 @@ let user = initialUser;
 if (suppliedConfig) config = suppliedConfig;
 if (!user.locale) user.locale = localePreference();
 let activeTab = "explore", renderToken = 0, menuOpen = false, menuReturnFocus = null, passportOpen = false, passportOpening = false, placementDraft = null;
+let aboutCopy, aboutLoading = false;
 user.settings = { ...(user.settings || {}), dietaryPreferences: { halal: user.settings?.dietaryPreferences?.halal === true, vegetarian: user.settings?.dietaryPreferences?.vegetarian === true } };
 let restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
 async function migrateFormalFavorites() {
@@ -45,7 +47,7 @@ function applyShellLanguage() {
   document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q("span", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
   const explore = q("#explore-view"); if (explore) { const h = q(".world-label h1", explore), p = q(".world-label p", explore); if (h) h.textContent = t("exploreTitle"); if (p) p.textContent = t("exploreSubtitle"); }
   const directory = q("#restaurants-view"); if (directory) { const h = q(".directory-heading h1", directory), input = q("#directory-query", directory), random = q("#directory-random", directory), summary = q("#directory-advanced summary", directory); if (h) h.textContent = t("restaurants"); if (input) { input.placeholder = t("search"); input.setAttribute("aria-label", t("search")); } if (random) random.textContent = t("random"); if (summary) summary.textContent = t("advanced"); }
-  const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-diet-title":"dietaryFilters", "global-halal-label":"halalMode", "global-halal-help":"halalHelp", "global-vegetarian-label":"vegetarianFriendly", "global-vegetarian-help":"vegetarianHelp", "global-filter-clear":"clearDietFilters", "global-locate-label":"useLocation", "global-locate-help":"locationPermissionNote", "global-reset-label":"resetGlobe", "global-reset-help":"resetGlobeHelp", "global-about-label":"aboutFoodPassport", "global-about-help":"aboutFoodPassportHelp", "global-about-title":"aboutFoodPassport", "global-version-label":"version", "global-feedback-placeholder":"feedbackPlaceholder" };
+  const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-diet-title":"dietaryFilters", "global-halal-label":"halalMode", "global-halal-help":"halalHelp", "global-vegetarian-label":"vegetarianFriendly", "global-vegetarian-help":"vegetarianHelp", "global-filter-clear":"clearDietFilters", "global-locate-label":"useLocation", "global-locate-help":"locationPermissionNote", "global-reset-label":"resetGlobe", "global-reset-help":"resetGlobeHelp", "global-about-label":"aboutFoodPassport", "global-about-help":"aboutFoodPassportHelp" };
   for (const [id,key] of Object.entries(labels)) { const node=q(`#${id}`); if(node)node.textContent=t(key); }
   window.__FOOD_PASSPORT_LOCALE = user.locale;
   window.__FOOD_PASSPORT_TRANSLATE = t;
@@ -63,10 +65,42 @@ function applyShellLanguage() {
   const filterStatus=q("#global-filter-status"); if(filterStatus)filterStatus.textContent=enabled.length?t("activeDietFilters",{items:enabled.join(" · ")}):t("noDietFilters");
   const clear=q("#global-filter-clear"); if(clear)clear.hidden=!enabled.length;
   const reset=q("#global-reset-globe"); if(reset)reset.disabled=activeTab!=="explore";
+  if (q("#about-page").open) renderAbout();
+}
+
+function renderAbout() {
+  q("#about-title").textContent = t("aboutFoodPassport");
+  q("#about-close").setAttribute("aria-label", t("close"));
+  q("#about-language-label").textContent = t("language");
+  q("#about-language").value = user.locale;
+  const status = q("#about-status"), retry = q("#about-retry");
+  status.hidden = Boolean(aboutCopy);
+  status.textContent = t(aboutLoading ? "aboutLoading" : "aboutLoadError");
+  retry.hidden = aboutLoading || Boolean(aboutCopy);
+  retry.textContent = t("aboutRetry");
+  if (!aboutCopy) return;
+  const copy = aboutCopy.locales[user.locale];
+  const links = (keys) => `<ul>${keys.map((key) => `<li><a href="${esc(aboutCopy.links[key])}" target="_blank" rel="noopener noreferrer">${esc(copy.linkLabels[key])}</a></li>`).join("")}</ul>`;
+  const paragraphs = (section) => section.paragraphs.map((text) => `<p>${esc(text)}</p>`).join("");
+  const section = (item, extras = "") => `<section><h2>${esc(item.title)}</h2>${paragraphs(item)}${extras}</section>`;
+  const [intro, terms, privacy, dining, credits] = copy.sections;
+  q("#about-copy").innerHTML = `<p class="about-draft">${esc(t("version"))} ${esc(aboutCopy.version)} · ${esc(copy.draftNotice)}</p>
+    ${paragraphs(intro)}${section(terms)}${section(privacy, links(["githubPrivacy"]))}${section(dining)}
+    ${section(credits, links(["mapTerms", "codeLicense"]))}${section(copy.contact, links(["repository", "issues"]))}`;
+}
+
+async function loadAbout() {
+  if (aboutLoading) return;
+  aboutLoading = true;
+  renderAbout();
+  try { aboutCopy = await window.foodPassportData.getAbout(); }
+  catch { aboutCopy = null; }
+  finally { aboutLoading = false; renderAbout(); }
 }
 
 function closeGlobalMenu(fromPop = false) {
   if (!menuOpen) return;
+  if (q("#about-page").open) q("#about-page").close();
   menuOpen = false; q("#global-menu-backdrop").hidden = true; q("#global-menu-button").setAttribute("aria-expanded", "false");
   if (!fromPop && history.state?.foodPassportMenu) history.back();
   menuReturnFocus?.focus?.({ preventScroll: true }); menuReturnFocus = null;
@@ -97,13 +131,24 @@ function bindGlobalMenu() {
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   window.addEventListener("popstate", () => { if (menuOpen) closeGlobalMenu(true); });
-  q("#global-language")?.addEventListener("change", async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); if (activeTab === "passport") renderPassport(); else if (activeTab === "mine") renderMine(); });
+  const updateLanguage = async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); if (activeTab === "passport") renderPassport(); else if (activeTab === "mine") renderMine(); };
+  const globalLanguage = q("#global-language"), aboutLanguage = q("#about-language");
+  aboutLanguage.replaceChildren(...[...globalLanguage.options].map((item) => item.cloneNode(true)));
+  globalLanguage.addEventListener("change", updateLanguage);
+  aboutLanguage.addEventListener("change", updateLanguage);
   q("#global-halal")?.addEventListener("change", updateDietaryPreferences);
   q("#global-vegetarian")?.addEventListener("change", updateDietaryPreferences);
   q("#global-filter-clear")?.addEventListener("click", async () => { q("#global-halal").checked = false; q("#global-vegetarian").checked = false; await updateDietaryPreferences(); });
   q("#global-locate")?.addEventListener("click", () => { closeGlobalMenu(); if (window.foodPassportExplore) window.foodPassportExplore.locate(); else toast(t("unknown")); });
   q("#global-reset-globe")?.addEventListener("click", () => { if (activeTab !== "explore") return; closeGlobalMenu(); window.foodPassportExplore?.resetGlobe(); });
-  q("#global-about-open")?.addEventListener("click", () => { const panel=q("#global-about"); panel.hidden=!panel.hidden; if(!panel.hidden)panel.setAttribute("tabindex","-1"),panel.focus({preventScroll:true}); });
+  const aboutPage = q("#about-page");
+  q("#global-about-open").addEventListener("click", () => {
+    aboutPage.showModal();
+    aboutPage.scrollTop = 0;
+    if (aboutCopy) renderAbout(); else loadAbout();
+  });
+  q("#about-close").addEventListener("click", () => aboutPage.close());
+  q("#about-retry").addEventListener("click", loadAbout);
 }
 
 function showOnly(tab) {
@@ -113,11 +158,6 @@ function showOnly(tab) {
   q("#placeholder-view").hidden = !["passport", "community", "mine"].includes(tab);
   q("#placeholder-view").classList.add("v02-host");
   document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("is-active", button.dataset.tab === tab));
-}
-
-function localizedRestaurant(row, field, fallback = "") {
-  const localized = row?.localized?.[field] || row?.[field + "_localized"] || {};
-  return localized[user.locale] || localized["zh-CN"] || localized["ja-JP"] || localized["en-US"] || row?.[field] || fallback;
 }
 
 function stampTitle(award) {
@@ -308,51 +348,13 @@ function openStampPreview(awardId) {
   let pointerId=null;paper.addEventListener("pointerdown",event=>{if(event.target===confirm)return;pointerId=event.pointerId;paper.setPointerCapture(pointerId);setPoint(event)});paper.addEventListener("pointermove",event=>{if(pointerId===event.pointerId)setPoint(event)});paper.addEventListener("pointerup",event=>{if(pointerId===event.pointerId)pointerId=null});paper.addEventListener("pointercancel",()=>{pointerId=null});
   confirm.addEventListener("click",async()=>{if(!placementDraft||confirm.disabled)return;confirm.disabled=true;const pageIndex=Number(q("#stamp-target-page",modal).value),result=placeAward(user,{awardId,volumeId:volume.id,pageIndex,x:placementDraft.x,y:placementDraft.y},{config});if(!result.placed){close();return}await persist(result.state);close();passportOpen=true;renderPassport();toast(t("stampPlaced"))});
 }
-function localizedDetailFacts(row) {
-  const items = [];
-  const add = (label, value) => { if (value != null && value !== "" && value !== false) items.push(`<div class="v02-detail-fact"><small>${esc(label)}</small><span>${esc(value === true ? "✓" : value)}</span></div>`); };
-  add(user.locale === "en-US" ? "Original name" : user.locale === "ja-JP" ? "原語店名" : "原文店名", row.name_original);
-  add(t("officialEnglishName"), row.official_name_en);
-  add(user.locale === "en-US" ? "Nearest station" : user.locale === "ja-JP" ? "最寄り駅" : "最近车站", localizedRestaurant(row, "station_names"));
-  add(t("lunchBudget"), row.lunch_min_jpy != null ? `${row.lunch_min_jpy}–${row.lunch_max_jpy ?? row.lunch_min_jpy}` : null);
-  add(t("dinnerBudget"), row.dinner_min_jpy != null ? `${row.dinner_min_jpy}–${row.dinner_max_jpy ?? row.dinner_min_jpy}` : null);
-  const venueLabels = {
-    "zh-CN": { restaurant: "餐厅", cafe: "咖啡厅", izakaya: "居酒屋", wineBar: "葡萄酒吧", shishaBar: "水烟吧", bar: "酒吧", regionalShop: "地方特产销售" },
-    "ja-JP": { restaurant: "レストラン", cafe: "カフェ", izakaya: "居酒屋", wineBar: "ワインバー", shishaBar: "シーシャバー", bar: "バー", regionalShop: "物産販売" },
-    "en-US": { restaurant: "Restaurant", cafe: "Café", izakaya: "Izakaya", wineBar: "Wine bar", shishaBar: "Shisha bar", bar: "Bar", regionalShop: "Regional goods shop" }
-  };
-  const venues = (row.venue_services || []).map((key) => venueLabels[user.locale]?.[key]).filter(Boolean);
-  if (venues.length) add("◆ " + t("venueServices"), venues.join(" · "));
-  add(user.locale === "en-US" ? "Closed days" : user.locale === "ja-JP" ? "定休日" : "定休日", localizedRestaurant(row, "closed_days"));
-  add(user.locale === "en-US" ? "Seats" : user.locale === "ja-JP" ? "席数" : "席位", row.seat_count);
-  add(user.locale === "en-US" ? "English menu" : user.locale === "ja-JP" ? "英語メニュー" : "英文菜单", row.english_menu);
-  const halalStatus=typeof row.halal_status==="object"?row.halal_status?.status:row.halal_status;
-  const halalText={certified:user.locale==="en-US"?"Certified":user.locale==="ja-JP"?"認証済み":"已认证",whole_store_claim:user.locale==="en-US"?"Whole-store statement":user.locale==="ja-JP"?"店舗全体の表示":"店家整店声明",partial_menu:user.locale==="en-US"?"Some menu items only":user.locale==="ja-JP"?"一部メニューのみ":"仅部分菜品",not_halal:user.locale==="en-US"?"Not halal":user.locale==="ja-JP"?"ハラールではない":"不符合",unknown:t("unknown")};
-  add(t("halalMode"), halalText[halalStatus] || t("unknown"));
-  const vegetarianStatus=row.vegetarian_friendly?.status||row.vegetarian_status||(row.vegetarian_friendly===true?"verified_friendly":null);
-  const vegetarianText={verified_friendly:user.locale==="en-US"?"Menu options verified":user.locale==="ja-JP"?"対応メニューを確認済み":"已核实有素食选项",not_friendly:user.locale==="en-US"?"Not listed as friendly":user.locale==="ja-JP"?"対応情報なし":"未列为友好",unknown:t("unknown")};
-  add(t("vegetarianFriendly"), vegetarianText[vegetarianStatus] || t("unknown"));
-  const ratings = [];
-  for (const [source, label] of [["google_maps", "Google Maps"], ["tabelog", "食べログ"]]) {
-    const rating = row.ratings?.[source];
-    if (rating?.value != null) ratings.push(`${label}: ${rating.value}${rating.count != null ? ` (${rating.count})` : ""}${rating.checked_on ? ` · ${rating.checked_on}` : ""}`);
-  }
-  add(user.locale === "en-US" ? "Ratings by source" : user.locale === "ja-JP" ? "評価（出典別）" : "评分（分来源）", ratings.join(" · "));
-  const fieldSources = row.field_sources || {};
-  const sourceList = Object.entries(fieldSources).flatMap(([field, source]) => (Array.isArray(source) ? source : [source]).filter(Boolean).map((item) => ({ field, url: typeof item === "string" ? item : item.url, checked: typeof item === "object" ? item.checked_on : null }))).filter((item) => /^https:\/\//.test(item.url || ""));
-  if(/^https:\/\//.test(row.halal_source_url||""))sourceList.push({field:"halal_status",url:row.halal_source_url,checked:row.halal_checked_on||null});
-  if(/^https:\/\//.test(row.vegetarian_source_url||""))sourceList.push({field:"vegetarian_status",url:row.vegetarian_source_url,checked:row.vegetarian_checked_on||null});
-  const sources = sourceList.map((item) => `<a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.field)}${item.checked ? ` · ${esc(item.checked)}` : ""} ↗</a>`).join("");
-  return `${items.length ? `<section class="v02-detail-fields">${items.join("")}</section>` : ""}${sources ? `<section class="v02-detail-sources"><h2>${user.locale === "en-US" ? "Verified field sources" : user.locale === "ja-JP" ? "項目別の確認資料" : "字段核验来源"}</h2>${sources}</section>` : ""}`;
-}
-
 function addDetailTools() {
   const row = window.__FOOD_ACTIVE_RESTAURANT, host = q("#detail-content");
   if (!row?.id || !host || q("#v02-detail-tools", host)) return;
   let isFavorite = user.favorites.some((item) => item.restaurantId === row.id);
   const canCheckIn = isPublicRestaurant(row);
   const extra = document.createElement("div"); extra.id = "v02-detail-tools"; extra.className = "v02-detail-tools";
-  extra.innerHTML = `${localizedDetailFacts(row)}<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*"></label><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button></form></details>` : ""}`;
+  extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*"></label><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button></form></details>` : ""}`;
   host.append(extra);
   q("#v02-favorite-button", extra).addEventListener("click", async (event) => {
     const button = event.currentTarget;
@@ -380,10 +382,10 @@ function addDetailTools() {
 
 function renderFavorites() {
   const items = user.favorites.map((entry) => restaurantRows.find((row) => row.id === entry.restaurantId) || { name: entry.legacyName || entry.restaurantId });
-  return items.length ? `<ul class="v02-record-list">${items.map((row) => `<li><strong>${esc(localizedRestaurant(row, "name", row.name))}</strong><small>${esc([row.cuisine, row.area].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
+  return items.length ? `<ul class="v02-record-list">${items.map((row) => `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row.name))}</strong><small>${esc([row.cuisine, row.area].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 function renderVisits() {
-  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); return `<li><strong>${esc(localizedRestaurant(row, "name", row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small>${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}</li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
+  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); return `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small>${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}</li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 
 function renderMine() {

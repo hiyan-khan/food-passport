@@ -1,6 +1,7 @@
 import { MAX_ZOOM, GLOBE_STOPS, unproject, projectUnit, projectedCountry, countryCoverage, countryFocusZoom, semanticLevel } from "./globe/camera.mjs";
 import { placeGlobeLabel } from "./globe/labels.mjs";
 import { createPixelGlobe, loadOwnership, sampleOwnership } from "./globe/pixels.mjs";
+import { localizedRestaurantField, restaurantDetails } from "./catalog/details.mjs";
 import {SUPPORTED_CITY,chooseRandomRestaurant,compareRegions,configureTaxonomy,directorySearchRows,distanceKm,doubleTapZoomTarget,flattenRestaurants,formatPrice,explorationCatalog,ratingSummary,restaurantRegions,resolveCityFromCoordinates,restaurantsForCity,sortAvailability,sortRestaurants,verifiedDishOptions} from "./catalog/queries.mjs";
 import { translate, localizedTaxonomyLabel } from "./i18n.mjs";
 import { dietaryEligible, groupRestaurantsByBrand, explorationAnchorPoints } from "./catalog/domain.mjs";
@@ -56,16 +57,34 @@ function countryAt(lat, lon) {
 function countryFit(group) {
   const feature = featureFor(group.id);
   const bounds = projectedCountry(feature, group.lat, group.lon);
-  const hasLocal = index().labels("local", group.id).length > 0;
-  if (!bounds) return { lat: group.lat, lon: group.lon, zoom: countryFocusZoom(0, hasLocal) };
+  const local = index().labels("local", group.id);
+  if (!bounds) return { lat: group.lat, lon: group.lon, zoom: countryFocusZoom(0, local.length > 0) };
   const lat = group.lat + Math.asin((bounds.minY + bounds.maxY) / 2) * 180 / Math.PI;
   const lon = group.lon + Math.asin((bounds.minX + bounds.maxX) / 2) * 180 / Math.PI / Math.max(.22, Math.cos(lat * Math.PI / 180));
-  const box = projectedCountry(feature, lat, lon) || bounds;
-  const span = Math.max((box.maxX - box.minX) * R / S, (box.maxY - box.minY) * R / H);
-  // An island or a concave country can have a bounding-box center in a
-  // neighboring country. Use its own anchor in that case.
-  const center = countryAt(lat, lon)?.id === group.id ? { lat, lon } : { lat: group.lat, lon: group.lon };
-  return { ...center, zoom: countryFocusZoom(span, hasLocal) };
+  const owns = (center) => countryAt(center.lat, center.lon)?.id === group.id;
+  const fit = (center) => {
+    const box = projectedCountry(feature, center.lat, center.lon) || bounds;
+    const span = Math.max((box.maxX - box.minX) * R / S, (box.maxY - box.minY) * R / H);
+    return { lat: center.lat, lon: center.lon, zoom: countryFocusZoom(span, local.length > 0), box };
+  };
+  const center = owns({ lat, lon }) ? { lat, lon } : group;
+  const { stage, viewport, blocked } = labelLayout();
+  // Prefer the country center when it exposes a usable label. A coastal or
+  // narrow country may need one of its covered local anchors in the center.
+  for (const point of [center, ...local]) {
+    if (!owns(point)) continue;
+    const { box, ...target } = fit(point);
+    const radius = R * target.zoom;
+    const coverage = countryCoverage(box, radius, S, H);
+    if (semanticLevel(target.zoom, "country", group.id, coverage) !== "local") continue;
+    if (local.some((node) => {
+      const [x, y, depth] = projectUnit(node.lat, node.lon, target.lat, target.lon);
+      const anchor = { x: (C + x * radius) / S * stage.width, y: (cy - y * radius) / H * stage.height };
+      return depth > 0 && placeGlobeLabel([anchor], 110, 32, viewport, blocked, 0);
+    })) return target;
+  }
+  const { box, ...target } = fit(center);
+  return target;
 }
 function drawCountryBorders(){if(!worldBoundaries?.features)return;const selectedIso=highlightedCountry();ctx.save();ctx.lineJoin="round";ctx.lineCap="round";for(const feature of worldBoundaries.features){const selected=selectedIso&&feature.properties?.iso3===selectedIso;ctx.strokeStyle=selected?"rgba(255,220,133,.98)":"rgba(194,224,242,.7)";ctx.lineWidth=selected?1.5:.68;const walk=c=>{if(typeof c[0]?.[0]==="number"){ctx.beginPath();let started=false,last=null;for(const[lon,lat]of c){if(last&&Math.abs(lon-last[0])>180){if(started)ctx.stroke();ctx.beginPath();started=false}const[x,y,z]=project(lat,lon);if(z<0){if(started)ctx.stroke();ctx.beginPath();started=false}else{if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)}last=[lon,lat]}if(started)ctx.stroke();return}for(const item of c)walk(item)};walk(feature.geometry.coordinates)}ctx.restore()}
 function drawVectorLand(){if(!worldBoundaries?.features)return;ctx.save();ctx.beginPath();ctx.arc(C,cy,R*camera.zoom,0,Math.PI*2);ctx.clip();const ocean=ctx.createRadialGradient(C-R*.38,cy-R*.42,0,C,cy,R*camera.zoom);ocean.addColorStop(0,"#0b3857");ocean.addColorStop(.65,"#082844");ocean.addColorStop(1,"#041521");ctx.fillStyle=ocean;ctx.fillRect(0,0,S,H);let colorIndex=0;for(const feature of worldBoundaries.features){const geometry=feature.geometry;if(!geometry)continue;const polygons=geometry.type==="Polygon"?[geometry.coordinates]:geometry.type==="MultiPolygon"?geometry.coordinates:[];for(const polygon of polygons){ctx.beginPath();for(const ring of polygon){const points=ring.map(([lon,lat])=>{const[x,y,z]=project(lat,lon);return{x,y,z,lon}});const clipped=[];for(let i=0;i<points.length;i++){const a=points[(i+points.length-1)%points.length],b=points[i];if(Math.abs(a.lon-b.lon)>180)continue;if(a.z>=0&&b.z>=0)clipped.push(b);else if(a.z>=0&&b.z<0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0})}else if(a.z<0&&b.z>=0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0},b)}}if(clipped.length<3)continue;ctx.moveTo(clipped[0].x,clipped[0].y);for(const point of clipped.slice(1))ctx.lineTo(point.x,point.y);ctx.closePath()}ctx.fillStyle=colorIndex++%2?"#2878a4":"#3289b7";try{ctx.fill("evenodd")}catch{ctx.fill()}}}ctx.restore()}
@@ -125,9 +144,8 @@ function visibleLandAnchors(viewport, stage, level) {
   return byNode;
 }
 
-function renderLabels() {
-  const host = $("#globe-labels");
-  const stage = host.getBoundingClientRect();
+function labelLayout() {
+  const stage = $("#globe-labels").getBoundingClientRect();
   const relativeBox = (node) => {
     const bounds = node.getBoundingClientRect();
     return { left: bounds.left - stage.left, right: bounds.right - stage.left,
@@ -138,6 +156,12 @@ function renderLabels() {
     bottom: Math.min(stage.height, relativeBox($(".bottom-nav")).top) - 5 };
   const blocked = [relativeBox($("#world-view"))];
   if (!$("#focus-panel").hidden) blocked.push(relativeBox($("#focus-panel")));
+  return { stage, viewport, blocked };
+}
+
+function renderLabels() {
+  const host = $("#globe-labels");
+  const { stage, viewport, blocked } = labelLayout();
   const land = visibleLandAnchors(viewport, stage, camera.level);
   const candidates = [];
 
@@ -258,11 +282,11 @@ function selectGroup(group) {
   state.dishFilter = null;
   state.scrollTop = 0;
   listScope = group;
+  renderPanel();
   if (group.kind === "country") animateTo(countryFit(group));
   else if (group.kind === "continent" || group.kind === "region") {
     animateTo({ lon: group.lon, lat: group.lat, zoom: group.kind === "continent" ? 1.72 : 3.15 });
   }
-  renderPanel();
 }
 
 function animateTo(target) {
@@ -367,23 +391,20 @@ function operatingStatusLabel(row) {
 }
 
 function detailMarkup(row, randomMode = false) {
-  const url = row.map_url || "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent([row.name, row.address || row.area].filter(Boolean).join(" "));
-  const links = [[url, "directions"], [row.source, "source"], [row.operating_status_sources?.[0], "operatingSource"]];
-  const facts = [
-    ["budget", formatPrice(row, locale())], ["address", row.address || row.area || t("unknown")],
-    ["hours", row.hours || t("unknown")], ["distance", t("distanceUnknown")]
-  ];
-  const description = row.description_localized?.[locale()] || (locale() === "zh-CN" ? row.dish : "") || t("unknown");
+  const language = locale();
+  const { facts, venues, description, primary, sources } = restaurantDetails(row, language, state.userLocation);
+  const link = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;
+  const title = localizedRestaurantField(row, "name", language);
   return `<div class="detail-hero" aria-hidden="true">${esc(row.emoji || "🍽️")}</div>
-    <h1 class="detail-title">${esc(row.name)}</h1><p class="detail-subtitle">${esc(row.flag)} ${esc(restaurantCuisine(row))}</p>
+    <h1 class="detail-title">${esc(title)}</h1><p class="detail-subtitle">${esc(row.flag)} ${esc(restaurantCuisine(row))}</p>
+    ${venues.length ? `<p class="detail-venue" aria-label="${esc(t("venueServices"))}"><span aria-hidden="true">◆</span> ${esc(venues.join(" · "))}</p>` : ""}
     ${randomMode ? `<button id="detail-reroll" class="detail-reroll" type="button" ${state.randomPool.length > 1 ? "" : `disabled aria-label="${esc(t("onlyRestaurant"))}"`}>${esc(t("anotherRestaurant"))}</button>` : ""}
-    <p class="record-status detail-status">${esc(operatingStatusLabel(row))}</p>
-    <div class="detail-rating">${esc(ratingSummary(row, locale()))}</div>
-    <div class="detail-grid">${facts.map(([label, value]) => `<div class="detail-fact"><small>${esc(t(label))}</small><strong>${esc(value)}</strong></div>`).join("")}</div>
-    <section class="detail-section"><h2>${esc(t("aboutCuisine"))}</h2><p>${esc(description)}</p></section>
-    <section class="detail-section"><h2>${esc(t("aboutSources"))}</h2><p>${esc(t("verifyAtVenue"))}</p></section>
-    <div class="detail-links">${links.filter(([href]) => href).map(([href, label]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(t(label))} ↗</a>`).join("")}</div>`;
+    ${row.memorial ? `<p class="record-status detail-status">${esc(t("memorialStatus"))}</p>` : ""}
+    ${description ? `<section class="detail-section"><h2>${esc(t("aboutCuisine"))}</h2><p>${esc(description)}</p></section>` : ""}
+    ${facts.length ? `<dl class="detail-facts">${facts.map(([label, value]) => `<div><dt>${esc(t(label))}</dt><dd>${esc(Array.isArray(value) ? value.join(" · ") : value)}</dd></div>`).join("")}</dl>` : ""}
+    ${primary.length ? `<div class="detail-links">${primary.map(([label, href]) => link(href, t(label))).join("")}</div>` : ""}
+    <details class="detail-sources"><summary>${esc(t("aboutSources"))}</summary><p>${esc(t("verifyAtVenue"))}</p>
+    ${sources.length ? `<ul>${sources.map((url) => `<li>${link(url.href, url.hostname.replace(/^www\./, ""))}</li>`).join("")}</ul>` : ""}</details>`;
 }
 function restoreExploreState(){if(state.activeTab==="explore"){renderPanel();$("#panel-content").scrollTop=state.scrollTop;resumeWorldSpin()}schedule()}
 function closeDetail(fromPop=false){if($("#detail-overlay").hidden)return;$("#detail-overlay").hidden=true;state.detail=null;window.__FOOD_ACTIVE_RESTAURANT=null;state.randomMode=false;state.randomPool=[];if(!fromPop&&history.state?.foodPassportDetail)history.back();if(state.activeTab==="explore")restoreExploreState();else if(state.activeTab==="restaurants")$("#all-restaurants").focus?.({preventScroll:true});$("#earth").focus({preventScroll:true})}

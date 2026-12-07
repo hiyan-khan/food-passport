@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
+import { validateAbout, validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 
 const args = process.argv.slice(2);
@@ -19,8 +19,10 @@ const write = (path, value) => writeFile(fromBuild(path), JSON.stringify(value, 
 const manifest = await read("data/manifest.json");
 const geography = await read("data/" + manifest.global.geographyUrl);
 const cuisines = await read("data/" + manifest.global.cuisinesUrl);
+const about = await read("data/" + manifest.global.aboutUrl);
 const validation = validateManifest(manifest);
 if (!validation.valid) throw new Error(validation.errors.join("; "));
+if (!validateAbout(about)) throw new Error("Incomplete trilingual About content");
 
 const publishedFields = [
   "id", "name", "name_original", "name_localized", "branch_name", "brand_id", "brand_name", "brand_name_localized",
@@ -64,7 +66,7 @@ const mapIndex = boundaries.features.map(({ properties, geometry }) => {
     });
   return { iso3: properties.iso3, owner: properties.rasterId, points };
 });
-for (const [key, data] of Object.entries({ geography: { ...geography, mapIndex }, cuisines })) {
+for (const [key, data] of Object.entries({ geography: { ...geography, mapIndex }, cuisines, about })) {
   const contentVersion = createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 16);
   const path = `global/${key}-${contentVersion}.json`;
   manifest.global[`${key}Url`] = path;

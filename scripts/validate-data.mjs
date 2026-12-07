@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-import { validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
+import { validateAbout, validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = async (path) => JSON.parse(await readFile(resolve(root, path), "utf8"));
@@ -10,6 +10,7 @@ const geography = await read("data/global/geography.json");
 const cuisines = await read("data/global/cuisines.json");
 const manifestResult = validateManifest(manifest);
 const errors = [...manifestResult.errors];
+if (!validateAbout(await read(`data/${manifest.global.aboutUrl}`))) errors.push("Incomplete trilingual About content");
 for (const city of manifest.cities || []) {
   if (city.status !== "open" || !city.catalogUrl) continue;
   try {

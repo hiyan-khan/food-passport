@@ -1,6 +1,20 @@
 const SUPPORTED_STATUS = new Set(["confirmed_open", "relocated", "unknown", "permanently_closed"]);
 const WEB_PROTOCOLS = new Set(["https:", "http:"]);
 
+export function validateAbout(about) {
+  if (!about?.version || about.status !== "draft") return false;
+  const text = (value) => typeof value === "string" && Boolean(value.trim());
+  const paragraphs = (section) => text(section?.title) && Array.isArray(section.paragraphs) &&
+    section.paragraphs.length > 0 && section.paragraphs.every(text);
+  const keys = ["repository", "issues", "mapTerms", "githubPrivacy", "codeLicense"];
+  return keys.every((key) => /^https:\/\//.test(about.links?.[key] || "")) &&
+    ["zh-CN", "ja-JP", "en-US"].every((locale) => {
+      const copy = about.locales?.[locale];
+      return text(copy?.draftNotice) && Array.isArray(copy.sections) && copy.sections.length === 5 &&
+        copy.sections.every(paragraphs) && paragraphs(copy.contact) && keys.every((key) => text(copy.linkLabels?.[key]));
+    });
+}
+
 export function validateManifest(manifest) {
   const errors = [];
   if (manifest?.schemaVersion !== "1.0.0") errors.push("manifest schemaVersion must be 1.0.0");

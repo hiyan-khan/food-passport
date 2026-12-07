@@ -1,6 +1,6 @@
 import { preferenceKey } from "./release-mode.mjs";
 import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "./catalog/runtime.mjs";
-import { validateManifest } from "./catalog/validation.mjs";
+import { validateAbout, validateManifest } from "./catalog/validation.mjs";
 
 const manifestUrl = new URL("../data/manifest.json", import.meta.url);
 const memoryCache = new Map();
@@ -41,6 +41,13 @@ function savedCity() {
   try { return localStorage.getItem(preferenceKey("food-passport-city")); } catch { return null; }
 }
 
+function sharedRequest(manifest, key, validate) {
+  const { global } = manifest;
+  const version = global[`${key}Version`];
+  return read(global[`${key}Url`], `${key}:${version || manifest.manifestVersion}`,
+    (value) => (!version || value?.contentVersion === version) && validate(value), Boolean(version));
+}
+
 function cityRequest(city) {
   const versioned = new URL(city.catalogUrl, manifestUrl).pathname.endsWith(`/${city.dataVersion}.json`);
   return read(city.catalogUrl, `city:${city.id}:${city.dataVersion}`,
@@ -59,14 +66,9 @@ async function loadRelease(preferredCity) {
   const candidate = resolveCity(manifest, preferredCity);
   const city = candidate?.status === "open" ? candidate : manifest.cities.find((item) => item.status === "open");
   if (!city) throw new Error("No open city is configured");
-  const resource = (key, validate) => {
-    const version = manifest.global[`${key}Version`];
-    return read(manifest.global[`${key}Url`], `${key}:${version || manifest.manifestVersion}`,
-      (value) => (!version || value?.contentVersion === version) && validate(value), Boolean(version));
-  };
   const [geography, cuisines, next] = await Promise.all([
-    resource("geography", (value) => Array.isArray(value?.countries) && Array.isArray(value?.culturalRegions)),
-    resource("cuisines", (value) => Array.isArray(value?.cuisineRegions) && Array.isArray(value?.dishes)),
+    sharedRequest(manifest, "geography", (value) => Array.isArray(value?.countries) && Array.isArray(value?.culturalRegions)),
+    sharedRequest(manifest, "cuisines", (value) => Array.isArray(value?.cuisineRegions) && Array.isArray(value?.dishes)),
     cityRequest(city)
   ]);
   const groups = prepareCityCatalog(next.catalog, city, geography.value, cuisines.value);
@@ -114,6 +116,11 @@ window.foodPassportData = Object.freeze({
   getCity: () => current?.city,
   getCities: () => current?.manifest.cities || [],
   getLegacyFavorites: () => current?.catalog.legacyFavorites,
+  async getAbout() {
+    const manifest = current?.manifest || (await read(manifestUrl, "manifest", (value) => validateManifest(value).valid)).value;
+    const { value } = await sharedRequest(manifest, "about", validateAbout);
+    return value;
+  },
   refresh,
   async selectCity(value) {
     const city = resolveCity(current?.manifest, value);
