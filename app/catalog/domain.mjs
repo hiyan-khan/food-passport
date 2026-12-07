@@ -1,6 +1,5 @@
 import { isPublicRestaurant } from "./eligibility.mjs";
 
-export const DATA_SCHEMA_VERSION = 2;
 export const METRO_AREAS = [
   { id: "jp-13", key: "tokyo", name: "东京都", localeKey: "prefecture.tokyo", status: "open", legacyCity: "Tokyo" },
   { id: "jp-14", key: "kanagawa", name: "神奈川县", localeKey: "prefecture.kanagawa", status: "planned" },

@@ -266,7 +266,7 @@ test("official source image is used for all branding contexts",async()=>{
  assert.match(html,/app\/boot\.mjs/);assert.match(html,/app\/explore\.css/);
  assert.equal(manifest.icons.length,2);
  assert.deepEqual(manifest.icons.map(x=>x.sizes),["192x192","512x512"]);
- for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/branding/food-passport-logo-transparent.png",1254],["../assets/branding/food-passport-mark.png",144],["../assets/branding/food-passport-cover.png",512],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
+ for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/branding/food-passport-logo-transparent.png",1254],["../assets/branding/food-passport-mark.png",144],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
   const png=await readFile(new URL(file,import.meta.url));
   assert.equal(png.toString("ascii",1,4),"PNG");
   assert.equal(png.readUInt32BE(16),size,file+" width");

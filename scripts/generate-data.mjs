@@ -96,7 +96,7 @@ if (offline) {
   const paths = (await readdir(pending, { recursive: true })).map((path) => path.replaceAll("\\", "/"))
     .filter((path) => /^(?:app\/|data\/|assets\/icons\/).+\.(?:json|mjs|css|png)$/.test(path))
     .concat("index.html", "manifest.webmanifest", "assets/maps/country-ownership.png",
-      "assets/branding/food-passport-mark.png", "assets/branding/food-passport-cover.png").sort();
+      "assets/branding/food-passport-mark.png", "assets/passports/marks.svg").sort();
   const hashes = await Promise.all(paths.map(async (path) => createHash("sha256").update(path)
     .update(await readFile(fromBuild(path))).digest("hex")));
   const worker = await readFile(fromSource("scripts/offline-worker.js"), "utf8");

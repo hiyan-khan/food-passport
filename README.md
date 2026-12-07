@@ -5,6 +5,9 @@
 | 入口 | 用途 |
 |---|---|
 | [正式站](https://hiyan1118.github.io/tokyofoodpassport.github.io/) | 当前已发布版本 |
+| [V0.3 r3 手机验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.3-r3/) | [r2 整合与 r3 兼容修订报告](docs/V0.3-R2-ACCEPTANCE.md) |
+| [V0.3 r2 历史预览](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.3-r2/) | 首次整合发布 |
+| [V0.3 r1 公开验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.3-r1/) | [七洲护照验收与迁移报告](docs/V0.3-ACCEPTANCE.md) |
 | [V0.2 r10 公开验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r10/) | [V0.2 最终收尾验收报告](docs/V0.2-R10-ACCEPTANCE.md) |
 | [V0.2 内容预览](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-pr7-r1/) | [PR #7 内容接入验收报告](docs/PR-7-ACCEPTANCE.md) |
 | [V0.2 修正 9](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/) | [跨洲旋转与标签覆盖回归报告](docs/ISSUE-4-R9-ACCEPTANCE.md) |
