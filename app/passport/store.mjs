@@ -1,19 +1,30 @@
-import { DATA_SCHEMA_VERSION, clone } from "../catalog/domain.mjs";
-import { createUserState, validateUserState } from "./model.mjs";
+import { clone } from "../catalog/domain.mjs";
+import { USER_SCHEMA_VERSION, createUserState, validateUserState } from "./model.mjs";
 
 export const USER_DB_NAME = "food-passport-private";
 export const USER_DB_VERSION = 2;
 const PROFILE_KEY = "current-user-state";
-const FALLBACK_KEY = "food-passport-user-state-v2";
+const FALLBACK_KEY = "food-passport-user-state-v3";
+const PREVIOUS_KEY = "food-passport-user-state-v2";
 const LEGACY_KEY = "food-passport-v02-state";
 
-export function migrateUserState(input, fromVersion = 1) {
+export function migrateUserState(input, fromVersion = Number(input?.schemaVersion) || 1) {
   const state = input && typeof input === "object" && !Array.isArray(input) ? clone(input) : createUserState();
-  state.schemaVersion = DATA_SCHEMA_VERSION;
+  if (fromVersion > USER_SCHEMA_VERSION) throw new Error("unsupported_schema_version");
+  state.schemaVersion = USER_SCHEMA_VERSION;
   state.visits = Array.isArray(state.visits) ? state.visits : [];
   state.awards = Array.isArray(state.awards) ? state.awards : [];
   state.placements = Array.isArray(state.placements) ? state.placements : [];
-  state.volumes = Array.isArray(state.volumes) ? state.volumes.map((volume) => ({ ...volume, activePage: Number.isInteger(volume.activePage) ? volume.activePage : 0 })) : [];
+  state.volumes = Array.isArray(state.volumes) ? state.volumes : [];
+  if (fromVersion < 3) {
+    state.volumes = state.volumes.map((volume) => {
+      const count = volume.pageCount || volume.pageIds?.length || 8;
+      const pageIds = volume.pageIds || Array.from({ length: count }, (_, index) =>
+        state.placements.find((item) => item.volumeId === volume.id && item.pageIndex === index)?.pageId || `${volume.id}-page-${index + 1}`);
+      return { ...volume, themeId: volume.continentId || "archive", pageCount: count, pageIds,
+        activePage: Number.isInteger(volume.activePage) ? volume.activePage : 0 };
+    });
+  }
   state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
   state.locale = ["zh-CN", "ja-JP", "en-US"].includes(state.locale) ? state.locale : "zh-CN";
   state.passport = state.passport && typeof state.passport === "object" ? state.passport : null;
@@ -39,7 +50,7 @@ export function importLegacyFavorites(state, keys, index) {
 export function createBackupEnvelope(state, exportedAt = new Date().toISOString()) {
   const validation = validateUserState(state);
   if (!validation.valid) throw new Error("invalid_user_state");
-  return { format: "food-passport-user-backup", schemaVersion: DATA_SCHEMA_VERSION, exportedAt, data: clone(state) };
+  return { format: "food-passport-user-backup", schemaVersion: USER_SCHEMA_VERSION, exportedAt, data: clone(state) };
 }
 
 export function parseBackup(value) {
@@ -47,7 +58,7 @@ export function parseBackup(value) {
   try { parsed = typeof value === "string" ? JSON.parse(value) : value; }
   catch { return { valid: false, errors: ["invalid_json"] }; }
   if (parsed?.format !== "food-passport-user-backup" || !parsed.data) return { valid: false, errors: ["invalid_backup_format"] };
-  if (Number(parsed.schemaVersion) > DATA_SCHEMA_VERSION || Number(parsed.data.schemaVersion) > DATA_SCHEMA_VERSION) return { valid: false, errors: ["unsupported_schema_version"] };
+  if (Number(parsed.schemaVersion) > USER_SCHEMA_VERSION || Number(parsed.data.schemaVersion) > USER_SCHEMA_VERSION) return { valid: false, errors: ["unsupported_schema_version"] };
   const data = migrateUserState(parsed.data, Number(parsed.data.schemaVersion) || 1);
   const validation = validateUserState(data);
   return { ...validation, data: validation.valid ? data : null, exportedAt: parsed.exportedAt || null };
@@ -61,11 +72,13 @@ function transactionDone(transaction) {
 }
 
 export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage = globalThis.localStorage, dbName = USER_DB_NAME, namespace = null } = {}) {
-  const fallbackKey = namespace ? `${namespace}:${FALLBACK_KEY}` : FALLBACK_KEY;
-  const readLocalRecord = () => localStorage?.getItem(fallbackKey) || (!namespace && localStorage?.getItem(LEGACY_KEY));
+  const key = (name) => namespace ? `${namespace}:${name}` : name;
+  const fallbackKey = key(FALLBACK_KEY);
+  const readLocalRecord = () => localStorage?.getItem(fallbackKey) || localStorage?.getItem(key(PREVIOUS_KEY)) ||
+    (!namespace && localStorage?.getItem(LEGACY_KEY));
   let database = null, readyPromise = null;
   function readFallback() {
-    try { const value = readLocalRecord(); return value ? migrateUserState(JSON.parse(value), 1) : createUserState(); }
+    try { const value = readLocalRecord(); return value ? migrateUserState(JSON.parse(value)) : createUserState(); }
     catch { return createUserState(); }
   }
   function writeFallback(state) {
@@ -79,11 +92,10 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     if (!indexedDB) return null;
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(namespace ? `${namespace}:${dbName}` : dbName, USER_DB_VERSION);
-      request.onupgradeneeded = (event) => {
+      request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains("profile")) db.createObjectStore("profile", { keyPath: "key" });
         if (!db.objectStoreNames.contains("backups")) db.createObjectStore("backups", { keyPath: "id" });
-        if (event.oldVersion < 2 && db.objectStoreNames.contains("profile")) { /* data is migrated on first read */ }
       };
       request.onsuccess = () => { database = request.result; database.onversionchange = () => database.close(); resolve(database); };
       request.onerror = () => reject(request.error || new Error("indexeddb_open_failed"));
@@ -110,7 +122,24 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     if (!validation.valid) throw new Error("invalid_user_state: " + validation.errors.join(","));
     const db = await ready();
     if (!db) return writeFallback(state);
-    const tx = db.transaction("profile", "readwrite"); tx.objectStore("profile").put({ key: PROFILE_KEY, data: clone(state), updatedAt: new Date().toISOString() }); await transactionDone(tx); return clone(state);
+    const tx = db.transaction(["profile", "backups"], "readwrite");
+    const done = transactionDone(tx);
+    const profile = tx.objectStore("profile");
+    const previous = profile.get(PROFILE_KEY);
+    previous.onsuccess = () => {
+      const old = previous.result;
+      if (Number(old?.data?.schemaVersion) > USER_SCHEMA_VERSION) { tx.abort(); return; }
+      if (old?.data && (Number(old.data.schemaVersion) || 1) < 3) {
+        const backups = tx.objectStore("backups");
+        const saved = backups.get("before-v03");
+        saved.onsuccess = () => {
+          if (!saved.result) backups.put({ id: "before-v03", data: old.data, updatedAt: old.updatedAt });
+        };
+      }
+      profile.put({ key: PROFILE_KEY, data: clone(state), updatedAt: new Date().toISOString() });
+    };
+    await done;
+    return clone(state);
   }
   async function replaceState(state) { return putState(clone(state)); }
   async function exportJson(exportedAt) { return JSON.stringify(createBackupEnvelope(await getState(), exportedAt), null, 2); }

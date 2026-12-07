@@ -5,6 +5,13 @@ export const DEFAULT_LOCALE = "zh-CN";
 
 export const MESSAGES = {
   "zh-CN": {
+    chooseStarterPassport: "选择你的起始护照",
+    switchPassport: "切换护照",
+    antarcticaUnlock: "拥有六大洲护照后，自动获得南极洲纪念册。",
+    legacyPassport: "V0.2 旧册档案",
+    passportUnlocked: "已解锁 {names} 护照",
+    favoriteList: "收藏的餐厅",
+    legacyUnassigned: "另有 {count} 枚旧章保留原记录，暂无法确定洲归属。",
     officialSite: "官方页面",
     nearestStation: "最近车站",
     closedDays: "休息日",
@@ -101,6 +108,13 @@ export const MESSAGES = {
     language:"界面语言",globalMenu:"全局菜单",dietaryFilters:"饮食筛选",halalMode:"整店清真",halalHelp:"仅纳入有来源与日期支持的整店清真记录；部分菜品与未知状态不纳入",vegetarianFriendly:"素食友好",vegetarianHelp:"仅纳入有菜单来源和核验日期支持的餐厅；不代表纯素或无交叉接触",activeDietFilters:"当前启用：{items}",clearDietFilters:"清除饮食筛选",noDietFilters:"未启用饮食筛选",noDietResults:"当前饮食筛选没有匹配结果；筛选不会自动放宽。",useLocation:"使用当前位置",locationPermissionNote:"仅在点击后申请定位权限",resetGlobe:"重置地球仪",resetGlobeHelp:"返回世界视角，保留城市、偏好与个人记录",aboutFoodPassport:"关于 Food Passport",version:"版本",brandsAndStores:"{brands} 个品牌 · {stores} 家门店",branchCount:"{count} 家有效门店，点击查看",clearFilters:"清除筛选",exportBackup:"导出本机备份",importBackup:"从 JSON 备份恢复",importWarning:"恢复备份会替换此设备上的护照、打卡与收藏数据。请先导出当前备份。",confirmRestore:"确认恢复并替换本机数据？",invalidBackup:"备份无效或版本不受支持；现有数据未更改。",noRecords:"还没有记录",communityUnavailable:"社区暂未开放。不会发布你的打卡或个人资料。",emptyCountry:"资料待补充",save:"保存",cancel:"取消",close:"关闭",unknown:"暂无资料",favoriteAdded:"已加入收藏。",favoriteRemoved:"已取消收藏。",visitHistory:"到访历史",passportBooks:"护照册",prototypePages:"原型页数：{count}（可配置）",noStampEligible:"这家餐厅当前没有足够明确的授章分类；打卡仍会保留。",importSucceeded:"备份已恢复。",downloadFilename:"food-passport-backup.json",pageCountLabel:"页数配置",createVolume:"新建护照册",volumeCreated:"新护照册已创建。",pageNumber:"第 {page} 页",itemsCount:"{count} 条",localOnly:"仅此设备可见"
   },
   "ja-JP": {
+    chooseStarterPassport: "最初のパスポートを選ぶ",
+    switchPassport: "パスポートを切り替える",
+    antarcticaUnlock: "6 大陸のパスポートをそろえると、南極記念パスポートを受け取れます。",
+    legacyPassport: "V0.2 の旧パスポート",
+    passportUnlocked: "{names} のパスポートを獲得しました",
+    favoriteList: "お気に入りのレストラン",
+    legacyUnassigned: "旧スタンプ {count} 個の記録を保管しています。対応する大陸は未確定です。",
     officialSite: "店舗公式ページ",
     nearestStation: "最寄り駅",
     closedDays: "定休日",
@@ -197,6 +211,13 @@ export const MESSAGES = {
     language:"表示言語",globalMenu:"メニュー",dietaryFilters:"食事フィルター",halalMode:"店舗全体がハラール",halalHelp:"出典と確認日がある店舗全体の情報のみ対象。料理単位と未確認は含みません",vegetarianFriendly:"ベジタリアン対応",vegetarianHelp:"メニュー情報と確認日がある店舗のみ対象。ヴィーガンや交差接触がないことを保証しません",activeDietFilters:"有効な条件：{items}",clearDietFilters:"食事フィルターを解除",noDietFilters:"食事フィルター未設定",noDietResults:"条件に合う店舗はありません。条件を自動で緩和しません。",useLocation:"現在地を使用",locationPermissionNote:"タップした場合のみ位置情報を要求",resetGlobe:"地球儀をリセット",resetGlobeHelp:"都市・設定・個人記録を保って世界表示に戻ります",aboutFoodPassport:"Food Passport について",version:"バージョン",brandsAndStores:"ブランド {brands} 件 · 店舗 {stores} 件",branchCount:"有効店舗 {count} 件・タップして表示",clearFilters:"フィルターを解除",exportBackup:"端末内データをバックアップ",importBackup:"JSONバックアップを復元",importWarning:"復元すると、この端末のパスポート、訪問記録、お気に入りを置き換えます。先に現在のデータを保存してください。",confirmRestore:"バックアップで端末内データを置き換えますか？",invalidBackup:"バックアップが無効か未対応です。既存データは変更されていません。",noRecords:"まだ記録はありません",communityUnavailable:"コミュニティは準備中です。訪問記録やプロフィールは公開されません。",emptyCountry:"情報を準備中です",save:"保存",cancel:"キャンセル",close:"閉じる",unknown:"情報なし",favoriteAdded:"お気に入りに追加しました。",favoriteRemoved:"お気に入りを解除しました。",visitHistory:"訪問履歴",passportBooks:"パスポート冊子",prototypePages:"試作ページ数：{count}（変更可能）",noStampEligible:"スタンプの分類を十分確認できません。訪問記録のみ保存します。",importSucceeded:"バックアップを復元しました。",downloadFilename:"food-passport-backup.json",pageCountLabel:"ページ数の設定",createVolume:"新しいパスポート冊子",volumeCreated:"新しい冊子を作成しました。",pageNumber:"{page} ページ",itemsCount:"{count} 件",localOnly:"この端末のみ"
   },
   "en-US": {
+    chooseStarterPassport: "Choose your first passport",
+    switchPassport: "Switch passport",
+    antarcticaUnlock: "Collect all six continent passports to unlock the Antarctica commemorative passport.",
+    legacyPassport: "V0.2 passport archive",
+    passportUnlocked: "Passport unlocked · {names}",
+    favoriteList: "Favorite restaurants",
+    legacyUnassigned: "{count} legacy stamps remain in your records with no confirmed continent.",
     officialSite: "Official venue page",
     nearestStation: "Nearest station",
     closedDays: "Closed days",

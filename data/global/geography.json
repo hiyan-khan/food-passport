@@ -9025,6 +9025,14 @@
   },
   "boundaryResourceUrl": "../../assets/maps/ne-50m-admin0.geojson",
   "ownershipResourceUrl": "../../assets/maps/country-ownership.png",
+  "continentIds": {
+    "亚洲": "asia",
+    "欧洲": "europe",
+    "非洲": "africa",
+    "北美洲": "north-america",
+    "南美洲": "south-america",
+    "大洋洲": "oceania"
+  },
   "continentNames": {
     "亚洲": {
       "zh-CN": "亚洲",

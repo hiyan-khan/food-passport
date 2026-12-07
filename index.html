@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./app/explore.css"><link rel="stylesheet" href="./app/shell.css">
+  <link rel="stylesheet" href="./app/explore.css"><link rel="stylesheet" href="./app/shell.css"><link rel="stylesheet" href="./app/passport/reader.css">
 </head>
 <body>
   <div class="app-shell">
@@ -71,7 +71,7 @@
     <nav class="bottom-nav" inert aria-label="主导航">
       <button class="nav-item is-active" data-tab="explore" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18m0-18c-4 4-4 14 0 18"/></svg><span>探索</span></button>
       <button class="nav-item" data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v4m3-4v4m3-4v4a3 3 0 0 1-6 0M8 10v11M18 3c-2 2-3 5-3 8h3m0-8v18"/></svg><span>餐厅</span></button>
-      <button class="nav-item nav-passport" data-tab="passport" type="button" aria-label="护照"><img class="nav-passport-logo" src="./assets/branding/food-passport-logo-transparent.png" alt=""><span>护照</span></button>
+      <button class="nav-item nav-passport" data-passport-switch="nav" data-tab="passport" type="button" aria-haspopup="dialog" aria-label="护照"><img class="nav-passport-logo" src="./assets/branding/food-passport-logo-transparent.png" alt=""><span>护照</span></button>
       <button class="nav-item" data-tab="community" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H9l-5 4V6Z"/><path d="M8 10h8m-8 3h5"/></svg><span>社区</span></button>
       <button class="nav-item" data-tab="mine" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>我的</span></button>
     </nav>
