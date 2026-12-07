@@ -1,0 +1,9 @@
+{
+  "drags": 245,
+  "startHeapBytes": 8089124,
+  "endHeapBytes": 9242968,
+  "frames": 7060,
+  "p95FrameGapMs": 16.799999999999272,
+  "maxFrameGapMs": 133.3000000000029,
+  "over50ms": 22
+}

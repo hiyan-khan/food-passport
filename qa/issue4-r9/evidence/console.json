@@ -1,0 +1,65 @@
+{
+  "accepted/release": [],
+  "artifacts/search": [],
+  "verified/globe": [],
+  "verified/geography": [],
+  "verified/srilanka": [],
+  "verified/passport": [],
+  "verified/memorial": [],
+  "delivery/touch": [],
+  "delivery/language": [],
+  "artifacts/perf": [
+    {
+      "profile": "Chromium Android",
+      "type": "requestfailed",
+      "value": {
+        "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/assets/branding/food-passport-logo-transparent.png",
+        "error": "net::ERR_ABORTED"
+      },
+      "time": "2026-12-07T05:54:33.788Z"
+    },
+    {
+      "profile": "Chromium Android",
+      "type": "requestfailed",
+      "value": {
+        "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/",
+        "error": "net::ERR_INTERNET_DISCONNECTED"
+      },
+      "time": "2026-12-07T05:54:34.574Z"
+    },
+    {
+      "profile": "Firefox desktop",
+      "type": "requestfailed",
+      "value": {
+        "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/",
+        "error": "SEC_ERROR_UNKNOWN_ISSUER"
+      },
+      "time": "2026-12-07T05:54:38.906Z"
+    },
+    {
+      "profile": "Firefox desktop",
+      "type": "console:warning",
+      "value": "[JavaScript Warning: \"“hiyan1118.github.io” has been classified as a bounce tracker. If it does not receive user activation within the next 3,600 seconds it will have its state purged.\"]",
+      "time": "2026-12-07T05:54:38.936Z"
+    }
+  ],
+  "extra/perf": [],
+  "webkit-final/perf": [],
+  "verified/cache": [
+    {
+      "profile": "cache",
+      "type": "requestfailed",
+      "value": {
+        "url": "https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.2-issue4-r9/data/manifest.json",
+        "error": "net::ERR_INTERNET_DISCONNECTED"
+      },
+      "time": "2026-12-07T06:01:23.726Z"
+    },
+    {
+      "profile": "cache",
+      "type": "console:error",
+      "value": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "time": "2026-12-07T06:01:23.758Z"
+    }
+  ]
+}
