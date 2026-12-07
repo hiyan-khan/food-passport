@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import vm from "node:vm";
 import { directorySearchResults, restaurantsForCity } from "../app/catalog/queries.mjs";
 import { data, taxonomy } from "./fixtures/current-catalog.mjs";
@@ -67,4 +71,22 @@ test("the offline worker serves only its own preview's exact public bundle", asy
   assert.equal(delivered("fetch", root + "app/boot.mjs", { method: "POST" }), undefined);
   assert.equal(delivered("fetch", root + "app/boot.mjs", { headers: new Headers({ authorization: "test" }) }), undefined);
   execution("https://example.com/project/", () => assert.fail("Worker must reject a site-wide scope"));
+});
+
+test("the V0.3 offline build precaches the passport artwork and only public assets", async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), "food-passport-offline-test-"));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  await Promise.all(["app", "assets", "data", "scripts", "index.html", "manifest.webmanifest"].map((path) =>
+    cp(new URL(`../${path}`, import.meta.url), join(directory, path), { recursive: true })));
+  await promisify(execFile)(process.execPath, [
+    join(directory, "scripts/generate-data.mjs"), "--acceptance", "food-passport-acceptance-test", "--offline"
+  ]);
+  const worker = await readFile(join(directory, "dist/offline-worker.js"), "utf8");
+  const bundle = JSON.parse(worker.match(/^const PUBLIC_FILES = (\[.*\]);$/m)[1]);
+  for (const publicFile of ["app/passport/reader.css", "app/passport/config.json", "assets/passports/marks.svg", "assets/branding/food-passport-mark.png"]) {
+    assert.ok(bundle.includes(publicFile), publicFile);
+  }
+  assert.ok(bundle.some((path) => /^data\/global\/cameraIndex-/.test(path)));
+  assert.ok(bundle.some((path) => /^data\/cities\/tokyo\//.test(path)));
+  assert.ok(bundle.every((path) => !/(^|\/)(?:\.\.|private|backups|staging|profile)(?:\/|$)/.test(path)));
 });

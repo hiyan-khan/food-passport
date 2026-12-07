@@ -3,7 +3,7 @@
   "status": "prototype",
   "requiresProductReview": true,
   "volumePolicy": {
-    "mode": "manual",
+    "mode": "continent-series",
     "newVolumeTrigger": null,
     "confirmed": false
   },
@@ -12,9 +12,7 @@
     "pageCountRange": [1, 64],
     "capacityPerPage": null,
     "layout": "free-normalized",
-    "allowStampOverlap": true,
-    "coverTheme": "forest-green-gold-paper",
-    "coverThemeIsFinal": false
+    "allowStampOverlap": true
   },
   "awards": {
     "journeyBegins": true,
