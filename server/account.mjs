@@ -17,6 +17,43 @@ function respond(data, status = 200, cookies = []) {
   for (const cookie of cookies) headers.append("Set-Cookie", cookie);
   return new Response(JSON.stringify(data), { status, headers });
 }
+
+class AccountFailure extends Error {
+  constructor(stage, category, status = 0, exception = "AccountFailure") {
+    super(category);
+    this.name = "AccountFailure";
+    this.stage = stage;
+    this.category = category;
+    this.status = Number.isInteger(status) ? status : 0;
+    this.exception = exception;
+  }
+}
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+function reportFailure(error, stage) {
+  const failure = error instanceof AccountFailure ? error : null;
+  // Deliberately exclude messages, emails, IPs, OTPs, cookies, tokens and keys.
+  console.error(JSON.stringify({
+    event: "account_failure",
+    stage: failure?.stage || stage || "request",
+    category: failure?.category || (error instanceof SyntaxError ? "invalid_body" : "unexpected"),
+    exception: failure?.exception || error?.name || "Error",
+    upstreamStatus: failure?.status || 0
+  }));
+}
+
+async function upstreamRequest(fetcher, url, options, stage) {
+  let response;
+  try {
+    response = await fetcher(url, options);
+  } catch (error) {
+    throw new AccountFailure(stage, "transport", 0, error?.name || "Error");
+  }
+  if (response?.type === "opaqueredirect" || REDIRECT_STATUSES.has(response?.status)) {
+    throw new AccountFailure(stage, "upstream_redirect", response?.status || 0, "Redirect");
+  }
+  return response;
+}
 function cookie(name, value, age) {
   return `${name}=${encodeURIComponent(value)}; Max-Age=${age}; Path=/; Secure; HttpOnly; SameSite=Strict`;
 }
@@ -84,24 +121,29 @@ async function jsonBody(request, maxBytes) {
 }
 
 export async function handleAccount(request, env, action, fetcher = fetch) {
+  let stage = "request";
   const config = liveConfig(env);
   if (action === "status" && request.method === "GET") return respond({ available: Boolean(config) });
-  if (!config) return respond({ error: "account_unavailable" }, 503);
+  if (!config) {
+    reportFailure(new AccountFailure("config", "unavailable"), stage);
+    return respond({ error: "account_unavailable" }, 503);
+  }
   const mutations = new Set(["otp", "verify", "nickname", "locale", "state", "logout", "delete-code", "delete"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
   if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
   if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
 
   const exposedKey = env.SUPABASE_PUBLISHABLE_KEY, serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-  const upstream = (pathname, { token, body, method = body === undefined ? "GET" : "POST", admin = false } = {}) => {
+  const upstream = (pathname, { token, body, method = body === undefined ? "GET" : "POST", admin = false, requestStage = "upstream" } = {}) => {
     const key = admin ? serviceKey : exposedKey;
     const headers = { apikey: key, Accept: "application/json" };
     if (token) headers.Authorization = `Bearer ${token}`;
     // JWT-style service_role keys need a bearer. New secret keys use apikey.
     if (admin && serviceKey.startsWith("eyJ")) headers.Authorization = `Bearer ${serviceKey}`;
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    return fetcher(config.origin + pathname, { method, headers, redirect: "error",
-      body: body === undefined ? undefined : JSON.stringify(body) });
+    // Workers only supports "follow" and "manual"; reject redirects explicitly.
+    return upstreamRequest(fetcher, config.origin + pathname, { method, headers, redirect: "manual",
+      body: body === undefined ? undefined : JSON.stringify(body) }, requestStage);
   };
   const rpc = (name, body, options) => upstream(`/rest/v1/rpc/${name}`, { ...options, body });
 
@@ -111,81 +153,128 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     const hash = await crypto.subtle.sign("HMAC", key, encoder.encode(`${scope}|${value}`));
     return `${scope}:${Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
   }
-  async function take(entries, minutes, limit) {
+  async function take(entries, minutes, limit, requestStage = "rate_limit") {
     const keys = await Promise.all(entries.map(([scope, value]) => bucket(scope, value)));
-    const response = await rpc("fp_account_take_limit", { p_keys: keys, p_minutes: minutes, p_limit: limit }, { admin: true });
-    if (!response.ok) throw new Error("rate_service_unavailable");
-    return await response.json() === true;
+    const response = await rpc("fp_account_take_limit", { p_keys: keys, p_minutes: minutes, p_limit: limit },
+      { admin: true, requestStage });
+    if (!response.ok) throw new AccountFailure(requestStage, "upstream_rejected", response.status);
+    try {
+      return await response.json() === true;
+    } catch {
+      throw new AccountFailure(requestStage, "invalid_json", response.status);
+    }
   }
   const address = request.headers.get("CF-Connecting-IP") || "unavailable";
   async function issueOtp(email, createUser, locale, purpose = "login", userId = "") {
     // Always acknowledge a syntactically valid request using the same shape.
     // The pilot allowlist is kept on the server.
-    const allowed = await take([["otp_ip", address]], 10, 12);
-    const cooldown = await take([["otp_email", email]], 1, 1);
+    stage = "rate_limit_ip";
+    const allowed = await take([["otp_ip", address]], 10, 12, "rate_limit_ip");
+    stage = "rate_limit_email";
+    const cooldown = await take([["otp_email", email]], 1, 1, "rate_limit_email");
+    stage = "rate_limit_budget";
     if (!(allowed && cooldown && config.users.has(email) &&
-        await take([["otp_hour", "pilot"]], 60, 20) &&
-        await take([["otp_day", "pilot"]], 1440, 90))) {
+        await take([["otp_hour", "pilot"]], 60, 20, "rate_limit_hour") &&
+        await take([["otp_day", "pilot"]], 1440, 90, "rate_limit_day"))) {
       return respond({ accepted: true, retryAfter: 60 }, 202);
     }
     const preferred = accountEmailLocale(locale);
-    const result = await upstream("/auth/v1/admin/generate_link", { admin: true, body: {
+    stage = "generate_link";
+    const result = await upstream("/auth/v1/admin/generate_link", { admin: true, requestStage: "generate_link", body: {
       type: "magiclink", email, data: { email_locale: preferred }
     } });
-    if (!result.ok) return respond({ error: "account_unavailable" }, 503);
-    const generated = await result.json();
+    if (!result.ok) throw new AccountFailure("generate_link", "upstream_rejected", result.status);
+    let generated;
+    try {
+      generated = await result.json();
+    } catch {
+      throw new AccountFailure("generate_link", "invalid_json", result.status);
+    }
     const generatedEmail = allowedEmail(generated.email);
     const kind = generated.verification_type;
     if (generatedEmail !== email || !codePattern.test(generated.email_otp || "") ||
         !["signup", "magiclink"].includes(kind) || (!createUser && kind !== "magiclink")) {
-      return respond({ error: "account_unavailable" }, 503);
+      throw new AccountFailure("generate_link_validation", "invalid_provider_response", result.status);
     }
-    const message = accountEmail(preferred, purpose === "delete" ? "delete" : kind === "signup" ? "signup" : "login",
-      generated.email_otp);
-    const delivered = await fetcher("https://api.resend.com/emails", { method: "POST", redirect: "error",
+    stage = "email_render";
+    let message;
+    try {
+      message = accountEmail(preferred, purpose === "delete" ? "delete" : kind === "signup" ? "signup" : "login",
+        generated.email_otp);
+    } catch {
+      throw new AccountFailure("email_render", "invalid_provider_otp", result.status);
+    }
+    stage = "resend";
+    const delivered = await upstreamRequest(fetcher, "https://api.resend.com/emails", { method: "POST", redirect: "manual",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: "Food Passport <noreply@foodpassport.net>", to: [email],
-        subject: message.subject, html: message.html, text: message.text }) });
-    if (!delivered.ok) return respond({ error: "account_unavailable" }, 503);
+        subject: message.subject, html: message.html, text: message.text }) }, "resend");
+    if (!delivered.ok) throw new AccountFailure("resend", "upstream_rejected", delivered.status);
+    stage = "delete_challenge";
     const cookies = purpose === "delete" ?
       [cookie(COOKIE.delete, await deletionChallenge(env.ACCOUNT_RATE_SECRET, userId, email, generated.email_otp), DELETE_CODE_AGE)] : [];
     return respond({ accepted: true, retryAfter: 60 }, 202, cookies);
   }
   async function verifyOtp(email, code) {
-    if (!await take([["verify_ip", address], ["verify_email", email]], 10, 8) || !config.users.has(email)) return null;
-    const response = await upstream("/auth/v1/verify", { body: { email, token: code, type: "email" } });
-    if (response.status >= 500) throw new Error("auth_unavailable");
+    stage = "verify";
+    if (!await take([["verify_ip", address], ["verify_email", email]], 10, 8, "verify_rate_limit") ||
+        !config.users.has(email)) return null;
+    const response = await upstream("/auth/v1/verify", { requestStage: "verify",
+      body: { email, token: code, type: "email" } });
+    if (response.status >= 500) throw new AccountFailure("verify", "auth_unavailable", response.status);
     if (!response.ok) return null;
-    const session = await response.json();
+    let session;
+    try {
+      session = await response.json();
+    } catch {
+      throw new AccountFailure("verify", "invalid_json", response.status);
+    }
     return session.access_token && session.refresh_token && uuidPattern.test(session.user?.id || "") ? session : null;
   }
   async function actor() {
+    stage = "session";
     let token = readCookie(request, COOKIE.access), cookies = [];
-    let result = token ? await upstream("/auth/v1/user", { token }) : null;
+    let result = token ? await upstream("/auth/v1/user", { token, requestStage: "session" }) : null;
     const refresh = readCookie(request, COOKIE.refresh);
     if ((!result || [401, 403].includes(result.status)) && refresh) {
-      const response = await upstream("/auth/v1/token?grant_type=refresh_token", { body: { refresh_token: refresh } });
-      if (response.status >= 500) throw new Error("auth_unavailable");
+      stage = "refresh";
+      const response = await upstream("/auth/v1/token?grant_type=refresh_token",
+        { requestStage: "refresh", body: { refresh_token: refresh } });
+      if (response.status >= 500) throw new AccountFailure("refresh", "auth_unavailable", response.status);
       if (!response.ok) return null;
-      const session = await response.json();
+      let session;
+      try {
+        session = await response.json();
+      } catch {
+        throw new AccountFailure("refresh", "invalid_json", response.status);
+      }
       if (!session.access_token || !session.refresh_token) return null;
       token = session.access_token;
       cookies = sessionCookies(session);
-      result = await upstream("/auth/v1/user", { token });
+      stage = "session";
+      result = await upstream("/auth/v1/user", { token, requestStage: "session" });
     }
-    if (result?.status >= 500) throw new Error("auth_unavailable");
+    if (result?.status >= 500) throw new AccountFailure("session", "auth_unavailable", result.status);
     if (!result?.ok) return null;
-    const user = await result.json();
+    let user;
+    try {
+      user = await result.json();
+    } catch {
+      throw new AccountFailure("session", "invalid_json", result.status);
+    }
     const email = allowedEmail(user.email);
     return uuidPattern.test(user.id || "") && config.users.has(email) ?
       { id: user.id, email, token, cookies, emailLocale: accountEmailLocale(user.user_metadata?.email_locale) } : null;
   }
   try {
+    stage = "body";
     const input = read ? {} : await jsonBody(request, action === "state" ? 272000 : 4096);
     if (action === "otp" || action === "verify") {
+      stage = "email_validate";
       const email = allowedEmail(input.email);
       if (!emailPattern.test(email)) return respond({ error: "invalid_email" }, 400);
       if (action === "otp") return await issueOtp(email, true, input.locale);
+      stage = "verify_code";
       if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
       const session = await verifyOtp(email, input.code);
       return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
@@ -196,46 +285,68 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       respond({ error: "authentication_required" }, 401, clearCookies());
     if (action === "delete-code") {
       // This authenticated path can update metadata before requesting a deletion OTP.
+      stage = "locale";
       const preferred = accountEmailLocale(input.locale);
-      const saved = await upstream("/auth/v1/user", { method: "PUT", token: user.token,
+      const saved = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "locale",
         body: { data: { email_locale: preferred } } });
-      if (!saved.ok) return respond({ error: "account_unavailable" }, 503, user.cookies);
+      if (!saved.ok) throw new AccountFailure("locale", "upstream_rejected", saved.status);
       const response = await issueOtp(user.email, false, preferred, "delete", user.id);
       for (const value of user.cookies) response.headers.append("Set-Cookie", value);
       return response;
     }
     if (action === "logout") {
-      const response = await upstream("/auth/v1/logout?scope=local", { method: "POST", token: user.token });
+      stage = "logout";
+      const response = await upstream("/auth/v1/logout?scope=local",
+        { method: "POST", token: user.token, requestStage: "logout" });
       return respond({ signedOut: true, sessionRevoked: response.ok }, 200, clearCookies());
     }
     if (action === "delete") {
       // A regular sign-in OTP cannot authorize deletion, even if Auth would accept it.
+      stage = "delete_challenge";
       if (!await validDeletionChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, input.code))
         return respond({ error: "invalid_code" }, 400, user.cookies);
       const fresh = await verifyOtp(user.email, input.code);
       if (fresh?.user.id !== user.id) return respond({ error: "invalid_code" }, 400, user.cookies);
-      const result = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "DELETE", admin: true });
-      return result.ok ? respond({ deleted: true }, 200, clearCookies()) : respond({ error: "account_unavailable" }, 503, sessionCookies(fresh));
+      stage = "delete_user";
+      const result = await upstream(`/auth/v1/admin/users/${user.id}`,
+        { method: "DELETE", admin: true, requestStage: "delete_user" });
+      if (!result.ok) throw new AccountFailure("delete_user", "upstream_rejected", result.status);
+      return respond({ deleted: true }, 200, clearCookies());
     }
     if (action === "session" || action === "state" && read) {
-      const response = await rpc("fp_account_read", {}, { token: user.token });
-      if (!response.ok) return respond({ error: "account_unavailable" }, 503, user.cookies);
-      const record = await response.json();
+      stage = "state_read";
+      const response = await rpc("fp_account_read", {}, { token: user.token, requestStage: "state_read" });
+      if (!response.ok) throw new AccountFailure("state_read", "upstream_rejected", response.status);
+      let record;
+      try {
+        record = await response.json();
+      } catch {
+        throw new AccountFailure("state_read", "invalid_json", response.status);
+      }
       return respond(action === "session" ? { authenticated: true, id: user.id,
         nickname: record.nickname || null, emailLocale: user.emailLocale } : record, 200, user.cookies);
     }
     if (action === "locale") {
+      stage = "locale";
       const preferred = accountEmailLocale(input.locale);
-      const response = await upstream("/auth/v1/user", { method: "PUT", token: user.token,
+      const response = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "locale",
         body: { data: { email_locale: preferred } } });
-      return response.ok ? respond({ emailLocale: preferred }, 200, user.cookies) :
-        respond({ error: "account_unavailable" }, 503, user.cookies);
+      if (!response.ok) throw new AccountFailure("locale", "upstream_rejected", response.status);
+      return respond({ emailLocale: preferred }, 200, user.cookies);
     }
     if (action === "nickname") {
+      stage = "nickname";
       const name = typeof input.nickname === "string" ? input.nickname.trim() : "";
       if (!name || [...name].length > 32 || /[\u0000-\u001f\u007f]/u.test(name)) return respond({ error: "invalid_nickname" }, 400, user.cookies);
-      const result = await rpc("fp_account_nickname", { p_name: name }, { token: user.token });
-      return result.ok ? respond({ nickname: await result.json() }, 200, user.cookies) : respond({ error: "account_unavailable" }, 503, user.cookies);
+      const result = await rpc("fp_account_nickname", { p_name: name }, { token: user.token, requestStage: "nickname" });
+      if (!result.ok) throw new AccountFailure("nickname", "upstream_rejected", result.status);
+      let nickname;
+      try {
+        nickname = await result.json();
+      } catch {
+        throw new AccountFailure("nickname", "invalid_json", result.status);
+      }
+      return respond({ nickname }, 200, user.cookies);
     }
     if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0 || !input.snapshot) {
       return respond({ error: "invalid_snapshot" }, 400, user.cookies);
@@ -244,10 +355,19 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     try { snapshot = accountSnapshot(input.snapshot); }
     catch { return respond({ error: "invalid_snapshot" }, 400, user.cookies); }
     // The worker sends only the allowlisted account fields to the database.
-    const response = await rpc("fp_account_write", { p_expected: input.expectedRevision, p_snapshot: snapshot }, { token: user.token });
-    if (!response.ok) return respond({ error: "sync_retry" }, 503, user.cookies);
-    return respond(await response.json(), 200, user.cookies);
+    stage = "state_write";
+    const response = await rpc("fp_account_write", { p_expected: input.expectedRevision, p_snapshot: snapshot },
+      { token: user.token, requestStage: "state_write" });
+    if (!response.ok) throw new AccountFailure("state_write", "upstream_rejected", response.status);
+    let saved;
+    try {
+      saved = await response.json();
+    } catch {
+      throw new AccountFailure("state_write", "invalid_json", response.status);
+    }
+    return respond(saved, 200, user.cookies);
   } catch (error) {
+    reportFailure(error, stage);
     return error instanceof SyntaxError ? respond({ error: "invalid_body" }, 400) : respond({ error: "account_unavailable" }, 503);
   }
 }

@@ -1,0 +1,16 @@
+import { defineConfig } from "vitest/config";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
+
+export default defineConfig({
+  plugins: [
+    cloudflareTest({
+      main: "workers-tests/entry.mjs",
+      miniflare: {
+        compatibilityDate: "2025-01-01"
+      }
+    })
+  ],
+  test: {
+    include: ["workers-tests/**/*.spec.mjs"]
+  }
+});

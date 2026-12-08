@@ -349,3 +349,50 @@ test("Pages enforces its own 20 per hour mail budget before Resend", async () =>
   assert.equal(response.status, 202);
   assert.equal(generated, 0);
 });
+
+test("upstream calls use redirect manual and never follow redirects", async () => {
+  const seen = [];
+  const fetcher = async (target, options) => {
+    seen.push(options.redirect);
+    const path = new URL(target).pathname;
+    if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/generate_link")) return Response.json({
+      email: member, email_otp: "123456", verification_type: "signup"
+    });
+    if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
+    throw new Error("unexpected upstream");
+  };
+  const accepted = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp", fetcher);
+  assert.equal(accepted.status, 202);
+  assert.ok(seen.length > 0);
+  assert.ok(seen.every((mode) => mode === "manual"));
+
+  const redirected = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp",
+    async () => new Response(null, { status: 302, headers: { Location: "https://example.invalid/" } }));
+  assert.equal(redirected.status, 503);
+});
+
+test("failure diagnostics record stage and exception type without identifiers", async () => {
+  const original = console.error;
+  const lines = [];
+  console.error = (line) => lines.push(String(line));
+  try {
+    const response = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp",
+      async () => { throw new TypeError("fetch failed for " + member); });
+    assert.equal(response.status, 503);
+  } finally {
+    console.error = original;
+  }
+  const entry = JSON.parse(lines.at(-1));
+  assert.deepEqual(Object.keys(entry).sort(),
+    ["category", "event", "exception", "stage", "upstreamStatus"]);
+  assert.equal(entry.event, "account_failure");
+  assert.equal(entry.stage, "rate_limit_ip");
+  assert.equal(entry.category, "transport");
+  assert.equal(entry.exception, "TypeError");
+  assert.equal(entry.upstreamStatus, 0);
+  const joined = lines.join(" ");
+  assert.equal(joined.includes(member), false);
+  assert.equal(joined.includes("192.0.2.8"), false);
+  assert.equal(joined.includes("123456"), false);
+});
