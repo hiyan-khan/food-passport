@@ -273,14 +273,15 @@ function themeStyle(id = "archive") {
   const theme = themes[id] || themes.archive;
   return `--book-cover:${theme.cover};--book-edge:${theme.edge};--book-foil:${theme.foil};--book-paper:${theme.paper};--book-ink:${theme.ink}`;
 }
-function artworkMask(path, className) {
+function artworkMask(path, className, emblemTheme) {
   // A relative URL in a CSS custom property resolves at its consuming stylesheet.
   const url = esc(JSON.stringify(new URL(path, document.baseURI).href));
-  return `<span class="${className} passport-art-mask" aria-hidden="true" style="--passport-art:url(${url})"></span>`;
+  const theme = emblemTheme ? ` data-emblem-theme="${esc(emblemTheme)}"` : "";
+  return `<span class="${className} passport-art-mask"${theme} aria-hidden="true" style="--passport-art:url(${url})"></span>`;
 }
 function bookIcon(volume) {
   const path = emblemPath(volume?.themeId);
-  return path ? artworkMask(path, "passport-art-emblem") :
+  return path ? artworkMask(path, "passport-art-emblem", volume.themeId) :
     '<svg class="passport-art-emblem" aria-hidden="true" viewBox="0 0 64 64"><use href="./assets/passports/marks.svg#journey"/></svg>';
 }
 function bookName(volume) { return themeName(volume?.continentId, user.locale) || t("legacyPassport"); }

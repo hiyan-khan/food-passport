@@ -189,3 +189,25 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
 .mine-visits .v02-record-list { padding: 8px 0; }
 .mine-visits .v02-record-list li { overflow-wrap: anywhere; }
 .nav-item[data-tab="explore"] { touch-action: manipulation; }
+
+.v02-checkin form, .v02-checkin label {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.v02-checkin :is(input, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+/* Keep the native date picker while sizing its field like the adjacent inputs. */
+.v02-checkin input[type="date"] {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.v02-checkin input[type="date"]::-webkit-date-and-time-value {
+  min-width: 0;
+  margin: 0;
+}
