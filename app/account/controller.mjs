@@ -43,7 +43,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const resend = () => `<button type="button" class="v02-quiet" data-account-action="resend" ${cooldown > Date.now() ? "disabled" : ""}>${esc(t.resend)}</button>`;
     const screens = {
       disabled: () => `<p>${esc(t.unavailable)}</p>`,
-      welcome: () => form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send),
+      welcome: () => `<p>${esc(t.policyHelp)} ${button("policy", t.policy)}</p>` +
+        form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send),
       verify: () => form("verify", code, t.verify) + resend(),
       nickname: () => form("nickname", name, t.saveName),
       merge: () => `<p>${esc(t.mergeHelp)}</p>${button("merge", t.merge)}${button("separate", t.separate)}`,
@@ -198,6 +199,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const key = event.target.closest("[data-account-action]")?.dataset.accountAction;
     if (!key) return;
     if (key === "close") { dialog.close(); return; }
+    if (key === "policy") { dialog.close(); document.querySelector("#global-about-open")?.click(); return; }
     void exclusive(async () => {
       if (key === "resend") { if (Date.now() >= cooldown) await requestOtp(screen === "delete"); }
       if (key === "merge" || key === "separate") await joinAccount(key === "merge");

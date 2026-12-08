@@ -332,3 +332,20 @@ test("gateway refuses mismatched provider OTPs and never sends for non-invited m
   assert.equal(calls.includes("/emails"), false);
   assert.equal(calls.includes("/auth/v1/otp"), false);
 });
+
+test("Pages enforces its own 20 per hour mail budget before Resend", async () => {
+  let generated = 0;
+  const fetcher = async (target, options) => {
+    const path = new URL(target).pathname;
+    if (path.endsWith("/fp_account_take_limit")) {
+      const input = JSON.parse(options.body);
+      if (input.p_minutes === 60 && input.p_limit === 20) return Response.json(false);
+      return Response.json(true);
+    }
+    if (path.endsWith("/admin/generate_link") || new URL(target).host === "api.resend.com") generated++;
+    throw new Error("hourly mail budget must block provider calls");
+  };
+  const response = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp", fetcher);
+  assert.equal(response.status, 202);
+  assert.equal(generated, 0);
+});

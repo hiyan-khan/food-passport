@@ -123,7 +123,9 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     // The pilot allowlist is kept on the server.
     const allowed = await take([["otp_ip", address]], 10, 12);
     const cooldown = await take([["otp_email", email]], 1, 1);
-    if (!(allowed && cooldown && config.users.has(email) && await take([["otp_day", "pilot"]], 1440, 90))) {
+    if (!(allowed && cooldown && config.users.has(email) &&
+        await take([["otp_hour", "pilot"]], 60, 20) &&
+        await take([["otp_day", "pilot"]], 1440, 90))) {
       return respond({ accepted: true, retryAfter: 60 }, 202);
     }
     const preferred = accountEmailLocale(locale);
