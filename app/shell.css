@@ -179,3 +179,13 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
 .about-body p { overflow-wrap: anywhere; }
 .about-body a { color: var(--blue-soft); }
 .about-body ul { padding-inline-start: 22px; }
+.about-feedback textarea { display: block; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); color: var(--cream); background: var(--bg); font: inherit; font-size: 16px; resize: vertical; }
+.about-feedback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.about-feedback-actions a { text-decoration: none; }
+#feedback-status:empty { display: none; }
+.v02-stats button { display: grid; gap: 5px; min-width: 0; padding: 13px 9px; text-align: center; border: 1px solid var(--line); border-radius: 14px; color: inherit; background: rgba(51,116,160,.19); }
+.v02-stats button small::after { content: " ›"; }
+.mine-visits .about-header h2 { margin: 0; font-size: 1.15rem; }
+.mine-visits .v02-record-list { padding: 8px 0; }
+.mine-visits .v02-record-list li { overflow-wrap: anywhere; }
+.nav-item[data-tab="explore"] { touch-action: manipulation; }

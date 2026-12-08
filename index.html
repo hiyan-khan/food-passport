@@ -43,6 +43,17 @@
         <p id="about-status" role="status" hidden></p>
         <button type="button" id="about-retry" class="v02-quiet" hidden>重试</button>
         <div id="about-copy"></div>
+        <section class="about-feedback" aria-labelledby="feedback-title">
+          <h2 id="feedback-title"></h2>
+          <p id="feedback-help"></p>
+          <textarea id="feedback-template" rows="7" aria-labelledby="feedback-title"></textarea>
+          <div class="about-feedback-actions">
+            <a id="feedback-email" class="v02-secondary" hidden></a>
+            <button id="feedback-copy" class="v02-secondary" type="button"></button>
+            <button id="feedback-copy-address" class="v02-quiet" type="button" hidden></button>
+          </div>
+          <p id="feedback-status" role="status"></p>
+        </section>
       </div>
     </dialog>
     <main class="main-content">
@@ -57,7 +68,7 @@
         </div>
       </section>
       <section id="restaurants-view" class="view directory-view" aria-label="餐厅" hidden>
-        <div class="directory-heading"><h1>餐厅</h1><p id="restaurant-count"></p><div class="directory-search"><label class="sr-only" for="directory-query">搜索餐厅、国家、地方料理或菜品</label><input id="directory-query" type="search" placeholder="搜索餐厅、料理、菜品" autocomplete="off"><button id="directory-random" type="button">今天吃什么？</button></div><details id="directory-advanced" class="directory-advanced"><summary>高级筛选</summary><div class="advanced-filters"><label>地方料理<select id="filter-local"><option value="">全部地方料理</option></select></label><label>已核菜品<select id="filter-dish"><option value="">全部已核菜品</option></select></label><label>人均上限<select id="filter-budget"><option value="">不限预算</option><option value="2000">¥2,000</option><option value="3000">¥3,000</option><option value="5000">¥5,000</option><option value="10000">¥10,000</option></select></label><label>距离<select id="filter-distance"><option value="">不限距离</option><option value="5">5 公里内</option><option value="10">10 公里内</option><option value="20">20 公里内</option></select></label></div></details></div>
+        <div class="directory-heading"><h1>餐厅</h1><div class="directory-search"><label class="sr-only" for="directory-query">搜索餐厅、国家、地方料理或菜品</label><input id="directory-query" type="search" placeholder="搜索餐厅、料理、菜品" autocomplete="off"><button id="directory-random" type="button">今天吃什么？</button></div><details id="directory-advanced" class="directory-advanced"><summary>高级筛选</summary><div class="advanced-filters"><label>地方料理<select id="filter-local"><option value="">全部地方料理</option></select></label><label>已核菜品<select id="filter-dish"><option value="">全部已核菜品</option></select></label><label>人均上限<select id="filter-budget"><option value="">不限预算</option><option value="2000">¥2,000</option><option value="3000">¥3,000</option><option value="5000">¥5,000</option><option value="10000">¥10,000</option></select></label><label>距离<select id="filter-distance"><option value="">不限距离</option><option value="5">5 公里内</option><option value="10">10 公里内</option><option value="20">20 公里内</option></select></label></div></details></div>
         <div id="region-tabs" class="region-tabs" aria-label="一级区域筛选"></div>
         <div id="country-tabs" class="country-tabs" aria-label="二级国家筛选" hidden></div>
         <div id="sort-tabs" class="directory-sort" aria-label="餐厅排序"></div><p id="sort-note" class="sort-note" aria-live="polite"></p>

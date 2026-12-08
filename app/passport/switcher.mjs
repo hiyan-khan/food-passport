@@ -68,11 +68,10 @@ export function bindPassportSwitcher({ books, activeId, icon, name, text, onSele
   }
   document.addEventListener("pointerdown", (event) => {
     const button = event.target.closest(triggerSelector);
-    if (dialog.open && !button) swallowed = null;
+    if (event.isPrimary) swallowed = null;
     if (!button || !event.isPrimary || event.button !== 0) return;
-    swallowed = null;
     clearHold();
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, timer: setTimeout(() => {
+    gesture = { button, id: event.pointerId, x: event.clientX, y: event.clientY, timer: setTimeout(() => {
       if (!button.isConnected || !books().some((volume) => volume.continentId)) return;
       swallowed = button;
       show(button);
@@ -80,25 +79,28 @@ export function bindPassportSwitcher({ books, activeId, icon, name, text, onSele
   });
   document.addEventListener("pointermove", (event) => {
     if (gesture?.id === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 11) {
-      const button = event.target.closest(triggerSelector);
+      swallowed = gesture.button;
       clearHold();
-      if (button) swallowed = button;
     }
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     document.addEventListener(type, (event) => { if (gesture?.id === event.pointerId) clearHold(); });
   }
-  document.addEventListener("contextmenu", (event) => {
-    if (event.target.closest(triggerSelector)) event.preventDefault();
-  });
+  for (const type of ["contextmenu", "selectstart", "dragstart"]) {
+    document.addEventListener(type, (event) => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (target?.closest(`${triggerSelector}, .passport-fan`)) event.preventDefault();
+    });
+  }
   document.addEventListener("click", (event) => {
     const button = event.target.closest(triggerSelector);
-    if (!button) return;
-    if (event.detail && (swallowed === button || dialog.open)) {
+    // A touch release can be retargeted to a slot, the backdrop, or the trigger.
+    // A fresh pointerdown clears this guard before a deliberate tap.
+    if ((event.detail || event.pointerType) && swallowed && (swallowed === button || dialog.contains(event.target))) {
       swallowed = null;
       event.preventDefault();
       event.stopImmediatePropagation();
-    } else if (button.dataset.passportSwitch === "reader") show(button);
+    } else if (button?.dataset.passportSwitch === "reader") show(button);
   }, true);
   document.addEventListener("keydown", (event) => {
     const button = event.target.closest(triggerSelector);
@@ -108,8 +110,6 @@ export function bindPassportSwitcher({ books, activeId, icon, name, text, onSele
   });
   dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
-    // Touch browsers can retarget the release of the hold to the new dialog.
-    if (swallowed) { swallowed = null; return; }
     close();
   });
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });

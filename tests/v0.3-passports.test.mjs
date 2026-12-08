@@ -4,7 +4,7 @@ import test from "node:test";
 import { activeVolume, claimPassport, completePassportMigration, createUserState, pendingAwards, placeAward,
   recordVisit, selectPassportVolume, setActivePage, validateUserState } from "../app/passport/model.mjs";
 import { createUserStore, migrateUserState, parseBackup } from "../app/passport/store.mjs";
-import { paperSliceGeometry } from "../app/passport/paper-turn.mjs";
+import { paperCurlGeometry } from "../app/passport/paper-turn.mjs";
 import { createHash } from "node:crypto";
 import { continents, emblemPath, starterContinents, themeName, watermarkPath } from "../app/passport/themes.mjs";
 import { taxonomy, tokyo } from "./fixtures/current-catalog.mjs";
@@ -121,14 +121,18 @@ test("all seven emblems and 56 independent transparent watermarks match the artw
   assert.equal(themeName("antarctica", "en-US", { cover: true }), "Antarctica");
 });
 
-test("paper geometry lies flat at rest and joints curve continuously during the turn", () => {
-  const first = paperSliceGeometry(0, 20, 0, 0, 0);
-  assert.equal(first.nextX, 20);
-  assert.equal(first.nextZ, 0);
-  const center = paperSliceGeometry(5, 20, .48, 60, 20);
-  const edge = paperSliceGeometry(6, 20, .48, center.nextX, center.nextZ);
-  assert.ok(center.angle > 0 && center.angle < Math.PI);
-  assert.ok(edge.angle > center.angle && edge.nextZ > edge.z);
-  assert.equal(edge.x, center.nextX);
-  assert.equal(edge.z, center.nextZ);
+test("one continuous paper curl responds to a two-dimensional drag from all four corners", () => {
+  for (const direction of [-1, 1]) {
+    for (const grab of [0, 420]) {
+      const flat = paperCurlGeometry(300, 420, grab, { x: 78, y: 0 }, direction);
+      const bent = paperCurlGeometry(300, 420, grab, { x: 78, y: grab === 0 ? 45 : -45 }, direction);
+      const settled = paperCurlGeometry(300, 420, grab, { x: 630, y: 0 }, direction);
+      assert.notEqual(bent.flatPath, flat.flatPath);
+      assert.notEqual(bent.back, flat.back);
+      assert.ok(bent.back.startsWith("M ") && bent.back.includes(" C "));
+      assert.equal(bent.back.match(/M /g).length, 1);
+      assert.ok(!bent.back.includes("NaN"));
+      assert.equal(settled.flatPath, "M 0 0 Z");
+    }
+  }
 });

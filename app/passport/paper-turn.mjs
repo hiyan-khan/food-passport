@@ -1,139 +1,198 @@
-const slices = 12;
-const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
-let slowRenderer = false;
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pointText = ({ x, y }) => `${x.toFixed(2)} ${y.toFixed(2)}`;
 
-export function paperSliceGeometry(index, sliceWidth, progress, offset, depth) {
-  const fraction = (index + .5) / slices;
-  const angle = Math.PI * clamp((progress - .32 * (1 - fraction)) / .68);
-  return { angle, x: offset, z: depth, nextX: offset + Math.cos(angle) * sliceWidth, nextZ: depth + Math.sin(angle) * sliceWidth };
+function clipHalfPlane(corners, distance, sign) {
+  const result = [];
+  for (const [i, from] of corners.entries()) {
+    const to = corners[(i + 1) % corners.length];
+    const a = distance(from), b = distance(to);
+    const inside = a * sign >= 0;
+    if (inside) result.push(from);
+    if (inside !== (b * sign >= 0)) {
+      const t = a / (a - b);
+      result.push({ x: lerp(from.x, to.x, t), y: lerp(from.y, to.y, t) });
+    }
+  }
+  return result;
+}
+
+export function paperCurlGeometry(width, height, grab, pull, direction) {
+  const anchor = { x: direction > 0 ? width : 0, y: grab };
+  const distanceX = Math.max(1, pull.x);
+  const distanceY = clamp(pull.y, -distanceX * .78, distanceX * .78);
+  const length = Math.hypot(distanceX, distanceY);
+  const nx = direction * distanceX / length, ny = -distanceY / length;
+  const crease = { x: anchor.x - nx * length / 2, y: anchor.y - ny * length / 2 };
+  const distance = ({ x, y }) => (x - crease.x) * nx + (y - crease.y) * ny;
+  const corners = [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }];
+  const flat = clipHalfPlane(corners, distance, -1);
+  const lifted = clipHalfPlane(corners, distance, 1);
+  // The polygon of lifted paper is bent as a single surface around the crease.
+  // Project its edges with cubic Béziers so the silhouette has no slice seams.
+  const bow = Math.min(28, length * .14);
+  const bend = (point) => {
+    const depth = Math.max(0, distance(point));
+    const curve = bow * Math.sin(Math.PI * clamp(depth / Math.max(1, length), 0, 1));
+    return { x: point.x - nx * (2 * depth - curve), y: point.y - ny * (2 * depth - curve) };
+  };
+  const back = lifted.length ? `M ${pointText(bend(lifted[0]))} ${lifted.map((from, i) => {
+    const to = lifted[(i + 1) % lifted.length];
+    const p0 = bend(from), p1 = bend(to);
+    const sample = (t) => bend({ x: lerp(from.x, to.x, t), y: lerp(from.y, to.y, t) });
+    const s1 = sample(1 / 3), s2 = sample(2 / 3);
+    const control = (key) => {
+      const a = 27 * s1[key] - 8 * p0[key] - p1[key];
+      const b = 27 * s2[key] - p0[key] - 8 * p1[key];
+      return [(2 * a - b) / 18, (2 * b - a) / 18];
+    };
+    const [x1, x2] = control("x"), [y1, y2] = control("y");
+    return `C ${pointText({ x: x1, y: y1 })} ${pointText({ x: x2, y: y2 })} ${pointText(p1)}`;
+  }).join(" ")} Z` : "";
+  const flatPath = flat.length ? `M ${flat.map(pointText).join(" L ")} Z` : "M 0 0 Z";
+  return { flatPath, back, crease, nx, ny, bow, length };
 }
 
 export function bindPaperTurn(page, { canTurn, nextContent, onTurn }) {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const simpleTurn = () => reduceMotion.matches || slowRenderer || !CSS.supports("transform-style", "preserve-3d");
-  let gesture, visual, animation = 0, settling = false, disposed = false;
+  const simpleTurn = () => reduceMotion.matches || !CSS.supports("clip-path", 'path("M 0 0 Z")');
   const listeners = new AbortController();
-  const on = (type, handler) => page.addEventListener(type, handler, { signal: listeners.signal });
+  const on = (target, type, handler) => target.addEventListener(type, handler, { signal: listeners.signal });
+  let gesture, visual, animation = 0, settling = false, disposed = false;
 
   function clearVisual() {
     visual?.layer.remove();
+    page.style.removeProperty("clip-path");
     page.classList.remove("paper-is-turning");
     visual = null;
   }
 
-  function buildVisual(direction) {
-    const width = page.getBoundingClientRect().width;
+  function buildVisual(direction, width, height) {
     const layer = document.createElement("div");
     layer.className = "passport-turn-visual";
     layer.setAttribute("aria-hidden", "true");
-    const under = document.createElement("div");
-    under.className = "passport-paper-under";
-    under.innerHTML = nextContent(direction);
-    layer.append(under);
-    const sliceWidth = width / slices;
-    const strips = Array.from({ length: slices }, (_, index) => {
-      const strip = document.createElement("div");
-      const actual = direction > 0 ? index : slices - 1 - index;
-      strip.className = "passport-paper-strip";
-      strip.style.left = `${actual * sliceWidth}px`;
-      strip.style.width = `${sliceWidth + 1}px`;
-      strip.style.transformOrigin = direction > 0 ? "left center" : "right center";
-      const front = document.createElement("div");
-      front.className = "passport-paper-front";
-      const design = document.createElement("div");
-      design.className = "passport-paper-design";
-      design.style.width = `${width}px`;
-      design.style.left = `${-actual * sliceWidth}px`;
-      design.innerHTML = page.innerHTML;
-      front.append(design);
-      const back = document.createElement("div");
-      back.className = "passport-paper-back";
-      strip.append(front, back);
-      layer.append(strip);
-      return strip;
-    });
-    page.parentElement.append(layer);
+    layer.innerHTML = `<div class="passport-paper-under">${nextContent(direction)}</div>
+      <svg class="passport-curl" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+        <defs><linearGradient id="passport-fold-light" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#291d16" stop-opacity=".31"/>
+          <stop offset=".21" stop-color="#ededf0" stop-opacity=".35"/>
+          <stop offset=".53" stop-color="#fff" stop-opacity=".69"/>
+          <stop offset="1" stop-color="#634325" stop-opacity=".15"/>
+        </linearGradient></defs>
+        <path class="passport-curl-back"/>
+        <path class="passport-curl-light" fill="url(#passport-fold-light)"/>
+      </svg>`;
+    page.before(layer);
     page.classList.add("paper-is-turning");
-    return { layer, under, direction, sliceWidth, strips, progress: 0 };
+    return { layer, direction, back: layer.querySelector(".passport-curl-back"),
+      light: layer.querySelector(".passport-curl-light"), gradient: layer.querySelector("linearGradient") };
   }
 
-  function paint(direction, progress) {
-    if (simpleTurn()) return;
-    if (visual?.direction !== direction) { clearVisual(); visual = buildVisual(direction); }
-    const { strips, sliceWidth, under } = visual;
-    let x = 0, z = 0;
-    for (const [index, strip] of strips.entries()) {
-      const part = paperSliceGeometry(index, sliceWidth, progress, x, z);
-      const delta = (part.x - index * sliceWidth) * direction;
-      strip.style.transform = `translate3d(${delta}px,0,${part.z}px) rotateY(${-direction * part.angle}rad)`;
-      strip.style.setProperty("--curl-shade", `${.48 * Math.sin(part.angle)}`);
-      x = part.nextX;
-      z = part.nextZ;
+  function paint(turn, pull) {
+    if (simpleTurn()) { clearVisual(); return; }
+    if (visual?.direction !== turn.direction) {
+      clearVisual();
+      visual = buildVisual(turn.direction, turn.width, turn.height);
     }
-    under.style.setProperty("--under-shade", `${.28 * Math.sin(Math.PI * progress)}`);
-    visual.progress = progress;
+    const geometry = paperCurlGeometry(turn.width, turn.height, turn.grab, pull, turn.direction);
+    page.style.clipPath = `path("${geometry.flatPath}")`;
+    const { back, light, gradient } = visual;
+    back.setAttribute("d", geometry.back);
+    light.setAttribute("d", geometry.back);
+    const { crease, nx, ny, length } = geometry;
+    const taper = clamp((turn.width * 1.78 - pull.x) / (turn.width * .42), 0, 1);
+    back.style.opacity = light.style.opacity = taper;
+    gradient.setAttribute("x1", crease.x);
+    gradient.setAttribute("y1", crease.y);
+    gradient.setAttribute("x2", crease.x - nx * Math.max(16, length * .44));
+    gradient.setAttribute("y2", crease.y - ny * Math.max(16, length * .44));
+    turn.pull = pull;
   }
 
-  function settle(direction, commit) {
-    if (settling || disposed) return;
-    if (!visual && !commit) return;
+  function measure(y, direction) {
+    const { top, width, height } = page.getBoundingClientRect();
+    const offset = y == null ? height * .68 : clamp(y - top, 0, height);
+    const corner = Math.min(86, height * .22);
+    const grab = offset < corner ? 0 : offset > height - corner ? height : offset;
+    return { width, height, grab, direction, pull: { x: 0, y: 0 } };
+  }
+
+  function settle(turn, commit) {
+    if (settling || disposed || (!visual && !commit)) return;
     settling = true;
     const finish = async () => {
-      try { if (commit && !disposed && canTurn(direction)) await onTurn(direction); }
+      try { if (commit && !disposed && canTurn(turn.direction)) await onTurn(turn.direction); }
       finally { clearVisual(); settling = false; }
     };
-    if (simpleTurn()) { finish(); return; }
-    const from = visual?.progress || 0, to = commit ? 1 : 0, start = performance.now();
-    const duration = 105 + 260 * Math.abs(to - from);
-    let previousFrame = start, slowFrames = 0;
+    if (simpleTurn()) { void finish(); return; }
+    const from = turn.pull;
+    const targetX = commit ? turn.width * 2.1 : 0;
+    const duration = commit ? 245 : 185;
+    const start = performance.now();
     const step = (now) => {
-      slowFrames = now - previousFrame > 55 ? slowFrames + 1 : 0;
-      previousFrame = now;
-      if (slowFrames >= 2) { slowRenderer = true; animation = 0; finish(); return; }
-      const fraction = clamp((now - start) / duration);
-      paint(direction, from + (to - from) * (1 - (1 - fraction) ** 3));
-      if (fraction < 1) animation = requestAnimationFrame(step);
-      else { animation = 0; finish(); }
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - t) ** 3;
+      paint(turn, { x: lerp(from.x, targetX, eased), y: lerp(from.y, 0, eased) });
+      animation = t < 1 ? requestAnimationFrame(step) : 0;
+      if (t === 1) void finish();
     };
     animation = requestAnimationFrame(step);
   }
 
-  on("pointerdown", (event) => {
+  on(page, "pointerdown", (event) => {
     if (disposed || settling || !event.isPrimary || event.button !== 0) return;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, width: page.getBoundingClientRect().width };
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
     page.setPointerCapture(event.pointerId);
   });
-  on("pointermove", (event) => {
-    if (gesture?.id !== event.pointerId) return;
+  on(page, "pointermove", (event) => {
+    if (gesture?.id !== event.pointerId || settling) return;
     const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
     const direction = dx < 0 ? 1 : -1;
-    if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 1.15 || !canTurn(direction)) { clearVisual(); return; }
-    paint(direction, clamp(Math.abs(dx) / (gesture.width * .88), 0, .96));
+    if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * .58 || !canTurn(direction)) {
+      clearVisual();
+      gesture.turn = null;
+      return;
+    }
+    if (gesture.turn?.direction !== direction) gesture.turn = measure(gesture.y, direction);
+    paint(gesture.turn, { x: Math.abs(dx), y: dy });
   });
-  on("pointerup", (event) => {
+  on(page, "pointerup", (event) => {
     if (gesture?.id !== event.pointerId) return;
-    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
-    const direction = dx < 0 ? 1 : -1;
-    const commit = Math.abs(dx) >= Math.min(86, gesture.width * .21) && Math.abs(dx) > Math.abs(dy) * 1.35 && canTurn(direction);
+    const { x, y, turn } = gesture;
     gesture = null;
+    const dx = event.clientX - x, dy = event.clientY - y;
+    const direction = dx < 0 ? 1 : -1;
+    const metrics = turn?.direction === direction ? turn : measure(y, direction);
+    const commit = canTurn(direction) && Math.abs(dx) >= Math.min(84, metrics.width * .22) &&
+      Math.abs(dx) >= Math.abs(dy) * .76;
     if (visual && visual.direction !== direction) clearVisual();
-    settle(direction, commit);
+    settle(metrics, commit);
   });
   function cancel(event) {
     if (gesture?.id !== event.pointerId) return;
+    const { turn } = gesture;
     gesture = null;
-    if (visual) settle(visual.direction, false);
+    if (turn) settle(turn, false);
   }
-  on("pointercancel", cancel);
-  on("lostpointercapture", cancel);
+  on(page, "pointercancel", cancel);
+  on(page, "lostpointercapture", cancel);
+  function reset() {
+    gesture = null;
+    cancelAnimationFrame(animation);
+    animation = 0;
+    settling = false;
+    clearVisual();
+  }
+  on(window, "resize", reset);
+  on(window, "orientationchange", reset);
+  on(reduceMotion, "change", reset);
 
   return {
-    turn(direction) { if (!gesture && canTurn(direction)) settle(direction, true); },
+    turn(direction) { if (!gesture && canTurn(direction)) settle(measure(null, direction), true); },
     destroy() {
       disposed = true;
       listeners.abort();
-      cancelAnimationFrame(animation);
-      clearVisual();
+      reset();
     }
   };
 }

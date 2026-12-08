@@ -120,7 +120,7 @@ function countryFit(group) {
 }
 function drawCountryBorders(){if(!worldBoundaries?.features)return;const selectedIso=highlightedCountry();ctx.save();ctx.lineJoin="round";ctx.lineCap="round";for(const feature of worldBoundaries.features){const selected=selectedIso&&feature.properties?.iso3===selectedIso;ctx.strokeStyle=selected?"rgba(255,220,133,.98)":"rgba(194,224,242,.7)";ctx.lineWidth=selected?1.5:.68;const walk=c=>{if(typeof c[0]?.[0]==="number"){ctx.beginPath();let started=false,last=null;for(const[lon,lat]of c){if(last&&Math.abs(lon-last[0])>180){if(started)ctx.stroke();ctx.beginPath();started=false}const[x,y,z]=project(lat,lon);if(z<0){if(started)ctx.stroke();ctx.beginPath();started=false}else{if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)}last=[lon,lat]}if(started)ctx.stroke();return}for(const item of c)walk(item)};walk(feature.geometry.coordinates)}ctx.restore()}
 function drawVectorLand(){if(!worldBoundaries?.features)return;ctx.save();ctx.beginPath();ctx.arc(C,cy,R*camera.zoom,0,Math.PI*2);ctx.clip();const ocean=ctx.createRadialGradient(C-R*.38,cy-R*.42,0,C,cy,R*camera.zoom);ocean.addColorStop(0,"#0b3857");ocean.addColorStop(.65,"#082844");ocean.addColorStop(1,"#041521");ctx.fillStyle=ocean;ctx.fillRect(0,0,S,H);let colorIndex=0;for(const feature of worldBoundaries.features){const geometry=feature.geometry;if(!geometry)continue;const polygons=geometry.type==="Polygon"?[geometry.coordinates]:geometry.type==="MultiPolygon"?geometry.coordinates:[];for(const polygon of polygons){ctx.beginPath();for(const ring of polygon){const points=ring.map(([lon,lat])=>{const[x,y,z]=project(lat,lon);return{x,y,z,lon}});const clipped=[];for(let i=0;i<points.length;i++){const a=points[(i+points.length-1)%points.length],b=points[i];if(Math.abs(a.lon-b.lon)>180)continue;if(a.z>=0&&b.z>=0)clipped.push(b);else if(a.z>=0&&b.z<0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0})}else if(a.z<0&&b.z>=0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0},b)}}if(clipped.length<3)continue;ctx.moveTo(clipped[0].x,clipped[0].y);for(const point of clipped.slice(1))ctx.lineTo(point.x,point.y);ctx.closePath()}ctx.fillStyle=colorIndex++%2?"#2878a4":"#3289b7";try{ctx.fill("evenodd")}catch{ctx.fill()}}}ctx.restore()}
-let raf=0,spinFrame=0,motionFrame=0,cameraFrame=0,drag=null,pointers=new Map(),pinch=null,toastTimer=0,lastInteraction=performance.now(),lastExploreTap=0,lastCanvasTap=null;
+let raf=0,spinFrame=0,motionFrame=0,cameraFrame=0,drag=null,pointers=new Map(),pinch=null,toastTimer=0,lastInteraction=performance.now(),lastExploreTap=null,lastCanvasTap=null;
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function reduced(){return matchMedia("(prefers-reduced-motion: reduce)").matches}
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("is-visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("is-visible"),2400)}
@@ -154,7 +154,6 @@ export function globeDiagnostics() {
 function countryMetaForName(name){return (TAXONOMY.countries||[]).find(item=>item.id===name||item.name===name||(item.aliases||[]).includes(name))||null}
 function localizedCategory(type,id,name,meta=null){return window.__FOOD_PASSPORT_LOCALIZE_CATEGORY?.(type,id,name,meta)||name}
 function localizedCountryCuisine(meta){if(!meta)return "";const custom=localizedCategory("countryCuisines",meta.id,"__missing__",TAXONOMY.countryCuisines?.[meta.id]);if(custom!=="__missing__")return custom;const name=localizedCategory("country",meta.id,meta.name,meta),locale=window.__FOOD_PASSPORT_LOCALE||"zh-CN";return locale==="en-US"?name+" cuisine":name+(locale==="zh-CN"?"料理":"料理")}
-function localizedCity(){const locale=window.__FOOD_PASSPORT_LOCALE||"zh-CN";return window.foodPassportData.getCity()?.names[locale]||""}
 function globeDisplayName(group){if(group.kind==="continent")return localizedCategory("continent",group.id,group.name,{names:TAXONOMY.continentNames?.[group.id]});if(group.kind==="region")return localizedCategory("region",group.id,group.name,(TAXONOMY.culturalRegions||[]).find(item=>item.id===group.id));if(group.kind==="country"){const meta=countryMetaForName(group.id)||countryMetaForName(group.name);return localizedCategory("country",meta?.id||group.id,group.name,meta)}if(group.kind==="local")return localizedCategory("geography",group.id,group.geographyName||group.name,taxonomyRegions.get(group.id));return group.name}
 function visibleLandAnchors(viewport, stage, level) {
   const byNode = new Map();
@@ -327,7 +326,7 @@ function selectGroup(group, { focusLocal = false } = {}) {
   }
 }
 
-function animateTo(target) {
+function animateTo(target, revolutions = 0) {
   stopCameraMotion();
   lastInteraction = performance.now();
   if (reduced()) {
@@ -337,7 +336,7 @@ function animateTo(target) {
     return;
   }
   const from = { lon: camera.lon, lat: camera.lat, zoom: camera.zoom };
-  const delta = ((target.lon - from.lon + 180) % 360 + 360) % 360 - 180;
+  const delta = ((target.lon - from.lon + 180) % 360 + 360) % 360 - 180 + 360 * revolutions;
   const start = performance.now();
   function step(now) {
     const progress = Math.min(1, (now - start) / 1050);
@@ -452,7 +451,7 @@ function detailMarkup(row, randomMode = false) {
 }
 function restoreExploreState(){if(state.activeTab==="explore"){renderPanel();$("#panel-content").scrollTop=state.scrollTop;resumeWorldSpin()}schedule()}
 function closeDetail(fromPop=false){if($("#detail-overlay").hidden)return;$("#detail-overlay").hidden=true;state.detail=null;window.__FOOD_ACTIVE_RESTAURANT=null;state.randomMode=false;state.randomPool=[];if(!fromPop&&history.state?.foodPassportDetail)history.back();if(state.activeTab==="explore")restoreExploreState();else if(state.activeTab==="restaurants")$("#all-restaurants").focus?.({preventScroll:true});$("#earth").focus({preventScroll:true})}
-function setTab(tab){if(state.detail){$("#detail-overlay").hidden=true;state.detail=null;window.__FOOD_ACTIVE_RESTAURANT=null;if(history.state?.foodPassportDetail)history.back()}state.activeTab=tab;showView()}
+function setTab(tab){if(state.detail){$("#detail-overlay").hidden=true;state.detail=null;window.__FOOD_ACTIVE_RESTAURANT=null;if(history.state?.foodPassportDetail)history.back()}if(tab!=="explore")stopCameraMotion();state.activeTab=tab;showView()}
 function canSpin() {
   return Boolean(ownership) && !document.hidden && !$("#explore-view").hidden &&
     !document.body.classList.contains("passport-immersive") &&
@@ -618,7 +617,10 @@ globeStage.addEventListener("lostpointercapture", cancelGesture);
 globeStage.addEventListener("wheel", wheel, { passive: false });window.addEventListener("resize",schedule);window.addEventListener("orientationchange",schedule);if ("ResizeObserver" in window) {
   const observeLayout = new ResizeObserver(schedule);
   for (const node of [globeStage, $(".world-label"), $("#focus-panel")]) observeLayout.observe(node);
-} else window.addEventListener("resize", resizeCanvas);resizeCanvas();document.addEventListener("visibilitychange", resumeWorldSpin);window.addEventListener("popstate",()=>{if(!$("#detail-overlay").hidden)closeDetail(true)});
+} else window.addEventListener("resize", resizeCanvas);resizeCanvas();document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopCameraMotion();
+  else resumeWorldSpin();
+});window.addEventListener("popstate",()=>{if(!$("#detail-overlay").hidden)closeDetail(true)});
 $("#panel-content").addEventListener("scroll",e=>{state.scrollTop=e.currentTarget.scrollTop},{passive:true});
 showView();
 schedule();
@@ -702,7 +704,7 @@ function renderPanel(){
   regionTabs.replaceChildren();countryTabs.replaceChildren();feed.replaceChildren();
   const addChip=(host,label,selected,onClick)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.classList.toggle("is-selected",selected);b.setAttribute("aria-pressed",String(selected));b.onclick=onClick;host.append(b);if(selected)requestAnimationFrame(()=>b.scrollIntoView({block:"nearest",inline:"center",behavior:reduced()?"auto":"smooth"}));};
   if (!allRows.length) {
-    $("#restaurant-count").textContent = t("scopeCount", { count: 0 });
+    state.directoryCounts = { total: 0, verified: 0, shown: 0, brands: 0 };
     countryTabs.hidden = true;
     feed.innerHTML = `<div class="empty-state">${esc(t("emptyScope"))}</div>`;
     state.directoryRows = [];
@@ -746,9 +748,7 @@ function renderPanel(){
   const verified = allRows.filter(row => row.operating_status === "confirmed_open").length;
   const brands = groupRestaurantsByBrand(filtered).length;
   const shown = filtered.length;
-  const format = { total: allRows.length, verified, shown, brands,
-    matchLabel: t(shown === 1 ? "matchSingular" : "matchPlural"), brandLabel: t(brands === 1 ? "brandSingular" : "brandPlural") };
-  $("#restaurant-count").textContent = `${localizedCity()} · ${t("directoryCounts", format)}`;
+  state.directoryCounts = { total: allRows.length, verified, shown, brands };
   const ordered=sortRestaurants(filtered,state.sort,{userLocation:state.userLocation});state.directoryRows = search.suggestions ? [] : ordered;
   renderRestaurantGroups(feed, ordered, { directory: true, groups: groupRestaurantsByBrand(ordered) });
   if(!ordered.length)feed.innerHTML='<div class="empty-state">'+esc(t(state.directoryQuery.trim() ? "emptySearch" : state.dietaryFilters.halal || state.dietaryFilters.vegetarian ? "noDietResults" : "emptyDirectory"))+'</div>';
@@ -758,11 +758,12 @@ function closeFocusPanel(){if(!state.focusOpen)return;state.focusOpen=false;stat
 function swipeDownStart(e,kind){const target=e.target;if(target.closest("button,a,input,select,textarea,summary"))return;if(kind==="panel"&&!(target.closest(".panel-head")||($("#panel-content").scrollTop<=0&&target.closest("#panel-content"))))return;if(kind==="detail"&&($("#detail-overlay").scrollTop>0||e.clientY-e.currentTarget.getBoundingClientRect().top>78))return;e.currentTarget.setPointerCapture?.(e.pointerId);const host=kind==="panel"?$("#focus-panel"):$("#detail-overlay");host._swipe={y:e.clientY,x:e.clientX,kind};host.classList.add("is-swipe-active")}
 function swipeDownMove(e){const host=e.currentTarget.closest("#focus-panel")||$("#detail-overlay"),drag=host._swipe;if(!drag)return;const dy=e.clientY-drag.y,dx=e.clientX-drag.x;if(dy<0||Math.abs(dx)>Math.abs(dy)){host.style.removeProperty("--swipe-y");return}host.style.setProperty("--swipe-y",Math.min(dy,180)+"px")}
 function swipeDownEnd(e){const host=e.currentTarget.closest("#focus-panel")||$("#detail-overlay"),drag=host._swipe;if(!drag)return;const dy=e.clientY-drag.y,dx=e.clientX-drag.x;host._swipe=null;host.classList.remove("is-swipe-active");host.style.removeProperty("--swipe-y");if(e.type==="pointerup"&&dy>=80&&Math.abs(dx)<Math.abs(dy)){if(drag.kind==="panel")closeFocusPanel();else closeDetail()}}
-$(".panel-head").addEventListener("pointerdown",e=>swipeDownStart(e,"panel"));$(".panel-head").addEventListener("pointermove",swipeDownMove);$(".panel-head").addEventListener("pointerup",swipeDownEnd);$(".panel-head").addEventListener("pointercancel",swipeDownEnd);$("#panel-content").addEventListener("pointerdown",e=>swipeDownStart(e,"panel"));$("#panel-content").addEventListener("pointermove",swipeDownMove);$("#panel-content").addEventListener("pointerup",swipeDownEnd);$("#panel-content").addEventListener("pointercancel",swipeDownEnd);$("#detail-overlay").addEventListener("pointerdown",e=>swipeDownStart(e,"detail"));$("#detail-overlay").addEventListener("pointermove",swipeDownMove);$("#detail-overlay").addEventListener("pointerup",swipeDownEnd);$("#detail-overlay").addEventListener("pointercancel",swipeDownEnd);function resetWorld() {
+$(".panel-head").addEventListener("pointerdown",e=>swipeDownStart(e,"panel"));$(".panel-head").addEventListener("pointermove",swipeDownMove);$(".panel-head").addEventListener("pointerup",swipeDownEnd);$(".panel-head").addEventListener("pointercancel",swipeDownEnd);$("#panel-content").addEventListener("pointerdown",e=>swipeDownStart(e,"panel"));$("#panel-content").addEventListener("pointermove",swipeDownMove);$("#panel-content").addEventListener("pointerup",swipeDownEnd);$("#panel-content").addEventListener("pointercancel",swipeDownEnd);$("#detail-overlay").addEventListener("pointerdown",e=>swipeDownStart(e,"detail"));$("#detail-overlay").addEventListener("pointermove",swipeDownMove);$("#detail-overlay").addEventListener("pointerup",swipeDownEnd);$("#detail-overlay").addEventListener("pointercancel",swipeDownEnd);
+function resetWorld({ revolutions = 0 } = {}) {
   state.focusOpen = false;
   state.dishFilter = null;
   listScope = null;
-  animateTo({ lon: 78, lat: 20, zoom: 1 });
+  animateTo({ lon: 78, lat: 20, zoom: 1 }, revolutions);
   renderPanel();
 }
 function navigateUp() {
@@ -805,7 +806,7 @@ async function refreshCanonicalDirectory(){
 }
 async function resetAndRefresh() {
   if (state.detail) closeDetail();
-  resetWorld();
+  resetWorld({ revolutions: 1 });
   toast(t("refreshingCatalog"));
   try {
     await refreshCanonicalDirectory();
@@ -814,11 +815,21 @@ async function resetAndRefresh() {
     toast(t("catalogRefreshFailed"));
   }
 }
-let skipExploreClick=false;
-document.querySelectorAll(".nav-item").forEach(button=>{
-  button.addEventListener("pointerup",event=>{if(button.dataset.tab!=="explore")return;const now=performance.now();if(now-lastExploreTap<360){event.preventDefault();skipExploreClick=true;lastExploreTap=0;resetAndRefresh()}else lastExploreTap=now});
-  button.addEventListener("click",event=>{if(button.dataset.tab==="explore"&&skipExploreClick){skipExploreClick=false;event.preventDefault();return}setTab(button.dataset.tab)});
-});
+for (const button of document.querySelectorAll(".nav-item")) {
+  button.addEventListener("click", (event) => {
+    const tab = button.dataset.tab;
+    const exploreTap = tab === "explore" && (event.detail > 0 || event.pointerType);
+    const now = performance.now();
+    const previous = lastExploreTap;
+    lastExploreTap = exploreTap ? { time: now, x: event.clientX, y: event.clientY } : null;
+    setTab(tab);
+    if (exploreTap && previous && now - previous.time < 360 &&
+        Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 28) {
+      lastExploreTap = null;
+      void resetAndRefresh();
+    }
+  });
+}
 $("#panel-close").addEventListener("click",closeFocusPanel);
 $("#directory-query").addEventListener("input",e=>{state.directoryQuery=e.target.value;state.randomRestaurant=null;renderDirectory()});
 $("#filter-local").addEventListener("change",e=>{state.directoryLocal=e.target.value;state.randomRestaurant=null;renderDirectory()});
@@ -826,4 +837,4 @@ $("#filter-dish").addEventListener("change",e=>{state.directoryDish=e.target.val
 $("#filter-budget").addEventListener("change",e=>{state.directoryBudget=e.target.value;state.randomRestaurant=null;renderDirectory()});
 $("#filter-distance").addEventListener("change",e=>{state.directoryDistance=e.target.value;state.randomRestaurant=null;renderDirectory()});
   $("#directory-random").addEventListener("click",()=>{const pool=state.directoryRows,chosen=chooseRandomRestaurant(pool,state.lastRandomRestaurant);if(!chosen){toast(t("noRandom"));return}state.lastRandomRestaurant=chosen.id||chosen.name;state.randomPool=[...pool];openDetail(chosen,{random:true})});
-window.foodPassportExplore=Object.freeze({setDietaryFilters(preferences={}){state.dietaryFilters={halal:preferences.halal===true,vegetarian:preferences.vegetarian===true};catalogIndex=null;renderPanel();if(state.activeTab==="restaurants")renderDirectory();updateCamera();return {...state.dietaryFilters}},getDietaryFilters(){return {...state.dietaryFilters}},locate(){locate()},resetGlobe(){resetWorld()},getCurrentCity(){return state.city},setLocale(){localizeControls();renderPanel();if(state.activeTab==="restaurants")renderDirectory();if(state.detail)renderDetail(state.detail);schedule();return true},showDataWarning(){toast("餐厅目录读取失败；当前显示最近一次可用数据")},setExplorationAwards(awards=[]){state.explorationAwards=Array.isArray(awards)?awards.filter(a=>a&&["country","cuisine-region"].includes(a.type)):[];schedule();return state.explorationAwards.length}});
+window.foodPassportExplore=Object.freeze({setDietaryFilters(preferences={}){state.dietaryFilters={halal:preferences.halal===true,vegetarian:preferences.vegetarian===true};catalogIndex=null;renderPanel();if(state.activeTab==="restaurants")renderDirectory();updateCamera();return {...state.dietaryFilters}},getDietaryFilters(){return {...state.dietaryFilters}},getDirectoryCounts(){return {...state.directoryCounts}},locate(){locate()},resetGlobe(){resetWorld()},cancelGlobeMotion(){lastExploreTap=null;stopCameraMotion()},getCurrentCity(){return state.city},setLocale(){localizeControls();renderPanel();if(state.activeTab==="restaurants")renderDirectory();if(state.detail)renderDetail(state.detail);schedule();return true},showDataWarning(){toast("餐厅目录读取失败；当前显示最近一次可用数据")},setExplorationAwards(awards=[]){state.explorationAwards=Array.isArray(awards)?awards.filter(a=>a&&["country","cuisine-region"].includes(a.type)):[];schedule();return state.explorationAwards.length}});
