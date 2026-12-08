@@ -109,6 +109,9 @@ test("global dietary filters require source, check date, scope, and affirmative 
   const vegetarian = { vegetarian_status: "verified_friendly", vegetarian_applicable_scope: "menu_options", vegetarian_source_url: "https://example.com/menu", vegetarian_checked_on: "2026-12-06" };
   assert.equal(dietaryEligible({ ...base, ...halal }, { halal: true }), true);
   assert.equal(dietaryEligible({ ...base, halal_status: "partial_menu", halal_applicable_scope: "selected_items", halal_source_url: "https://example.com", halal_checked_on: "2026-12-06" }, { halal: true }), false);
+  for (const scope of ["food_only", "meat_only"]) {
+    assert.equal(dietaryEligible({ ...base, ...halal, halal_applicable_scope: scope }, { halal: true }), false);
+  }
   assert.equal(dietaryEligible({ ...base, ...halal, halal_conflict: true }, { halal: true }), false);
   assert.equal(dietaryEligible({ ...base, halal_status: "whole_store_claim", halal_applicable_scope: "whole_store" }, { halal: true }), false);
   assert.equal(dietaryEligible({ ...base, ...vegetarian }, { vegetarian: true }), true);

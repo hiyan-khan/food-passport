@@ -16,7 +16,7 @@
     "brand_name_localized": { "type": ["object", "null"], "properties": { "zh-CN": { "type": "string" }, "ja-JP": { "type": "string" }, "en-US": { "type": "string" } }, "additionalProperties": false },
     "branch_name": { "type": ["string", "null"], "description": "Store-specific name; each restaurant keeps its own stable id and visit history." },
     "halal_status": { "enum": ["certified", "whole_store_claim", "partial_menu", "not_halal", "unknown"] },
-    "halal_applicable_scope": { "enum": ["whole_store", "selected_items", "unknown"] },
+    "halal_applicable_scope": { "enum": ["whole_store", "food_only", "selected_items", "meat_only", "unknown"] },
     "halal_source_url": { "type": ["string", "null"], "format": "uri" },
     "halal_checked_on": { "type": ["string", "null"], "format": "date" },
     "halal_conflict": { "type": "boolean", "default": false },
@@ -24,6 +24,7 @@
     "vegetarian_applicable_scope": { "enum": ["whole_store", "menu_options", "unknown"] },
     "vegetarian_source_url": { "type": ["string", "null"], "format": "uri" },
     "vegetarian_checked_on": { "type": ["string", "null"], "format": "date" },
+    "vegetarian_vegan_options": { "type": "boolean", "description": "True when the source independently confirms vegan menu options at this branch." },
     "localized": {
       "type": "object",
       "patternProperties": {
