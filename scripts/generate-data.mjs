@@ -6,6 +6,8 @@ import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 const args = process.argv.slice(2);
 const acceptance = args[0] === "--acceptance" ? args[1] : null;
 const offline = args[2] === "--offline";
+const accountPilot = process.env.FOOD_PASSPORT_ACCOUNT_PILOT === "1";
+if (accountPilot && acceptance) throw new Error("Account and anonymous acceptance builds must use separate deployments.");
 if (args.length && (!/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || "") || args.length !== (offline ? 3 : 2))) {
   throw new Error("Use --acceptance food-passport-acceptance-<release> [--offline] to build an isolated preview.");
 }
@@ -46,6 +48,11 @@ if (acceptance) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
   await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`)
     .replace("offlineEnabled = false", `offlineEnabled = ${offline}`));
+}
+if (accountPilot) {
+  const release = await readFile(fromSource("app/release-mode.mjs"), "utf8");
+  await writeFile(fromBuild("app/release-mode.mjs"), release.replace("accountPilot = false", "accountPilot = true"));
+  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n");
 }
 await writeFile(fromBuild(".nojekyll"), "");
 await mkdir(fromBuild("data/global/"), { recursive: true });

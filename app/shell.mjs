@@ -1,17 +1,20 @@
-import { acceptanceNamespace, feedbackEmail } from "./release-mode.mjs";
+import { acceptanceNamespace, accountPilot, feedbackEmail } from "./release-mode.mjs";
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
 import { flattenRestaurants } from "./catalog/queries.mjs";
 import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites } from "./passport/store.mjs";
-import { claimPassport, completePassportMigration, recordVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, toggleFavorite, explorationSummary } from "./passport/model.mjs";
+import { claimPassport, completePassportMigration, recordVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary } from "./passport/model.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
+import { createAccountController } from "./account/controller.mjs";
+import { accountCopy } from "./account/copy.mjs";
 
 const q = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-const store = createUserStore({ namespace: acceptanceNamespace });
+const guestStore = createUserStore({ namespace: acceptanceNamespace });
+let store = guestStore, accountController;
 const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
 let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true } };
 const [initialUser, suppliedConfig, acceptance] = await Promise.all([
@@ -22,13 +25,13 @@ const [initialUser, suppliedConfig, acceptance] = await Promise.all([
 let user = initialUser;
 if (suppliedConfig) config = suppliedConfig;
 if (!user.locale) user.locale = localePreference();
-let activeTab = "explore", renderToken = 0, menuOpen = false, menuReturnFocus = null, passportOpen = false, passportOpening = false, placementDraft = null;
+let activeTab = "explore", renderToken = 0, menuOpen = false, menuReturnFocus = null, passportOpen = false, passportOpening = false;
 let readingArchive = null, paperTurn, switcher;
 let aboutCopy, aboutLoading = false;
 user.settings = { ...(user.settings || {}), dietaryPreferences: { halal: user.settings?.dietaryPreferences?.halal === true, vegetarian: user.settings?.dietaryPreferences?.vegetarian === true } };
 let restaurantRows = flattenRestaurants(window.__FOOD_DATA || []);
 async function migrateFormalFavorites() {
-  if (acceptanceNamespace) return;
+  if (acceptanceNamespace || store !== guestStore) return;
   let keys;
   try { keys = JSON.parse(localStorage.getItem("tokyo-food-fav")); } catch { return; }
   const next = importLegacyFavorites(user, keys, window.foodPassportData.getLegacyFavorites());
@@ -60,16 +63,31 @@ window.addEventListener("food-passport:catalog-loaded", (event) => {
 });
 
 function t(key, vars) { return translate(user.locale, key, vars) || key; }
-function toast(message, unlockNotice = "") {
+function toast(message) {
   const node = q("#toast");
   if (!node) return;
-  node.textContent = unlockNotice ? `${message}\n${unlockNotice}` : message;
-  node.classList.toggle("passport-unlock", Boolean(unlockNotice));
+  node.textContent = message;
   node.classList.add("is-visible");
   clearTimeout(node._v02Timer);
   node._v02Timer = setTimeout(() => node.classList.remove("is-visible"), 2400);
 }
-async function persist(next = user) { const saved = await store.saveState(next); user = saved; updatePassportNav(); window.foodPassportExplore?.setExplorationAwards(user.awards); return saved; }
+function adoptUser(saved) {
+  user = saved;
+  updatePassportNav();
+  window.foodPassportExplore?.setExplorationAwards(user.awards);
+  return saved;
+}
+function localSaved(target, saved) {
+  if (store === target) {
+    adoptUser(saved);
+    if (target !== guestStore) accountController?.localChanged();
+  }
+  return saved;
+}
+async function persist(next = user) {
+  const target = store;
+  return localSaved(target, await target.saveState(next));
+}
 function applyShellLanguage() {
   document.documentElement.lang = user.locale;
   document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q(":scope > span:last-child", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
@@ -241,10 +259,14 @@ function stampTitle(award) {
   const region=(window.__FOOD_TAXONOMY?.cuisineRegions||[]).find(item=>item.id===award.subjectId);
   return localizedTaxonomyLabel(user.locale,"cuisines",award.subjectId,region?.culinaryName||region?.name||award.title||award.subjectId,region);
 }
-function renderPlacement(placement) {
+function renderPlacement(placement, interactive = false) {
   const award = user.awards.find((item) => item.id === placement.awardId);
   if (!award) return "";
-  return `<span class="v02-stamp v02-stamp-placed" data-placement-id="${esc(placement.id)}" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(stampTitle(award))}"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></span>`;
+  const canReprint = interactive && stampReprintAvailable(user, placement);
+  const tag = canReprint ? "button" : "span";
+  const control = canReprint ? `type="button" data-reprint-id="${esc(placement.id)}" aria-haspopup="dialog"` : "";
+  const label = canReprint ? `${stampTitle(award)} · ${t("reprintStamp")}` : stampTitle(award);
+  return `<${tag} ${control} class="v02-stamp v02-stamp-placed" data-placement-id="${esc(placement.id)}" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(label)}"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></${tag}>`;
 }
 
 function themeStyle(id = "archive") {
@@ -298,7 +320,7 @@ function paperDecoration(volume, index) {
 }
 function paperContent(volume, index, showPageNumber = true) {
   return `${paperDecoration(volume, index)}${showPageNumber ? `<span class="v02-page-number">${esc(t("pageNumber", { page: index + 1 }))}</span>` : ""}
-    <div class="v02-stamp-layer">${user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === index).map(renderPlacement).join("")}</div>`;
+    <div class="v02-stamp-layer">${user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === index).map((item) => renderPlacement(item, showPageNumber)).join("")}</div>`;
 }
 
 let passportReturnTab = "explore";
@@ -426,6 +448,27 @@ function bindPassportActions() {
   for (const button of document.querySelectorAll("[data-preview-award]")) {
     button.addEventListener("click", () => openStampPreview(button.dataset.previewAward));
   }
+  for (const button of document.querySelectorAll("[data-reprint-id]")) {
+    let press;
+    const clear = () => { clearTimeout(press?.timer); press = null; };
+    const open = () => {
+      if (!button.isConnected || passportOpening || switcher?.isOpen || q(".passport-turn-visual")) return;
+      const placement = user.placements.find((item) => item.id === button.dataset.reprintId);
+      if (stampReprintAvailable(user, placement)) openStampPreview(placement.awardId, placement);
+    };
+    button.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      clear();
+      button.setPointerCapture(event.pointerId);
+      press = { x: event.clientX, y: event.clientY, timer: setTimeout(open, 470) };
+    });
+    button.addEventListener("pointermove", (event) => {
+      if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) clear();
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(type, clear);
+    for (const type of ["contextmenu", "selectstart", "dragstart"]) button.addEventListener(type, (event) => event.preventDefault());
+    button.addEventListener("click", (event) => { if (!event.detail) open(); });
+  }
 }
 
 document.addEventListener("keydown", (event) => {
@@ -445,24 +488,119 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-function openStampPreview(awardId) {
-  const award=user.awards.find((item)=>item.id===awardId), volume=displayedVolume();
-  if(!award||award.status!=="pending"||!volume?.continentId||award.continentId!==volume.continentId)return;
-  if (q("#v02-stamp-dialog")) return;
-  placementDraft=null;
-  const count=volume.pageCount,options=Array.from({length:count},(_,index)=>`<option value="${index}" ${index===(volume.activePage||0)?"selected":""}>${esc(t("pageNumber",{page:index+1}))}</option>`).join("");
-  const modal=document.createElement("div");modal.id="v02-stamp-dialog";modal.className="v02-dialog-backdrop";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-label",t("previewStamp"));
-  modal.innerHTML=`<section class="v02-dialog v02-placement-dialog"><button id="stamp-preview-close" class="v02-dialog-close" type="button" aria-label="${esc(t("cancel"))}">×</button><label>${esc(t("selectPage"))}<select id="stamp-target-page">${options}</select></label><div class="v02-paper-page v02-placement-paper" id="stamp-placement-paper" data-page-index="${volume.activePage||0}">${paperDecoration(volume, volume.activePage)}<span class="v02-page-number">${esc(t("pageNumber",{page:(volume.activePage||0)+1}))}</span><div class="v02-stamp-layer" id="stamp-existing-layer">${user.placements.filter(item=>item.volumeId===volume.id&&item.pageIndex===(volume.activePage||0)).map(renderPlacement).join("")}</div><button class="v02-stamp-preview v02-stamp-preview-on-paper" id="stamp-placement-preview" type="button" hidden><span>${esc(stampTitle(award))}</span><small>${esc(award.type==="journey"?"FP":award.subjectId.toUpperCase().slice(0,3))}</small></button></div><div class="v02-placement-actions"><button class="v02-quiet" id="stamp-preview-cancel" type="button">${esc(t("cancel"))}</button><button class="v02-primary" id="stamp-place-confirm" type="button" disabled>${esc(t("placeStamp"))}</button></div></section>`;
+function openStampPreview(awardId, previous = null) {
+  const award = user.awards.find((item) => item.id === awardId), volume = displayedVolume();
+  if (!award || !volume || q("#v02-stamp-dialog")) return;
+  if (previous ? previous.volumeId !== volume.id || !stampReprintAvailable(user, previous)
+    : award.status !== "pending" || !volume.continentId || award.continentId !== volume.continentId) return;
+  const initialPage = previous?.pageIndex ?? volume.activePage;
+  const options = Array.from({ length: volume.pageCount }, (_, index) => `<option value="${index}" ${index === initialPage ? "selected" : ""}>${esc(t("pageNumber", { page: index + 1 }))}</option>`).join("");
+  const label = t(previous ? "reprintStamp" : "previewStamp");
+  const modal = document.createElement("dialog");
+  modal.id = "v02-stamp-dialog";
+  modal.className = "v02-dialog-backdrop stamp-dialog";
+  modal.setAttribute("aria-label", label);
+  modal.innerHTML = `<section class="v02-dialog v02-placement-dialog">
+    <button id="stamp-preview-close" class="v02-dialog-close" type="button" aria-label="${esc(t("cancel"))}">×</button>
+    ${previous ? `<h2>${esc(label)}</h2>` : ""}
+    <label>${esc(t("selectPage"))}<select id="stamp-target-page">${options}</select></label>
+    <div class="v02-paper-page v02-placement-paper" id="stamp-placement-paper" tabindex="0" aria-label="${esc(t("chooseStampPosition"))}">
+      <span class="v02-page-number"></span><div class="v02-stamp-layer" id="stamp-existing-layer"></div>
+      <span class="v02-stamp-preview v02-stamp-preview-on-paper" id="stamp-placement-preview" aria-hidden="true" hidden>
+        <span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small>
+      </span>
+    </div>
+    <p class="stamp-placement-status" role="status"></p>
+    <div class="v02-placement-actions">
+      <button class="v02-quiet" id="stamp-preview-cancel" type="button">${esc(t("cancel"))}</button>
+      <button class="v02-primary" id="stamp-place-confirm" type="button" disabled>${esc(t(previous ? "confirmReprint" : "placeStamp"))}</button>
+    </div>
+  </section>`;
   modal.dataset.bookTheme = volume.themeId;
   modal.style.cssText = themeStyle(volume.themeId);
   document.body.append(modal);
-  const close=()=>{modal.remove();placementDraft=null;};
-  q("#stamp-preview-close",modal).addEventListener("click",close);q("#stamp-preview-cancel",modal).addEventListener("click",close);modal.addEventListener("click",event=>{if(event.target===modal)close()});
-  q("#stamp-target-page",modal).addEventListener("change",event=>{const index=Number(event.target.value);const page=q("#stamp-placement-paper",modal);page.dataset.pageIndex=String(index);page.querySelector(".passport-watermark")?.remove();page.insertAdjacentHTML("afterbegin",paperDecoration(volume,index));page.querySelector(".v02-page-number").textContent=t("pageNumber",{page:index+1});const layer=q("#stamp-existing-layer",modal);if(layer)layer.innerHTML=user.placements.filter(item=>item.volumeId===volume.id&&item.pageIndex===index).map(renderPlacement).join("");placementDraft=null;preview.hidden=true;confirm.disabled=true;});
-  const paper=q("#stamp-placement-paper",modal),preview=q("#stamp-placement-preview",modal),confirm=q("#stamp-place-confirm",modal);
-  const setPoint=(event)=>{preview.hidden=false;const rect=paper.getBoundingClientRect(),stampSize=preview.offsetWidth/2;placementDraft={x:Math.max(stampSize/rect.width,Math.min(1-stampSize/rect.width,(event.clientX-rect.left)/rect.width)),y:Math.max(stampSize/rect.height,Math.min(1-stampSize/rect.height,(event.clientY-rect.top)/rect.height))};preview.style.left=(placementDraft.x*100)+"%";preview.style.top=(placementDraft.y*100)+"%";preview.hidden=false;confirm.disabled=false;};
-  let pointerId=null;paper.addEventListener("pointerdown",event=>{if(event.target===confirm)return;pointerId=event.pointerId;paper.setPointerCapture(pointerId);setPoint(event)});paper.addEventListener("pointermove",event=>{if(pointerId===event.pointerId)setPoint(event)});paper.addEventListener("pointerup",event=>{if(pointerId===event.pointerId)pointerId=null});paper.addEventListener("pointercancel",()=>{pointerId=null});
-  confirm.addEventListener("click",async()=>{if(!placementDraft||confirm.disabled)return;confirm.disabled=true;const pageIndex=Number(q("#stamp-target-page",modal).value),result=placeAward(user,{awardId,volumeId:volume.id,pageIndex,x:placementDraft.x,y:placementDraft.y},{config});if(!result.placed){close();return}await persist(result.state);close();passportOpen=true;renderPassport();toast(t("stampPlaced"))});
+  const opener = document.activeElement;
+  const paper = q("#stamp-placement-paper", modal), preview = q("#stamp-placement-preview", modal);
+  const confirm = q("#stamp-place-confirm", modal), pages = q("#stamp-target-page", modal);
+  const reprintId = previous ? crypto.randomUUID() : null;
+  let draft, pointerId = null, saving = false;
+  function close() { if (!saving && modal.open) modal.close(); }
+  function drawPage() {
+    const index = Number(pages.value);
+    paper.dataset.pageIndex = String(index);
+    q(".passport-watermark", paper)?.remove();
+    paper.insertAdjacentHTML("afterbegin", paperDecoration(volume, index));
+    q(".v02-page-number", paper).textContent = t("pageNumber", { page: index + 1 });
+    q("#stamp-existing-layer", paper).innerHTML = user.placements.filter((item) =>
+      item.volumeId === volume.id && item.pageIndex === index).map((item) => renderPlacement(item)).join("");
+    draft = null;
+    preview.hidden = true;
+    confirm.disabled = true;
+  }
+  function previewAt(x, y) {
+    preview.hidden = false;
+    const rect = paper.getBoundingClientRect();
+    const margin = preview.offsetWidth / 2;
+    const clamp = (value, edge) => Math.max(edge, Math.min(1 - edge, value));
+    draft = { x: clamp(x, margin / rect.width), y: clamp(y, margin / rect.height) };
+    preview.style.left = `${draft.x * 100}%`;
+    preview.style.top = `${draft.y * 100}%`;
+    confirm.disabled = false;
+  }
+  function pointerAt(event) {
+    const rect = paper.getBoundingClientRect();
+    previewAt((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  }
+  q("#stamp-preview-close", modal).addEventListener("click", close);
+  q("#stamp-preview-cancel", modal).addEventListener("click", close);
+  modal.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
+  modal.addEventListener("close", () => { modal.remove(); opener?.focus({ preventScroll: true }); });
+  pages.addEventListener("change", drawPage);
+  paper.addEventListener("pointerdown", (event) => {
+    if (saving || !event.isPrimary || event.button !== 0) return;
+    pointerId = event.pointerId;
+    paper.setPointerCapture(pointerId);
+    pointerAt(event);
+  });
+  paper.addEventListener("pointermove", (event) => { if (!saving && pointerId === event.pointerId) pointerAt(event); });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    paper.addEventListener(type, (event) => { if (pointerId === event.pointerId) pointerId = null; });
+  }
+  paper.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: [-.04, 0], ArrowRight: [.04, 0], ArrowUp: [0, -.04], ArrowDown: [0, .04], " ": [0, 0] }[event.key];
+    if (!step || saving) return;
+    event.preventDefault();
+    previewAt((draft?.x ?? .5) + step[0], (draft?.y ?? .5) + step[1]);
+  });
+  confirm.addEventListener("click", async () => {
+    if (!draft || saving) return;
+    saving = confirm.disabled = true;
+    try {
+      const target = { awardId, volumeId: volume.id, pageIndex: Number(pages.value), ...draft };
+      if (previous) {
+        const targetStore = store;
+        const result = await targetStore.commitReprint({ ...target, placementId: previous.id, reprintId });
+        if (store !== targetStore) throw new Error("profile_changed");
+        localSaved(targetStore, result.state);
+        if (!result.placed) { saving = false; close(); renderPassport(); toast(t("reprintUnavailable")); return; }
+      } else {
+        const result = placeAward(user, target, { config });
+        if (!result.placed) throw new Error("placement_unavailable");
+        await persist(result.state);
+      }
+      saving = false;
+      close();
+      passportOpen = true;
+      renderPassport();
+      q(".v02-single-page")?.focus({ preventScroll: true });
+      toast(t(previous ? "reprintSaved" : "stampPlaced"));
+    } catch {
+      saving = confirm.disabled = false;
+      q(".stamp-placement-status", modal).textContent = t("saveFailed");
+    }
+  });
+  drawPage();
+  modal.showModal();
 }
 function addDetailTools() {
   const row = window.__FOOD_ACTIVE_RESTAURANT, host = q("#detail-content");
@@ -470,7 +608,7 @@ function addDetailTools() {
   let isFavorite = user.favorites.some((item) => item.restaurantId === row.id);
   const canCheckIn = isPublicRestaurant(row);
   const extra = document.createElement("div"); extra.id = "v02-detail-tools"; extra.className = "v02-detail-tools";
-  extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*"></label><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button></form></details>` : ""}`;
+  extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*"></label><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button><p>${esc(t(store === guestStore ? "guestVisitHelp" : "accountVisitHelp"))}</p><p class="v02-checkin-unlocked" role="status" hidden></p></form></details>` : ""}`;
   host.append(extra);
   q("#v02-favorite-button", extra).addEventListener("click", async (event) => {
     const button = event.currentTarget;
@@ -488,17 +626,22 @@ function addDetailTools() {
     const submit = q('button[type="submit"]', form);
     if (submit.disabled) return;
     submit.disabled = true;
+    const target = store;
     let photoData = null; const file = form.elements.photo.files?.[0];
     if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
     try {
+      if (target !== store) throw new Error("profile_changed");
       const result = recordVisit(user, row, { visitedOn: date, note, photoData }, { config, taxonomy: window.__FOOD_TAXONOMY });
       if (acceptance) acceptance.markTestVisit(result.visit, row, acceptanceNamespace, config);
       await persist(result.state);
       renderPassportIfVisible();
       const unlocked = result.unlocked.length ? t("passportUnlocked", { names: result.unlocked.map(bookName).join(" · ") }) : "";
-      toast(t("checkInSaved"), unlocked);
+      const notice = q(".v02-checkin-unlocked", form);
+      notice.hidden = !unlocked;
+      notice.textContent = unlocked;
+      toast(t("checkInSaved"));
     }
-    catch { toast(t("invalidBackup")); }
+    catch { toast(t("saveFailed")); }
     finally { submit.disabled = false; }
   });
 }
@@ -514,7 +657,8 @@ function renderVisits() {
 function renderMine(reopenVisits = false) {
   const summary = explorationSummary(user);
   const unresolved = pendingAwards(user).filter((award) => award.type !== "journey" && !award.continentId).length;
-  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t("localOnly"))}</p></div></header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section><dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog></div>`;
+  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t(store === guestStore ? "localOnly" : "accountProfile"))}</p></div><button id="mine-account" class="v02-secondary" type="button" aria-haspopup="dialog">${esc(accountController?.nickname() || accountCopy(user.locale).signIn)}</button></header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section><dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog></div>`;
+  q("#mine-account").addEventListener("click", () => accountController.open());
   q("#mine-passport").addEventListener("click", () => enterPassport("mine"));
   const visits = q("#mine-visits");
   const openVisits = q("#mine-visits-open");
@@ -547,7 +691,8 @@ function renderMine(reopenVisits = false) {
     }
   } else {
     q("#backup-export").addEventListener("click", exportBackup);
-    q("#backup-import-button").addEventListener("click", () => q("#backup-import-file").click());
+    q("#backup-import-button").hidden = store !== guestStore;
+    q("#backup-import-button").addEventListener("click", () => { if (store === guestStore) q("#backup-import-file").click(); });
     q("#backup-import-file").addEventListener("change", importBackupFile);
   }
 }
@@ -586,10 +731,26 @@ const detailHost = q("#detail-content");
 if (detailHost && "MutationObserver" in globalThis) new MutationObserver(() => { if (!q("#detail-overlay").hidden) addDetailTools(); }).observe(detailHost, { childList: true });
 q("#detail-overlay")?.addEventListener("click", (event) => { if (event.target?.id === "detail-close") setTimeout(() => { window.__FOOD_ACTIVE_RESTAURANT = null; }, 0); });
 bindGlobalMenu();
+function displayProfile(target, profile) {
+  store = target;
+  adoptUser(profile);
+  window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
+  if (activeTab === "mine") renderMine();
+  applyShellLanguage();
+}
+accountController = createAccountController({
+  enabled: accountPilot && !acceptanceNamespace, guestStore, locale: () => user.locale,
+  useAccount: displayProfile, useGuest: (guest) => displayProfile(guestStore, guest),
+  onHeaderChange: (nickname) => {
+    const button = q("#mine-account");
+    if (button) button.textContent = nickname || accountCopy(user.locale).signIn;
+  }
+});
 applyShellLanguage();
 await migrateSavedPassports().catch(console.error);
 window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
 window.foodPassportExplore?.setExplorationAwards(user.awards || []);
+void accountController.resume();
 
 window.addEventListener("food-passport:ui-ready", async () => {
   applyShellLanguage();

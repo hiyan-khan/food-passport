@@ -140,7 +140,7 @@ export function bindPaperTurn(page, { canTurn, nextContent, onTurn }) {
   }
 
   on(page, "pointerdown", (event) => {
-    if (disposed || settling || !event.isPrimary || event.button !== 0) return;
+    if (disposed || settling || !event.isPrimary || event.button !== 0 || event.target.closest("[data-reprint-id]")) return;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
     page.setPointerCapture(event.pointerId);
   });

@@ -1,5 +1,5 @@
 import { clone } from "../catalog/domain.mjs";
-import { USER_SCHEMA_VERSION, createUserState, validateUserState } from "./model.mjs";
+import { USER_SCHEMA_VERSION, createUserState, reprintStamp, validateUserState } from "./model.mjs";
 
 export const USER_DB_NAME = "food-passport-private";
 export const USER_DB_VERSION = 2;
@@ -50,7 +50,8 @@ export function importLegacyFavorites(state, keys, index) {
 export function createBackupEnvelope(state, exportedAt = new Date().toISOString()) {
   const validation = validateUserState(state);
   if (!validation.valid) throw new Error("invalid_user_state");
-  return { format: "food-passport-user-backup", schemaVersion: USER_SCHEMA_VERSION, exportedAt, data: clone(state) };
+  const { accountBaseline, accountGuestMerged, ...data } = clone(state);
+  return { format: "food-passport-user-backup", schemaVersion: USER_SCHEMA_VERSION, exportedAt, data };
 }
 
 export function parseBackup(value) {
@@ -117,18 +118,39 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
       return state;
     } catch { return readFallback(); }
   }
-  async function putState(state) {
+  function checkedUpdate(previous, update, { enforceSpent = true } = {}) {
+    const state = update(previous);
     const validation = validateUserState(state);
     if (!validation.valid) throw new Error("invalid_user_state: " + validation.errors.join(","));
+    if (enforceSpent) {
+      const old = previous.placements.filter((item) => item.reprintId);
+      const next = new Map(state.placements.map((item) => [item.id, item]));
+      for (const item of old) {
+        const kept = next.get(item.id);
+        const same = kept && ["awardId", "volumeId", "pageId", "pageIndex", "x", "y", "placedAt",
+          "reprintId", "reprintedAt"].every((key) => kept[key] === item[key]);
+        if (!same && !(namespace?.startsWith("food-passport-acceptance-") &&
+            !state.awards.some((award) => award.id === item.awardId))) throw new Error("stamp_reprint_conflict");
+      }
+    }
+    return state;
+  }
+  async function updateState(update, options) {
     const db = await ready();
-    if (!db) return writeFallback(state);
+    if (!db) {
+      const write = () => writeFallback(checkedUpdate(readFallback(), update, options));
+      return globalThis.navigator?.locks ? globalThis.navigator.locks.request(fallbackKey, write) : write();
+    }
     const tx = db.transaction(["profile", "backups"], "readwrite");
     const done = transactionDone(tx);
     const profile = tx.objectStore("profile");
     const previous = profile.get(PROFILE_KEY);
+    let state, validationError;
     previous.onsuccess = () => {
       const old = previous.result;
       if (Number(old?.data?.schemaVersion) > USER_SCHEMA_VERSION) { tx.abort(); return; }
+      try { state = checkedUpdate(old?.data ? migrateUserState(old.data) : readFallback(), update, options); }
+      catch (error) { validationError = error; tx.abort(); return; }
       if (old?.data && (Number(old.data.schemaVersion) || 1) < 3) {
         const backups = tx.objectStore("backups");
         const saved = backups.get("before-v03");
@@ -138,8 +160,33 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
       }
       profile.put({ key: PROFILE_KEY, data: clone(state), updatedAt: new Date().toISOString() });
     };
-    await done;
+    try { await done; } catch (error) { throw validationError || error; }
     return clone(state);
+  }
+  async function putState(state) { return updateState(() => state); }
+  async function saveAccountState(update) {
+    if (!namespace?.startsWith("food-passport-account-")) throw new Error("account_storage_required");
+    return updateState(update, { enforceSpent: false });
+  }
+  async function clearAccountState() {
+    if (!namespace?.startsWith("food-passport-account-")) throw new Error("account_storage_required");
+    const db = await ready();
+    if (db) {
+      const tx = db.transaction(["profile", "backups"], "readwrite");
+      const done = transactionDone(tx);
+      tx.objectStore("profile").clear();
+      tx.objectStore("backups").clear();
+      await done;
+    }
+    for (const name of [FALLBACK_KEY, PREVIOUS_KEY]) localStorage?.removeItem(key(name));
+  }
+  async function commitReprint(request) {
+    let result;
+    const state = await updateState((previous) => {
+      result = reprintStamp(previous, request);
+      return result.state;
+    });
+    return { ...result, state };
   }
   async function replaceState(state) { return putState(clone(state)); }
   async function exportJson(exportedAt) { return JSON.stringify(createBackupEnvelope(await getState(), exportedAt), null, 2); }
@@ -150,5 +197,6 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     try { await putState(parsed.data); return { imported: true, errors: [], state: clone(parsed.data) }; }
     catch (error) { return { imported: false, errors: ["storage_write_failed"], error }; }
   }
-  return { ready, getState, saveState: putState, replaceState, exportJson, importJson };
+  return { ready, getState, saveState: putState, replaceState, exportJson, importJson,
+    commitReprint, saveAccountState, clearAccountState };
 }

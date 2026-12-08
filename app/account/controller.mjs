@@ -1,0 +1,241 @@
+import { accountCopy } from "./copy.mjs";
+import { accountSnapshot, attachLocalPhotos, reconcileAccount, sameAccountSnapshot, syncAccount } from "./sync.mjs";
+import { createUserState } from "../passport/model.mjs";
+import { createUserStore } from "../passport/store.mjs";
+
+const blank = () => accountSnapshot(createUserState());
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+export function createAccountController({ enabled, guestStore, locale, useAccount, useGuest, onHeaderChange }) {
+  let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false;
+  let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
+  const dialog = document.createElement("dialog");
+  dialog.className = "about-page account-dialog";
+  dialog.setAttribute("aria-labelledby", "account-title");
+  document.body.append(dialog);
+
+  const action = async (path, input) => {
+    if (!enabled) throw new Error("account_unavailable");
+    const response = await fetch(new URL(`./api/account/${path}`, document.baseURI), {
+      ...(input === undefined ? {} : { method: "POST", body: JSON.stringify(input), headers: { "Content-Type": "application/json" } }),
+      credentials: "same-origin", cache: "no-store", redirect: "error"
+    });
+    const value = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(value.error || "account_unavailable");
+    return value;
+  };
+  const session = () => action("session");
+  const read = () => action("state");
+  const write = (snapshot) => action("state", snapshot);
+  const copy = () => accountCopy(locale());
+  const renderHeader = () => onHeaderChange(profile?.nickname || null);
+
+  function render() {
+    if (!dialog.open) return;
+    const t = copy(), id = `account-${screen}-field`;
+    const form = (name, field, button) => `<form data-account-form="${name}">
+      <label for="${id}">${esc(field.label)}</label><input id="${id}" name="value" required ${field.attributes}>
+      <button class="v02-primary" type="submit">${esc(button)}</button></form>`;
+    const code = { label: t.code, attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
+    const name = { label: t.nickname, attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname)}"` };
+    const button = (key, label) => `<button class="v02-secondary" type="button" data-account-action="${key}">${esc(label)}</button>`;
+    const resend = () => `<button type="button" class="v02-quiet" data-account-action="resend" ${cooldown > Date.now() ? "disabled" : ""}>${esc(t.resend)}</button>`;
+    const screens = {
+      disabled: () => `<p>${esc(t.unavailable)}</p>`,
+      welcome: () => form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send),
+      verify: () => form("verify", code, t.verify) + resend(),
+      nickname: () => form("nickname", name, t.saveName),
+      merge: () => `<p>${esc(t.mergeHelp)}</p>${button("merge", t.merge)}${button("separate", t.separate)}`,
+      active: () => `<p data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>` +
+        form("nickname", name, t.saveName) + button("sync", t.sync) + button("export", t.export) +
+        (canMerge ? button("merge", t.merge) : "") + button("logout", t.logout) + button("delete-code", t.deleteStart),
+      delete: () => `<p>${esc(t.deleteHelp)}</p>` + button("export", t.export) + form("delete", code, t.deleteConfirm) + resend()
+    };
+    dialog.innerHTML = `<header class="about-header"><h2 id="account-title">${esc(profile?.nickname || t.signIn)}</h2>
+      <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(t.close)}">×</button></header>
+      <div class="about-body account-body">${screens[screen]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    clearTimeout(countdown);
+    const button = dialog.querySelector('[data-account-action="resend"]');
+    if (!dialog.open || !button) return;
+    const seconds = Math.max(0, Math.ceil((cooldown - Date.now()) / 1000));
+    button.disabled = Boolean(seconds) || busy;
+    button.textContent = seconds ? `${copy().resend} (${seconds}s)` : copy().resend;
+    if (seconds) countdown = setTimeout(updateCountdown, 1000);
+  }
+
+  function setPending(value) {
+    pending = value;
+    const status = dialog.querySelector("[data-account-sync]");
+    if (status) status.textContent = value ? copy().pending : copy().synced;
+  }
+
+  function scheduleSync(wait = 450) {
+    if (!store || !enabled) return;
+    setPending(true);
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => void runSync().catch(() => {}), wait);
+  }
+
+  async function runSync() {
+    if (job) return job;
+    const target = store;
+    if (!target) return;
+    const perform = async () => {
+      const local = await target.getState();
+      const result = await syncAccount(read, write, local, local.accountBaseline || blank());
+      if (store !== target) return;
+      let dirty = false;
+      const saved = await target.saveAccountState((current) => {
+        const next = reconcileAccount(accountSnapshot(local), accountSnapshot(current), result.baseline);
+        dirty = !sameAccountSnapshot(next, result.baseline);
+        return { ...attachLocalPhotos(next, current, result.state), accountBaseline: result.baseline,
+          accountGuestMerged: Boolean(current.accountGuestMerged) };
+      });
+      if (store !== target) return;
+      useAccount(target, saved);
+      setPending(dirty);
+      if (dirty) scheduleSync();
+    };
+    job = (navigator.locks ? navigator.locks.request(`fp-account-sync:${profile.id}`, perform) : perform())
+      .catch((error) => { if (store === target) setPending(true); throw error; })
+      .finally(() => { job = null; });
+    return job;
+  }
+
+  async function joinAccount(includeGuest) {
+    if (job) await job.catch(() => {});
+    const candidate = store || createUserStore({ namespace: `food-passport-account-${profile.id}` });
+    let cached = await candidate.getState();
+    if (includeGuest && !cached.accountGuestMerged) {
+      const guest = await guestStore.getState();
+      const merged = reconcileAccount(blank(), accountSnapshot(guest), accountSnapshot(cached));
+      cached = await candidate.saveAccountState(() => ({ ...attachLocalPhotos(merged, cached, guest),
+        accountBaseline: cached.accountBaseline || blank(), accountGuestMerged: true }));
+    }
+    canMerge = !cached.accountGuestMerged;
+    store = candidate;
+    useAccount(candidate, cached);
+    screen = "active";
+    await runSync();
+  }
+
+  async function enterSession(next) {
+    if (!next.authenticated) throw new Error("authentication_required");
+    profile = next;
+    email = "";
+    renderHeader();
+    if (!profile.nickname) { screen = "nickname"; return; }
+    const local = await createUserStore({ namespace: `food-passport-account-${profile.id}` }).getState();
+    if (local.accountBaseline || local.accountGuestMerged) await joinAccount(false);
+    else screen = "merge";
+  }
+
+  async function leaveAccount(remove) {
+    clearTimeout(retryTimer);
+    const previous = store;
+    store = null;
+    profile = null;
+    email = "";
+    cooldown = 0;
+    setPending(false);
+    useGuest(await guestStore.getState());
+    renderHeader();
+    screen = "welcome";
+    feedback = copy()[remove ? "removed" : "loggedOut"];
+    if (remove) {
+      await job?.catch(() => {});
+      await previous?.clearAccountState();
+    }
+  }
+
+  async function exclusive(run) {
+    if (busy) return;
+    busy = true;
+    feedback = "";
+    for (const node of dialog.querySelectorAll("button:not([data-account-action=close])")) node.disabled = true;
+    try { await run(); }
+    catch (error) {
+      feedback = copy()[error.message === "invalid_code" ? "codeError" : "genericError"];
+    } finally { busy = false; render(); }
+  }
+
+  async function requestOtp(removal) {
+    const result = await action(removal ? "delete-code" : "otp", removal ? {} : { email });
+    cooldown = Date.now() + 1000 * (result.retryAfter || 60);
+    screen = removal ? "delete" : "verify";
+    feedback = copy().requested;
+  }
+
+  dialog.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!form.dataset.accountForm) return;
+    event.preventDefault();
+    const value = new FormData(form).get("value");
+    void exclusive(async () => {
+      switch (form.dataset.accountForm) {
+        case "otp": email = String(value).trim(); await requestOtp(false); break;
+        case "verify": await action("verify", { email, code: value }); await enterSession(await session()); break;
+        case "nickname": {
+          const result = await action("nickname", { nickname: value });
+          profile.nickname = result.nickname;
+          if (!store) screen = "merge";
+          renderHeader();
+          break;
+        }
+        case "delete": await action("delete", { code: value }); await leaveAccount(true); break;
+      }
+    });
+  });
+  dialog.addEventListener("click", (event) => {
+    const key = event.target.closest("[data-account-action]")?.dataset.accountAction;
+    if (!key) return;
+    if (key === "close") { dialog.close(); return; }
+    void exclusive(async () => {
+      if (key === "resend") { if (Date.now() >= cooldown) await requestOtp(screen === "delete"); }
+      if (key === "merge" || key === "separate") await joinAccount(key === "merge");
+      if (key === "sync") await runSync();
+      if (key === "logout") { await action("logout", {}); await leaveAccount(false); }
+      if (key === "delete-code") await requestOtp(true);
+      if (key === "export" && store) {
+        const url = URL.createObjectURL(new Blob([await store.exportJson()], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "food-passport-account-backup.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+    });
+  });
+  async function resume() {
+    if (!enabled || resumeAttempted || busy) return;
+    resumeAttempted = true;
+    await exclusive(async () => {
+      try {
+        const status = await action("status");
+        if (!status.available) { screen = "disabled"; return; }
+        const current = await session();
+        if (current.authenticated) await enterSession(current);
+      } catch (error) {
+        resumeAttempted = false;
+        throw error;
+      }
+    });
+  }
+  if (enabled) {
+    window.addEventListener("online", () => store ? scheduleSync() : void resume());
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleSync(); });
+    setInterval(() => {
+      if (store && !document.hidden && navigator.onLine) void runSync().catch(() => {});
+    }, 30000);
+  }
+  dialog.addEventListener("close", () => document.querySelector("#mine-account")?.focus({ preventScroll: true }));
+  return {
+    resume, localChanged: scheduleSync, nickname: () => profile?.nickname || null,
+    open() { dialog.showModal(); render(); void resume(); }
+  };
+}
