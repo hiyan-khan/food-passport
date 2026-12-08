@@ -12,10 +12,32 @@ import {
   placeAward, toggleFavorite, explorationSummary, validateUserState, createUserState
 } from "../app/passport/model.mjs";
 import { migrateUserState, createBackupEnvelope, parseBackup, createUserStore } from "../app/passport/store.mjs";
-import { SUPPORTED_LOCALES, translate, localizedField, saveLocalePreference, localePreference } from "../app/i18n.mjs";
+import { SUPPORTED_LOCALES, translate, localizedField, saveLocalePreference, localePreference, localizedTaxonomyLabel } from "../app/i18n.mjs";
 import { parseCsv, normalizeImportInput, planRestaurantImport } from "../scripts/import-restaurants.mjs";
 import { configureTaxonomy, globeEntities } from "../app/catalog/queries.mjs";
-import { localizedTaxonomyLabel } from "../app/i18n.mjs";
+
+test("JSON migration retains target favorites and source photos and aborts conflicting imports", async () => {
+  const values = new Map();
+  const localStorage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const source = createUserStore({ indexedDB: null, localStorage, namespace: "preview" });
+  const target = createUserStore({ indexedDB: null, localStorage });
+  const visit = { id: "visit-a", restaurantId: "store-a", photoData: "data:image/png;base64,AA==" };
+  const incoming = { ...createUserState(), visits: [visit], favorites: [{ restaurantId: "store-a" }] };
+  await source.saveState(incoming);
+  await target.saveState({ ...createUserState(), favorites: [{ restaurantId: "store-b" }] });
+  const backup = await source.exportJson("fixed");
+  for (let attempt = 0; attempt < 2; attempt++) assert.equal((await target.importJson(backup, { merge: true })).imported, true);
+  const merged = await target.getState();
+  assert.deepEqual(merged.favorites.map((record) => record.restaurantId), ["store-b", "store-a"]);
+  assert.deepEqual(merged.visits, [visit]);
+  const conflict = createBackupEnvelope({ ...incoming, visits: [{ ...visit, note: "different" }] });
+  assert.deepEqual((await target.importJson(conflict, { merge: true })).errors, ["backup_conflict"]);
+  assert.deepEqual(await target.getState(), merged);
+  assert.equal(await source.exportJson("fixed"), backup);
+  assert.deepEqual((await target.importJson({ ...conflict, data: { ...conflict.data, visits: {} } }, { merge: true })).errors,
+    ["invalid_backup_format"]);
+  assert.deepEqual(await target.getState(), merged);
+});
 
 const config = JSON.parse(fs.readFileSync(new URL("../app/passport/config.json", import.meta.url), "utf8"));
 const stableIds = (() => { let index = 0; return (prefix) => `${prefix}-test-${++index}`; })();

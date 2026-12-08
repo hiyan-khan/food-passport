@@ -7,6 +7,7 @@ const PROFILE_KEY = "current-user-state";
 const FALLBACK_KEY = "food-passport-user-state-v3";
 const PREVIOUS_KEY = "food-passport-user-state-v2";
 const LEGACY_KEY = "food-passport-v02-state";
+const profileLists = { visits: "id", awards: "id", placements: "id", volumes: "id", favorites: "restaurantId" };
 
 export function migrateUserState(input, fromVersion = Number(input?.schemaVersion) || 1) {
   const state = input && typeof input === "object" && !Array.isArray(input) ? clone(input) : createUserState();
@@ -58,11 +59,70 @@ export function parseBackup(value) {
   let parsed;
   try { parsed = typeof value === "string" ? JSON.parse(value) : value; }
   catch { return { valid: false, errors: ["invalid_json"] }; }
-  if (parsed?.format !== "food-passport-user-backup" || !parsed.data) return { valid: false, errors: ["invalid_backup_format"] };
-  if (Number(parsed.schemaVersion) > USER_SCHEMA_VERSION || Number(parsed.data.schemaVersion) > USER_SCHEMA_VERSION) return { valid: false, errors: ["unsupported_schema_version"] };
-  const data = migrateUserState(parsed.data, Number(parsed.data.schemaVersion) || 1);
-  const validation = validateUserState(data);
-  return { ...validation, data: validation.valid ? data : null, exportedAt: parsed.exportedAt || null };
+  if (parsed?.format !== "food-passport-user-backup" || !parsed.data || typeof parsed.data !== "object" ||
+      Array.isArray(parsed.data)) {
+    return { valid: false, errors: ["invalid_backup_format"] };
+  }
+  const version = Number(parsed.data.schemaVersion);
+  if (Number(parsed.schemaVersion) > USER_SCHEMA_VERSION || version > USER_SCHEMA_VERSION) return { valid: false, errors: ["unsupported_schema_version"] };
+  if (!Number.isInteger(version) || version < 1 || Object.keys(profileLists).some((key) =>
+    (version === USER_SCHEMA_VERSION || Object.hasOwn(parsed.data, key)) && !Array.isArray(parsed.data[key]))) {
+    return { valid: false, errors: ["invalid_backup_format"] };
+  }
+  try {
+    const data = migrateUserState(parsed.data, version);
+    for (const [key, identity] of Object.entries(profileLists)) {
+      const ids = data[key].map((record) => record?.[identity]);
+      if (ids.some((id) => typeof id !== "string" || !id) || new Set(ids).size !== ids.length) {
+        return { valid: false, errors: [`invalid_${key}_ids`] };
+      }
+    }
+    const validation = validateUserState(data);
+    return { ...validation, data: validation.valid ? data : null, exportedAt: parsed.exportedAt || null };
+  } catch { return { valid: false, errors: ["invalid_backup_data"] }; }
+}
+
+function sameValue(left, right) {
+  if (left === right) return true;
+  if (!left || !right || typeof left !== "object" || typeof right !== "object" ||
+      Array.isArray(left) !== Array.isArray(right)) return false;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length &&
+    keys.every((key) => Object.hasOwn(right, key) && sameValue(left[key], right[key]));
+}
+
+function hasRecords(state) {
+  return Boolean(state.passport) || Object.keys(profileLists).some((key) => state[key].length);
+}
+
+function mergeProfiles(current, incoming) {
+  if (!hasRecords(current)) return incoming;
+  const next = { ...current, passport: current.passport || incoming.passport };
+  for (const [key, identity] of Object.entries(profileLists)) {
+    const records = new Map(current[key].map((record) => [record?.[identity], record]));
+    if (records.size !== current[key].length || records.has(undefined)) return null;
+    for (const record of incoming[key]) {
+      const id = record?.[identity];
+      if (typeof id !== "string" || !id) return null;
+      const existing = records.get(id);
+      if (!existing) { records.set(id, record); continue; }
+      if (key === "favorites") continue;
+      if (key === "volumes" && sameValue(existing, { ...record, activePage: existing.activePage })) continue;
+      if (sameValue(existing, record)) continue;
+      // An earned stamp may have been placed since the backup was exported.
+      if (key === "awards") {
+        const { status: oldStatus, placementId: oldPlacement, ...oldAward } = existing;
+        const { status: newStatus, placementId: newPlacement, ...newAward } = record;
+        if (sameValue(oldAward, newAward)) {
+          if (oldStatus === "placed" && newStatus === "pending" && oldPlacement) continue;
+          if (oldStatus === "pending" && newStatus === "placed" && newPlacement) { records.set(id, record); continue; }
+        }
+      }
+      return null;
+    }
+    next[key] = [...records.values()];
+  }
+  return next;
 }
 
 function requestValue(request) {
@@ -78,9 +138,10 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
   const readLocalRecord = () => localStorage?.getItem(fallbackKey) || localStorage?.getItem(key(PREVIOUS_KEY)) ||
     (!namespace && localStorage?.getItem(LEGACY_KEY));
   let database = null, readyPromise = null;
+  let observedImportRevision;
   function readFallback() {
-    try { const value = readLocalRecord(); return value ? migrateUserState(JSON.parse(value)) : createUserState(); }
-    catch { return createUserState(); }
+    const value = readLocalRecord();
+    return value ? migrateUserState(JSON.parse(value)) : createUserState();
   }
   function writeFallback(state) {
     const value = JSON.stringify(state); let old = null;
@@ -104,19 +165,21 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     });
   }
   async function ready() { if (!readyPromise) readyPromise = open().catch(() => null); return readyPromise; }
-  async function getState() {
-    const db = await ready();
-    if (!db) return readFallback();
+  async function getState({ strict = false } = {}) {
     try {
-      const tx = db.transaction("profile", "readonly"), record = await requestValue(tx.objectStore("profile").get(PROFILE_KEY)); await transactionDone(tx);
-      if (record?.data) return migrateUserState(record.data, Number(record.data.schemaVersion) || 1);
-      let legacy = null;
-      try { legacy = readLocalRecord(); } catch { /* ignored */ }
-      const legacyData = legacy ? JSON.parse(legacy) : null;
-      const state = legacyData ? migrateUserState(legacyData, Number(legacyData.schemaVersion) || 1) : createUserState();
-      await putState(state);
-      return state;
-    } catch { return readFallback(); }
+      const db = await ready();
+      if (db) {
+        const tx = db.transaction("profile", "readonly");
+        const done = transactionDone(tx);
+        const [record] = await Promise.all([requestValue(tx.objectStore("profile").get(PROFILE_KEY)), done]);
+        if (!strict) observedImportRevision = record?.importRevision ?? 0;
+        if (record?.data) return migrateUserState(record.data);
+      }
+      return readFallback();
+    } catch (error) {
+      if (strict) throw error;
+      try { return readFallback(); } catch { return createUserState(); }
+    }
   }
   function checkedUpdate(previous, update, { enforceSpent = true } = {}) {
     const state = update(previous);
@@ -139,17 +202,26 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     const db = await ready();
     if (!db) {
       const write = () => writeFallback(checkedUpdate(readFallback(), update, options));
-      return globalThis.navigator?.locks ? globalThis.navigator.locks.request(fallbackKey, write) : write();
+      const locks = globalThis.window?.navigator?.locks;
+      return locks ? locks.request(fallbackKey, write) : write();
     }
     const tx = db.transaction(["profile", "backups"], "readwrite");
     const done = transactionDone(tx);
     const profile = tx.objectStore("profile");
     const previous = profile.get(PROFILE_KEY);
-    let state, validationError;
+    let state, importRevision, validationError;
     previous.onsuccess = () => {
       const old = previous.result;
       if (Number(old?.data?.schemaVersion) > USER_SCHEMA_VERSION) { tx.abort(); return; }
-      try { state = checkedUpdate(old?.data ? migrateUserState(old.data) : readFallback(), update, options); }
+      try {
+        const previousRevision = old?.importRevision ?? 0;
+        const imports = options?.importing === true;
+        if (!imports && observedImportRevision !== undefined && observedImportRevision !== previousRevision) {
+          throw new Error("profile_changed_after_import");
+        }
+        importRevision = previousRevision + Number(imports);
+        state = checkedUpdate(old?.data ? migrateUserState(old.data) : readFallback(), update, options);
+      }
       catch (error) { validationError = error; tx.abort(); return; }
       if (old?.data && (Number(old.data.schemaVersion) || 1) < 3) {
         const backups = tx.objectStore("backups");
@@ -158,9 +230,10 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
           if (!saved.result) backups.put({ id: "before-v03", data: old.data, updatedAt: old.updatedAt });
         };
       }
-      profile.put({ key: PROFILE_KEY, data: clone(state), updatedAt: new Date().toISOString() });
+      profile.put({ key: PROFILE_KEY, data: clone(state), importRevision, updatedAt: new Date().toISOString() });
     };
     try { await done; } catch (error) { throw validationError || error; }
+    observedImportRevision = importRevision;
     return clone(state);
   }
   async function putState(state) { return updateState(() => state); }
@@ -189,13 +262,23 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     return { ...result, state };
   }
   async function replaceState(state) { return putState(clone(state)); }
-  async function exportJson(exportedAt) { return JSON.stringify(createBackupEnvelope(await getState(), exportedAt), null, 2); }
-  async function importJson(text, { replace = false } = {}) {
+  async function exportJson(exportedAt) { return JSON.stringify(createBackupEnvelope(await getState({ strict: true }), exportedAt), null, 2); }
+  async function importJson(text, { replace = false, merge = false } = {}) {
     const parsed = parseBackup(text);
     if (!parsed.valid) return { imported: false, errors: parsed.errors };
-    if (!replace) return { imported: false, errors: ["replace_confirmation_required"], data: parsed.data };
-    try { await putState(parsed.data); return { imported: true, errors: [], state: clone(parsed.data) }; }
-    catch (error) { return { imported: false, errors: ["storage_write_failed"], error }; }
+    if (!replace && !merge) return { imported: false, errors: ["replace_confirmation_required"], data: parsed.data };
+    try {
+      const state = await updateState((previous) => {
+        if (!merge) return parsed.data;
+        const combined = mergeProfiles(previous, parsed.data);
+        if (!combined) throw new Error("backup_conflict");
+        return combined;
+      }, { importing: true });
+      return { imported: true, errors: [], state };
+    } catch (error) {
+      const conflict = ["backup_conflict", "stamp_reprint_conflict"].includes(error.message);
+      return { imported: false, errors: [conflict ? "backup_conflict" : "storage_write_failed"], error };
+    }
   }
   return { ready, getState, saveState: putState, replaceState, exportJson, importJson,
     commitReprint, saveAccountState, clearAccountState };

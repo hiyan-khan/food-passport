@@ -9,7 +9,8 @@ const encoder = new TextEncoder();
 
 function respond(data, status = 200, cookies = []) {
   const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", Vary: "Cookie" });
+    "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex, nofollow, noarchive",
+    Vary: "Cookie, Authorization" });
   for (const cookie of cookies) headers.append("Set-Cookie", cookie);
   return new Response(JSON.stringify(data), { status, headers });
 }

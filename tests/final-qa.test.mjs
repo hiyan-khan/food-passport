@@ -38,19 +38,25 @@ test("small brand typos suggest candidates only when exact matches are absent in
   assert.deepEqual(search("Ice-boiled lamb hot pot", [store]).rows, []);
 });
 
-test("the offline worker serves only its own preview's exact public bundle", async () => {
+test("the offline worker serves one version of its scoped bundle without waiting for the network", async () => {
   const root = "https://example.com/project/preview/r10/";
   const sibling = "https://example.com/project/preview/r9/";
   const paths = ["index.html", "app/boot.mjs", "data/manifest.json", "assets/passports/marks.svg",
     "assets/passports/antarctica/page-01.webp"];
   const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
-    .replace("/* offline-files */ []", JSON.stringify(paths)).replace("offline-build-version", "new");
+    .replace("/* offline-files */ []", JSON.stringify(paths))
+    .replace("/* offline-home */ null", JSON.stringify("<!doctype html><title>Offline</title>"))
+    .replace("offline-build-version", "new");
   const prefix = (url) => `food-passport-public:${encodeURIComponent(url)}:`;
-  const listeners = new Map(), installed = [], removed = [];
-  const cache = { addAll: (requests) => { installed.push(...requests); }, match: (url) => url };
+  const listeners = new Map(), installed = [], removed = [], networkRequests = [];
+  const cache = {
+    addAll(requests) { installed.push(...requests); },
+    match: (url) => url
+  };
   const caches = { keys: () => [prefix(root) + "old", prefix(root) + "new", prefix(sibling) + "old", "private-cache"],
     delete: (key) => removed.push(key), open: () => cache };
-  const execution = (scope, add) => vm.runInNewContext(worker, { URL, Request, caches,
+  const execution = (scope, add) => vm.runInNewContext(worker, { URL, Request, Response, caches,
+    async fetch(url) { networkRequests.push(url.href); throw new TypeError("offline"); },
     self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {} }, addEventListener: add } });
   execution(root, (type, fn) => listeners.set(type, fn));
   const delivered = (type, url, props = {}) => {
@@ -60,11 +66,19 @@ test("the offline worker serves only its own preview's exact public bundle", asy
     return pending;
   };
   await delivered("install");
-  assert.deepEqual(installed.map((req) => req.url), paths.map((path) => root + path));
-  assert.ok(installed.every((req) => req.credentials === "omit"));
+  assert.deepEqual(installed.map((req) => req.url), [root, ...paths.slice(1).map((path) => root + path)]);
+  assert.ok(installed.every((req) => req.credentials === "omit" && req.redirect === "error"));
   await delivered("activate");
   assert.deepEqual(removed, [prefix(root) + "old"]);
-  assert.equal(await delivered("fetch", root + "?globeStyle=pixel", { mode: "navigate" }), root + "index.html");
+  const home = (path = "") => delivered("fetch", root + path, { mode: "navigate" });
+  for (const entry of ["", "?globeStyle=pixel", "index.html?globeStyle=vector"]) {
+    const restored = await home(entry);
+    assert.match(await restored.text(), /<title>Offline<\/title>/);
+    assert.equal(restored.url, "");
+    assert.equal(restored.headers.get("content-type"), "text/html; charset=utf-8");
+  }
+  assert.deepEqual(networkRequests, []);
+  assert.equal(home("data/manifest.json"), undefined);
   assert.equal(await delivered("fetch", root + "data/manifest.json"), root + "data/manifest.json");
   assert.equal(await delivered("fetch", root + "assets/passports/marks.svg#journey"), root + "assets/passports/marks.svg");
   assert.equal(await delivered("fetch", root + "assets/passports/antarctica/page-01.webp"), root + "assets/passports/antarctica/page-01.webp");
@@ -93,4 +107,12 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   assert.ok(bundle.some((path) => /^data\/global\/cameraIndex-/.test(path)));
   assert.ok(bundle.some((path) => /^data\/cities\/tokyo\//.test(path)));
   assert.ok(bundle.every((path) => !/(^|\/)(?:\.\.|private|backups|staging|profile)(?:\/|$)/.test(path)));
+  await promisify(execFile)(process.execPath, [join(directory, "scripts/generate-data.mjs"), "--offline"]);
+  const releaseMode = await readFile(join(directory, "dist/app/release-mode.mjs"), "utf8");
+  assert.match(releaseMode, /acceptanceNamespace = null/);
+  assert.match(releaseMode, /offlineEnabled = true/);
+  assert.match(releaseMode, /accountPilot = false/);
+  const releaseWorker = await readFile(join(directory, "dist/offline-worker.js"), "utf8");
+  assert.match(releaseWorker, /const BUILD = "[a-f0-9]+"/);
+  assert.doesNotMatch(releaseWorker, /app\/acceptance\.mjs/);
 });

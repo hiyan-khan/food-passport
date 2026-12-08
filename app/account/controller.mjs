@@ -113,9 +113,11 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     let cached = await candidate.getState();
     if (includeGuest && !cached.accountGuestMerged) {
       const guest = await guestStore.getState();
-      const merged = reconcileAccount(blank(), accountSnapshot(guest), accountSnapshot(cached));
-      cached = await candidate.saveAccountState(() => ({ ...attachLocalPhotos(merged, cached, guest),
-        accountBaseline: cached.accountBaseline || blank(), accountGuestMerged: true }));
+      const result = await syncAccount(read, write, cached, cached.accountBaseline || blank(), { guest });
+      cached = await candidate.saveAccountState((current) => {
+        const next = reconcileAccount(accountSnapshot(cached), accountSnapshot(current), result.baseline);
+        return { ...attachLocalPhotos(next, current, result.state, guest), accountBaseline: result.baseline, accountGuestMerged: true };
+      });
     }
     canMerge = !cached.accountGuestMerged;
     store = candidate;
@@ -160,7 +162,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     for (const node of dialog.querySelectorAll("button:not([data-account-action=close])")) node.disabled = true;
     try { await run(); }
     catch (error) {
-      feedback = copy()[error.message === "invalid_code" ? "codeError" : "genericError"];
+      feedback = copy()[{ invalid_code: "codeError", guest_merge_conflict: "mergeConflict" }[error.message] || "genericError"];
     } finally { busy = false; render(); }
   }
 

@@ -5,6 +5,13 @@ export const DEFAULT_LOCALE = "zh-CN";
 
 export const MESSAGES = {
   "zh-CN": {
+    backupPreviewHelp: "从此预览站迁移时，请先导出 JSON，再到 foodpassport.net 的「我的」导入。备份可能含照片和笔记，请妥善保存。",
+    backupSiteHelp: "换设备或换域名时，请从原浏览器导出 JSON，再在这里导入。备份仅在本机处理。",
+    backupMergePrompt: "导入 {books} 本护照、{visits} 条打卡、{stamps} 枚已盖印章和 {favorites} 项收藏？导入会合并可兼容的记录，遇到冲突会停止。",
+    backupConflict: "这份备份与本机记录有冲突。本次没有导入，请保留两边的备份。",
+    backupImportFailed: "无法读取或保存这份备份。请保留原文件并重试。",
+    backupExportFailed: "备份导出失败。请在原浏览器中重试。",
+    backupProfileUpdated: "另一个标签页已导入备份。请刷新此页，再重新进行刚才的操作。",
     favoritesHeading: "收藏的餐厅",
     localShortcuts: "按地区查看地方料理",
     emptySearch: "未找到匹配的餐厅。试试用空格拆分关键词，或减少条件。",
@@ -117,6 +124,13 @@ export const MESSAGES = {
     language:"界面语言",globalMenu:"全局菜单",dietaryFilters:"饮食筛选",halalMode:"整店清真",halalHelp:"仅纳入有来源与日期支持的整店清真记录；部分菜品与未知状态不纳入",vegetarianFriendly:"素食友好",vegetarianHelp:"仅纳入有菜单来源和核验日期支持的餐厅；不代表纯素或无交叉接触",activeDietFilters:"当前启用：{items}",clearDietFilters:"清除饮食筛选",noDietFilters:"未启用饮食筛选",noDietResults:"当前饮食筛选没有匹配结果；筛选不会自动放宽。",useLocation:"使用当前位置",locationPermissionNote:"仅在点击后申请定位权限",resetGlobe:"重置地球仪",resetGlobeHelp:"返回世界视角，保留城市、偏好与个人记录",aboutFoodPassport:"关于 Food Passport",version:"版本",brandsAndStores:"{brands} 个品牌 · {stores} 家门店",branchCount:"{count} 家有效门店，点击查看",clearFilters:"清除筛选",exportBackup:"导出本机备份",importBackup:"从 JSON 备份恢复",importWarning:"恢复备份会替换此设备上的护照、打卡与收藏数据。请先导出当前备份。",confirmRestore:"确认恢复并替换本机数据？",invalidBackup:"备份无效或版本不受支持；现有数据未更改。",noRecords:"还没有记录",communityUnavailable:"社区暂未开放。不会发布你的打卡或个人资料。",emptyCountry:"资料待补充",save:"保存",cancel:"取消",close:"关闭",unknown:"暂无资料",favoriteAdded:"已加入收藏。",favoriteRemoved:"已取消收藏。",visitHistory:"到访历史",passportBooks:"护照册",prototypePages:"原型页数：{count}（可配置）",noStampEligible:"这家餐厅当前没有足够明确的授章分类；打卡仍会保留。",importSucceeded:"备份已恢复。",downloadFilename:"food-passport-backup.json",pageCountLabel:"页数配置",createVolume:"新建护照册",volumeCreated:"新护照册已创建。",pageNumber:"第 {page} 页",itemsCount:"{count} 条",localOnly:"仅此设备可见"
   },
   "ja-JP": {
+    backupPreviewHelp: "このプレビューから移行するには、JSONを保存し、foodpassport.net の「マイページ」で読み込んでください。写真やメモを含むことがあります。",
+    backupSiteHelp: "端末やドメインを変える際は、元のブラウザーでJSONを書き出してここで読み込んでください。処理は端末内で行います。",
+    backupMergePrompt: "パスポート{books}冊、訪問{visits}件、押印済みスタンプ{stamps}個、お気に入り{favorites}件を取り込みますか？競合がある場合は取り込みを中止します。",
+    backupConflict: "バックアップと端末の記録が競合しています。取り込みは行われませんでした。両方のバックアップを保存してください。",
+    backupImportFailed: "バックアップを読み込めないか、保存できませんでした。元のファイルを保管して再試行してください。",
+    backupExportFailed: "バックアップを書き出せませんでした。元のブラウザーで再試行してください。",
+    backupProfileUpdated: "別のタブでバックアップが取り込まれました。このページを再読み込みしてから操作をやり直してください。",
     favoritesHeading: "お気に入りのレストラン",
     localShortcuts: "地方料理から探す",
     emptySearch: "該当する店舗がありません。キーワードを空白で区切るか、条件を減らしてください。",
@@ -229,6 +243,13 @@ export const MESSAGES = {
     language:"表示言語",globalMenu:"メニュー",dietaryFilters:"食事フィルター",halalMode:"店舗全体がハラール",halalHelp:"出典と確認日がある店舗全体の情報のみ対象。料理単位と未確認は含みません",vegetarianFriendly:"ベジタリアン対応",vegetarianHelp:"メニュー情報と確認日がある店舗のみ対象。ヴィーガンや交差接触がないことを保証しません",activeDietFilters:"有効な条件：{items}",clearDietFilters:"食事フィルターを解除",noDietFilters:"食事フィルター未設定",noDietResults:"条件に合う店舗はありません。条件を自動で緩和しません。",useLocation:"現在地を使用",locationPermissionNote:"タップした場合のみ位置情報を要求",resetGlobe:"地球儀をリセット",resetGlobeHelp:"都市・設定・個人記録を保って世界表示に戻ります",aboutFoodPassport:"Food Passport について",version:"バージョン",brandsAndStores:"ブランド {brands} 件 · 店舗 {stores} 件",branchCount:"有効店舗 {count} 件・タップして表示",clearFilters:"フィルターを解除",exportBackup:"端末内データをバックアップ",importBackup:"JSONバックアップを復元",importWarning:"復元すると、この端末のパスポート、訪問記録、お気に入りを置き換えます。先に現在のデータを保存してください。",confirmRestore:"バックアップで端末内データを置き換えますか？",invalidBackup:"バックアップが無効か未対応です。既存データは変更されていません。",noRecords:"まだ記録はありません",communityUnavailable:"コミュニティは準備中です。訪問記録やプロフィールは公開されません。",emptyCountry:"情報を準備中です",save:"保存",cancel:"キャンセル",close:"閉じる",unknown:"情報なし",favoriteAdded:"お気に入りに追加しました。",favoriteRemoved:"お気に入りを解除しました。",visitHistory:"訪問履歴",passportBooks:"パスポート冊子",prototypePages:"試作ページ数：{count}（変更可能）",noStampEligible:"スタンプの分類を十分確認できません。訪問記録のみ保存します。",importSucceeded:"バックアップを復元しました。",downloadFilename:"food-passport-backup.json",pageCountLabel:"ページ数の設定",createVolume:"新しいパスポート冊子",volumeCreated:"新しい冊子を作成しました。",pageNumber:"{page} ページ",itemsCount:"{count} 件",localOnly:"この端末のみ"
   },
   "en-US": {
+    backupPreviewHelp: "To move data from this preview, export a JSON backup and import it under Mine on foodpassport.net. Keep the file private if it contains photos or notes.",
+    backupSiteHelp: "When you change devices or domains, export JSON from your original browser and import it here. Backup files are processed on this device.",
+    backupMergePrompt: "Import {books} passport books, {visits} visits, {stamps} placed stamps, and {favorites} favorites? Compatible records will be merged. Any conflict stops the import.",
+    backupConflict: "This backup conflicts with records on this device. The import stopped. Keep backups of both profiles.",
+    backupImportFailed: "This backup could not be read or saved. Keep the original file and try again.",
+    backupExportFailed: "The backup could not be exported. Try again in the original browser.",
+    backupProfileUpdated: "A backup was imported in another tab. Reload this page and try your last action again.",
     favoritesHeading: "Favorite restaurants",
     localShortcuts: "Browse local cuisines",
     emptySearch: "No matches. Separate keywords with spaces or try fewer terms.",

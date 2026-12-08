@@ -1,5 +1,6 @@
 const locales = {
   "zh-CN": {
+    mergeConflict: "游客档案与账户中的记录有冲突。两边的原记录均已保留，此次未合并。可分别导出备份，或先使用账户。",
     signIn: "登录", account: "账户", unavailable: "邮箱登录试点尚未开通。游客档案、打卡和收藏可继续在本机使用。",
     email: "邮箱", send: "请求验证码", code: "六位验证码", verify: "验证", resend: "重新请求验证码",
     requested: "请求已收到。获准的试点邮箱会收到验证码。", nickname: "昵称", saveName: "保存昵称",
@@ -11,6 +12,7 @@ const locales = {
     loggedOut: "已退出。未同步的账户副本留在此设备，下次登录可重试。", close: "关闭"
   },
   "ja-JP": {
+    mergeConflict: "ゲスト記録とアカウントの記録が競合したため、統合を中止しました。両方の元の記録は保持されています。",
     signIn: "ログイン", account: "アカウント", unavailable: "メールログインの試験提供は準備中です。ゲストのパスポート、訪問履歴、お気に入りは引き続き端末で使えます。",
     email: "メールアドレス", send: "確認コードをリクエスト", code: "6桁の確認コード", verify: "確認する", resend: "確認コードを再リクエスト",
     requested: "リクエストを受け付けました。対象のメールアドレスに確認コードが届きます。", nickname: "ニックネーム", saveName: "ニックネームを保存",
@@ -22,6 +24,7 @@ const locales = {
     loggedOut: "ログアウトしました。未同期のアカウント記録は次回ログイン時に再同期できます。", close: "閉じる"
   },
   "en-US": {
+    mergeConflict: "The guest and account records conflict. The merge stopped and both originals were kept. You can export backups or continue with the account.",
     signIn: "Sign in", account: "Account", unavailable: "Email sign-in is not enabled yet. Your guest passport, visits, and saved restaurants are available on this device.",
     email: "Email", send: "Request a code", code: "Six-digit code", verify: "Verify", resend: "Request another code",
     requested: "Request received. Eligible pilot addresses will receive a code.", nickname: "Nickname", saveName: "Save nickname",

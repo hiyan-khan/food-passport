@@ -1,15 +1,17 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { validateAbout, validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 
 const args = process.argv.slice(2);
+const offline = args.at(-1) === "--offline";
+if (offline) args.pop();
 const acceptance = args[0] === "--acceptance" ? args[1] : null;
-const offline = args[2] === "--offline";
 const accountPilot = process.env.FOOD_PASSPORT_ACCOUNT_PILOT === "1";
 if (accountPilot && acceptance) throw new Error("Account and anonymous acceptance builds must use separate deployments.");
-if (args.length && (!/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || "") || args.length !== (offline ? 3 : 2))) {
-  throw new Error("Use --acceptance food-passport-acceptance-<release> [--offline] to build an isolated preview.");
+if (args.length && (args.length !== 2 || !/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || ""))) {
+  throw new Error("Use [--acceptance food-passport-acceptance-<release>] [--offline].");
 }
 
 const root = new URL("../", import.meta.url);
@@ -42,17 +44,18 @@ const publishedFields = [
 await rm(pending, { recursive: true, force: true });
 await mkdir(pending, { recursive: true });
 for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
-  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) => acceptance || !source.endsWith("/acceptance.mjs") });
+  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) => acceptance || basename(source) !== "acceptance.mjs" });
 }
-if (acceptance) {
+if (acceptance || offline || accountPilot) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
   await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`)
-    .replace("offlineEnabled = false", `offlineEnabled = ${offline}`));
+    .replace("offlineEnabled = false", `offlineEnabled = ${offline}`)
+    .replace("accountPilot = false", `accountPilot = ${accountPilot}`)
+    .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@foodpassport.net" : "")}`));
 }
 if (accountPilot) {
-  const release = await readFile(fromSource("app/release-mode.mjs"), "utf8");
-  await writeFile(fromBuild("app/release-mode.mjs"), release.replace("accountPilot = false", "accountPilot = true"));
-  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n");
+  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n");
+  await writeFile(fromBuild("robots.txt"), "User-agent: *\nDisallow: /\n");
 }
 await writeFile(fromBuild(".nojekyll"), "");
 await mkdir(fromBuild("data/global/"), { recursive: true });
@@ -102,15 +105,18 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
 await write("data/manifest.json", manifest);
 if (offline) {
   const paths = (await readdir(pending, { recursive: true })).map((path) => path.replaceAll("\\", "/"))
-    .filter((path) => /^(?:app\/|data\/|assets\/icons\/).+\.(?:json|mjs|css|png)$/.test(path)
-      || /^assets\/passports\/[a-z-]+\/(?:emblem|page-0[1-8])\.webp$/.test(path))
-    .concat("index.html", "manifest.webmanifest", "assets/maps/country-ownership.png",
-      "assets/branding/food-passport-mark.png", "assets/passports/marks.svg").sort();
+    .filter((path) => /^(?:app\/|data\/).+\.(?:json|mjs|css)$/.test(path) ||
+      /^assets\/(?:icons|passports)\/.+\.(?:png|svg|webp)$/.test(path))
+    .concat("index.html", "manifest.webmanifest", "assets/branding/food-passport-mark.png",
+      "assets/maps/country-ownership.png", "assets/maps/ne-50m-admin0.geojson").sort();
   const hashes = await Promise.all(paths.map(async (path) => createHash("sha256").update(path)
     .update(await readFile(fromBuild(path))).digest("hex")));
   const worker = await readFile(fromSource("scripts/offline-worker.js"), "utf8");
+  const home = await readFile(fromBuild("index.html"), "utf8");
   const build = createHash("sha256").update(worker).update(hashes.join("")).digest("hex").slice(0, 20);
-  await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", JSON.stringify(paths))
+  await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", () => JSON.stringify(paths))
+    .replace("/* offline-home */ null", () => JSON.stringify(home))
+    .replace("/* noindex */ false", String(accountPilot))
     .replace("offline-build-version", build));
 }
 await rm(output, { recursive: true, force: true });

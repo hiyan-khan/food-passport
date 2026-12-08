@@ -3,7 +3,7 @@ import { isPublicRestaurant } from "./catalog/eligibility.mjs";
 import { flattenRestaurants } from "./catalog/queries.mjs";
 import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
-import { createUserStore, importLegacyFavorites } from "./passport/store.mjs";
+import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary } from "./passport/model.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
@@ -86,7 +86,11 @@ function localSaved(target, saved) {
 }
 async function persist(next = user) {
   const target = store;
-  return localSaved(target, await target.saveState(next));
+  try { return localSaved(target, await target.saveState(next)); }
+  catch (error) {
+    if (error.message === "profile_changed_after_import") window.alert(t("backupProfileUpdated"));
+    throw error;
+  }
 }
 function applyShellLanguage() {
   document.documentElement.lang = user.locale;
@@ -673,8 +677,12 @@ function renderMine(reopenVisits = false) {
       enterPassport("mine", volume.continentId ? null : volume.id);
     });
   }
+  q(".v02-backup p").textContent = t(acceptance ? "backupPreviewHelp" : "backupSiteHelp");
+  q("#backup-export").addEventListener("click", exportBackup);
+  q("#backup-import-button").hidden = store !== guestStore;
+  q("#backup-import-button").addEventListener("click", () => { if (store === guestStore) q("#backup-import-file").click(); });
+  q("#backup-import-file").addEventListener("change", importBackupFile);
   if (acceptance) {
-    q(".v02-backup")?.remove();
     for (const button of q("#placeholder-view").querySelectorAll("[data-undo-visit]")) {
       button.onclick = async () => {
         const copy = acceptance.acceptanceText(user.locale);
@@ -689,24 +697,57 @@ function renderMine(reopenVisits = false) {
         } finally { button.disabled = false; }
       };
     }
-  } else {
-    q("#backup-export").addEventListener("click", exportBackup);
-    q("#backup-import-button").hidden = store !== guestStore;
-    q("#backup-import-button").addEventListener("click", () => { if (store === guestStore) q("#backup-import-file").click(); });
-    q("#backup-import-file").addEventListener("change", importBackupFile);
   }
 }
 
-function exportBackup() {
-  store.exportJson().then((text) => { const url = URL.createObjectURL(new Blob([text], { type: "application/json" })), link = document.createElement("a"); link.href = url; link.download = t("downloadFilename"); link.click(); URL.revokeObjectURL(url); }).catch(() => toast(t("invalidBackup")));
+async function exportBackup(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const text = await store.exportJson();
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = t("downloadFilename");
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch { window.alert(t("backupExportFailed")); }
+  finally { button.disabled = false; }
 }
+
+let importingBackup = false;
 async function importBackupFile(event) {
-  const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (!file) return;
-  const text = await file.text(), locale = user.locale;
-  if (!window.confirm(t("importWarning") + "\n\n" + t("confirmRestore"))) return;
-  const result = await store.importJson(text, { replace: true });
-  if (!result.imported) { window.alert(t("invalidBackup")); return; }
-  user = result.state; await migrateSavedPassports(); saveLocalePreference(user.locale); applyShellLanguage(); renderV02Screen("mine"); toast(t("importSucceeded"));
+  const input = event.currentTarget, file = input.files?.[0];
+  input.value = "";
+  if (!file || importingBackup || store !== guestStore) return;
+  importingBackup = true;
+  try {
+    const text = await file.text();
+    const preview = parseBackup(text);
+    if (!preview.valid) { window.alert(t("invalidBackup")); return; }
+    const { volumes, visits, placements, favorites } = preview.data;
+    if (!window.confirm(t("backupMergePrompt", { books: volumes.length, visits: visits.length,
+      stamps: placements.length, favorites: favorites.length }))) return;
+    if (migratingPassports) await migratingPassports;
+    if (store !== guestStore) return;
+    const result = await guestStore.importJson(text, { merge: true });
+    if (!result.imported) {
+      window.alert(t(result.errors.includes("backup_conflict") ? "backupConflict" : "backupImportFailed"));
+      return;
+    }
+    if (store !== guestStore) return;
+    adoptUser(result.state);
+    saveLocalePreference(user.locale);
+    applyShellLanguage();
+    window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
+    window.foodPassportExplore?.setExplorationAwards(user.awards);
+    renderV02Screen("mine");
+    toast(t("importSucceeded"));
+    await migrateSavedPassports().catch(console.error);
+  } catch { window.alert(t("backupImportFailed")); }
+  finally { importingBackup = false; }
 }
 
 function renderV02Screen(tab) {

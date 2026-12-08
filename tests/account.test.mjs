@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountSnapshot, attachLocalPhotos, reconcileAccount, sameAccountSnapshot, syncAccount } from "../app/account/sync.mjs";
+import { accountSnapshot, attachLocalPhotos, mergeGuestIntoAccount, reconcileAccount, sameAccountSnapshot, syncAccount } from "../app/account/sync.mjs";
 
 test("sync compares PostgreSQL JSONB snapshots independently of object key order", () => {
   const snapshot = accountSnapshot(createUserState());
@@ -14,6 +14,33 @@ test("sync compares PostgreSQL JSONB snapshots independently of object key order
 import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorite } from "../app/passport/model.mjs";
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
 import { handleAccount } from "../server/account.mjs";
+import restrictedPages from "../server/restricted-pages.mjs";
+
+test("restricted edge protects pages, static files, API and source when no password is set", async () => {
+  let assets = 0;
+  const ASSETS = { fetch: async (request) => {
+    assets++;
+    assert.equal(request.headers.has("Authorization"), false);
+    assert.equal(request.headers.has("Cookie"), false);
+    return new Response("private application");
+  } };
+  const password = "a".repeat(36);
+  for (const pathname of ["/", "/app/boot.mjs", "/offline-worker.js", "/api/account/status", "/_worker.js"]) {
+    const request = new Request("https://foodpassport.net" + pathname);
+    assert.equal((await restrictedPages.fetch(request, { ASSETS })).status, 503);
+    const denied = await restrictedPages.fetch(request, { ASSETS, RESTRICTED_SITE_PASSWORD: password });
+    assert.equal(denied.status, 401);
+    assert.match(denied.headers.get("X-Robots-Tag"), /noindex/);
+  }
+  assert.equal(assets, 0);
+  const correct = new Request("https://foodpassport.net/", { headers: {
+    Authorization: "Basic " + btoa("foodpassport:" + password), Cookie: "private=value"
+  } });
+  const accepted = await restrictedPages.fetch(correct, { ASSETS, RESTRICTED_SITE_PASSWORD: password });
+  assert.equal(await accepted.text(), "private application");
+  assert.equal(accepted.headers.get("X-Robots-Tag"), "noindex, nofollow, noarchive");
+  assert.equal(assets, 1);
+});
 
 const stamp = "journey:begins";
 const at = "2026-12-08T03:00:00Z";
@@ -24,6 +51,19 @@ function stamped(device) {
   const state = book(device);
   return placeAward(state, { awardId: stamp, pageIndex: 0, x: .2, y: .4 }, { now: at, idFactory: () => `p-${device}` }).state;
 }
+
+test("guest migration rejects conflicting stamp positions and preserves both originals", async () => {
+  const guest = accountSnapshot(stamped("guest"));
+  const remote = accountSnapshot(stamped("cloud"));
+  remote.placements[0].x = .8;
+  assert.throws(() => mergeGuestIntoAccount(guest, remote), /guest_merge_conflict/);
+  let written = false;
+  await assert.rejects(syncAccount(async () => ({ snapshot: remote, revision: 1 }),
+    async () => { written = true; }, createUserState(), accountSnapshot(createUserState()), { guest }), /guest_merge_conflict/);
+  assert.equal(written, false);
+  assert.equal(guest.placements[0].x, .2);
+  assert.equal(remote.placements[0].x, .8);
+});
 function reprintRequest(state, id) {
   return { placementId: state.placements[0].id, volumeId: state.volumes[0].id, pageIndex: 2, x: .63, y: .54, reprintId: id };
 }

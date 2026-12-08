@@ -134,15 +134,31 @@ export function attachLocalPhotos(snapshot, ...localStates) {
     ? { ...visit, photoData: photos.get(visit.id) } : visit) };
 }
 
-export async function syncAccount(read, write, local, baseline, { attempts = 4 } = {}) {
+export function mergeGuestIntoAccount(guest, account) {
+  const existingVisits = rowMap(account.visits, "id");
+  const existingPlacements = rowMap(account.placements, "awardId");
+  const removed = new Set(account.favoriteTombstones || []);
+  if (guest.visits.some((visit) => existingVisits.has(visit.id) && !equal(visit, existingVisits.get(visit.id))) ||
+      guest.favorites.some((favorite) => removed.has(favorite.restaurantId)) ||
+      guest.placements.some((placement) => {
+        const existing = existingPlacements.get(placement.awardId);
+        return existing && ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
+          .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
+      })) throw new Error("guest_merge_conflict");
+  return reconcileAccount(accountSnapshot(createUserState()), guest, account);
+}
+
+export async function syncAccount(read, write, local, baseline, { attempts = 4, guest = null } = {}) {
   const projected = accountSnapshot(local);
+  const guestProjection = guest ? accountSnapshot(guest) : null;
   for (let attempt = 0; attempt < attempts; attempt++) {
     const remote = await read();
     const remoteState = remote.snapshot || accountSnapshot(createUserState());
-    const snapshot = reconcileAccount(baseline, projected, remoteState);
+    const current = reconcileAccount(baseline, projected, remoteState);
+    const snapshot = guestProjection ? mergeGuestIntoAccount(guestProjection, current) : current;
     if (equal(snapshot, remoteState)) return { state: attachLocalPhotos(remoteState, local), baseline: remoteState };
     const result = await write({ expectedRevision: remote.revision, snapshot });
-    if (!result.conflict) return { state: attachLocalPhotos(snapshot, local), baseline: snapshot };
+    if (!result.conflict) return { state: attachLocalPhotos(snapshot, local, ...(guest ? [guest] : [])), baseline: snapshot };
   }
   throw new Error("sync_retry");
 }
