@@ -15,14 +15,14 @@ export function dietaryEligible(row, preferences = {}) {
   if (!isPublicRestaurant(row)) return false;
   if (preferences.halal) {
     const status = typeof row.halal_status === "object" ? row.halal_status?.status : row.halal_status;
-    const scope = row.halal_applicable_scope || row.halal_status?.scope;
+    const scope = row.halal_applicable_scope || row.halal_scope || row.halal_status?.scope;
     const source = row.halal_source_url || row.halal_status?.source_url;
     const checked = row.halal_checked_on || row.halal_status?.checked_on;
     if (!( ["certified", "whole_store_claim"].includes(status) && scope === "whole_store" && evidenceUrl(source) && checkedDate(checked) && row.halal_conflict !== true )) return false;
   }
   if (preferences.vegetarian) {
     const status = row.vegetarian_friendly?.status || row.vegetarian_status || (row.vegetarian_friendly === true ? "verified_friendly" : "unknown");
-    const scope = row.vegetarian_applicable_scope || row.vegetarian_friendly?.scope;
+    const scope = row.vegetarian_applicable_scope || row.vegetarian_scope || row.vegetarian_friendly?.scope;
     const source = row.vegetarian_source_url || row.vegetarian_friendly?.source_url;
     const checked = row.vegetarian_checked_on || row.vegetarian_friendly?.checked_on;
     if (!(status === "verified_friendly" && ["menu_options", "whole_store"].includes(scope) && evidenceUrl(source) && checkedDate(checked))) return false;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "dataVersion": "tokyo-2026-12-07-content-r2",
+  "dataVersion": "tokyo-2026-12-08-dietary-r1",
   "cityId": "tokyo",
   "publishedRecordCount": 156,
   "restaurants": [
@@ -75,7 +75,11 @@
       "map_url": "https://www.google.com/maps/search/?api=1&query=Samarkand%20Terrace%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B43-5-5%20ACN%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B4%E3%83%93%E3%83%AB3F",
       "station_names": "高田馬場駅 徒歩3分 / Takadanobaba, 3 min",
       "legacy_favorite_key": "Samarkand Terrace|高田马场",
-      "municipality": "新宿区"
+      "municipality": "新宿区",
+      "halal_status": "whole_store_claim",
+      "halal_applicable_scope": "whole_store",
+      "halal_source_url": "https://samarkandterrace.jp/",
+      "halal_checked_on": "2026-12-08"
     },
     {
       "id": "tokyo-grand-samarkand-6839-6d25",
@@ -1026,7 +1030,12 @@
       "map_url": "https://www.google.com/maps/search/?api=1&query=Little%20Ethiopia%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E6%9D%B1%E5%9B%9B%E3%81%A4%E6%9C%A83-23-6",
       "station_names": "四ツ木駅 徒歩3分",
       "legacy_favorite_key": "Little Ethiopia|四木",
-      "municipality": "葛飾区"
+      "municipality": "葛飾区",
+      "vegetarian_status": "verified_friendly",
+      "vegetarian_applicable_scope": "menu_options",
+      "vegetarian_source_url": "https://little-ethiopia.net/menu/",
+      "vegetarian_checked_on": "2026-12-08",
+      "vegetarian_vegan_options": true
     },
     {
       "name": "サイゴンレストラン",
@@ -1679,7 +1688,16 @@
       "release_status": "verified",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Nirvanam%20%E7%A5%9E%E8%B0%B7%E7%94%BA%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%99%8E%E3%83%8E%E9%96%803-18-21%20%E4%B9%85%E6%B0%B8%E3%83%93%E3%83%AB2F",
       "station_names": "神谷町駅",
-      "municipality": "港区"
+      "municipality": "港区",
+      "halal_status": "whole_store_claim",
+      "halal_applicable_scope": "whole_store",
+      "halal_source_url": "https://www.nirvanam.jp/en",
+      "halal_checked_on": "2026-12-08",
+      "vegetarian_status": "verified_friendly",
+      "vegetarian_applicable_scope": "menu_options",
+      "vegetarian_source_url": "https://www.nirvanam.jp/en",
+      "vegetarian_checked_on": "2026-12-08",
+      "vegetarian_vegan_options": true
     },
     {
       "name": "バーンタム",
@@ -4402,7 +4420,12 @@
       },
       "release_status": "verified",
       "map_url": "https://www.google.com/maps/search/?api=1&query=TASHI%20DELEK%20%E3%82%BF%E3%82%B7%E3%83%87%E3%83%AC%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E5%9B%9B%E8%B0%B7%E5%9D%82%E7%94%BA12-18%20%E5%9B%9B%E8%B0%B7%E5%9D%82%E7%94%BA%E6%B0%B8%E8%B0%B7%E3%83%9E%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%B31F",
-      "municipality": "新宿区"
+      "municipality": "新宿区",
+      "vegetarian_status": "verified_friendly",
+      "vegetarian_applicable_scope": "menu_options",
+      "vegetarian_source_url": "https://tashidelek.jp/menu/",
+      "vegetarian_checked_on": "2026-12-08",
+      "vegetarian_vegan_options": true
     },
     {
       "id": "tokyo-qintangji-shinkawa-2026",
@@ -5205,7 +5228,12 @@
       "official_source": "https://www.nefertititokyo.com/access/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=%E3%83%8D%E3%83%95%E3%82%A7%E3%83%AB%E3%83%86%E3%82%A3%E3%83%86%E3%82%A3%E6%9D%B1%E4%BA%AC%20%E8%A5%BF%E9%BA%BB%E5%B8%83%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%A5%BF%E9%BA%BB%E5%B8%833-1-20%20Dear%E8%A5%BF%E9%BA%BB%E5%B8%831F",
       "station_names": "六本木駅",
-      "legacy_favorite_key": "ネフェルティティ東京 西麻布店|六本木・麻布"
+      "legacy_favorite_key": "ネフェルティティ東京 西麻布店|六本木・麻布",
+      "halal_status": "partial_menu",
+      "halal_applicable_scope": "food_only",
+      "halal_source_url": "https://www.nefertititokyo.com/halal-commitment/",
+      "halal_checked_on": "2026-12-08",
+      "halal_conflict": true
     },
     {
       "name": "エソギエ",
@@ -6530,7 +6558,11 @@
       "status": "资料已核验",
       "dish": "Mutton karahi、Roti",
       "station_names": "川間／東金野井下バス停",
-      "municipality": "野田市"
+      "municipality": "野田市",
+      "halal_status": "partial_menu",
+      "halal_applicable_scope": "meat_only",
+      "halal_source_url": "https://mehmansaraye.com/",
+      "halal_checked_on": "2026-12-08"
     },
     {
       "id": "tokyo-lk-8e11775d25e0904b",
@@ -7778,7 +7810,11 @@
       "venue_services": [
         "restaurant"
       ],
-      "municipality": "丰岛区"
+      "municipality": "丰岛区",
+      "halal_status": "whole_store_claim",
+      "halal_applicable_scope": "whole_store",
+      "halal_source_url": "https://malaychan.com/shop/",
+      "halal_checked_on": "2026-12-08"
     },
     {
       "id": "tokyo-cn-b6dc169951ffb5c3",
@@ -8289,7 +8325,12 @@
         "restaurant",
         "bar"
       ],
-      "municipality": "涩谷区"
+      "municipality": "涩谷区",
+      "vegetarian_status": "verified_friendly",
+      "vegetarian_applicable_scope": "menu_options",
+      "vegetarian_source_url": "https://losbarbados-tokyo.com/menu/",
+      "vegetarian_checked_on": "2026-12-08",
+      "vegetarian_vegan_options": true
     },
     {
       "id": "tokyo-ke-72f65a10af5b9261",
@@ -9473,7 +9514,11 @@
       "venue_services": [
         "restaurant"
       ],
-      "municipality": "江東区"
+      "municipality": "江東区",
+      "halal_status": "partial_menu",
+      "halal_applicable_scope": "food_only",
+      "halal_source_url": "https://www.yurtuz.com/menu/",
+      "halal_checked_on": "2026-12-08"
     }
   ]
 }

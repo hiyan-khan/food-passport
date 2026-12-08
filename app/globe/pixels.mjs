@@ -26,8 +26,9 @@ export function createPixelGlobe() {
   const pixels = canvas.getContext("2d");
   let frame, owners;
   return function draw(context, texture, { width, height, centerX, centerY, radius, zoom, lat, lon, selected }) {
-    // The scene stays on a visible pixel grid, even when the map zoom increases.
-    const step = context.canvas.clientWidth < 450 ? (zoom < 1.7 ? 3 : 2) : (zoom < 1.7 ? 2.5 : 1.5);
+    // Keep the categorical outline crisp on a finer grid at world scale.
+    const world = zoom < 1.7;
+    const step = context.canvas.clientWidth < 450 ? (world ? 1.85 : 2) : (world ? 1.65 : 1.5);
     const w = Math.ceil(width / step);
     const h = Math.ceil(height / step);
     if (!frame || canvas.width !== w || canvas.height !== h) {
@@ -42,13 +43,19 @@ export function createPixelGlobe() {
     const rotation = lon / 360;
     const cos = Math.cos(tilt);
     const sin = Math.sin(tilt);
-    for (let y = 0; y < h; y++) {
-      const north = (centerY - (y + .5) * height / h) / radius;
-      for (let x = 0; x < w; x++) {
-        const east = ((x + .5) * width / w - centerX) / radius;
+    const cellX = width / w, cellY = height / h;
+    const rim = world ? Math.max(cellX, cellY) / (2 * radius) : 0;
+    const xMin = Math.max(0, Math.floor((centerX - radius) / cellX));
+    const xMax = Math.min(w, Math.ceil((centerX + radius) / cellX));
+    const yMin = Math.max(0, Math.floor((centerY - radius) / cellY));
+    const yMax = Math.min(h, Math.ceil((centerY + radius) / cellY));
+    for (let y = yMin; y < yMax; y++) {
+      const north = (centerY - (y + .5) * cellY) / radius;
+      for (let x = xMin; x < xMax; x++) {
+        const east = ((x + .5) * cellX - centerX) / radius;
         const squared = east * east + north * north;
-        if (squared >= 1) continue;
-        const depth = Math.sqrt(1 - squared);
+        if (squared >= 1 + 2 * rim) continue;
+        const depth = Math.sqrt(Math.max(0, 1 - squared));
         const latitude = Math.asin(Math.max(-1, Math.min(1, north * cos + depth * sin)));
         const longitude = Math.atan2(east, depth * cos - north * sin);
         const u = (longitude / (2 * Math.PI) + rotation + 1.5) % 1;
@@ -64,11 +71,11 @@ export function createPixelGlobe() {
         frame.data[at] = color[0] * light;
         frame.data[at + 1] = color[1] * light;
         frame.data[at + 2] = color[2] * light;
-        frame.data[at + 3] = 255;
+        frame.data[at + 3] = rim && squared > 1 - 2 * rim ? 255 * Math.min(1, (1 + 2 * rim - squared) / (4 * rim)) : 255;
       }
     }
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
+    for (let y = yMin; y < yMax; y++) {
+      for (let x = xMin; x < xMax; x++) {
         const index = y * w + x;
         const owner = owners[index];
         if (!owner) continue;
@@ -76,9 +83,9 @@ export function createPixelGlobe() {
         const below = y + 1 < h ? owners[index + w] : 0;
         if (!(right && right !== owner) && !(below && below !== owner)) continue;
         const at = index * 4;
-        frame.data[at] = 48;
-        frame.data[at + 1] = 111;
-        frame.data[at + 2] = 142;
+        frame.data[at] = world ? 55 : 48;
+        frame.data[at + 1] = world ? 128 : 111;
+        frame.data[at + 2] = world ? 164 : 142;
       }
     }
     pixels.putImageData(frame, 0, 0);

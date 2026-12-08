@@ -46,7 +46,7 @@ export function restaurantDetails(row, locale, userLocation) {
   const field = (key) => localizedRestaurantField(row, key, locale);
   const dietary = [
     ["halal", typeof row.halal_status === "object" ? row.halal_status?.status : row.halal_status],
-    ["vegetarian", "verified_friendly"]
+    ["vegetarian", row.vegetarian_vegan_options === true ? "verified_vegan_options" : "verified_friendly"]
   ].filter(([diet]) => dietaryEligible(row, { [diet]: true })).map(([, status]) => translate(locale, `diet.${status}`));
   const distance = distanceKm(userLocation, row);
   const facts = [

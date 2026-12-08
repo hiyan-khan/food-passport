@@ -1,4 +1,4 @@
-import { acceptanceNamespace } from "./release-mode.mjs";
+import { acceptanceNamespace, feedbackEmail } from "./release-mode.mjs";
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
 import { flattenRestaurants } from "./catalog/queries.mjs";
 import { localizedRestaurantField } from "./catalog/details.mjs";
@@ -72,7 +72,7 @@ function toast(message, unlockNotice = "") {
 async function persist(next = user) { const saved = await store.saveState(next); user = saved; updatePassportNav(); window.foodPassportExplore?.setExplorationAwards(user.awards); return saved; }
 function applyShellLanguage() {
   document.documentElement.lang = user.locale;
-  document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q("span", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
+  document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q(":scope > span:last-child", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
   const explore = q("#explore-view"); if (explore) { const h = q(".world-label h1", explore), p = q(".world-label p", explore); if (h) h.textContent = t("exploreTitle"); if (p) p.textContent = t("exploreSubtitle"); }
   const directory = q("#restaurants-view"); if (directory) { const h = q(".directory-heading h1", directory), input = q("#directory-query", directory), random = q("#directory-random", directory), summary = q("#directory-advanced summary", directory); if (h) h.textContent = t("restaurants"); if (input) { input.placeholder = t("search"); input.setAttribute("aria-label", t("search")); } if (random) random.textContent = t("random"); if (summary) summary.textContent = t("advanced"); }
   const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-diet-title":"dietaryFilters", "global-halal-label":"halalMode", "global-halal-help":"halalHelp", "global-vegetarian-label":"vegetarianFriendly", "global-vegetarian-help":"vegetarianHelp", "global-filter-clear":"clearDietFilters", "global-locate-label":"useLocation", "global-locate-help":"locationPermissionNote", "global-reset-label":"resetGlobe", "global-reset-help":"resetGlobeHelp", "global-about-label":"aboutFoodPassport", "global-about-help":"aboutFoodPassportHelp" };
@@ -114,6 +114,47 @@ function renderAbout() {
   q("#about-copy").innerHTML = `<p class="about-draft">${esc(t("version"))} ${esc(aboutCopy.version)} · ${esc(copy.draftNotice)}</p>
     ${paragraphs(intro)}${section(terms)}${section(privacy, links(["githubPrivacy"]))}${section(dining)}
     ${section(credits, links(["mapTerms", "codeLicense"]))}${section(copy.contact, links(["repository", "issues"]))}`;
+}
+
+function prepareFeedback() {
+  const version = window.foodPassportData.getManifest()?.manifestVersion || aboutCopy?.version || t("unknown");
+  const subject = `[Food Passport ${version}] ${t("bugReport")}`;
+  const draft = q("#feedback-template");
+  const emailLink = q("#feedback-email");
+  q("#feedback-title").textContent = t("bugReport");
+  q("#feedback-help").textContent = t(feedbackEmail ? "feedbackEditHelp" : "feedbackEmailUnavailable");
+  q("#feedback-copy").textContent = t("copyFeedback");
+  const copyAddress = q("#feedback-copy-address");
+  copyAddress.textContent = t("copyFeedbackAddress");
+  copyAddress.hidden = !feedbackEmail;
+  emailLink.textContent = t("openFeedbackEmail");
+  emailLink.hidden = !feedbackEmail;
+  q("#feedback-status").textContent = "";
+  draft.value = t("feedbackTemplate", { version, page: t(activeTab) });
+  emailLink.onclick = () => {
+    const body = draft.value.replace(/\r?\n/g, "\r\n");
+    emailLink.href = feedbackEmail ? `mailto:${feedbackEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : "";
+  };
+  if (feedbackEmail) emailLink.onclick();
+}
+
+async function copyFeedback(addressOnly) {
+  const field = q("#feedback-template");
+  const value = addressOnly ? feedbackEmail : field.value;
+  const status = q("#feedback-status");
+  try {
+    await navigator.clipboard.writeText(value);
+    status.textContent = t("feedbackCopied");
+  } catch {
+    if (addressOnly) {
+      status.textContent = value;
+    } else {
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      status.textContent = t("feedbackSelectCopy");
+    }
+  }
 }
 
 async function loadAbout() {
@@ -167,16 +208,20 @@ function bindGlobalMenu() {
   q("#global-reset-globe")?.addEventListener("click", () => { if (activeTab !== "explore") return; closeGlobalMenu(); window.foodPassportExplore?.resetGlobe(); });
   const aboutPage = q("#about-page");
   q("#global-about-open").addEventListener("click", () => {
+    prepareFeedback();
     aboutPage.showModal();
     aboutPage.scrollTop = 0;
     if (aboutCopy) renderAbout(); else loadAbout();
   });
   q("#about-close").addEventListener("click", () => aboutPage.close());
   q("#about-retry").addEventListener("click", loadAbout);
+  q("#feedback-copy").addEventListener("click", () => copyFeedback(false));
+  q("#feedback-copy-address").addEventListener("click", () => copyFeedback(true));
 }
 
 function showOnly(tab) {
   activeTab = tab;
+  if (tab !== "explore") window.foodPassportExplore?.cancelGlobeMotion();
   q("#explore-view").hidden = !["explore"].includes(tab);
   q("#restaurants-view").hidden = tab !== "restaurants";
   q("#placeholder-view").hidden = !["passport", "community", "mine"].includes(tab);
@@ -236,7 +281,8 @@ function updatePassportNav() {
 function coverArtwork(volume) {
   const name = themeName(volume.continentId, user.locale, { cover: true }) || bookName(volume);
   return `<span class="passport-cover-brand">FOOD PASSPORT</span><span class="passport-emblem">${bookIcon(volume)}</span>
-    <span class="passport-cover-name">${esc(name)}</span>`;
+    <span class="passport-cover-name">${esc(name)}</span>
+    ${volume.continentId ? '<span class="passport-collector-mark passport-art-mask" aria-hidden="true"></span>' : ""}`;
 }
 function passportCover(volume) {
   return `<button class="v02-passport-cover passport-themed-cover" id="passport-cover-toggle" type="button" aria-label="${esc(t("openPassport"))}">${coverArtwork(volume)}</button>`;
@@ -250,8 +296,8 @@ function paperDecoration(volume, index) {
   const path = watermarkPath(volume.themeId, index);
   return path ? artworkMask(path, "passport-watermark") : "";
 }
-function paperContent(volume, index) {
-  return `${paperDecoration(volume, index)}<span class="v02-page-number">${esc(t("pageNumber", { page: index + 1 }))}</span>
+function paperContent(volume, index, showPageNumber = true) {
+  return `${paperDecoration(volume, index)}${showPageNumber ? `<span class="v02-page-number">${esc(t("pageNumber", { page: index + 1 }))}</span>` : ""}
     <div class="v02-stamp-layer">${user.placements.filter((item) => item.volumeId === volume.id && item.pageIndex === index).map(renderPlacement).join("")}</div>`;
 }
 
@@ -323,7 +369,7 @@ function renderPassport() {
   }
   if (opened) paperTurn = bindPaperTurn(q(".v02-single-page", host), {
     canTurn: (direction) => !passportOpening && !q("#v02-stamp-dialog") && !switcher?.isOpen && current + direction >= 0 && current + direction < volume.pageCount,
-    nextContent: (direction) => paperContent(volume, current + direction),
+    nextContent: (direction) => paperContent(volume, current + direction, false),
     onTurn: async (direction) => {
       try { await persist(setActivePage(user, current + direction, volume.id)); }
       catch { toast(t("invalidBackup")); return; }
@@ -465,11 +511,17 @@ function renderVisits() {
   return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); return `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small>${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}</li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 
-function renderMine() {
+function renderMine(reopenVisits = false) {
   const summary = explorationSummary(user);
   const unresolved = pendingAwards(user).filter((award) => award.type !== "journey" && !award.continentId).length;
-  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t("localOnly"))}</p></div></header><section class="v02-stats"><article><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></article><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section><section class="v02-card"><h2>${esc(t("visitHistory"))}</h2>${renderVisits()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section></div>`;
+  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t("localOnly"))}</p></div></header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section><dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog></div>`;
   q("#mine-passport").addEventListener("click", () => enterPassport("mine"));
+  const visits = q("#mine-visits");
+  const openVisits = q("#mine-visits-open");
+  openVisits.addEventListener("click", () => visits.showModal());
+  q("#mine-visits-close").addEventListener("click", () => visits.close());
+  visits.addEventListener("close", () => openVisits.focus({ preventScroll: true }));
+  if (reopenVisits && activeTab === "mine") visits.showModal();
   for (const button of document.querySelectorAll("[data-read-volume]")) {
     button.addEventListener("click", async () => {
       const volume = user.volumes.find((book) => book.id === button.dataset.readVolume);
@@ -488,7 +540,7 @@ function renderMine() {
         button.disabled = true;
         try {
           await persist(next);
-          renderMine();
+          renderMine(true);
           toast(copy.undone);
         } finally { button.disabled = false; }
       };
