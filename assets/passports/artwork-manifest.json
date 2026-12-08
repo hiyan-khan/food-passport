@@ -1,0 +1,2188 @@
+{
+  "version": "v0.3-artwork-1",
+  "assetCount": 63,
+  "encoder": {
+    "pillow": "13.0.0",
+    "webp": "1.6.0"
+  },
+  "antarcticaStationInset": {
+    "path": "antarctica/page-01.webp",
+    "source": "https://www.comnap.aq/s/COMNAP_Antarctic_Station_Catalogue.pdf",
+    "boundary": "Natural Earth 1:50m admin-0 (assets/maps/ne-50m-admin0.geojson)",
+    "projection": "South-polar azimuthal equidistant, 0° up",
+    "latitudeLongitude": {
+      "Amundsen–Scott": [
+        -90,
+        0
+      ],
+      "McMurdo": [
+        -77.84806,
+        166.66833
+      ],
+      "Rothera": [
+        -67.56667,
+        -68.13306
+      ],
+      "Syowa": [
+        -69.00694,
+        39.58361
+      ],
+      "Vostok": [
+        -78.46667,
+        106.8
+      ],
+      "Troll": [
+        -72.01194,
+        2.53306
+      ],
+      "Russkaya": [
+        -74.75,
+        -136.66667
+      ]
+    }
+  },
+  "assets": [
+    {
+      "original": {
+        "path": "africa/africa-emblem.webp",
+        "bytes": 264852,
+        "width": 1024,
+        "height": 1024,
+        "format": "WEBP",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "0daa4d21af0ed64d378c337a9ab7b029b924bd012cf5b14f5ebcf6efa7fa54f0"
+      },
+      "optimized": {
+        "path": "africa/emblem.webp",
+        "bytes": 23928,
+        "width": 288,
+        "height": 288,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 51871,
+        "translucentPixels": 24303,
+        "sha256": "d070aa5e5af55d25b6558919196bf2fe743f82cd19f12e4578b8028d2cf77300"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-01.png",
+        "bytes": 2856744,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "3bbaeaf68036683732730e7f9c562fa30b6e99d14c757b84383523e0565d61f2"
+      },
+      "optimized": {
+        "path": "africa/page-01.webp",
+        "bytes": 53314,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 240037,
+        "translucentPixels": 82177,
+        "sha256": "b21a5fcc575c2e9a819067c577790f0f42ad6a09454d0c59c9e3f4171354ba48"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-02.png",
+        "bytes": 2795593,
+        "width": 1073,
+        "height": 1466,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "d9fa8994a156f7ba4afbe20e21b1bc7c31c1aa95cf1c07d330799a38c285109d"
+      },
+      "optimized": {
+        "path": "africa/page-02.webp",
+        "bytes": 63180,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 222853,
+        "translucentPixels": 99462,
+        "sha256": "19ac7580cdc825aa7b1698bcf234fe05f1d082644ec07e6fe23cba12afce2353"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-03.png",
+        "bytes": 2817344,
+        "width": 1073,
+        "height": 1466,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "01cd13d59847823160c43342d1e1424885ac1ade259c81e55b32d5f021ab1537"
+      },
+      "optimized": {
+        "path": "africa/page-03.webp",
+        "bytes": 64844,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 218429,
+        "translucentPixels": 103819,
+        "sha256": "f626bc6f9e937be42eb5409cbaba3b75cee9f42bc2d7185a36d48125ac86fe9d"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-04.png",
+        "bytes": 2952842,
+        "width": 1073,
+        "height": 1466,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "e749244929605e76116cfc4581e779a317c1c74e98302e16e94c5318d6c9c5cf"
+      },
+      "optimized": {
+        "path": "africa/page-04.webp",
+        "bytes": 70186,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 210800,
+        "translucentPixels": 111444,
+        "sha256": "ecbd57eddfb999e731e982b48e272d0058264dea2101246cdaff13b6b243ac8f"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-05.png",
+        "bytes": 2879118,
+        "width": 1073,
+        "height": 1466,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "731004a8ee7df1453f6edbe9120e15013878dd78046cc3f2541075438104fa94"
+      },
+      "optimized": {
+        "path": "africa/page-05.webp",
+        "bytes": 66268,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 216772,
+        "translucentPixels": 105442,
+        "sha256": "a5179a044bbc4176102ad9c2c98e02aec78cb87112b7e9f45347f10c1331ab1a"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-06.png",
+        "bytes": 3161895,
+        "width": 1073,
+        "height": 1466,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "0b6903b9a815551a1eb1caa3b8a8cc497f08939d2157434983be64652719b7e5"
+      },
+      "optimized": {
+        "path": "africa/page-06.webp",
+        "bytes": 75360,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 197855,
+        "translucentPixels": 124160,
+        "sha256": "61f9245249b2a6edf31dbb2d84d566dbbd940e767981b7c94f94a7816ba5b826"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-07.png",
+        "bytes": 3029857,
+        "width": 1073,
+        "height": 1466,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "56c045f11384d30d99554ce6e280cf50c8e75cdf1cf5ec7e8b25f0c67e50762a"
+      },
+      "optimized": {
+        "path": "africa/page-07.webp",
+        "bytes": 71938,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 203841,
+        "translucentPixels": 118406,
+        "sha256": "e169d7ba9e39facbccb8940cce2f4e54e06638a4e2c01f8cf6496d939e329b89"
+      }
+    },
+    {
+      "original": {
+        "path": "africa/africa-page-08.png",
+        "bytes": 3363173,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "355285934f50ccc293c11e3f1c62b44a3e4638bebc45d76526af9b502b922c95"
+      },
+      "optimized": {
+        "path": "africa/page-08.webp",
+        "bytes": 80270,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 189503,
+        "translucentPixels": 131377,
+        "sha256": "62cefaabeba96347b7874f5ba0f72af5f3d4184b72a71ecc7d5ad5b7a884860f"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-emblem.webp",
+        "bytes": 364362,
+        "width": 1024,
+        "height": 1024,
+        "format": "WEBP",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "31704c407cec8709fecd889c79188bf608c13506288e7a302beb530ae1e5ae53"
+      },
+      "optimized": {
+        "path": "antarctica/emblem.webp",
+        "bytes": 24980,
+        "width": 288,
+        "height": 288,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 50853,
+        "translucentPixels": 25220,
+        "sha256": "a73b0402f8e03004b70c749f3bd5f42f992a8e804a943bf44e31fe3fa8baeaf9"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-01.png",
+        "bytes": 1372359,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "3fbb5be74c9d167c07321d00e4b9077eddfb688dfefbed0068ed1fc92bb54e14"
+      },
+      "optimized": {
+        "path": "antarctica/page-01.webp",
+        "bytes": 33356,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 259840,
+        "translucentPixels": 62657,
+        "sha256": "a762e21837405796ec3a2d2a06868c54accf67dee7e1a911e94d977fcbdd37f7"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-02.png",
+        "bytes": 1761919,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "079f4a83f66d891b476859c9b3d19d466490318af1f7fb8393943ad9356fe51a"
+      },
+      "optimized": {
+        "path": "antarctica/page-02.webp",
+        "bytes": 47058,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 243322,
+        "translucentPixels": 79124,
+        "sha256": "64d34adb4955db50a458fdf0fa769c8409ef71633010655d32844484cf8967af"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-03.png",
+        "bytes": 1580809,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "b57ac482afc92227083f68aac559feeb4383352706062b5f1c22bf0d671f738a"
+      },
+      "optimized": {
+        "path": "antarctica/page-03.webp",
+        "bytes": 39982,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 259574,
+        "translucentPixels": 62865,
+        "sha256": "f7849ac2fada7258248d9530d82ff59d82181d42c9f02ac9e98070eb2b5b4b50"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-04.png",
+        "bytes": 1749154,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "af9e311c4e998a249cc2eae1b312760a05c8ad25224531b0fc9273cb76d60464"
+      },
+      "optimized": {
+        "path": "antarctica/page-04.webp",
+        "bytes": 56686,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 228061,
+        "translucentPixels": 93862,
+        "sha256": "60ea22d56c77a4af9bc1c2c46c0febde1cacd6170ec569cce41f0b0485224ce4"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-05.png",
+        "bytes": 1853816,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "7b1c9ae0e69322aa532bd35ac1a5a4d69663fb6d212c11ddcccec621d2b8052f"
+      },
+      "optimized": {
+        "path": "antarctica/page-05.webp",
+        "bytes": 46416,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 218952,
+        "translucentPixels": 103187,
+        "sha256": "e9bd5c8ed0f0a9ad2f58b97e2523574226a78fb4fe7db4669a67af0a700d5efa"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-06.png",
+        "bytes": 1924412,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "00c991aa0ab631a347bbf938bcb79900e3fac2c9c0d4aa19459187181be607f7"
+      },
+      "optimized": {
+        "path": "antarctica/page-06.webp",
+        "bytes": 63110,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 221391,
+        "translucentPixels": 100627,
+        "sha256": "425a4ff2ba070d77321882650ab14169983feb396a37f126010beb65bdb85494"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-07.png",
+        "bytes": 1756873,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "47241749a03eb584839a33f535f81faef8c1a64909582a19daae0bc91df94b0a"
+      },
+      "optimized": {
+        "path": "antarctica/page-07.webp",
+        "bytes": 53054,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 241490,
+        "translucentPixels": 80670,
+        "sha256": "b41c38b18a8d86dd326bba0cf9050b1978209b490892e5090c291a32bbf63a5f"
+      }
+    },
+    {
+      "original": {
+        "path": "antarctica/antarctica-page-08.png",
+        "bytes": 1975466,
+        "width": 1000,
+        "height": 1400,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "c55d23c9ee88916560c61f8667a9b87a3754a0020c1a54246a60d552e3e2b825"
+      },
+      "optimized": {
+        "path": "antarctica/page-08.webp",
+        "bytes": 62154,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 226050,
+        "translucentPixels": 96209,
+        "sha256": "b16ba892168018955f9e19b2f0f2ac869e0d6e954916940f875b6da78e607933"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-emblem.webp",
+        "bytes": 192406,
+        "width": 1024,
+        "height": 1024,
+        "format": "WEBP",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "5b30d95cdb502c871ea8ebb0b4bef80469ea00b937c3ec850e288a7dc2cee74d"
+      },
+      "optimized": {
+        "path": "asia/emblem.webp",
+        "bytes": 22916,
+        "width": 288,
+        "height": 288,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 53385,
+        "translucentPixels": 22697,
+        "sha256": "3453acf74c993ddf76e87246c37d0754becbbb34376fcdf66303f362f3e9fb63"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-01.png",
+        "bytes": 3159376,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "aac0bfb5cc15c7870902f63fa1db060314446acb0c1d32233aba373f051d60a1"
+      },
+      "optimized": {
+        "path": "asia/page-01.webp",
+        "bytes": 61038,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 227563,
+        "translucentPixels": 94815,
+        "sha256": "80faf51430643893499f22acf0ae14b806539cbcba27f4580d7f0e17f1127066"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-02.png",
+        "bytes": 2661432,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "5019bf7a61576c1f20f7342c3e040efccbbe58e6e98a4e3dc7a0633849f253f2"
+      },
+      "optimized": {
+        "path": "asia/page-02.webp",
+        "bytes": 60966,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 228752,
+        "translucentPixels": 93655,
+        "sha256": "d0700168e75865509fe55356000282c52ef854829043534726b000635395f9ed"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-03.png",
+        "bytes": 3117194,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "687404c5fce07fbcc9c030b7a2e0a429054fc4785fedf8ade8402d6fa341a13e"
+      },
+      "optimized": {
+        "path": "asia/page-03.webp",
+        "bytes": 77664,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 201273,
+        "translucentPixels": 121023,
+        "sha256": "66754e6dbe7731e94b7c6c9c08a778a53320de1f7beb146f2c373e24cca2e0bb"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-04.png",
+        "bytes": 3096270,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "f00bee8be9b29c11635a278968bb976dd4e798ff61f6f9b4906247125e98b147"
+      },
+      "optimized": {
+        "path": "asia/page-04.webp",
+        "bytes": 75974,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 202226,
+        "translucentPixels": 120050,
+        "sha256": "dae400c34751ca745c13f69f52b0d08076dcce656c9505603ac37d458f4e73ea"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-05.png",
+        "bytes": 3161697,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "fdacd89c2370a75e1e6e72cd6677c79523dfdbd332a3bb35ee176072dce44594"
+      },
+      "optimized": {
+        "path": "asia/page-05.webp",
+        "bytes": 77252,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 200944,
+        "translucentPixels": 121306,
+        "sha256": "2c6cca95b887e1e7b4e715e1be4f155c877a8d467094d7e23f420a48bc34450c"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-06.png",
+        "bytes": 2817669,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "e69dff62aa1167d9086903e2eb395c4cdce5006e49a0473675362d3766119311"
+      },
+      "optimized": {
+        "path": "asia/page-06.webp",
+        "bytes": 75820,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 201967,
+        "translucentPixels": 119291,
+        "sha256": "d6f6227604280111b28d2a68661e478c310aec43dd33485d5495b8d591a57067"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-07.png",
+        "bytes": 3298684,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "bafffb6406008694aac7f2ace51834054aab2524eb71b61d903022e93c9a0fb8"
+      },
+      "optimized": {
+        "path": "asia/page-07.webp",
+        "bytes": 81820,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 191596,
+        "translucentPixels": 130492,
+        "sha256": "0da24bd3c050fa57c6eb7e7b9c46c68422e83747759769399bcabcd95dde2bf6"
+      }
+    },
+    {
+      "original": {
+        "path": "asia/asia-page-08.png",
+        "bytes": 3326571,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "9efc0bb29007e404aff8a311d0a648b86f20110e989f17fc45322a3dd73b25c7"
+      },
+      "optimized": {
+        "path": "asia/page-08.webp",
+        "bytes": 87808,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 186360,
+        "translucentPixels": 134791,
+        "sha256": "b9b30f56d7997cc3248ad634a18261f276914058b3937d1129fb389426db40ca"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-emblem.webp",
+        "bytes": 268256,
+        "width": 1024,
+        "height": 1024,
+        "format": "WEBP",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "e63be8e9247edd019ebad3e5abf449bd1091d001fdfd0a84b7aadd83b4cc51a3"
+      },
+      "optimized": {
+        "path": "europe/emblem.webp",
+        "bytes": 23876,
+        "width": 288,
+        "height": 288,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 50551,
+        "translucentPixels": 23779,
+        "sha256": "772b7967560d4b6a7fdc74057b5aab26d3a6ac99506c757a7f28dbc8005d419a"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-01.png",
+        "bytes": 2592690,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "0b064aa2a3fa59f01a79af503a6b8914b7ff4d1075ef079d98dd7ab495313dfa"
+      },
+      "optimized": {
+        "path": "europe/page-01.webp",
+        "bytes": 56964,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 233464,
+        "translucentPixels": 88872,
+        "sha256": "e5ea91b2116f600a735a9acb58f15e3fa8c7e1b8aaa0348ebcfabc813dac5a02"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-02.jpeg",
+        "bytes": 874917,
+        "width": 1060,
+        "height": 1484,
+        "format": "JPEG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "e034207d02db2520ed23faac4446a6f52ca39fd7d45329f286a67df6d3d0c359"
+      },
+      "optimized": {
+        "path": "europe/page-02.webp",
+        "bytes": 82422,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 197495,
+        "translucentPixels": 124432,
+        "sha256": "214e33471f5eed3ce512858d015e532ff70f646d5233d9f306f26a7060569388"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-03.png",
+        "bytes": 2639612,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "0b0518b0eb20db96b92c3a3742e95372a4c6472856755123d14a8ee71f468e17"
+      },
+      "optimized": {
+        "path": "europe/page-03.webp",
+        "bytes": 60574,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 226658,
+        "translucentPixels": 95622,
+        "sha256": "3db69493a7b85b05fb96d35abb292f5c45a11e260cb541da3d38937daaad4dd9"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-04.png",
+        "bytes": 2739274,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "f749125d41b18bf982652370a6c3a31516cb661c56b5426747832fa05b2472ac"
+      },
+      "optimized": {
+        "path": "europe/page-04.webp",
+        "bytes": 62604,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 223204,
+        "translucentPixels": 99048,
+        "sha256": "5c29b1f2f8c90a2eb0e0f222adf5a6b36849122636c9a8ba8175aabf1808f0a7"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-05.png",
+        "bytes": 2773077,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "c57cfc39162a69504ac4b55f71281ade83e1ab617b395e4e6278feb38ad239a7"
+      },
+      "optimized": {
+        "path": "europe/page-05.webp",
+        "bytes": 70006,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 214623,
+        "translucentPixels": 107679,
+        "sha256": "b636aec3083bb4913fa7c0e544398783e0665d588c603c1a0933a9c8cd299d55"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-06.png",
+        "bytes": 2770800,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "2b14e9a7feb90e76f445cc400d765772e19b97a09d83a5db1e031b55d64e0c1c"
+      },
+      "optimized": {
+        "path": "europe/page-06.webp",
+        "bytes": 66208,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 218253,
+        "translucentPixels": 103697,
+        "sha256": "01a8679c258c4c782816102ec921c3e1ca3be9f991ad805b63eeff06e11c7716"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-07.png",
+        "bytes": 2855484,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "90901906084c2f1d29003a2e3b5b20ccc24d014759c16625fb08ca838781a809"
+      },
+      "optimized": {
+        "path": "europe/page-07.webp",
+        "bytes": 70680,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 210448,
+        "translucentPixels": 110869,
+        "sha256": "6ebd8b0058c8506790b620f09b16b9953050733931685a21a4e06b17869eb5de"
+      }
+    },
+    {
+      "original": {
+        "path": "europe/europe-page-08.jpeg",
+        "bytes": 886561,
+        "width": 1060,
+        "height": 1484,
+        "format": "JPEG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "a4eb65b06803bb6ec71a338dd50cfcbb679d5598e8dfb6556eba3be0f881b7ac"
+      },
+      "optimized": {
+        "path": "europe/page-08.webp",
+        "bytes": 75920,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 198383,
+        "translucentPixels": 123567,
+        "sha256": "bee5fd17f540630cf1ee7512224320dae44c8877fb3af54136010276553336e9"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-emblem.webp",
+        "bytes": 215128,
+        "width": 1024,
+        "height": 1024,
+        "format": "WEBP",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "d36989bd1fece3916c80194c8d9f14f64891cad5ae28d0aca4db5a239bf333d2"
+      },
+      "optimized": {
+        "path": "north-america/emblem.webp",
+        "bytes": 23444,
+        "width": 288,
+        "height": 288,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 54450,
+        "translucentPixels": 22599,
+        "sha256": "73c4c8fd5ce7acffc48108a6d65d3e103dbdce03a31d9cc32f8da62635f74717"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-01.png",
+        "bytes": 2534976,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "c6b2bf4cc1e4274ea26c25fc358af6d5ce0e090e6c9fcd77bb52410f223b105f"
+      },
+      "optimized": {
+        "path": "north-america/page-01.webp",
+        "bytes": 54260,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 239353,
+        "translucentPixels": 82852,
+        "sha256": "787074283e0f55d3d40d62e201001a5c384ed1163db87bb0dbb9aec4d6f6534a"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-02.png",
+        "bytes": 2748662,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "0f08e6e60ee3605fce142cf48c9c463c0fdaa40e000b0078f43673474cd94277"
+      },
+      "optimized": {
+        "path": "north-america/page-02.webp",
+        "bytes": 62264,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 224644,
+        "translucentPixels": 97383,
+        "sha256": "e14e21d46724ce4b745388294de68c6363cdd828a3f58ffac3e1b7ae8d5aa632"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-03.png",
+        "bytes": 2555470,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "f4697bb8812d7d5e1430cf3cc4e5b63fe890635267892d701b4cf30f17ed972d"
+      },
+      "optimized": {
+        "path": "north-america/page-03.webp",
+        "bytes": 57402,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 234256,
+        "translucentPixels": 87900,
+        "sha256": "c2692388998ffeb916469c434f78c5b28a05603c8ac4f45b97b36b06e4a36cca"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-04.png",
+        "bytes": 2681148,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "d0df5157880cdcb13227526eb1acc4c2efc325d94cb4d1502622016764d52f18"
+      },
+      "optimized": {
+        "path": "north-america/page-04.webp",
+        "bytes": 62378,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 223334,
+        "translucentPixels": 98427,
+        "sha256": "1dcd7b06e856e02ab7fd6455929e0461810fd4dd2f816b16fd1ec198f0154af9"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-05.png",
+        "bytes": 2693347,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "8584025056f92a53a94bdb5e08c98bb2de4ccf135d59e11052581b9c2aa35360"
+      },
+      "optimized": {
+        "path": "north-america/page-05.webp",
+        "bytes": 62790,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 224980,
+        "translucentPixels": 96552,
+        "sha256": "da7ddd2cc946a27795e9c17fd14fb8fa7762b1895b6c3422e9ece0f6c545cd47"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-06.png",
+        "bytes": 2733277,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "5c05f8690ad0e3f88dc101a2dfea2888ac679773048ad13ec04181e0506851d2"
+      },
+      "optimized": {
+        "path": "north-america/page-06.webp",
+        "bytes": 63820,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 223083,
+        "translucentPixels": 98346,
+        "sha256": "6aeede3a202b4bef622e8c2f472ce346443a25df5d49553f6583bef0730bab0d"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-07.png",
+        "bytes": 2676629,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "dbbec52f9321f766add154689e1ad0ffd02e7a513a5647cf376cc814cfa763dd"
+      },
+      "optimized": {
+        "path": "north-america/page-07.webp",
+        "bytes": 61552,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 226841,
+        "translucentPixels": 94628,
+        "sha256": "c0a6c01da7f73e81454c9df6f6b39ab9f397e92aef00d014580084d43affc4ec"
+      }
+    },
+    {
+      "original": {
+        "path": "north-america/north-america-page-08.png",
+        "bytes": 2650876,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "ffbe4e5b79c616b9ef61cde3bffd05a982c186ec67eec87b0fa3e3570b82cbc6"
+      },
+      "optimized": {
+        "path": "north-america/page-08.webp",
+        "bytes": 61520,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 227133,
+        "translucentPixels": 93868,
+        "sha256": "59a47a729362e47341f3473fe34b0ff319b4958fa0ef71f281a63a5c74feb26b"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-emblem.webp",
+        "bytes": 340164,
+        "width": 1024,
+        "height": 1024,
+        "format": "WEBP",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "fc0aad10eaf8ceb775456f524c0a0b686b65cff31bfa146e07cc7ec53a026aff"
+      },
+      "optimized": {
+        "path": "oceania/emblem.webp",
+        "bytes": 25672,
+        "width": 288,
+        "height": 288,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 53340,
+        "translucentPixels": 26390,
+        "sha256": "06ec29fc9e0f6800da621fe6ebf5e9da9f65c8b46ef74a544f16cd484e4b967c"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-01.png",
+        "bytes": 1200487,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "62b6f2337d9ea84801cbf98c1fb517d35cc139eb5275c5b8f6a899f465eb28ef"
+      },
+      "optimized": {
+        "path": "oceania/page-01.webp",
+        "bytes": 14586,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 301632,
+        "translucentPixels": 20713,
+        "sha256": "7f8492a9ff4d2794ce0d25766665f30c9df6c3ae7892ea8e0ef7413dc210b328"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-02.png",
+        "bytes": 1349528,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "7c58eb9d7a9889e804f46be440dfe4d257d073fabf7eaba6399fa5f697a42988"
+      },
+      "optimized": {
+        "path": "oceania/page-02.webp",
+        "bytes": 21542,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 291791,
+        "translucentPixels": 30345,
+        "sha256": "b774b6b0269167937b11b67f12ae849722cc19977099f903b9ec7193816f5e90"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-03.png",
+        "bytes": 1289354,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "28a0198458b38306545e17b89f78f81d61e9e16915cf9f8a4d60a339e25cb530"
+      },
+      "optimized": {
+        "path": "oceania/page-03.webp",
+        "bytes": 17264,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 297674,
+        "translucentPixels": 24648,
+        "sha256": "52b64c2d11e043b82602ba2512ad4b22f3d78237e9eda923a91bbf2036899337"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-04.png",
+        "bytes": 1347076,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "d73c789fdb867bec0cfa535e183cd69617a79d2e2dad30e533e9057dac9937c6"
+      },
+      "optimized": {
+        "path": "oceania/page-04.webp",
+        "bytes": 19626,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 293055,
+        "translucentPixels": 29134,
+        "sha256": "3a39fae893ad8ef126fa2f0d2441cd8aae8ae70fe27cf984f1dded2a15cc9c15"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-05.png",
+        "bytes": 1356468,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "dd9cba718cdc7fca5dd7ceecbfff8a8729b38e43227fe8f98a39b36b77edeea1"
+      },
+      "optimized": {
+        "path": "oceania/page-05.webp",
+        "bytes": 19796,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 292943,
+        "translucentPixels": 29327,
+        "sha256": "97ec61fffceaede36b15ba33e1bbed3e7b4807245bb3410f9f26314cd25969ac"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-06.png",
+        "bytes": 1291431,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "8f9f11525beca7bdfa43c4cc35f26a0bf4ec64ec5e0cb8d68266e1ebc153d7f2"
+      },
+      "optimized": {
+        "path": "oceania/page-06.webp",
+        "bytes": 20518,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 293219,
+        "translucentPixels": 28927,
+        "sha256": "e3a32e727aef4045c4cac66a6c4387349365c97d537ddb0829a14c3be6b36ea2"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-07.png",
+        "bytes": 1300547,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "15501b05c46d1f261850e89497b0c121c109a92656c5e5f91674787fd9691852"
+      },
+      "optimized": {
+        "path": "oceania/page-07.webp",
+        "bytes": 19062,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 295181,
+        "translucentPixels": 27024,
+        "sha256": "61090f3e2e8494624bb507b7b6aa6ce88585dadd8523dddf1f91a2907a8f44b7"
+      }
+    },
+    {
+      "original": {
+        "path": "oceania/oceania-page-08.png",
+        "bytes": 1834283,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "c4b48c8859c25beb7d07e8f8533f28518667e89e1428e005edc2077714eee66c"
+      },
+      "optimized": {
+        "path": "oceania/page-08.webp",
+        "bytes": 36996,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 265635,
+        "translucentPixels": 56550,
+        "sha256": "e37ebf14945e828c5ebae810a77947e40331ccbc17df285df1c02e609f518a70"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-emblem.webp",
+        "bytes": 304098,
+        "width": 1024,
+        "height": 1024,
+        "format": "WEBP",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "8f319d9dd039e54630088299d86543f939fec6a5cae7400c8be7ebc47b9a16bd"
+      },
+      "optimized": {
+        "path": "south-america/emblem.webp",
+        "bytes": 24624,
+        "width": 288,
+        "height": 288,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 50740,
+        "translucentPixels": 25014,
+        "sha256": "45f87cf1390057535426e69be7ca23aa797ea29fdf1a52459d13c90764a92b3b"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-01.png",
+        "bytes": 2391829,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "70a82a91edbaa968bd8dc3ce02395fa7d81dbea2c0c0db6db6e7301df06129b1"
+      },
+      "optimized": {
+        "path": "south-america/page-01.webp",
+        "bytes": 49202,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 247947,
+        "translucentPixels": 74178,
+        "sha256": "7aaae9f00152a6d7d206e57257e2419f9391a643dd3094972c9c62c3617bd8bf"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-02.png",
+        "bytes": 2584758,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "d142d05982187a74ed336a335eb1ef07f4fcf682ac1dd7d713d8d8a5d5fb9aa7"
+      },
+      "optimized": {
+        "path": "south-america/page-02.webp",
+        "bytes": 57080,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 233432,
+        "translucentPixels": 88869,
+        "sha256": "6ae13e5531ed046acda1836efc84b20849b47f34549c61cc7775b8f134891956"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-03.png",
+        "bytes": 2643140,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "8d2bbb1cb2550ba85c7ac7edd9a494ded5a5af82dd6af90d51368e01bb2ee647"
+      },
+      "optimized": {
+        "path": "south-america/page-03.webp",
+        "bytes": 58690,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 232028,
+        "translucentPixels": 90099,
+        "sha256": "a2a24d1598e95c767715d53dd3256bfb9c770edf988e47c96e3cd96063fd0986"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-04.png",
+        "bytes": 2530312,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "db8f046f61c425de7b072f920290ca369b418cea7e5b57e7ba37bfe0a40c5159"
+      },
+      "optimized": {
+        "path": "south-america/page-04.webp",
+        "bytes": 56170,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 236568,
+        "translucentPixels": 85667,
+        "sha256": "32c2977923a003f3f2e85a9eb432593fed4389a518df16e0d4439be1c03e4920"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-05.jpeg",
+        "bytes": 720377,
+        "width": 1060,
+        "height": 1484,
+        "format": "JPEG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "bf55ee49a2f35987309b2d8a13e32aec51a337dfa051e483328e1b668c64e403"
+      },
+      "optimized": {
+        "path": "south-america/page-05.webp",
+        "bytes": 65886,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 219127,
+        "translucentPixels": 102682,
+        "sha256": "69a463ec1f5e521e893aeddb5360160666c526c3d470f51e626ce82b5f9064af"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-06.png",
+        "bytes": 2754612,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "c1dd39fe5aa7402edcfae3d24142d9639d32db67dcf66ffb9910c0c96cd8d80b"
+      },
+      "optimized": {
+        "path": "south-america/page-06.webp",
+        "bytes": 64312,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 219291,
+        "translucentPixels": 102741,
+        "sha256": "12236e4869969964ea8d25de2fe73d4eaf942cfc1a69e71b37d7cc7568f5b576"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-07.png",
+        "bytes": 2555463,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "624d9e69a2b43961bf9b7e0061e82ff14769525cd0f24e5945c597a949c86aa8"
+      },
+      "optimized": {
+        "path": "south-america/page-07.webp",
+        "bytes": 58254,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 230815,
+        "translucentPixels": 91488,
+        "sha256": "986e89bca4596ff5f6d4cff22514056907524c32676e6da874fe62c3306376de"
+      }
+    },
+    {
+      "original": {
+        "path": "south-america/south-america-page-08.png",
+        "bytes": 2799531,
+        "width": 1060,
+        "height": 1484,
+        "format": "PNG",
+        "mode": "RGB",
+        "hasAlphaChannel": false,
+        "alphaRange": [
+          255,
+          255
+        ],
+        "transparentPixels": 0,
+        "translucentPixels": 0,
+        "sha256": "c7835c1f74fcbadfa2cfacffba89742feeeb4b7672f0a7428b07add322fabf63"
+      },
+      "optimized": {
+        "path": "south-america/page-08.webp",
+        "bytes": 59444,
+        "width": 480,
+        "height": 672,
+        "format": "WEBP",
+        "mode": "RGBA",
+        "hasAlphaChannel": true,
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 230999,
+        "translucentPixels": 90899,
+        "sha256": "3b1eeac0c3741c65f2c125b669a828d44cfbfa6376c83eac7b99ff0747ab0f65"
+      }
+    }
+  ]
+}

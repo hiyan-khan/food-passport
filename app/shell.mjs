@@ -5,7 +5,7 @@ import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, toggleFavorite, explorationSummary } from "./passport/model.mjs";
-import { continents, starterContinents, themeName, themes, watermarks } from "./passport/themes.mjs";
+import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
 
@@ -206,11 +206,15 @@ function themeStyle(id = "archive") {
   const theme = themes[id] || themes.archive;
   return `--book-cover:${theme.cover};--book-edge:${theme.edge};--book-foil:${theme.foil};--book-paper:${theme.paper};--book-ink:${theme.ink}`;
 }
-function mark(id, className = "") {
-  return `<svg class="${className}" aria-hidden="true" viewBox="0 0 64 64"><use href="./assets/passports/marks.svg#${id}"/></svg>`;
+function artworkMask(path, className) {
+  // A relative URL in a CSS custom property resolves at its consuming stylesheet.
+  const url = esc(JSON.stringify(new URL(path, document.baseURI).href));
+  return `<span class="${className} passport-art-mask" aria-hidden="true" style="--passport-art:url(${url})"></span>`;
 }
-function bookIcon(volume, className = "") {
-  return mark(themes[volume?.themeId]?.border === "archive" ? "journey" : themes[volume?.themeId]?.border || "journey", className);
+function bookIcon(volume) {
+  const path = emblemPath(volume?.themeId);
+  return path ? artworkMask(path, "passport-art-emblem") :
+    '<svg class="passport-art-emblem" aria-hidden="true" viewBox="0 0 64 64"><use href="./assets/passports/marks.svg#journey"/></svg>';
 }
 function bookName(volume) { return themeName(volume?.continentId, user.locale) || t("legacyPassport"); }
 function displayedVolume() {
@@ -224,14 +228,15 @@ function updatePassportNav() {
   q(".passport-nav-theme", button)?.remove();
   const defaultImage = q("img", button);
   defaultImage.hidden = Boolean(volume?.continentId);
-  if (volume?.continentId) button.insertAdjacentHTML("afterbegin", bookIcon(volume, "passport-nav-theme"));
+  if (volume?.continentId) button.insertAdjacentHTML("afterbegin", `<span class="passport-nav-theme">${bookIcon(volume)}</span>`);
   button.style.cssText = themeStyle(volume?.themeId);
   button.setAttribute("aria-label", volume?.continentId ? `${t("passport")} · ${bookName(volume)}` : t("passport"));
   button.setAttribute("aria-keyshortcuts", "ArrowUp Shift+F10");
 }
 function coverArtwork(volume) {
-  return `<span class="passport-cover-brand">FOOD PASSPORT</span><span class="passport-emblem">${mark(volume.continentId || "journey")}</span>
-    <span class="passport-cover-name">${esc(bookName(volume))}</span><span class="passport-cover-mark">${bookIcon(volume)}</span>`;
+  const name = themeName(volume.continentId, user.locale, { cover: true }) || bookName(volume);
+  return `<span class="passport-cover-brand">FOOD PASSPORT</span><span class="passport-emblem">${bookIcon(volume)}</span>
+    <span class="passport-cover-name">${esc(name)}</span>`;
 }
 function passportCover(volume) {
   return `<button class="v02-passport-cover passport-themed-cover" id="passport-cover-toggle" type="button" aria-label="${esc(t("openPassport"))}">${coverArtwork(volume)}</button>`;
@@ -242,8 +247,8 @@ function starterPicker() {
     <p class="passport-commemorative">${bookIcon({ themeId:"antarctica" })}<span>${esc(t("antarcticaUnlock"))}</span></p></section>`;
 }
 function paperDecoration(volume, index) {
-  const pages = watermarks[volume.themeId];
-  return pages ? mark(pages[index % pages.length], "passport-watermark") : "";
+  const path = watermarkPath(volume.themeId, index);
+  return path ? artworkMask(path, "passport-watermark") : "";
 }
 function paperContent(volume, index) {
   return `${paperDecoration(volume, index)}<span class="v02-page-number">${esc(t("pageNumber", { page: index + 1 }))}</span>

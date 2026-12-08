@@ -94,7 +94,8 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
 await write("data/manifest.json", manifest);
 if (offline) {
   const paths = (await readdir(pending, { recursive: true })).map((path) => path.replaceAll("\\", "/"))
-    .filter((path) => /^(?:app\/|data\/|assets\/icons\/).+\.(?:json|mjs|css|png)$/.test(path))
+    .filter((path) => /^(?:app\/|data\/|assets\/icons\/).+\.(?:json|mjs|css|png)$/.test(path)
+      || /^assets\/passports\/[a-z-]+\/(?:emblem|page-0[1-8])\.webp$/.test(path))
     .concat("index.html", "manifest.webmanifest", "assets/maps/country-ownership.png",
       "assets/branding/food-passport-mark.png", "assets/passports/marks.svg").sort();
   const hashes = await Promise.all(paths.map(async (path) => createHash("sha256").update(path)

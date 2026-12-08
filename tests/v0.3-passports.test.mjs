@@ -5,7 +5,8 @@ import { activeVolume, claimPassport, completePassportMigration, createUserState
   recordVisit, selectPassportVolume, setActivePage, validateUserState } from "../app/passport/model.mjs";
 import { createUserStore, migrateUserState, parseBackup } from "../app/passport/store.mjs";
 import { paperSliceGeometry } from "../app/passport/paper-turn.mjs";
-import { continents, starterContinents, themes, watermarks } from "../app/passport/themes.mjs";
+import { createHash } from "node:crypto";
+import { continents, emblemPath, starterContinents, themeName, watermarkPath } from "../app/passport/themes.mjs";
 import { taxonomy, tokyo } from "./fixtures/current-catalog.mjs";
 
 const config = { prototype: { pageCount: 8 } };
@@ -91,20 +92,33 @@ test("the V0.2 mixed book is archived without moving placements, recreating awar
   assert.equal(setActivePage(migrated, 50, "mixed").volumes[0].activePage, 1);
 });
 
-test("all seven series use different eight-page watermarks with an original local symbol for each", async () => {
+test("all seven emblems and 56 independent transparent watermarks match the artwork manifest", async () => {
   assert.equal(starterContinents.length, 6);
-  const svg = await readFile(new URL("../assets/passports/marks.svg", import.meta.url), "utf8");
-  const used = new Set();
+  const root = new URL("../assets/passports/", import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL("artwork-manifest.json", root), "utf8"));
+  const assets = new Map(manifest.assets.map(({ original, optimized }) => [optimized.path, { original, optimized }]));
+  assert.equal(assets.size, 63);
+  const checksums = new Set();
   for (const id of continents) {
-    assert.equal(watermarks[id].length, config.prototype.pageCount);
-    assert.ok(svg.includes(`id="${themes[id].border}"`));
-    for (const key of watermarks[id]) {
-      assert.equal(used.has(key), false, key);
-      assert.ok(svg.includes(`id="${key}"`));
-      used.add(key);
+    const pages = Array.from({ length: config.prototype.pageCount }, (_, index) => watermarkPath(id, index));
+    for (const path of [emblemPath(id), ...pages]) {
+      const relative = path.replace("./assets/passports/", "");
+      const { original, optimized } = assets.get(relative);
+      const bytes = await readFile(new URL(relative, root));
+      assert.equal(bytes.length, optimized.bytes);
+      assert.ok(optimized.bytes < original.bytes, relative);
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), optimized.sha256);
+      const chunk = bytes.toString("ascii", 12, 16);
+      assert.ok((chunk === "VP8X" && bytes[20] & 0x10) ||
+        (chunk === "VP8L" && bytes[20] === 0x2f && bytes[24] & 0x10), `${relative} has a WebP alpha plane`);
+      assert.ok(optimized.transparentPixels > 0 && optimized.translucentPixels > 0);
+      assert.equal(checksums.has(optimized.sha256), false, relative);
+      checksums.add(optimized.sha256);
     }
   }
-  assert.equal(used.size, 56);
+  assert.equal(checksums.size, 63);
+  assert.equal(watermarkPath("archive", 0), "");
+  assert.equal(themeName("antarctica", "en-US", { cover: true }), "Antarctica");
 });
 
 test("paper geometry lies flat at rest and joints curve continuously during the turn", () => {
