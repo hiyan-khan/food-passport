@@ -17,6 +17,19 @@
   mask: var(--passport-art) center / contain no-repeat;
 }
 .passport-art-emblem { display: block; aspect-ratio: 1; }
+.v02-stamp-placed[data-reprint-id] {
+  pointer-events: auto; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.v02-stamp-placed[data-reprint-id] * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.stamp-dialog { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; }
+.stamp-dialog .v02-placement-dialog h2 { margin: 0 36px 0 0; font-size: 15px; }
+.stamp-placement-status:empty { display: none; }
+.account-dialog .about-header h2 { margin: 0; font-size: 1.15rem; }
+.account-body form { display: grid; gap: 8px; margin-block: 16px; }
+.account-body input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--cream); font: inherit; font-size: 16px; }
+.account-body button { margin: 4px 5px 4px 0; }
+.account-body [data-account-feedback]:empty { display: none; }
+#mine-account { max-width: 45%; overflow-wrap: anywhere; }
 .passport-themed-cover {
   --cover-foil: linear-gradient(144deg, #b48139, #ffe8a0 29%, #eac36b 48%, #be8d3d 67%, #f5d98b 88%);
   position: absolute; inset: 0; isolation: isolate; overflow: hidden;
@@ -94,5 +107,3 @@
 .passport-paper-under { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
 .passport-curl { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 .passport-curl-back { fill: var(--book-paper); stroke: #56432c4d; stroke-width: .6; filter: drop-shadow(2px 4px 5px #281d1a63); }
-
-.toast.passport-unlock { width: max-content; max-width: min(420px, calc(100% - 28px)); white-space: pre-line; text-align: center; line-height: 1.45; }

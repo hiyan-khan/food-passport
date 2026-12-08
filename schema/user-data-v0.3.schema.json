@@ -321,7 +321,20 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "reprintId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reprintedAt": {
+          "type": "string",
+          "format": "date-time"
         }
+      },
+      "dependentRequired": {
+        "reprintId": ["reprintedAt"],
+        "reprintedAt": ["reprintId"]
       },
       "additionalProperties": true
     },

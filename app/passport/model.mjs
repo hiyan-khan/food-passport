@@ -158,6 +158,34 @@ export function placeAward(state, { awardId: id, volumeId = state?.passport?.act
   return { state: next, placement, placed: true };
 }
 
+export function stampReprintAvailable(state, placement) {
+  if (!placement || placement.reprintId) return false;
+  const award = state.awards.find((item) => item.id === placement.awardId);
+  return award?.status === "placed" && award.placementId === placement.id;
+}
+
+export function reprintStamp(state, { placementId, volumeId, pageIndex, x, y, reprintId },
+  { now = new Date().toISOString() } = {}) {
+  const previous = state.placements.find((item) => item.id === placementId);
+  if (previous?.reprintId) {
+    return { state, placement: previous, placed: previous.reprintId === reprintId };
+  }
+  const volume = state.volumes.find((item) => item.id === volumeId);
+  if (!stampReprintAvailable(state, previous) || !volume || previous.volumeId !== volumeId ||
+      !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount ||
+      ![x, y].every((point) => Number.isFinite(point) && point >= 0 && point <= 1) ||
+      typeof reprintId !== "string" || !reprintId || reprintId.length > 100) {
+    return { state, placement: null, placed: false };
+  }
+  const placement = { ...previous, pageIndex, pageId: volume.pageIds[pageIndex], x, y, reprintId, reprintedAt: now };
+  const next = {
+    ...state,
+    placements: state.placements.map((item) => item === previous ? placement : item),
+    volumes: state.volumes.map((item) => item === volume ? { ...item, activePage: pageIndex } : item)
+  };
+  return { state: next, placement, placed: true };
+}
+
 export function toggleFavorite(state, restaurantId, { now = new Date().toISOString() } = {}) {
   const next = clone(state), index = next.favorites.findIndex((item) => item.restaurantId === restaurantId);
   if (index >= 0) next.favorites.splice(index, 1);
@@ -192,6 +220,10 @@ export function validateUserState(value) {
     if (!volume) { errors.push("placement_volume_missing"); continue; }
     if (volume.pageIds?.[placement.pageIndex] !== placement.pageId) errors.push("placement_page_missing");
     if (![placement.x, placement.y].every((point) => Number.isFinite(point) && point >= 0 && point <= 1)) errors.push("placement_out_of_bounds");
+    if (placement.reprintId !== undefined || placement.reprintedAt !== undefined) {
+      if (typeof placement.reprintId !== "string" || !placement.reprintId || placement.reprintId.length > 100 ||
+          typeof placement.reprintedAt !== "string" || !Number.isFinite(Date.parse(placement.reprintedAt))) errors.push("invalid_stamp_reprint");
+    }
   }
   if (value.locale && !["zh-CN", "ja-JP", "en-US"].includes(value.locale)) errors.push("unsupported_locale");
   return { valid: errors.length === 0, errors };

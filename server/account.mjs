@@ -1,0 +1,190 @@
+import { accountSnapshot } from "../app/account/sync.mjs";
+
+const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh" };
+const DAY = 86400;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const codePattern = /^\d{6}$/;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const encoder = new TextEncoder();
+
+function respond(data, status = 200, cookies = []) {
+  const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", Vary: "Cookie" });
+  for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+  return new Response(JSON.stringify(data), { status, headers });
+}
+function cookie(name, value, age) {
+  return `${name}=${encodeURIComponent(value)}; Max-Age=${age}; Path=/; Secure; HttpOnly; SameSite=Strict`;
+}
+const clearCookies = () => Object.values(COOKIE).map((name) => cookie(name, "", 0));
+function sessionCookies(session) {
+  return [cookie(COOKIE.access, session.access_token, Math.max(1, Math.min(3600, Number(session.expires_in) || 900))),
+    cookie(COOKIE.refresh, session.refresh_token, 7 * DAY)];
+}
+function readCookie(request, name) {
+  const prefix = name + "=";
+  const part = (request.headers.get("cookie") || "").split(";").map((item) => item.trim()).find((item) => item.startsWith(prefix));
+  try { return part ? decodeURIComponent(part.slice(prefix.length)) : ""; } catch { return ""; }
+}
+function allowedEmail(value) { return typeof value === "string" ? value.trim().toLowerCase().slice(0, 255) : ""; }
+function liveConfig(env) {
+  if (env.ACCOUNT_ENABLED !== "true" || env.ACCOUNT_RATE_SECRET?.length < 32 || !env.ACCOUNT_RATE_SECRET ||
+      !env.SUPABASE_PUBLISHABLE_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  try {
+    const origin = new URL(env.SUPABASE_URL);
+    if (origin.protocol !== "https:" || origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
+    const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
+    return users.size ? { origin: origin.origin, users } : null;
+  } catch { return null; }
+}
+
+async function jsonBody(request, maxBytes) {
+  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json") || !request.body ||
+      Number(request.headers.get("Content-Length")) > maxBytes) throw new SyntaxError("invalid_body");
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let data = "", bytes = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) { await reader.cancel(); throw new SyntaxError("invalid_body"); }
+      data += decoder.decode(value, { stream: true });
+    }
+    const parsed = JSON.parse(data + decoder.decode());
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new SyntaxError("invalid_body");
+    return parsed;
+  } finally { reader.releaseLock(); }
+}
+
+export async function handleAccount(request, env, action, fetcher = fetch) {
+  const config = liveConfig(env);
+  if (action === "status" && request.method === "GET") return respond({ available: Boolean(config) });
+  if (!config) return respond({ error: "account_unavailable" }, 503);
+  const mutations = new Set(["otp", "verify", "nickname", "state", "logout", "delete-code", "delete"]);
+  const read = request.method === "GET" && ["session", "state"].includes(action);
+  if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
+  if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
+
+  const exposedKey = env.SUPABASE_PUBLISHABLE_KEY, serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  const upstream = (pathname, { token, body, method = body === undefined ? "GET" : "POST", admin = false } = {}) => {
+    const key = admin ? serviceKey : exposedKey;
+    const headers = { apikey: key, Accept: "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    // JWT-style service_role keys need a bearer. New secret keys use apikey.
+    if (admin && serviceKey.startsWith("eyJ")) headers.Authorization = `Bearer ${serviceKey}`;
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    return fetcher(config.origin + pathname, { method, headers, redirect: "error",
+      body: body === undefined ? undefined : JSON.stringify(body) });
+  };
+  const rpc = (name, body, options) => upstream(`/rest/v1/rpc/${name}`, { ...options, body });
+
+  async function bucket(scope, value) {
+    const key = await crypto.subtle.importKey("raw", encoder.encode(env.ACCOUNT_RATE_SECRET),
+      { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const hash = await crypto.subtle.sign("HMAC", key, encoder.encode(`${scope}|${value}`));
+    return `${scope}:${Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+  }
+  async function take(entries, minutes, limit) {
+    const keys = await Promise.all(entries.map(([scope, value]) => bucket(scope, value)));
+    const response = await rpc("fp_account_take_limit", { p_keys: keys, p_minutes: minutes, p_limit: limit }, { admin: true });
+    if (!response.ok) throw new Error("rate_service_unavailable");
+    return await response.json() === true;
+  }
+  const address = request.headers.get("CF-Connecting-IP") || "unavailable";
+  async function issueOtp(email, createUser) {
+    // Always acknowledge a syntactically valid request using the same shape.
+    // The pilot allowlist is kept on the server.
+    const allowed = await take([["otp_ip", address]], 10, 12);
+    const cooldown = await take([["otp_email", email]], 1, 1);
+    if (!(allowed && cooldown && config.users.has(email) && await take([["otp_day", "pilot"]], 1440, 90))) {
+      return respond({ accepted: true, retryAfter: 60 }, 202);
+    }
+    const result = await upstream("/auth/v1/otp", { body: { email, create_user: createUser } });
+    if (result.status >= 500 || [401, 403, 404].includes(result.status)) return respond({ error: "account_unavailable" }, 503);
+    return respond({ accepted: true, retryAfter: 60 }, 202);
+  }
+  async function verifyOtp(email, code) {
+    if (!await take([["verify_ip", address], ["verify_email", email]], 10, 8) || !config.users.has(email)) return null;
+    const response = await upstream("/auth/v1/verify", { body: { email, token: code, type: "email" } });
+    if (response.status >= 500) throw new Error("auth_unavailable");
+    if (!response.ok) return null;
+    const session = await response.json();
+    return session.access_token && session.refresh_token && uuidPattern.test(session.user?.id || "") ? session : null;
+  }
+  async function actor() {
+    let token = readCookie(request, COOKIE.access), cookies = [];
+    let result = token ? await upstream("/auth/v1/user", { token }) : null;
+    const refresh = readCookie(request, COOKIE.refresh);
+    if ((!result || [401, 403].includes(result.status)) && refresh) {
+      const response = await upstream("/auth/v1/token?grant_type=refresh_token", { body: { refresh_token: refresh } });
+      if (response.status >= 500) throw new Error("auth_unavailable");
+      if (!response.ok) return null;
+      const session = await response.json();
+      if (!session.access_token || !session.refresh_token) return null;
+      token = session.access_token;
+      cookies = sessionCookies(session);
+      result = await upstream("/auth/v1/user", { token });
+    }
+    if (result?.status >= 500) throw new Error("auth_unavailable");
+    if (!result?.ok) return null;
+    const user = await result.json();
+    const email = allowedEmail(user.email);
+    return uuidPattern.test(user.id || "") && config.users.has(email) ? { id: user.id, email, token, cookies } : null;
+  }
+  try {
+    const input = read ? {} : await jsonBody(request, action === "state" ? 272000 : 4096);
+    if (action === "otp" || action === "verify") {
+      const email = allowedEmail(input.email);
+      if (!emailPattern.test(email)) return respond({ error: "invalid_email" }, 400);
+      if (action === "otp") return await issueOtp(email, true);
+      if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
+      const session = await verifyOtp(email, input.code);
+      return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
+    }
+    const user = await actor();
+    if (!user && action === "logout") return respond({ signedOut: true, sessionRevoked: false }, 200, clearCookies());
+    if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
+      respond({ error: "authentication_required" }, 401, clearCookies());
+    if (action === "delete-code") {
+      const response = await issueOtp(user.email, false);
+      for (const value of user.cookies) response.headers.append("Set-Cookie", value);
+      return response;
+    }
+    if (action === "logout") {
+      const response = await upstream("/auth/v1/logout?scope=local", { method: "POST", token: user.token });
+      return respond({ signedOut: true, sessionRevoked: response.ok }, 200, clearCookies());
+    }
+    if (action === "delete") {
+      const fresh = codePattern.test(input.code || "") && await verifyOtp(user.email, input.code);
+      if (fresh?.user.id !== user.id) return respond({ error: "invalid_code" }, 400, user.cookies);
+      const result = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "DELETE", admin: true });
+      return result.ok ? respond({ deleted: true }, 200, clearCookies()) : respond({ error: "account_unavailable" }, 503, sessionCookies(fresh));
+    }
+    if (action === "session" || action === "state" && read) {
+      const response = await rpc("fp_account_read", {}, { token: user.token });
+      if (!response.ok) return respond({ error: "account_unavailable" }, 503, user.cookies);
+      const record = await response.json();
+      return respond(action === "session" ? { authenticated: true, id: user.id, nickname: record.nickname || null } : record, 200, user.cookies);
+    }
+    if (action === "nickname") {
+      const name = typeof input.nickname === "string" ? input.nickname.trim() : "";
+      if (!name || [...name].length > 32 || /[\u0000-\u001f\u007f]/u.test(name)) return respond({ error: "invalid_nickname" }, 400, user.cookies);
+      const result = await rpc("fp_account_nickname", { p_name: name }, { token: user.token });
+      return result.ok ? respond({ nickname: await result.json() }, 200, user.cookies) : respond({ error: "account_unavailable" }, 503, user.cookies);
+    }
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0 || !input.snapshot) {
+      return respond({ error: "invalid_snapshot" }, 400, user.cookies);
+    }
+    let snapshot;
+    try { snapshot = accountSnapshot(input.snapshot); }
+    catch { return respond({ error: "invalid_snapshot" }, 400, user.cookies); }
+    // The worker sends only the allowlisted account fields to the database.
+    const response = await rpc("fp_account_write", { p_expected: input.expectedRevision, p_snapshot: snapshot }, { token: user.token });
+    if (!response.ok) return respond({ error: "sync_retry" }, 503, user.cookies);
+    return respond(await response.json(), 200, user.cookies);
+  } catch (error) {
+    return error instanceof SyntaxError ? respond({ error: "invalid_body" }, 400) : respond({ error: "account_unavailable" }, 503);
+  }
+}

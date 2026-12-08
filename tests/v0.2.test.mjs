@@ -240,7 +240,8 @@ test("V0.2 keeps the five-tab shell, Tokyo entry, Osaka unavailable, and the fou
   assert.match(html, /value="tokyo"/);assert.match(html, /value="osaka" disabled/);
   for (const id of ["jp-13","jp-14","jp-11","jp-12"]) assert.ok(domain.includes(id), id);
   assert.match(scripts, /communityUnavailable/);
-  assert.doesNotMatch(scripts, /signIn|cloudSync|merchantOnboarding|publicProfile/i);
+  assert.doesNotMatch(scripts, /merchantOnboarding|publicProfile/i);
+  assert.match(fs.readFileSync(new URL("../app/release-mode.mjs", import.meta.url), "utf8"), /accountPilot = false/);
 });
 test("global menu is the shared language and dietary preference entry with intentional location/reset actions", () => {
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -315,7 +316,8 @@ test("passport experience has a closed cover, one paper page, and no default sta
   assert.match(scripts, /passportOpen\s*=\s*false/);
   assert.match(scripts, /v02-single-page/);
   assert.match(scripts, /stamp-placement-paper/);
-  assert.match(scripts, /placeAward\(user,\{awardId,volumeId:volume\.id,pageIndex,x:placementDraft\.x,y:placementDraft\.y\}/);
+  assert.match(scripts, /const target = \{ awardId, volumeId: volume\.id, pageIndex: Number\(pages\.value\), \.\.\.draft \}/);
+  assert.match(scripts, /placeAward\(user, target, \{ config \}\)/);
   assert.doesNotMatch(scripts, /v02-book-spread/);
   assert.match(styles, /passport-cover-open/);
   assert.match(styles, /passport-immersive/);
