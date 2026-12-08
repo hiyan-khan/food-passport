@@ -84,7 +84,7 @@ export function bindPaperTurn(page, { canTurn, nextContent, onTurn }) {
       </svg>`;
     page.before(layer);
     page.classList.add("paper-is-turning");
-    return { layer, direction, back: layer.querySelector(".passport-curl-back"),
+    return { layer, direction, width, height, back: layer.querySelector(".passport-curl-back"),
       light: layer.querySelector(".passport-curl-light"), gradient: layer.querySelector("linearGradient") };
   }
 
@@ -183,8 +183,14 @@ export function bindPaperTurn(page, { canTurn, nextContent, onTurn }) {
     settling = false;
     clearVisual();
   }
-  on(window, "resize", reset);
-  on(window, "orientationchange", reset);
+  function resize() {
+    if (gesture) { reset(); return; }
+    if (!visual) return;
+    const { width, height } = page.getBoundingClientRect();
+    if (Math.abs(width - visual.width) > 1 || Math.abs(height - visual.height) > 1) reset();
+  }
+  on(window, "resize", resize);
+  on(window, "orientationchange", resize);
   on(reduceMotion, "change", reset);
 
   return {
