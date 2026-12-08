@@ -41,7 +41,8 @@ test("small brand typos suggest candidates only when exact matches are absent in
 test("the offline worker serves only its own preview's exact public bundle", async () => {
   const root = "https://example.com/project/preview/r10/";
   const sibling = "https://example.com/project/preview/r9/";
-  const paths = ["index.html", "app/boot.mjs", "data/manifest.json", "assets/passports/marks.svg"];
+  const paths = ["index.html", "app/boot.mjs", "data/manifest.json", "assets/passports/marks.svg",
+    "assets/passports/antarctica/page-01.webp"];
   const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
     .replace("/* offline-files */ []", JSON.stringify(paths)).replace("offline-build-version", "new");
   const prefix = (url) => `food-passport-public:${encodeURIComponent(url)}:`;
@@ -65,7 +66,8 @@ test("the offline worker serves only its own preview's exact public bundle", asy
   assert.deepEqual(removed, [prefix(root) + "old"]);
   assert.equal(await delivered("fetch", root + "?globeStyle=pixel", { mode: "navigate" }), root + "index.html");
   assert.equal(await delivered("fetch", root + "data/manifest.json"), root + "data/manifest.json");
-  assert.equal(await delivered("fetch", root + "assets/passports/marks.svg#europe"), root + "assets/passports/marks.svg");
+  assert.equal(await delivered("fetch", root + "assets/passports/marks.svg#journey"), root + "assets/passports/marks.svg");
+  assert.equal(await delivered("fetch", root + "assets/passports/antarctica/page-01.webp"), root + "assets/passports/antarctica/page-01.webp");
   for (const url of [sibling, root + "api/profile", "https://example.com/project/", "https://other.example/restaurants.json"]) {
     assert.equal(delivered("fetch", url), undefined, url);
   }
@@ -84,7 +86,8 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   ]);
   const worker = await readFile(join(directory, "dist/offline-worker.js"), "utf8");
   const bundle = JSON.parse(worker.match(/^const PUBLIC_FILES = (\[.*\]);$/m)[1]);
-  for (const publicFile of ["app/passport/reader.css", "app/passport/config.json", "assets/passports/marks.svg", "assets/branding/food-passport-mark.png"]) {
+  for (const publicFile of ["app/passport/reader.css", "app/passport/config.json", "assets/passports/marks.svg",
+    "assets/passports/antarctica/page-01.webp", "assets/passports/asia/emblem.webp", "assets/branding/food-passport-mark.png"]) {
     assert.ok(bundle.includes(publicFile), publicFile);
   }
   assert.ok(bundle.some((path) => /^data\/global\/cameraIndex-/.test(path)));

@@ -5,22 +5,25 @@ export const themes = Object.freeze({
   "north-america": { names: ["北美洲", "北アメリカ", "North America"], cover: "#294358", edge: "#151e2d", foil: "#eeb78b", paper: "#ece8d6", ink: "#33536a", border: "woodcut" },
   "south-america": { names: ["南美洲", "南アメリカ", "South America"], cover: "#246650", edge: "#142e2a", foil: "#f0ce71", paper: "#eee7ca", ink: "#315e3e", border: "leaf" },
   oceania: { names: ["大洋洲", "オセアニア", "Oceania"], cover: "#256780", edge: "#162c46", foil: "#ffbc9e", paper: "#e9eeeb", ink: "#316979", border: "wave" },
-  antarctica: { names: ["南极洲纪念册", "南極記念パスポート", "Antarctica commemorative passport"], cover: "#476d89", edge: "#263950", foil: "#f0f5f8", paper: "#ecf1f5", ink: "#466479", border: "ice" },
+  antarctica: { names: ["南极洲纪念册", "南極記念パスポート", "Antarctica commemorative passport"], coverNames: ["南极洲", "南極", "Antarctica"], cover: "#476d89", edge: "#263950", foil: "#f0f5f8", paper: "#ecf1f5", ink: "#466479", border: "ice" },
   archive: { cover: "#174432", edge: "#0d2820", foil: "#e8cc86", paper: "#f5e8cf", ink: "#8c4838", border: "archive" }
 });
 export const continents = Object.freeze(Object.keys(themes).filter((key) => key !== "archive"));
 export const starterContinents = Object.freeze(continents.filter((key) => key !== "antarctica"));
 
-export function themeName(id, locale) {
-  return themes[id]?.names?.[["zh-CN", "ja-JP", "en-US"].indexOf(locale)] || themes[id]?.names?.[0] || "";
+export function themeName(id, locale, { cover = false } = {}) {
+  const theme = themes[id];
+  const names = cover && theme?.coverNames || theme?.names;
+  return names?.[["zh-CN", "ja-JP", "en-US"].indexOf(locale)] || names?.[0] || "";
 }
 
-export const watermarks = Object.freeze({
-  asia: ["asia", "silk-route", "tea", "spice", "rice-field", "street-food", "roof", "table"],
-  europe: ["europe", "bread", "vineyard", "cafe", "tiles", "cheese", "europe-port", "arch"],
-  africa: ["africa", "dunes", "millet", "coffee", "market", "clay", "grass", "coast-trade"],
-  "north-america": ["north-america", "maple", "corn", "smoke", "pacific", "mountains", "farm-stall", "rail"],
-  "south-america": ["south-america", "andes", "coffee-branch", "chilli", "cacao", "tropical-leaf", "roots", "river"],
-  oceania: ["oceania", "navigation", "swell", "islands", "shell", "marine", "fern", "south-stars"],
-  antarctica: ["antarctica", "crystals", "glacier", "aurora", "penguin", "station", "polar-sea", "journey"]
-});
+export function emblemPath(id) {
+  return continents.includes(id) ? `./assets/passports/${id}/emblem.webp` : "";
+}
+
+export function watermarkPath(id, pageIndex) {
+  if (!continents.includes(id) || !Number.isInteger(pageIndex) || pageIndex < 0) return "";
+  const artworkPageCount = 8;
+  const number = String(pageIndex % artworkPageCount + 1).padStart(2, "0");
+  return `./assets/passports/${id}/page-${number}.webp`;
+}
