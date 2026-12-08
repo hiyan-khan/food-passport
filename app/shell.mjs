@@ -221,7 +221,7 @@ function bindGlobalMenu() {
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   window.addEventListener("popstate", () => { if (menuOpen) closeGlobalMenu(true); });
-  const updateLanguage = async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); if (activeTab === "passport") renderPassport(); else if (activeTab === "mine") renderMine(); };
+  const updateLanguage = async (event) => { user.locale = saveLocalePreference(event.currentTarget.value); await persist(); applyShellLanguage(); if (activeTab === "passport") renderPassport(); else if (activeTab === "mine") renderMine(); await accountController?.languageChanged(); };
   q("#global-language").addEventListener("change", updateLanguage);
   q("#global-halal")?.addEventListener("change", updateDietaryPreferences);
   q("#global-vegetarian")?.addEventListener("change", updateDietaryPreferences);

@@ -1,0 +1,9 @@
+{
+  "locale": "zh-CN",
+  "generic": { "subject": "Food Passport｜验证码", "intro": "请在 Food Passport 输入以下验证码，完成你刚才发起的账户操作。" },
+  "signup": { "subject": "Food Passport｜确认账户验证码", "intro": "请在 Food Passport 输入以下验证码，确认你的邮箱并创建账户。" },
+  "login": { "subject": "Food Passport｜登录验证码", "intro": "请在 Food Passport 输入以下验证码，登录你的账户。" },
+  "delete": { "subject": "Food Passport｜删除账户验证码", "intro": "请在 Food Passport 输入以下验证码，确认删除你的账户及云端档案。此操作无法撤销。" },
+  "expiry": "验证码在 10 分钟内有效，只能使用一次。",
+  "security": "如果你没有发起此操作，请忽略这封邮件。请勿向任何人透露验证码；Food Passport 不会向你索取验证码。"
+}

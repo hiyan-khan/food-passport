@@ -128,6 +128,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
 
   async function enterSession(next) {
     if (!next.authenticated) throw new Error("authentication_required");
+    await action("locale", { locale: locale() });
     profile = next;
     email = "";
     renderHeader();
@@ -167,7 +168,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   }
 
   async function requestOtp(removal) {
-    const result = await action(removal ? "delete-code" : "otp", removal ? {} : { email });
+    const result = await action(removal ? "delete-code" : "otp", { ...(removal ? {} : { email }), locale: locale() });
     cooldown = Date.now() + 1000 * (result.retryAfter || 60);
     screen = removal ? "delete" : "verify";
     feedback = copy().requested;
@@ -238,6 +239,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   dialog.addEventListener("close", () => document.querySelector("#mine-account")?.focus({ preventScroll: true }));
   return {
     resume, localChanged: scheduleSync, nickname: () => profile?.nickname || null,
+    async languageChanged() { if (enabled && profile) await action("locale", { locale: locale() }); },
     open() { dialog.showModal(); render(); void resume(); }
   };
 }

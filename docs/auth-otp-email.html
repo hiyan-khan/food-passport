@@ -1,19 +1,11 @@
 <!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food Passport verification code</title></head>
-<body style="margin:0;background:#eef2f5;color:#172b3a;font-family:Arial,sans-serif">
-  <div style="max-width:520px;margin:24px auto;background:#fff;border:1px solid #cbd5dc">
-    <div style="padding:24px;background:#102635;color:#f5d28f;font-size:24px;font-weight:bold">Food Passport</div>
-    <div style="padding:24px">
-      <p lang="zh-CN">请在 Food Passport 输入以下验证码，完成你刚才发起的账户操作。验证码 10 分钟内有效，只能使用一次。</p>
-      <p lang="ja">Food Passport で直前に開始したアカウント操作を完了するには、次の確認コードを入力してください。有効期限は10分で、1回のみ使用できます。</p>
-      <p>Enter the code below in Food Passport to finish the account action you just requested. The code expires in 10 minutes and can be used once.</p>
-      <p style="margin:22px 0;padding:14px;background:#f5f2e9;color:#192e3a;font-size:32px;font-weight:bold;letter-spacing:5px">{{ .Token }}</p>
-      <p style="color:#405463"><span lang="zh-CN">如果你没有发起此操作，可忽略本邮件。请勿分享验证码。</span><br>
-      <span lang="ja">心当たりがない場合は、このメールを無視してください。コードは第三者と共有しないでください。</span><br>
-      If you did not request this action, ignore this message. Keep the code private.</p>
-      <p style="color:#405463">support@foodpassport.net</p>
-    </div>
-  </div>
-</body>
-</html>
+{{ if eq .Data.email_locale "zh-CN" }}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food Passport 验证码</title></head>
+<body style="font-family:Arial,sans-serif;background:#eef2f5;color:#172b3a"><main style="max-width:520px;margin:24px auto;padding:24px;background:#fff;border:1px solid #cbd5dc"><h1 style="color:#102635">Food Passport</h1><h2>你的验证码</h2><p>请在 Food Passport 输入以下验证码，完成你刚才发起的账户操作。</p><p style="padding:14px;background:#f5f2e9;font-size:32px;letter-spacing:5px">{{ .Token }}</p><p>验证码在 10 分钟内有效，只能使用一次。</p><p>如果你没有发起此操作，请忽略这封邮件。请勿向任何人透露验证码；Food Passport 不会向你索取验证码。</p></main></body></html>
+{{ else if eq .Data.email_locale "ja-JP" }}
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food Passport 確認コード</title></head>
+<body style="font-family:Arial,sans-serif;background:#eef2f5;color:#172b3a"><main style="max-width:520px;margin:24px auto;padding:24px;background:#fff;border:1px solid #cbd5dc"><h1 style="color:#102635">Food Passport</h1><h2>確認コード</h2><p>Food Passport で、先ほど開始したアカウント操作を完了するには、次のコードを入力してください。</p><p style="padding:14px;background:#f5f2e9;font-size:32px;letter-spacing:5px">{{ .Token }}</p><p>コードの有効期限は 10 分で、使用できるのは 1 回だけです。</p><p>この操作に心当たりがない場合は、このメールを無視してください。コードを他人に教えないでください。Food Passport がコードを尋ねることはありません。</p></main></body></html>
+{{ else }}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food Passport verification code</title></head>
+<body style="font-family:Arial,sans-serif;background:#eef2f5;color:#172b3a"><main style="max-width:520px;margin:24px auto;padding:24px;background:#fff;border:1px solid #cbd5dc"><h1 style="color:#102635">Food Passport</h1><h2>Your verification code</h2><p>Enter this code in Food Passport to complete the account action you just requested.</p><p style="padding:14px;background:#f5f2e9;font-size:32px;letter-spacing:5px">{{ .Token }}</p><p>The code expires in 10 minutes and can be used only once.</p><p>If you did not request this action, ignore this email. Do not share the code. Food Passport will never ask you to disclose it.</p></main></body></html>
+{{ end }}

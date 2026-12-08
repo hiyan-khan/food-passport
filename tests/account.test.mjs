@@ -14,6 +14,8 @@ test("sync compares PostgreSQL JSONB snapshots independently of object key order
 import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorite } from "../app/passport/model.mjs";
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
 import { handleAccount } from "../server/account.mjs";
+import { accountEmailLocale } from "../server/account-locale.mjs";
+import { accountEmail } from "../server/account-email.mjs";
 import restrictedPages from "../server/restricted-pages.mjs";
 
 test("restricted edge protects pages, static files, API and source when no password is set", async () => {
@@ -128,12 +130,13 @@ test("account sync retries a concurrent revision and keeps photos on the origina
 });
 
 const url = "https://pilot.example.invalid";
-const supa = "https://test-supabase.example.invalid";
+const supa = "https://ntlovpzuiurbhfnxgbql.supabase.co";
 const member = "alice@example.invalid";
 const memberId = "aaaa0000-0000-0000-0000-000000000001";
 const env = { ACCOUNT_ENABLED: "true", ACCOUNT_RATE_SECRET: "isolated-test-key-never-deployed-1234",
   ACCOUNT_PILOT_EMAILS: member, SUPABASE_URL: supa, SUPABASE_PUBLISHABLE_KEY: "test-publishable",
-  SUPABASE_SERVICE_ROLE_KEY: "test-service-only" };
+  SUPABASE_SERVICE_ROLE_KEY: "test-service-only", ACCOUNT_EMAIL_DELIVERY: "resend-api",
+  ACCOUNT_AUTH_MAIL_HOOK_READY: "true", RESEND_API_KEY: "test-resend-key" };
 
 function post(name, value, cookie = "", origin = url) {
   return new Request(`${url}/api/account/${name}`, { method: "POST",
@@ -145,8 +148,28 @@ test("disabled and cross-origin pilot paths never reach a mail or account provid
   let calls = 0;
   const fetcher = async () => { calls++; throw new Error("unexpected"); };
   assert.equal((await handleAccount(post("otp", { email: member }), {}, "otp", fetcher)).status, 503);
+  assert.equal((await handleAccount(post("otp", { email: member }),
+    { ...env, SUPABASE_URL: "https://wrong-project.supabase.co" }, "otp", fetcher)).status, 503);
+  assert.equal((await handleAccount(post("otp", { email: member }),
+    { ...env, ACCOUNT_AUTH_MAIL_HOOK_READY: "false" }, "otp", fetcher)).status, 503);
   assert.equal((await handleAccount(post("otp", { email: member }, "", "https://other.example.invalid"), env, "otp", fetcher)).status, 403);
   assert.equal(calls, 0);
+});
+
+test("account email language accepts three locales and falls back to English", () => {
+  for (const locale of ["zh-CN", "ja-JP", "en-US"]) assert.equal(accountEmailLocale(locale), locale);
+  for (const locale of ["zh-TW", "fr-FR", "", null, {}]) assert.equal(accountEmailLocale(locale), "en-US");
+});
+
+test("server renders one language and the correct purpose around a Supabase OTP", () => {
+  const ja = accountEmail("ja-JP", "delete", "123456");
+  assert.match(ja.subject, /アカウント削除/);
+  assert.match(ja.html, /lang="ja-JP"/);
+  assert.match(ja.html, /123456/);
+  assert.doesNotMatch(ja.html, /If you did not request|如果你没有/);
+  const fallback = accountEmail("fr-FR", "login", "123456");
+  assert.equal(fallback.subject, "Food Passport | Sign-in code");
+  assert.throws(() => accountEmail("en-US", "login", "12345"), /invalid_provider_otp/);
 });
 
 test("OTP proxy accepts only the pilot, handles expiry and replay, and supplies HttpOnly sessions", async () => {
@@ -161,7 +184,9 @@ test("OTP proxy accepts only the pilot, handles expiry and replay, and supplies 
       assert.equal(JSON.stringify(input).includes(member), false);
       return Response.json(true);
     }
-    if (path.endsWith("/otp")) { assert.equal(input.email, member); return Response.json({}); }
+    if (path.endsWith("/admin/generate_link")) { assert.equal(input.email, member); assert.equal(input.data.email_locale, "ja-JP");
+      return Response.json({ email: member, email_otp: "123456", verification_type: "signup" }); }
+    if (new URL(target).host === "api.resend.com") { assert.equal(input.to[0], member); assert.match(input.subject, /アカウント確認/); return Response.json({ id: "mail" }); }
     if (path.endsWith("/verify")) {
       if (input.token !== code) return Response.json({ reason: "expired" }, { status: 403 });
       code = null;
@@ -170,9 +195,9 @@ test("OTP proxy accepts only the pilot, handles expiry and replay, and supplies 
     throw new Error("unexpected");
   };
   const outside = await handleAccount(post("otp", { email: "outside@example.invalid" }), env, "otp", fetcher);
-  const inside = await handleAccount(post("otp", { email: member }), env, "otp", fetcher);
+  const inside = await handleAccount(post("otp", { email: member, locale: "ja-JP" }), env, "otp", fetcher);
   assert.deepEqual(await outside.json(), await inside.json());
-  assert.equal(paths.filter((path) => path.endsWith("/otp")).length, 1);
+  assert.equal(paths.filter((path) => path.endsWith("/admin/generate_link")).length, 1);
   assert.equal((await handleAccount(post("verify", { email: member, code: "999999" }), env, "verify", fetcher)).status, 400);
   const success = await handleAccount(post("verify", { email: member, code: "123456" }), env, "verify", fetcher);
   assert.deepEqual(await success.json(), { authenticated: true });
@@ -190,6 +215,8 @@ test("protected account writes use the authenticated JWT, reject photos in proje
     if (path.endsWith("/fp_account_write")) return Response.json({ conflict: false, revision: 2 });
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
     if (path.endsWith("/verify")) return Response.json({ access_token: "fresh", refresh_token: "next", user: { id: memberId } });
+    if (path.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
     if (path.includes("/admin/users/")) return Response.json({});
     throw new Error("unexpected upstream");
   };
@@ -202,6 +229,106 @@ test("protected account writes use the authenticated JWT, reject photos in proje
   assert.ok(!("photoData" in body.p_snapshot.visits[0]));
   assert.ok(!("user_id" in body));
   assert.equal((await handleAccount(post("state", { expectedRevision: 1, snapshot }), env, "state", fetcher)).status, 401);
-  assert.equal((await handleAccount(post("delete", { code: "123456", user_id: "someone else" }, cookie), env, "delete", fetcher)).status, 200);
+  // A normal login OTP has no signed deletion challenge and never reaches Auth verify.
+  const verifyCount = calls.filter(([path]) => path.endsWith("/verify")).length;
+  assert.equal((await handleAccount(post("delete", { code: "123456", user_id: "someone else" }, cookie), env, "delete", fetcher)).status, 400);
+  assert.equal(calls.filter(([path]) => path.endsWith("/verify")).length, verifyCount);
+  const challenge = await handleAccount(post("delete-code", { locale: "en-US" }, cookie), env, "delete-code", fetcher);
+  assert.equal(challenge.status, 202);
+  const deleteCookie = challenge.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-delete="))?.split(";")[0];
+  assert.ok(deleteCookie);
+  assert.equal((await handleAccount(post("delete", { code: "654321" }, `${cookie}; ${deleteCookie}`), env, "delete", fetcher)).status, 400);
+  assert.equal((await handleAccount(post("delete", { code: "123456", user_id: "someone else" }, `${cookie}; ${deleteCookie}`), env, "delete", fetcher)).status, 200);
   assert.equal(calls.find(([path]) => path.includes("/admin/users/"))[0], `/auth/v1/admin/users/${memberId}`);
+});
+
+test("verified account saves locale, deletion requests its language, and unsupported values use English", async () => {
+  const calls = [];
+  const fetcher = async (target, options) => {
+    const path = new URL(target).pathname;
+    const body = options.body && JSON.parse(options.body);
+    calls.push({ path, method: options.method, body, headers: options.headers });
+    if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      user_metadata: { email_locale: "zh-CN" } });
+    if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
+    throw new Error("unexpected upstream");
+  };
+  const cookie = "__Host-fp-access=actor-token";
+  const update = await handleAccount(post("locale", { locale: "ja-JP" }, cookie), env, "locale", fetcher);
+  assert.deepEqual(await update.json(), { emailLocale: "ja-JP" });
+  assert.equal(calls.find((call) => call.method === "PUT").headers.Authorization, "Bearer actor-token");
+  assert.deepEqual(calls.find((call) => call.method === "PUT").body, { data: { email_locale: "ja-JP" } });
+  const deletion = await handleAccount(post("delete-code", { locale: "fr-FR" }, cookie), env, "delete-code", fetcher);
+  assert.equal(deletion.status, 202);
+  assert.deepEqual(calls.filter((call) => call.method === "PUT").at(-1).body, { data: { email_locale: "en-US" } });
+  assert.deepEqual(calls.find((call) => call.path.endsWith("/admin/generate_link")).body,
+    { type: "magiclink", email: member, data: { email_locale: "en-US" } });
+  assert.match(calls.find((call) => call.path === "/emails").body.subject, /Account deletion code/);
+});
+
+test("deletion challenge cannot authorize another account or a later login code", async () => {
+  let verified = 0;
+  const otherId = "bbbb0000-0000-0000-0000-000000000002";
+  const second = { ...env, ACCOUNT_PILOT_EMAILS: `${member},bob@example.invalid` };
+  const fetcher = async (target, options) => {
+    const path = new URL(target).pathname;
+    if (path.endsWith("/user")) return Response.json(options.headers.Authorization === "Bearer bob-token" ?
+      { id: otherId, email: "bob@example.invalid" } : { id: memberId, email: member });
+    if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
+    if (path.endsWith("/verify")) { verified++; return Response.json({ access_token: "fresh", refresh_token: "next", user: { id: memberId } }); }
+    throw new Error("unexpected upstream");
+  };
+  const requested = await handleAccount(post("delete-code", { locale: "zh-CN" }, "__Host-fp-access=alice-token"), second, "delete-code", fetcher);
+  const challenge = requested.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-delete="))?.split(";")[0];
+  assert.ok(challenge);
+  const wrongOwner = await handleAccount(post("delete", { code: "123456" }, `__Host-fp-access=bob-token; ${challenge}`), second, "delete", fetcher);
+  assert.equal(wrongOwner.status, 400);
+  const wrongCode = await handleAccount(post("delete", { code: "654321" }, `__Host-fp-access=alice-token; ${challenge}`), second, "delete", fetcher);
+  assert.equal(wrongCode.status, 400);
+  assert.equal(verified, 0);
+});
+
+test("simultaneous OTP requests keep each request's locale separate at the Pages boundary", async () => {
+  const sent = [];
+  const two = { ...env, ACCOUNT_PILOT_EMAILS: `${member},bob@example.invalid` };
+  const fetcher = async (target, options) => {
+    const path = new URL(target).pathname;
+    if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/generate_link")) { const input = JSON.parse(options.body); sent.push(input);
+      return Response.json({ email: input.email, email_otp: "123456", verification_type: "magiclink" }); }
+    if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
+    throw new Error("unexpected upstream");
+  };
+  const responses = await Promise.all([
+    handleAccount(post("otp", { email: member, locale: "zh-CN" }), two, "otp", fetcher),
+    handleAccount(post("otp", { email: "bob@example.invalid", locale: "ja-JP" }), two, "otp", fetcher)
+  ]);
+  assert.deepEqual(responses.map((response) => response.status), [202, 202]);
+  assert.deepEqual(Object.fromEntries(sent.map(({ email, data }) => [email, data.email_locale])),
+    { [member]: "zh-CN", "bob@example.invalid": "ja-JP" });
+});
+
+test("gateway refuses mismatched provider OTPs and never sends for non-invited mail", async () => {
+  const calls = [];
+  const fetcher = async (target, options) => {
+    const path = new URL(target).pathname;
+    calls.push(path);
+    if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/generate_link")) return Response.json({
+      email: "other@example.invalid", email_otp: "123456", verification_type: "signup"
+    });
+    throw new Error("mail must not be sent");
+  };
+  const outsider = await handleAccount(post("otp", { email: "outsider@example.invalid", locale: "ja-JP" }),
+    env, "otp", fetcher);
+  assert.equal(outsider.status, 202);
+  assert.equal(calls.includes("/auth/v1/admin/generate_link"), false);
+  const mismatched = await handleAccount(post("otp", { email: member, locale: "ja-JP" }), env, "otp", fetcher);
+  assert.equal(mismatched.status, 503);
+  assert.equal(calls.includes("/emails"), false);
+  assert.equal(calls.includes("/auth/v1/otp"), false);
 });

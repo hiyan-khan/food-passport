@@ -1,7 +1,10 @@
 import { accountSnapshot } from "../app/account/sync.mjs";
+import { accountEmailLocale } from "./account-locale.mjs";
+import { accountEmail } from "./account-email.mjs";
 
-const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh" };
+const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete" };
 const DAY = 86400;
+const DELETE_CODE_AGE = 600;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const codePattern = /^\d{6}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -27,13 +30,34 @@ function readCookie(request, name) {
   const part = (request.headers.get("cookie") || "").split(";").map((item) => item.trim()).find((item) => item.startsWith(prefix));
   try { return part ? decodeURIComponent(part.slice(prefix.length)) : ""; } catch { return ""; }
 }
+async function deletionKey(secret) {
+  return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+function deletionMessage(id, email, code, issuedAt) {
+  return encoder.encode(`food-passport:delete:v1|${id}|${email}|${code}|${issuedAt}`);
+}
+async function deletionChallenge(secret, id, email, code) {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const signature = await crypto.subtle.sign("HMAC", await deletionKey(secret), deletionMessage(id, email, code, issuedAt));
+  return `v1.${issuedAt}.${Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+async function validDeletionChallenge(secret, request, id, email, code) {
+  const match = /^v1\.(\d{10})\.([0-9a-f]{64})$/.exec(readCookie(request, COOKIE.delete));
+  if (!match || !codePattern.test(code || "")) return false;
+  const issuedAt = Number(match[1]), age = Math.floor(Date.now() / 1000) - issuedAt;
+  if (age < 0 || age > DELETE_CODE_AGE) return false;
+  const signature = Uint8Array.from(match[2].match(/../g), (part) => parseInt(part, 16));
+  return crypto.subtle.verify("HMAC", await deletionKey(secret), signature, deletionMessage(id, email, code, issuedAt));
+}
 function allowedEmail(value) { return typeof value === "string" ? value.trim().toLowerCase().slice(0, 255) : ""; }
 function liveConfig(env) {
   if (env.ACCOUNT_ENABLED !== "true" || env.ACCOUNT_RATE_SECRET?.length < 32 || !env.ACCOUNT_RATE_SECRET ||
-      !env.SUPABASE_PUBLISHABLE_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+      !env.SUPABASE_PUBLISHABLE_KEY || !env.SUPABASE_SERVICE_ROLE_KEY ||
+      env.ACCOUNT_EMAIL_DELIVERY !== "resend-api" || env.ACCOUNT_AUTH_MAIL_HOOK_READY !== "true" || !env.RESEND_API_KEY) return null;
   try {
     const origin = new URL(env.SUPABASE_URL);
-    if (origin.protocol !== "https:" || origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
+    if (origin.protocol !== "https:" || origin.hostname !== "ntlovpzuiurbhfnxgbql.supabase.co" ||
+        origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
     const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
     return users.size ? { origin: origin.origin, users } : null;
   } catch { return null; }
@@ -63,7 +87,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   const config = liveConfig(env);
   if (action === "status" && request.method === "GET") return respond({ available: Boolean(config) });
   if (!config) return respond({ error: "account_unavailable" }, 503);
-  const mutations = new Set(["otp", "verify", "nickname", "state", "logout", "delete-code", "delete"]);
+  const mutations = new Set(["otp", "verify", "nickname", "locale", "state", "logout", "delete-code", "delete"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
   if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
   if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
@@ -94,7 +118,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     return await response.json() === true;
   }
   const address = request.headers.get("CF-Connecting-IP") || "unavailable";
-  async function issueOtp(email, createUser) {
+  async function issueOtp(email, createUser, locale, purpose = "login", userId = "") {
     // Always acknowledge a syntactically valid request using the same shape.
     // The pilot allowlist is kept on the server.
     const allowed = await take([["otp_ip", address]], 10, 12);
@@ -102,9 +126,28 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!(allowed && cooldown && config.users.has(email) && await take([["otp_day", "pilot"]], 1440, 90))) {
       return respond({ accepted: true, retryAfter: 60 }, 202);
     }
-    const result = await upstream("/auth/v1/otp", { body: { email, create_user: createUser } });
-    if (result.status >= 500 || [401, 403, 404].includes(result.status)) return respond({ error: "account_unavailable" }, 503);
-    return respond({ accepted: true, retryAfter: 60 }, 202);
+    const preferred = accountEmailLocale(locale);
+    const result = await upstream("/auth/v1/admin/generate_link", { admin: true, body: {
+      type: "magiclink", email, data: { email_locale: preferred }
+    } });
+    if (!result.ok) return respond({ error: "account_unavailable" }, 503);
+    const generated = await result.json();
+    const generatedEmail = allowedEmail(generated.email);
+    const kind = generated.verification_type;
+    if (generatedEmail !== email || !codePattern.test(generated.email_otp || "") ||
+        !["signup", "magiclink"].includes(kind) || (!createUser && kind !== "magiclink")) {
+      return respond({ error: "account_unavailable" }, 503);
+    }
+    const message = accountEmail(preferred, purpose === "delete" ? "delete" : kind === "signup" ? "signup" : "login",
+      generated.email_otp);
+    const delivered = await fetcher("https://api.resend.com/emails", { method: "POST", redirect: "error",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Food Passport <noreply@foodpassport.net>", to: [email],
+        subject: message.subject, html: message.html, text: message.text }) });
+    if (!delivered.ok) return respond({ error: "account_unavailable" }, 503);
+    const cookies = purpose === "delete" ?
+      [cookie(COOKIE.delete, await deletionChallenge(env.ACCOUNT_RATE_SECRET, userId, email, generated.email_otp), DELETE_CODE_AGE)] : [];
+    return respond({ accepted: true, retryAfter: 60 }, 202, cookies);
   }
   async function verifyOtp(email, code) {
     if (!await take([["verify_ip", address], ["verify_email", email]], 10, 8) || !config.users.has(email)) return null;
@@ -132,14 +175,15 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!result?.ok) return null;
     const user = await result.json();
     const email = allowedEmail(user.email);
-    return uuidPattern.test(user.id || "") && config.users.has(email) ? { id: user.id, email, token, cookies } : null;
+    return uuidPattern.test(user.id || "") && config.users.has(email) ?
+      { id: user.id, email, token, cookies, emailLocale: accountEmailLocale(user.user_metadata?.email_locale) } : null;
   }
   try {
     const input = read ? {} : await jsonBody(request, action === "state" ? 272000 : 4096);
     if (action === "otp" || action === "verify") {
       const email = allowedEmail(input.email);
       if (!emailPattern.test(email)) return respond({ error: "invalid_email" }, 400);
-      if (action === "otp") return await issueOtp(email, true);
+      if (action === "otp") return await issueOtp(email, true, input.locale);
       if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
       const session = await verifyOtp(email, input.code);
       return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
@@ -149,7 +193,12 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
       respond({ error: "authentication_required" }, 401, clearCookies());
     if (action === "delete-code") {
-      const response = await issueOtp(user.email, false);
+      // This authenticated path can update metadata before requesting a deletion OTP.
+      const preferred = accountEmailLocale(input.locale);
+      const saved = await upstream("/auth/v1/user", { method: "PUT", token: user.token,
+        body: { data: { email_locale: preferred } } });
+      if (!saved.ok) return respond({ error: "account_unavailable" }, 503, user.cookies);
+      const response = await issueOtp(user.email, false, preferred, "delete", user.id);
       for (const value of user.cookies) response.headers.append("Set-Cookie", value);
       return response;
     }
@@ -158,7 +207,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return respond({ signedOut: true, sessionRevoked: response.ok }, 200, clearCookies());
     }
     if (action === "delete") {
-      const fresh = codePattern.test(input.code || "") && await verifyOtp(user.email, input.code);
+      // A regular sign-in OTP cannot authorize deletion, even if Auth would accept it.
+      if (!await validDeletionChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, input.code))
+        return respond({ error: "invalid_code" }, 400, user.cookies);
+      const fresh = await verifyOtp(user.email, input.code);
       if (fresh?.user.id !== user.id) return respond({ error: "invalid_code" }, 400, user.cookies);
       const result = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "DELETE", admin: true });
       return result.ok ? respond({ deleted: true }, 200, clearCookies()) : respond({ error: "account_unavailable" }, 503, sessionCookies(fresh));
@@ -167,7 +219,15 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       const response = await rpc("fp_account_read", {}, { token: user.token });
       if (!response.ok) return respond({ error: "account_unavailable" }, 503, user.cookies);
       const record = await response.json();
-      return respond(action === "session" ? { authenticated: true, id: user.id, nickname: record.nickname || null } : record, 200, user.cookies);
+      return respond(action === "session" ? { authenticated: true, id: user.id,
+        nickname: record.nickname || null, emailLocale: user.emailLocale } : record, 200, user.cookies);
+    }
+    if (action === "locale") {
+      const preferred = accountEmailLocale(input.locale);
+      const response = await upstream("/auth/v1/user", { method: "PUT", token: user.token,
+        body: { data: { email_locale: preferred } } });
+      return response.ok ? respond({ emailLocale: preferred }, 200, user.cookies) :
+        respond({ error: "account_unavailable" }, 503, user.cookies);
     }
     if (action === "nickname") {
       const name = typeof input.nickname === "string" ? input.nickname.trim() : "";

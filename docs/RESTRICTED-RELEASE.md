@@ -10,11 +10,26 @@
 
 ## 隔离的 Supabase 账户项目
 
-1. 在 Supabase 的 Food Passport 组织创建一个仍在 Free 额度内的账户项目，例如 `food-passport-accounts`，选 Tokyo（若该区域可用），由负责人在 Supabase 页面设置数据库密码。将项目 Reference ID 发给部署人员。目录开发库 `food-passport-dev` 继续用于开发。
-2. 确认该项目为预期环境并且 `fp_account` 尚未安装后，通过项目的 SQL Editor 或已授权的迁移连接应用 [20261208002000_account_pilot.sql](../supabase/migrations/20261208002000_account_pilot.sql)。用两个受邀账户验收 RLS、会话和同步隔离。
+1. 唯一目标账户项目 Reference ID 是 `ntlovpzuiurbhfnxgbql`（`food-passport-auth`，Tokyo）。严禁连接旧 `food-passport-dev`。负责人已在该项目完成账户迁移与结构核验。
+2. 负责人已在目标项目应用 [账户迁移](../supabase/migrations/20261208002000_account_pilot.sql)，并核验 2 张账户表启用 RLS、4 个账户函数。上线发送前还需手动应用 [拒绝直接 Auth 发信迁移](../supabase/migrations/20261209001000_deny_direct_auth_email.sql) 和 [受邀用户创建迁移](../supabase/migrations/20261209002000_invited_auth_users.sql)。先将两个受邀邮箱写入 `fp_account.invited_emails`，再分别启用 Postgres Send Email 与 Before User Created Hook。用两个受邀账户验收 RLS、会话和同步隔离。
 3. 在 Resend **API Keys → Create API Key** 新建仅有 **Sending access**、且仅限 `foodpassport.net` 的密钥。在目标 Supabase 项目 **Authentication → Email / SMTP Settings** 启用 Custom SMTP。填写发件名 `Food Passport`、邮箱 `noreply@foodpassport.net`、主机 `smtp.resend.com`、端口 `465`、用户名 `resend`。密码栏直接填 Resend API Key。
-4. 在 Supabase **Authentication → Emails** 的 **Confirm signup** 与 **Magic link** 使用 [Food Passport 三语验证码模板](./auth-otp-email.html)。主题使用 `Food Passport | 驗證碼・確認コード・Verification code`。将 Email OTP expiry 设为 600 秒、OTP length 设为 6、最短重新发送间隔设为 60 秒。将邮件发送项目限额设为 20 封/小时。Pages 试点另有每邮箱和 IP 的限流及全局每日请求上限。
-5. 将 **Authentication → URL Configuration → Site URL** 设为 `https://foodpassport.net`。通过专用项目的连接信息取 API URL 和 publishable key，为账户边缘函数提供同项目的 secret key。Cloudflare 正式项目需要 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、至少 32 字符的独立随机 `ACCOUNT_RATE_SECRET`、逗号分隔的受邀邮箱列表 `ACCOUNT_PILOT_EMAILS`。私密值全部填入 Cloudflare 的 Secret。确认防滥用和真实发送设置后设 `ACCOUNT_ENABLED=true`。
+4. 按 [Alpha 0.1 验证码邮件本地化规范](./AUTH-EMAIL-LOCALIZATION.md) 配置单语言邮件。Custom SMTP 的 Subject 和 Body 均支持条件模板，但无法保证未登录已有用户的本次网站语言，也不能防止直接调用 Auth 绕过 Pages 受邀名单。上线发送路径使用 Supabase 生成 OTP、Pages 按本次语言经 Resend 发信，配合拒绝直接 Auth 邮件的 Send Email Hook。将 Email OTP expiry 设为 600 秒、OTP length 设为 6、最短重新发送间隔设为 60 秒。将邮件发送项目限额设为 20 封/小时。Pages 试点另有每邮箱和 IP 的限流及全局每日请求上限。
+5. 将 **Authentication → URL Configuration → Site URL** 设为 `https://foodpassport.net`。Cloudflare 配置见下表。代码将 `SUPABASE_URL` 限定为 `https://ntlovpzuiurbhfnxgbql.supabase.co`。
+
+| Cloudflare Pages → Settings → Variables and Secrets | 类型 | 值与用途 |
+| --- | --- | --- |
+| `RESTRICTED_SITE_PASSWORD` | Secret | 既有访问保护密码，32–128 字符；内部验收期间保留 |
+| `SUPABASE_URL` | Variable | `https://ntlovpzuiurbhfnxgbql.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | Variable | **仅目标项目**的 publishable/anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret | **仅目标项目**的 service role/secret key；不得出现在客户端 |
+| `ACCOUNT_RATE_SECRET` | Secret | 独立随机值，至少 32 字符；限流哈希及删除挑战签名使用 |
+| `ACCOUNT_PILOT_EMAILS` | Secret | 逗号分隔的受邀邮箱；必须与数据库 `fp_account.invited_emails` 一致 |
+| `RESEND_API_KEY` | Secret | `foodpassport.net` Sending access API Key；供 Pages 直连 Resend API |
+| `ACCOUNT_EMAIL_DELIVERY` | Variable | `resend-api` |
+| `ACCOUNT_AUTH_MAIL_HOOK_READY` | Variable | 完成两个 Hook 和直连 Auth 拦截验收后才设 `true` |
+| `ACCOUNT_ENABLED` | Variable | 内部账户验收时可设 `true`；正式网站访问保护仍保持开启 |
+
+这些值填在正式 Pages 项目的 **Production** 环境；若另测 Preview，使用目标项目对应的独立 Preview 值，不继承生产密钥。变量变化需重新部署受限构建才能生效。`ACCOUNT_ENABLED` 只启用受邀账户 API 和界面；网站是否对外开放由 `RESTRICTED_SITE_PASSWORD` 与受限 Worker 单独控制。内部验收顺序是：保持访问保护 → 完成两个安全 Hook 与直连测试 → `ACCOUNT_AUTH_MAIL_HOOK_READY=true` → `ACCOUNT_ENABLED=true` → 受邀账户真实邮件验收。对外开放须另经负责人批准，才可解除访问保护。
 
 账户端点要求同源请求。会话 Cookie 使用 Secure、HttpOnly 和 SameSite。同步包含护照、印章、收藏、打卡和备注，照片保留在设备端。游客原档保留在独立本机命名空间。合并冲突时可继续使用账户，或分别导出两份档案。删除页面要求用新验证码确认，删除本人 Auth 用户及关联云端档案。保留策略和隐私请求由负责人通过 `privacy@foodpassport.net` 处理。
 

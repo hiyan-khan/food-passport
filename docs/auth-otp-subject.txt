@@ -1,0 +1,1 @@
+{{ if eq .Data.email_locale "zh-CN" }}Food Passport｜验证码{{ else if eq .Data.email_locale "ja-JP" }}Food Passport｜確認コード{{ else }}Food Passport | Verification code{{ end }}
