@@ -2,6 +2,8 @@
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 [data-passport-switch], .passport-fan-slot { touch-action: manipulation; }
+.passport-immersive .v02-passport-home { grid-template-columns: minmax(0, 1fr); }
+.passport-immersive .v02-passport-stage { max-inline-size: 100%; min-inline-size: 0; }
 .passport-nav-theme { display: grid; place-items: center; width: 36px; height: 36px; padding: 3px; color: var(--book-foil); background: var(--book-cover); border: 1px solid var(--book-foil); border-radius: 42%; }
 .passport-nav-theme .passport-art-emblem { width: 100%; }
 .passport-immersive .passport-exit { z-index: 3; left: max(13px, env(safe-area-inset-left)); right: auto; width: 43px; height: 43px; color: var(--book-foil); border: 1px solid var(--book-foil); background: var(--book-edge); }
