@@ -6,12 +6,13 @@
 
 | 项目 | 值 |
 |---|---|
-| 当前生产部署 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900`（RC2） |
-| RC2 运行时源码 | `9d9bf9a` |
+| 当前生产部署 | `3741a025-c3b8-43e0-a4df-860d4ca79ee8`（RC3） |
+| RC3 运行时源码 | `62cbe14` |
+| RC2 回滚基线 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` |
 | 当前远程文档 HEAD | 本文件所在提交 |
-| RC3 候选 | `62cbe14`；`food-passport-alpha01-rc3-62cbe14.zip`；SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E`；已核验，等待 CLI 部署 |
+| RC3 候选 | `62cbe14`；`food-passport-alpha01-rc3-62cbe14.zip`；SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E`；已部署 |
 | RC4 UI 候选 | `9f83961`；`food-passport-alpha01-rc4-9f83961.zip`；SHA-256 `888F75480C9C72BA984A4B9B7C97BF16AC6964991EC8D4D6495124CD8614A482`；未部署 |
-| 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；等待 Cloudflare 授权 |
+| 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
 
@@ -71,13 +72,13 @@
 1. 日语登录邮件尚未取得新到信记录；需限流窗口恢复后从登录入口重试。
 2. Gmail 最新相关邮件进入垃圾箱，原因未定；不得擅自改 DNS/邮箱设置。
 3. 账户删除与 iPhone 真机尚未完成验收；退出/会话恢复已通过自动化与本地浏览器，真实双浏览器仍待负责人确认。
-4. RC3/RC4 均未部署；本机 Wrangler 已安装，但 Cloudflare 授权未配置。
+4. RC3 已部署；RC4 UI 候选未部署。Cloudflare CLI 授权已配置，Token 需按安全规范轮换。
 5. 原生密码登录需要远程启用 Turnstile、限流和 Custom Access Token 受邀 Hook；方案与本地 Hook 测试已完成，暂未修改 Auth。永久 UID 采用 `uid_registry`，需远程迁移批准。
 6. 社区、商家后台、原生 App 不在 Alpha 0.1 开发范围。
 
 ## 下一阶段门槛
 
-- 配置最小权限 Cloudflare Token 后，用 CLI 部署 RC3 并复验语言刷新与暂缓合并。
+- RC3 已部署，复验语言刷新与暂缓合并。
 - RC4 UI 重构待负责人预览批准后部署。
 - 完成日语邮件、账户删除、iPhone 真机后，Alpha 0.1 才能进入最终开放决策。
 - 正式对外开放仍需单独批准，不在普通开发授权内。

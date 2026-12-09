@@ -1,7 +1,7 @@
 # Alpha 0.1 RC3 构建包核验
 
 日期：2026-12-09（日本时间）  
-状态：**构建包已核验，等待 Cloudflare 授权后部署**。
+状态：**已通过 Wrangler CLI 部署为当前 Production `3741a025-c3b8-43e0-a4df-860d4ca79ee8`；匿名 401/noindex 检查通过**。
 
 ## 构建包
 
@@ -81,4 +81,15 @@ RC3 构建时：
 
 ## 结论
 
-RC3 ZIP 的来源提交、文件完整性、`_worker.js` 哈希和实际构建产物 workerd 冒烟均通过。可以进入受限生产部署；部署前仍需 Cloudflare 授权和项目/分支核验。
+RC3 ZIP 的来源提交、文件完整性、`_worker.js` 哈希和实际构建产物 workerd 冒烟均通过。
+
+## 部署记录
+
+- 部署时间：2026-12-09 13:15（日本时间）
+- Cloudflare 项目：`food-passport`
+- Production 分支：`main`
+- Deployment ID：`3741a025-c3b8-43e0-a4df-860d4ca79ee8`
+- 固定地址：`https://3741a025.food-passport-dyk.pages.dev/`
+- Wrangler 输出只包含短地址，脚本通过 Cloudflare API 解析为完整 Deployment ID。
+- 匿名主域名、固定地址、项目别名和 `/api/account/status` 均返回 401，包含 Basic challenge、`noindex`、`no-store`。
+- RC2 `9a4d8126` 保留为回滚基线。

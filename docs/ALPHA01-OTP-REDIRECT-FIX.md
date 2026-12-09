@@ -162,4 +162,5 @@ SHA-256: FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13
 
 - 已确认原 `foodpassport.net` Resend 团队的域名为 Verified。负责人在该团队创建 Sending access、限定 `foodpassport.net` 的 Key，直接更新 Cloudflare Production Secret；未在聊天传递完整密钥。原 RC2 ZIP 重新部署为 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`。
 - 首个受邀账户真实发码并成功登录。Resend 新 Key 记录一次使用，`POST /emails` 返回 200，邮件状态 delivered。Cloudflare 记录对应的 OTP 和 verify 请求，没有 `account_failure`。
-- 这验证了原 503 阻断点已解除。简体中文和英文邮件、跨设备同步、第二账户隔离已通过；日语邮件、退出/会话恢复、账户删除及 iPhone 流程仍按验收报告继续；无需 RC3 代码包。
+- 这验证了原 503 阻断点已解除。简体中文和英文邮件、跨设备同步、第二账户隔离已通过；日语邮件、账户删除及 iPhone 流程仍按验收报告继续。
+- 2026-12-09 后续：RC3（`62cbe14`）已通过 Wrangler CLI 部署为 Production `3741a025-c3b8-43e0-a4df-860d4ca79ee8`；匿名 401/noindex 检查通过。RC2 `9a4d8126` 保留为回滚基线。

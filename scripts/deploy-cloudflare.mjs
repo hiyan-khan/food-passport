@@ -167,8 +167,17 @@ function runWrangler(args, { cwd = root, inherit = false, commandArgs = [] } = {
 function deploymentId(output) {
   const byLabel = output.match(/Deployment ID:\s*([0-9a-f-]{36})/i);
   if (byLabel) return byLabel[1];
-  const byUrl = output.match(/https:\/\/([0-9a-f-]{36})\.food-passport-dyk\.pages\.dev/i);
+  const byUrl = output.match(/https:\/\/([0-9a-f-]+)\.food-passport-dyk\.pages\.dev/i);
   return byUrl?.[1] || null;
+}
+async function resolveDeploymentId(value, token, accountId) {
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) return value;
+  const list = await cloudflareApi(token, `/accounts/${accountId}/pages/projects/${projectName}/deployments?per_page=20`);
+  const match = Array.isArray(list)
+    ? list.find((item) => item.id === value || item.id.startsWith(value) || String(item.url || "").includes(value))
+    : null;
+  if (!match) fail(`Could not resolve deployment ID from ${value}`);
+  return match.id;
 }
 async function checkUrls(id) {
   const short = id.includes("-") ? id.split("-")[0] : id;
@@ -217,7 +226,7 @@ async function commandDeploy(args, { rollback = false } = {}) {
   const yes = args.includes("--yes");
   if (!id) fail(`Usage: node scripts/deploy-cloudflare.mjs ${rollback ? "rollback" : "deploy"} <release-id> --yes`);
   const state = releaseState(id);
-  const { project } = await projectState(args);
+  const { token, accountId, project } = await projectState(args);
   const branch = project.production_branch || project.source?.production_branch;
   if (!branch) fail("Cannot determine Pages production branch. Stop and inspect the project in Cloudflare.");
   const verified = verifyExtracted(id, state);
@@ -249,10 +258,11 @@ async function commandDeploy(args, { rollback = false } = {}) {
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
   if (result.code !== 0) fail(`Wrangler exited with code ${result.code}`);
-  const idOut = deploymentId(result.stdout + "\n" + result.stderr);
-  if (!idOut) fail("Deployment finished but no Deployment ID was found in Wrangler output.");
+  const rawId = deploymentId(result.stdout + "\n" + result.stderr);
+  if (!rawId) fail("Deployment finished but no Deployment ID was found in Wrangler output.");
+  const idOut = await resolveDeploymentId(rawId, token, accountId);
   console.log(`\nDEPLOYED ${idOut}`);
-  console.log(`Fixed URL: https://${idOut}.${pagesSuffix}/`);
+  console.log(`Fixed URL: https://${idOut.split("-")[0]}.${pagesSuffix}/`);
   await checkUrls(idOut);
 }
 async function commandCheck(args) {

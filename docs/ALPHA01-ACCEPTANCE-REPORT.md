@@ -1,10 +1,12 @@
 # Alpha 0.1 账户上线验收记录
 
-日期：2026-12-09（日本时间）。状态：**RC2 已在正确 Resend 团队密钥配置后重新部署；首个受邀账户真实发码、到信、登录及跨设备同步已通过，第二账户隔离与中、英文邮件已通过；日语、退出/会话恢复、账户删除、Gmail 垃圾箱与 iPhone 流程尚未完成；最终对外开放尚未批准**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)；开发现场见 [交接记录](./ALPHA01-HANDOVER-2026-12-09.md)。
+日期：2026-12-09（日本时间）。状态：**RC3 已通过 Wrangler CLI 部署为当前 Production `3741a025`；首个受邀账户真实发码、到信、登录及跨设备同步已通过，第二账户隔离、中/英文邮件、语言刷新与暂缓合并已通过；日语、账户删除、Gmail 垃圾箱与 iPhone 流程尚未完成；最终对外开放尚未批准**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)；开发现场见 [交接记录](./ALPHA01-HANDOVER-2026-12-09.md)。
 
 > 2026-12-09 补充：旧部署 `232a6dcd-fc15-4abc-8b76-456a79c97a73` 的发信被 Resend 拒绝。负责人在原 `foodpassport.net` 团队创建限定域名的 Sending access Key，更新 Production Secret；原 RC2 ZIP 重新部署为 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`。首个受邀账户已完成真实验证码登录。未变更 DNS、Auth Hook 或数据库配置。
 
-> 项目管理：长期路线见 [产品路线图](./PRODUCT-ROADMAP.md)，任务与依赖见 [开发任务清单](./DEVELOPMENT-BACKLOG.md)，功能状态见 [功能状态](./FEATURE-STATUS.md)，本阶段交付见 [阶段一报告](./ALPHA01-STAGE1-REPORT.md)。阶段一已修复账户弹窗语言刷新与暂缓合并，构建 RC3 候选 `62cbe14`，尚未部署。
+> 项目管理：长期路线见 [产品路线图](./PRODUCT-ROADMAP.md)，任务与依赖见 [开发任务清单](./DEVELOPMENT-BACKLOG.md)，功能状态见 [功能状态](./FEATURE-STATUS.md)，阶段一交付见 [阶段一报告](./ALPHA01-STAGE1-REPORT.md)，阶段二见 [阶段二报告](./ALPHA01-STAGE2-REPORT.md)。
+
+> 2026-12-09 部署：RC3（源码 `62cbe14`）已通过 `scripts/deploy-cloudflare.mjs` + Wrangler CLI 部署为 Production `3741a025-c3b8-43e0-a4df-860d4ca79ee8`；匿名主域名、固定地址、项目别名和 `/api/account/status` 均返回 401 + `noindex`。RC2 `9a4d8126` 保留为回滚基线。
 
 ## RC2 真实发码与首次登录（11:30 日本时间）
 

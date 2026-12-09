@@ -2,7 +2,7 @@
 
 日期：2026-12-09（日本时间）  
 阶段：RC3 构建核验 + 账户中心 UI 重构 + 部署 CLI + 密码/UID 安全方案  
-状态：**RC3 已核验并获原则批准，等待 Cloudflare 授权后部署；RC4 已构建待批准**
+状态：**RC3 已通过 Wrangler CLI 部署为当前生产 `3741a025`；RC4 已构建待批准**
 
 ## 一、RC3 构建包核验
 
@@ -61,10 +61,12 @@
 - `logs`：查看部署日志
 - `rollback <release> --yes`：重新部署已知包
 
-当前阻塞：
+部署结果：
 
-- 本机 Wrangler 4.172.0 已安装，但 Cloudflare 尚未授权。
-- 需要负责人创建最小权限 Pages API Token 并按安全方式配置到本机。
+- 本机 Wrangler 4.172.0 已配置受限 Token。
+- RC3 已部署为 Production `3741a025-c3b8-43e0-a4df-860d4ca79ee8`。
+- 匿名主域名、固定地址、项目别名和账户状态接口均 401 + noindex。
+- Token 曾在聊天中暴露，部署完成后必须轮换。
 
 ## 四、密码登录与 UID 安全方案
 
@@ -105,7 +107,7 @@ pnpm run test:built
 
 ## 六、候选包
 
-RC3（已批准，待 Cloudflare 授权后部署）：
+RC3（已部署为 `3741a025-c3b8-43e0-a4df-860d4ca79ee8`）：
 
 ```text
 food-passport-alpha01-rc3-62cbe14.zip

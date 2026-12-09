@@ -1,7 +1,7 @@
 # Alpha 0.1 构建包与回滚记录
 
 日期：2026-12-09（日本时间）  
-状态：**RC2 当前部署；RC3 已核验并获原则批准，等待 Cloudflare 授权后由 CLI 部署；RC4 UI 候选已构建待批准**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
+状态：**RC3 已通过 Wrangler CLI 部署为当前生产 `3741a025`；RC2 `9a4d8126` 保留为回滚基线；RC4 UI 候选待批准**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
 
 ## 构建包
 
@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | RC1 | `2990316` | `food-passport-alpha01-rc1-2990316.zip` | `E15A0384F57AA9F1FC463133AD5A2AAC98ABE1757748000EE67DAD5530FA7E73` | 已部署过；保留用于回滚 |
 | RC2 | `9d9bf9a` | `food-passport-alpha01-rc2-otpfix.zip` | `FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13` | 已手动部署；当前生产 `9a4d8126`；真实发码、登录、同步与双账户隔离已通过，日语与删除待验收 |
-| RC3 | `62cbe14` | `food-passport-alpha01-rc3-62cbe14.zip` | `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E` | 已核验并获原则批准；等待 Cloudflare 授权后部署；账户语言刷新与暂缓合并修复 |
+| RC3 | `62cbe14` | `food-passport-alpha01-rc3-62cbe14.zip` | `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E` | 已部署为当前生产 `3741a025-c3b8-43e0-a4df-860d4ca79ee8`；账户语言刷新与暂缓合并修复 |
 | RC4 | `9f83961` | `food-passport-alpha01-rc4-9f83961.zip` | `888F75480C9C72BA984A4B9B7C97BF16AC6964991EC8D4D6495124CD8614A482` | 已构建待批准；账户中心/登录页 UI 重构 |
 
 四个 ZIP 当前保存在源码工作目录的上一级：
@@ -27,14 +27,14 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 | RC1 初始受限候选 | `61662bb2-b372-4629-bd90-69f245576ab3` | 原始受限候选；账户开关关闭 |
 | RC1 开启账户后的生产 | `5d86a0f7-d376-4f44-8bd8-5afcf16af8f7` | 出现验证码 503；已被 RC2 取代 |
 | RC2 旧生产 | `232a6dcd-fc15-4abc-8b76-456a79c97a73` | 2026-12-09 10:50（日本时间）；10:52 真实发码返回 503，Resend 返回 403 |
-| RC2 当前生产 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` | 2026-12-09 11:27（日本时间）；原 RC2 ZIP 在负责人更新 Resend Secret 后重新上传；11:30 首个受邀账户真实发码、到信与登录通过；后续跨设备同步与双账户隔离通过 |
-| RC3 候选 | 等待部署 | 源码 `62cbe14`；已核验 ZIP；等待 Cloudflare 授权后 CLI 部署 |
-| RC4 候选 | 未部署 | 源码 `9f83961`；已构建 ZIP；等待负责人批准 |
+| RC2 回滚基线 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` | 2026-12-09 11:27（日本时间）；真实发码、登录、同步与双账户隔离通过；保留用于回滚 |
+| RC3 当前生产 | `3741a025-c3b8-43e0-a4df-860d4ca79ee8` | 2026-12-09 13:15（日本时间）；Wrangler CLI 部署；源码 `62cbe14`；匿名 401/noindex 通过 |
+| RC4 候选 | 未部署 | 源码 `9f83961`；UI 重构候选；等待负责人批准 |
 
 ## 回滚顺序
 
 1. 保持 `RESTRICTED_SITE_PASSWORD` 与网站访问保护不变。
-2. 如 RC2 异常，先将 `ACCOUNT_ENABLED=false`，再重新部署 RC2 或回滚到 `5d86a0f7-d376-4f44-8bd8-5afcf16af8f7`。
+2. 如 RC3 异常，先将 `ACCOUNT_ENABLED=false`，再回滚到 RC2 `9a4d8126-a1ea-404b-bfd0-de75f07f3900` 或使用 `rollback rc2 --yes` 重新部署 RC2。
 3. 需要回到原始受限候选时，使用 RC1 ZIP 或部署 `61662bb2-b372-4629-bd90-69f245576ab3`。
 4. **不要单独关闭 Send Email Hook。** 关闭前必须先关闭账户接口并确认匿名访问仍为 401。
 5. 不执行逆向数据库迁移，不修改官方收件 DNS，不解除访问保护。
