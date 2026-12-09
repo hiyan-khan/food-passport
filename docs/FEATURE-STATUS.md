@@ -8,7 +8,7 @@
 |---|---|
 | 当前生产部署 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900`（RC2） |
 | RC2 运行时源码 | `9d9bf9a` |
-| 当前远程文档 HEAD | `f349de3` |
+| 当前远程文档 HEAD | `81fad2f` |
 | 本地新修复 | `62cbe14`（语言刷新、暂缓合并），尚未部署 |
 | 新候选包 | `food-passport-alpha01-rc3-62cbe14.zip`，SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E` |
 | 构建包 | `food-passport-alpha01-rc2-otpfix.zip` |

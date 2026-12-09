@@ -27,7 +27,7 @@
 
 ## 版本与部署
 
-- 独立源分支：`release/alpha01-account-email-security`；RC2 运行时源提交：`9d9bf9a`；当前文档 HEAD：`c4115cd`。未合并 `main`。
+- 独立源分支：`release/alpha01-account-email-security`；RC2 运行时源提交：`9d9bf9a`；RC3 候选源码：`62cbe14`（见阶段一报告）。未合并 `main`。
 - Cloudflare Pages 项目：`food-passport`，当前 Production 部署 ID `9a4d8126-a1ea-404b-bfd0-de75f07f3900`（2026-12-09 11:27 日本时间）。固定版本地址：`https://9a4d8126.food-passport-dyk.pages.dev/`。
 - 受限验收地址：`https://foodpassport.net/`。匿名主域名、Pages 别名、固定部署和 `/api/account/status` 均返回 401，包含 Basic challenge 与 `noindex, nofollow, noarchive`；访问保护未解除。
 - RC2 构建 ZIP：`food-passport-alpha01-rc2-otpfix.zip`，SHA-256 `FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13`。当前生产由该 ZIP 重新上传部署，未重新构建。
