@@ -7,9 +7,15 @@ const blank = () => accountSnapshot(createUserState());
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
+export function accountStoreFor(current, guest, profile, create = createUserStore) {
+  const namespace = `food-passport-account-${profile.id}`;
+  return current && current !== guest && current.namespace === namespace ? current : create({ namespace });
+}
+
 export function createAccountController({ enabled, guestStore, locale, useAccount, useGuest, onHeaderChange }) {
   let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false;
   let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
+  let displayedLocale = locale();
   const dialog = document.createElement("dialog");
   dialog.className = "about-page account-dialog";
   dialog.setAttribute("aria-labelledby", "account-title");
@@ -33,7 +39,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
 
   function render() {
     if (!dialog.open) return;
-    const t = copy(), id = `account-${screen}-field`;
+    displayedLocale = locale();
+    const t = accountCopy(displayedLocale), id = `account-${screen}-field`;
     const form = (name, field, button) => `<form data-account-form="${name}">
       <label for="${id}">${esc(field.label)}</label><input id="${id}" name="value" required ${field.attributes}>
       <button class="v02-primary" type="submit">${esc(button)}</button></form>`;
@@ -65,7 +72,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (!dialog.open || !button) return;
     const seconds = Math.max(0, Math.ceil((cooldown - Date.now()) / 1000));
     button.disabled = Boolean(seconds) || busy;
-    button.textContent = seconds ? `${copy().resend} (${seconds}s)` : copy().resend;
+    const label = accountCopy(displayedLocale).resend;
+    button.textContent = seconds ? `${label} (${seconds}s)` : label;
     if (seconds) countdown = setTimeout(updateCountdown, 1000);
   }
 
@@ -110,7 +118,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
 
   async function joinAccount(includeGuest) {
     if (job) await job.catch(() => {});
-    const candidate = store || createUserStore({ namespace: `food-passport-account-${profile.id}` });
+    const candidate = accountStoreFor(store, guestStore, profile);
     let cached = await candidate.getState();
     if (includeGuest && !cached.accountGuestMerged) {
       const guest = await guestStore.getState();
@@ -169,7 +177,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   }
 
   async function requestOtp(removal) {
-    const result = await action(removal ? "delete-code" : "otp", { ...(removal ? {} : { email }), locale: locale() });
+    const result = await action(removal ? "delete-code" : "otp", { ...(removal ? {} : { email }), locale: displayedLocale });
     cooldown = Date.now() + 1000 * (result.retryAfter || 60);
     screen = removal ? "delete" : "verify";
     feedback = copy().requested;
@@ -241,7 +249,14 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   dialog.addEventListener("close", () => document.querySelector("#mine-account")?.focus({ preventScroll: true }));
   return {
     resume, localChanged: scheduleSync, nickname: () => profile?.nickname || null,
-    async languageChanged() { if (enabled && profile) await action("locale", { locale: locale() }); },
+    async languageChanged() {
+      if (dialog.open) {
+        const fieldValue = dialog.querySelector('input[name="value"]')?.value;
+        render();
+        if (fieldValue != null) dialog.querySelector('input[name="value"]').value = fieldValue;
+      }
+      if (enabled && profile) await action("locale", { locale: locale() });
+    },
     open() { dialog.showModal(); render(); void resume(); }
   };
 }

@@ -141,7 +141,7 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
   let observedImportRevision;
   function readFallback() {
     const value = readLocalRecord();
-    return value ? migrateUserState(JSON.parse(value)) : createUserState();
+    return value ? migrateUserState(JSON.parse(value)) : migrateUserState(createUserState());
   }
   function writeFallback(state) {
     const value = JSON.stringify(state); let old = null;
@@ -281,5 +281,5 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     }
   }
   return { ready, getState, saveState: putState, replaceState, exportJson, importJson,
-    commitReprint, saveAccountState, clearAccountState };
+    commitReprint, saveAccountState, clearAccountState, namespace };
 }

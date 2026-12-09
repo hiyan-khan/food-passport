@@ -13,6 +13,7 @@ test("sync compares PostgreSQL JSONB snapshots independently of object key order
 });
 import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorite } from "../app/passport/model.mjs";
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
+import { accountStoreFor } from "../app/account/controller.mjs";
 import { handleAccount } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
 import { accountEmail } from "../server/account-email.mjs";
@@ -348,6 +349,27 @@ test("Pages enforces its own 20 per hour mail budget before Resend", async () =>
   const response = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp", fetcher);
   assert.equal(response.status, 202);
   assert.equal(generated, 0);
+});
+
+test("new account stores return normalized dietary preferences", async () => {
+  const localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const store = createUserStore({ indexedDB: null, localStorage, namespace: "food-passport-account-user-1" });
+  const state = await store.getState();
+  assert.deepEqual(state.settings.dietaryPreferences, { halal: false, vegetarian: false });
+});
+
+test("deferred guest merge creates an account store instead of reusing the guest store", () => {
+  const guest = { namespace: undefined };
+  const account = { namespace: "food-passport-account-user-1" };
+  let options;
+  const created = accountStoreFor(guest, guest, { id: "user-1" }, (value) => { options = value; return account; });
+  assert.equal(created, account);
+  assert.deepEqual(options, { namespace: "food-passport-account-user-1" });
+  assert.equal(accountStoreFor(account, guest, { id: "user-1" }, () => {
+    throw new Error("must reuse the current account store");
+  }), account);
+  const otherAccount = { namespace: "food-passport-account-user-2" };
+  assert.equal(accountStoreFor(otherAccount, guest, { id: "user-1" }, () => account), account);
 });
 
 test("upstream calls use redirect manual and never follow redirects", async () => {

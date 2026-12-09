@@ -72,6 +72,9 @@ function toast(message) {
   node._v02Timer = setTimeout(() => node.classList.remove("is-visible"), 2400);
 }
 function adoptUser(saved) {
+  saved.settings = { ...(saved.settings || {}), reminders: saved.settings?.reminders === true,
+    dietaryPreferences: { halal: saved.settings?.dietaryPreferences?.halal === true,
+      vegetarian: saved.settings?.dietaryPreferences?.vegetarian === true } };
   user = saved;
   updatePassportNav();
   window.foodPassportExplore?.setExplorationAwards(user.awards);
