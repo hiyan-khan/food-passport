@@ -1,10 +1,10 @@
 # RC6 最终远程操作清单
 
 日期：2026-12-09（日本时间）  
-状态：**RC6.2 已部署为受限生产 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50`；远程数据库/Auth 变更尚未执行**。  
+状态：**RC6.2 已部署为受限生产 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50`；RC6.3 `40f5a7e` 已登记为候选、等待批准；远程数据库/Auth 变更尚未执行**。  
 唯一 Supabase 项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
 唯一 Pages 项目：`food-passport` / `foodpassport.net`  
-RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-7047298.zip`，SHA-256 `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31`，源码 `7047298`，构建 `49e790d3`。
+RC6.3 候选：`food-passport-alpha01-rc6.3-40f5a7e.zip`，SHA-256 `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465`，源码 `40f5a7e`，构建 `536c2c72f46b128e9df9`。RC6.2 `b48c88e5` 为当前生产与回滚基线。
 
 ## A. 可由现有工具自动执行的步骤
 
@@ -17,16 +17,16 @@ RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-7047298.zip`，SHA-256 `
    检查 Auth 配置、UID 列/注册表、RPC 签名、RLS、函数权限。
 2. **构建包校验**
    ```bash
-   node scripts/deploy-cloudflare.mjs verify rc6.2
+   node scripts/deploy-cloudflare.mjs verify rc6.3
    ```
 3. **Cloudflare 当前生产与部署元数据核对**
    ```bash
    node scripts/deploy-cloudflare.mjs auth-check
    node scripts/deploy-cloudflare.mjs list
    ```
-4. **RC6.2 生产部署（批准后）**
+4. **RC6.3 生产部署（批准后）**
    ```bash
-   node scripts/deploy-cloudflare.mjs deploy rc6.2 --yes
+   node scripts/deploy-cloudflare.mjs deploy rc6.3 --yes
    ```
    工具会再次校验 ZIP、文件清单、`_worker.js`、固定地址和正式域名匿名 401。
 5. **部署后版本一致性**
@@ -36,6 +36,7 @@ RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-7047298.zip`，SHA-256 `
    对比正式域名、项目别名、固定地址的 `version.json`、Worker 构建号和缓存头。
 6. **回滚应用**
    ```bash
+   node scripts/deploy-cloudflare.mjs rollback rc6.2 --yes
    node scripts/deploy-cloudflare.mjs rollback rc6.1 --yes
    ```
 
@@ -134,16 +135,33 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 | 故障 | 动作 |
 | --- | --- |
-| RC6.2 页面/缓存 | `rollback rc6.1 --yes` |
+| RC6.3 页面/缓存 | `rollback rc6.2 --yes`；必要时再回滚 `rc6.1` |
 | 密码功能 | `ACCOUNT_PASSWORD_ENABLED=false` 并重新部署 |
 | Turnstile 配置 | 先关 Supabase CAPTCHA，再关 Pages `TURNSTILE_ENABLED` |
 | Hook/RPC/UID 函数 | 恢复上一版函数定义，保留列与注册表 |
 | 数据库异常 | 使用备份恢复点，不执行逆向删除 |
 | 更新再次卡住 | 检查 `version.json`/worker 200、`X-Food-Passport-Build`、`release:check-version`；不回退到 RC3 作为长期状态 |
 
-## E. 当前状态
+## E. 集中审批清单
+
+以下操作一次批准后仍按顺序执行；任何一步失败先停止并保留现场。
+
+| 操作 | 需要的批准/凭据 | 说明 |
+| --- | --- | --- |
+| 部署 RC6.3 | 负责人批准 `40f5a7e` / `D8B119B2…` | 仅 Pages 部署；密码/Turnstile 仍关闭 |
+| Supabase 数据库备份 | `SUPABASE_DB_URL`（只读导出） | 先 `pg_dump`，记录 SHA-256 和时间点 |
+| 隔离恢复演练 | 隔离项目 `RESTORE_DB_URL` | 仅隔离项目；不清理正式库 |
+| 应用迁移 | 负责人逐条批准 + 数据库连接串 | `002` 邀请、`004` UID、`005` RPC 白名单；`001/003` Hook |
+| Auth CAPTCHA/密码策略/限流 | Supabase Access Token 或 Dashboard | 记录修改前后值 |
+| Pages 密码/Turnstile 变量 | Pages:Edit、Turnstile:Edit | 先配置测试 Site/Secret，再切换 |
+| Zone Cache Rules | Zone Cache Rules:Edit | 修正 `/offline-worker.js` 的 `max-age=14400` |
+| Cloudflare Token 轮换 | 账户管理员 | 撤销旧 Token，更新本机安全文件 |
+| 真实账户/iPhone 验收 | 受邀账户和真实设备 | 登录、同步、删除、PWA 更新 |
+
+## F. 当前状态
 
 - RC6.2 已部署：`b48c88e5-cfa4-4f15-843d-acd6f58f9f50`；固定地址 `https://b48c88e5.food-passport-dyk.pages.dev/`；线上构建 `89c984a4`。
+- RC6.3 已登记为候选：`40f5a7e`；ZIP SHA-256 `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465`；构建 `536c2c72f46b128e9df9`；未部署。
 - 未执行任何远程 SQL；
 - 未修改 Supabase Auth/Hook/CAPTCHA/密码策略；
 - 未启用密码/Turnstile Pages 变量；
