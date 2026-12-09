@@ -131,5 +131,5 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 - 未轮换 Cloudflare Token；
 - 未验证真实 iPhone/PWA 和真实账户。
 
-GitHub 已推送源码、迁移文件、截图和报告；RC6 ZIP 已上传到 GitHub Release `rc6-9ff632b`。
+GitHub 已推送源码、迁移文件、截图和报告；RC6.1 ZIP 已上传到 GitHub Release `rc6.1-9ff632b`。
 
