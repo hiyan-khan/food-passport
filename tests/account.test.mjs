@@ -15,10 +15,21 @@ import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorit
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
 import { accountStoreFor } from "../app/account/controller.mjs";
 import { accountCopy } from "../app/account/copy.mjs";
-import { handleAccount } from "../server/account.mjs";
+import { handleAccount, validNickname } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
 import { accountEmail } from "../server/account-email.mjs";
 import restrictedPages from "../server/restricted-pages.mjs";
+
+test("nickname validation blocks bidi and invisible format controls", () => {
+  assert.equal(validNickname("Alice"), true);
+  assert.equal(validNickname("山田 太郎"), true);
+  assert.equal(validNickname("A\u202eB"), false);
+  assert.equal(validNickname("A\u200bB"), false);
+  assert.equal(validNickname("A\u2066B\u2069"), false);
+  assert.equal(validNickname("A\u0000B"), false);
+  assert.equal(validNickname("   "), false);
+  assert.equal(validNickname("x".repeat(33)), false);
+});
 
 test("restricted edge protects pages, static files, API and source when no password is set", async () => {
   let assets = 0;

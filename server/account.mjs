@@ -112,8 +112,18 @@ async function validResetChallenge(secret, request, id, email) {
     resetMessage(id, email, match[2], issuedAt));
   return ok ? match[2] : null;
 }
-function allowedEmail(value) { return typeof value === "string" ? value.trim().toLowerCase().slice(0, 255) : ""; }
+function allowedEmail(value) {
+  if (typeof value !== "string") return "";
+  const email = value.trim().toLowerCase();
+  return email.length <= 255 ? email : "";
+}
 function validPassword(value) { return typeof value === "string" && value.length >= 12 && value.length <= 256; }
+const unsafeNickname = /[\u0000-\u001f\u007f\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/u;
+export function validNickname(value) {
+  if (typeof value !== "string") return false;
+  const name = value.trim();
+  return Boolean(name) && [...name].length <= 32 && !unsafeNickname.test(name);
+}
 function registrationState(value) {
   return ["pending", "password_set", "complete"].includes(value) ? value : "legacy";
 }
@@ -588,7 +598,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (action === "nickname") {
       stage = "nickname";
       const name = typeof input.nickname === "string" ? input.nickname.trim() : "";
-      if (!name || [...name].length > 32 || /[\u0000-\u001f\u007f]/u.test(name)) return respond({ error: "invalid_nickname" }, 400, user.cookies);
+      if (!validNickname(name)) return respond({ error: "invalid_nickname" }, 400, user.cookies);
       const result = await rpc("fp_account_nickname", { p_name: name }, { token: user.token, requestStage: "nickname" });
       if (!result.ok) throw new AccountFailure("nickname", "upstream_rejected", result.status);
       let nickname;

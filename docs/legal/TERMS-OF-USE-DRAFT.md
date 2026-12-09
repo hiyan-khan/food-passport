@@ -1,8 +1,8 @@
 # Food Passport 用户协议草案（三语）
 
-状态：**Alpha 0.1 RC6 审核草案，不生效**。  
-日本語：**Alpha 0.1 RC6 確認用草案、未発効**。  
-English: **Alpha 0.1 RC6 review draft, not in effect**.  
+状态：**Alpha 0.1 RC6.4 审核草案，不生效**。  
+日本語：**Alpha 0.1 RC6.4 確認用草案、未発効**。  
+English: **Alpha 0.1 RC6.4 review draft, not in effect**.  
 运营主体、准据法、管辖、责任限制及正式生效日期仍需负责人和法务确认。  
 联系方式：`feedback@foodpassport.net`；隐私请求：`privacy@foodpassport.net`。
 
@@ -40,7 +40,7 @@ English: **Alpha 0.1 RC6 review draft, not in effect**.
 
 ### 5. 用户记录与备份
 
-护照、印章、收藏、到访和备注是本机个人记录，不是政府证件、商家凭证或真实到访证明。你应定期导出备份。清除站点数据、更换设备、浏览器限制或服务终止可能导致记录丢失。Cloudflare、Supabase、Resend 等服务中断也可能影响登录和同步。
+护照、印章、收藏、到访和备注是本机个人记录，不是政府证件、商家凭证或真实到访证明。你应定期导出备份。清除站点数据、更换设备、浏览器限制或服务终止可能导致记录丢失。印章类别和纪念章规则可能调整；暂停地方特色料理章不会删除已获得印章或已盖位置。地理分区纪念章和大洲纪念章的正式规则会在启用前公布。Cloudflare、Supabase、Resend 等服务中断也可能影响登录和同步。
 
 ### 6. 账户删除与终止
 
@@ -92,7 +92,7 @@ Food Passport を利用すると、本規約およびプライバシーポリシ
 
 ### 5. 利用者記録とバックアップ
 
-パスポート、スタンプ、お気に入り、訪問、メモは端末内の個人記録であり、公的証明、店舗の証明、実際の訪問証明ではありません。定期的にバックアップを書き出してください。サイトデータの削除、端末変更、ブラウザの制限、サービス終了により記録が失われる場合があります。Cloudflare、Supabase、Resend 等の障害によりログインや同期が影響を受ける場合があります。
+パスポート、スタンプ、お気に入り、訪問、メモは端末内の個人記録であり、公的証明、店舗の証明、実際の訪問証明ではありません。定期的にバックアップを書き出してください。サイトデータの削除、端末変更、ブラウザの制限、サービス終了により記録が失われる場合があります。スタンプの種類や記念スタンプのルールは変更される場合があります。地方料理スタンプの停止期間中も、取得済みスタンプや押印済み位置は削除されません。地理分区記念スタンプと大陸記念スタンプの正式ルールは有効化前に公表します。Cloudflare、Supabase、Resend 等の障害によりログインや同期が影響を受ける場合があります。
 
 ### 6. アカウント削除と終了
 
@@ -144,7 +144,7 @@ Repository code is provided under its license. Rights in branding, original writ
 
 ### 5. User records and backups
 
-Passports, stamps, favorites, visits, and notes are personal device records, not government documents, merchant proof, or proof of a real visit. Export backups regularly. Clearing site data, changing devices, browser restrictions, or service termination may cause loss. Outages at Cloudflare, Supabase, Resend, or other providers may affect sign-in and sync.
+Passports, stamps, favorites, visits, and notes are personal device records, not government documents, merchant proof, or proof of a real visit. Export backups regularly. Clearing site data, changing devices, browser restrictions, or service termination may cause loss. Stamp categories and memorial rules may change. Pausing local-cuisine stamps does not delete stamps already earned or positions already placed. Formal rules for geographic-region and continent memorial stamps will be published before they are enabled. Outages at Cloudflare, Supabase, Resend, or other providers may affect sign-in and sync.
 
 ### 6. Account deletion and termination
 

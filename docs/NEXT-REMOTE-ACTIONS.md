@@ -1,13 +1,15 @@
 # 下一步远程操作：负责人需要提供什么
 
 日期：2026-12-09（日本时间）  
-当前生产：RC6.3 `69051053-a870-4fb6-8e81-ea8ebfc9a15d`（构建 `536c2c72f46b128e9df9`）。  
+当前生产：RC6.4 `50e8e19a-9b21-4966-b3d1-c4b86d4791ad`（构建 `b17ccac0d57791264f29`）。  
 本地开发与测试已批准；以下远程配置和下一版生产部署仍需逐项批准。保持免费架构和现有访问保护。
+
+**当前进度**：新 Cloudflare Token 已创建，但负责人暂时在手机上，无法访问本机安全输入页；本机输入服务已停止，旧 Token 保留。回到电脑后从第 1 步继续。
 
 ## 1. Cloudflare Token 轮换
 
 - **需要提供**：新的受限 API Token 和 Account ID；旧 Token 撤销。
-- **权限**：Account:Read、Pages:Edit、Zone Cache Rules:Edit、Turnstile:Edit；仅限 `foodpassport.net` 和 Pages 项目 `food-passport`。
+- **权限（当前阶段）**：Account Settings:Read、Cloudflare Pages:Read/Write、Zone:Read、Cache Rules:Read/Write；仅限 `foodpassport.net` 和 Pages 项目 `food-passport`。Turnstile 权限到第 9 步再添加。
 - **获取入口**：Cloudflare Dashboard → My Profile → API Tokens → Create Custom Token；在同一页撤销旧 Token。
 - **存入方式**：运行 `pnpm cloudflare:token`，或写入 `%USERPROFILE%\.food-passport\cloudflare.env`，不要粘贴到聊天或提交 Git。
 - **验证**：`node scripts/deploy-cloudflare.mjs auth-check`。

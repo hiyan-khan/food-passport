@@ -101,4 +101,5 @@ _worker.js:    1F643AE178D745154C0D7C50CDE0007A1AFBDDF416DB7D74F48ACAD5BB1B922B
 
 ## 七、下一步
 
-远程授权、获取方式和操作入口已集中到 [NEXT-REMOTE-ACTIONS.md](./NEXT-REMOTE-ACTIONS.md)。RC6.4 已部署；远程迁移和 Auth 配置仍需分别批准。
+远程授权、获取方式和操作入口已集中到 [NEXT-REMOTE-ACTIONS.md](./NEXT-REMOTE-ACTIONS.md)。RC6.4 已部署；远程迁移和 Auth 配置仍需分别批准。  
+本机后续的昵称/邮箱加固、法律文案和备份手册尚未进入生产包，见 [SECURITY-REVIEW-RC6.4.md](./SECURITY-REVIEW-RC6.4.md) 与 [SUPABASE-BACKUP-RESTORE.md](./SUPABASE-BACKUP-RESTORE.md)。

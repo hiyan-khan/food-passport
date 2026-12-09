@@ -6,13 +6,13 @@ const about = JSON.parse(await readFile(new URL("../data/global/about.json", imp
 const privacy = await readFile(new URL("../docs/legal/PRIVACY-POLICY-DRAFT.md", import.meta.url), "utf8");
 const terms = await readFile(new URL("../docs/legal/TERMS-OF-USE-DRAFT.md", import.meta.url), "utf8");
 
-test("the in-app legal draft covers password, UID and Turnstile in all three languages", () => {
+test("the in-app legal draft covers password, UID, Turnstile and the four stamp categories in all three languages", () => {
   assert.equal(about.status, "draft");
-  assert.match(about.version, /RC6/);
+  assert.match(about.version, /RC6\.4/);
   const expectations = {
-    "zh-CN": [/密码/, /UID/, /Turnstile/, /uid_registry/],
-    "ja-JP": [/パスワード/, /UID/, /Turnstile/, /uid_registry/],
-    "en-US": [/password/i, /UID/, /Turnstile/, /uid_registry/]
+    "zh-CN": [/密码/, /UID/, /Turnstile/, /uid_registry/, /地方特色料理章/],
+    "ja-JP": [/パスワード/, /UID/, /Turnstile/, /uid_registry/, /地方料理スタンプ/],
+    "en-US": [/password/i, /UID/, /Turnstile/, /uid_registry/, /local-cuisine stamps/i]
   };
   for (const [locale, patterns] of Object.entries(expectations)) {
     const text = JSON.stringify(about.locales[locale]);
@@ -33,8 +33,14 @@ test("the trilingual privacy and terms drafts are clearly non-final and cover re
   assert.match(privacy, /600 秒/);
   assert.match(privacy, /600 seconds/);
   assert.match(privacy, /オフラインキャッシュ/);
+  assert.match(privacy, /地方特色料理章/);
+  assert.match(privacy, /地方料理スタンプ/);
+  assert.match(privacy, /local-cuisine stamps/i);
   assert.match(terms, /12/);
   assert.match(terms, /转让/);
   assert.match(terms, /譲渡/);
   assert.match(terms, /transferable/i);
+  assert.match(terms, /暂停地方特色料理章/);
+  assert.match(terms, /地方料理スタンプの停止/);
+  assert.match(terms, /Pausing local-cuisine stamps/i);
 });

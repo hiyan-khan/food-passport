@@ -1,8 +1,8 @@
 # Food Passport 隐私政策草案（三语）
 
-状态：**Alpha 0.1 RC6 审核草案，不生效**。  
-日本語：**Alpha 0.1 RC6 確認用草案、未発効**。  
-English: **Alpha 0.1 RC6 review draft, not in effect**.  
+状态：**Alpha 0.1 RC6.4 审核草案，不生效**。  
+日本語：**Alpha 0.1 RC6.4 確認用草案、未発効**。  
+English: **Alpha 0.1 RC6.4 review draft, not in effect**.  
 运营主体、正式生效日期、保留期限及数据处理地点仍需负责人和法务确认。  
 适用站点：`https://foodpassport.net/`。联系方式：`privacy@foodpassport.net`。
 
@@ -34,10 +34,12 @@ English: **Alpha 0.1 RC6 review draft, not in effect**.
 - 邮箱地址和昵称；
 - 六位邮箱验证码及其签发、过期和一次性使用状态；
 - 会话 Cookie（Secure、HttpOnly、SameSite）；
-- 同步的护照、印章、收藏、到访日期、餐厅标识、备注和偏好；
+- 同步的护照、国家及地区章、地方特色料理章，以及启用后的地理分区/大洲纪念章记录、收藏、到访日期、餐厅标识、备注和偏好；
 - 永久 UID，例如 `FP-XXXXXXXX`；
 - 限流所需的、使用服务端密钥哈希后的邮箱和 IP 标识；
 - 可选密码的认证结果。密码由 Supabase Auth 处理；Food Passport 的 Pages 服务端不保存明文密码，也不自建密码哈希。
+
+地方特色料理章目前暂停收藏入口；此前已获得的印章、已盖入护照的位置及其记录继续保留，不因暂停删除。地理分区纪念章和大洲纪念章仍是独立收藏接口，正式规则启用前不会发放。
 
 账户删除后，邮箱、昵称、同步记录和认证用户按删除流程清除。为防止 UID 被重新分配给他人，`uid_registry` 会保留已退休 UID 及退休时间，但不再关联邮箱或账户。用户导出的备份、浏览器本机记录和依法必须保留的服务商日志可能仍存在。
 
@@ -62,6 +64,7 @@ English: **Alpha 0.1 RC6 review draft, not in effect**.
 - 限流计数：短期滚动窗口；
 - 会话：按 Supabase 会话策略和 Cookie 有效期；
 - 同步记录：账户存续期间，删除账户后按删除流程清除；
+- 暂停期间的地方特色料理章记录：随账户或本机记录保留，不因暂停删除；
 - 已退休 UID：长期保留，仅用于防止复用，不关联邮箱；
 - 服务商日志：按供应商政策及法律要求。
 
@@ -107,10 +110,12 @@ Alpha 0.1 不面向儿童单独设计，也不主动收集儿童数据。服务�
 - メールアドレス、ニックネーム
 - 6桁の確認コード、発行・有効期限・一度限りの使用状態
 - セッション Cookie（Secure、HttpOnly、SameSite）
-- 同期されたパスポート、スタンプ、お気に入り、訪問日、店舗 ID、メモ、設定
+- 同期されたパスポート、国・地域スタンプ、地方料理スタンプ、有効化後の地理分区・大陸記念スタンプ記録、お気に入り、訪問日、店舗 ID、メモ、設定
 - 永久 UID（例：`FP-XXXXXXXX`）
 - レート制限のための、サーバー鍵でハッシュ化したメールアドレスと IP 識別子
 - 任意パスワードの認証結果。パスワードは Supabase Auth が処理し、Food Passport の Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。
+
+地方料理スタンプは現在コレクション入口を一時停止しています。既に取得したスタンプ、パスポートに押印済みの位置および記録は保持され、停止によって削除されません。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。
 
 アカウント削除後、メールアドレス、ニックネーム、同期記録、認証ユーザーは削除フローで消去されます。UID の再利用を防ぐため、`uid_registry` は退職済み UID と退職日時を保持しますが、メールアドレスやアカウントには紐付けません。利用者が書き出したバックアップ、端末内記録、法令上必要な事業者ログは残る場合があります。
 
@@ -135,6 +140,7 @@ Turnstile を有効にすると、Cloudflare はブラウザ情報、IP、チャ
 - レート制限：短期のローリング期間
 - セッション：Supabase のセッション方針と Cookie 有効期限
 - 同期記録：アカウント存続中。削除後は削除フローで消去
+- 停止期間中の地方料理スタンプ記録：アカウントまたは端末内記録として保持し、停止によって削除しない
 - 退職済み UID：再利用防止のため長期保持。メールアドレスとは非紐付け
 - 事業者ログ：各社方針と法令に従う
 
@@ -180,10 +186,12 @@ For invited accounts we may process:
 - email address and nickname;
 - six-digit email codes and their issuance, expiry, and single-use state;
 - session cookies (Secure, HttpOnly, SameSite);
-- synced passports, stamps, favorites, visit dates, restaurant identifiers, notes, and preferences;
+- synced passports, country/region stamps, local-cuisine stamps, and, once enabled, geographic-region/continent memorial records; favorites, visit dates, restaurant identifiers, notes, and preferences;
 - a permanent UID such as `FP-XXXXXXXX`;
 - keyed hashes of email and IP identifiers used for short-lived rate limiting;
 - the result of optional password authentication. Supabase Auth processes passwords. The Food Passport Pages server does not store plaintext passwords or maintain its own password hashes.
+
+Local-cuisine stamps are currently hidden from the collection entry. Stamps already earned, positions already placed in a passport, and their records remain and are not deleted because of the pause. Geographic-region and continent memorial stamps remain separate collection interfaces and are not issued before their formal rules are enabled.
 
 When an account is deleted, the email address, nickname, synced records, and Auth user are removed through the deletion flow. To prevent a UID from being reassigned, `uid_registry` retains retired UIDs and retirement timestamps without linking them to an email address or account. Backups you exported, local device records, and provider logs required by law may remain.
 
@@ -208,6 +216,7 @@ When Turnstile is enabled, Cloudflare may process browser signals, IP address, a
 - rate-limit counters: short rolling windows;
 - sessions: per Supabase session policy and cookie lifetime;
 - synced records: while the account exists; removed through the deletion flow;
+- local-cuisine stamp records during the pause: retained with the account or device record, not deleted because of the pause;
 - retired UIDs: retained long-term to prevent reuse, without email linkage;
 - provider logs: per provider policy and legal requirements.
 

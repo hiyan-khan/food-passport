@@ -1,5 +1,5 @@
 {
-  "version": "Alpha 0.1 RC6.2",
+  "version": "Alpha 0.1 RC6.4",
   "status": "draft",
   "links": {
     "repository": "https://github.com/hiyan-khan/food-passport",
@@ -15,14 +15,16 @@
         {
           "title": "关于 Food Passport",
           "paragraphs": [
-            "Food Passport 是以当地餐厅为入口、探索世界饮食文化的独立项目。餐厅目录按料理原产地和当前开放城市组织。电子护照及印章仅用于个人探索记录，不是政府证件、商家认证或真实到访证明。本项目不代表所列餐厅、政府或第三方平台，也不暗示其背书。"
+            "Food Passport 是以当地餐厅为入口、探索世界饮食文化的独立项目。餐厅目录按料理原产地和当前开放城市组织。电子护照及印章仅用于个人探索记录，不是政府证件、商家认证或真实到访证明。本项目不代表所列餐厅、政府或第三方平台，也不暗示其背书。",
+            "护照收藏区分国家及地区章、地方特色料理章、地理分区纪念章和大洲纪念章。地方特色料理章目前暂停收藏入口；已获得的印章、已盖位置和既有记录继续保留。地理分区纪念章和大洲纪念章是独立收藏接口，正式规则启用前不会发放。"
           ]
         },
         {
           "title": "使用条款",
           "paragraphs": [
             "请合法使用网站，不得干扰服务、冒用他人身份、滥用自动访问或侵害他人权益。餐厅消费、预约、取消及付款由用户与相应商家或第三方服务自行处理。当前社区功能尚未开放，个人自主打卡不会通过社区公开。网站可能更新、暂停或停止部分功能；请定期备份重要个人记录。本说明不限制适用法律赋予用户的权利，亦不排除依法不得限制的责任。",
-            "Alpha 0.1 账户功能仅向受邀测试邮箱开放。游客无需账户；受邀者可用六位邮件验证码注册或登录，也可在启用后使用邮箱密码登录。同步本机游客档案前会提供合并选择，也可暂缓。用户可设置昵称、导出记录、退出，并在近期验证本人邮箱后删除账户。验证码和密码不得分享；请勿将测试账户交给他人使用。永久 UID 仅用于识别账户，不可转让或指定。"
+            "Alpha 0.1 账户功能仅向受邀测试邮箱开放。游客无需账户；受邀者可用六位邮件验证码注册或登录，也可在启用后使用邮箱密码登录。同步本机游客档案前会提供合并选择，也可暂缓。用户可设置昵称、导出记录、退出，并在近期验证本人邮箱后删除账户。验证码和密码不得分享；请勿将测试账户交给他人使用。永久 UID 仅用于识别账户，不可转让或指定。",
+            "印章类别和纪念章规则可能调整。暂停地方特色料理章不会删除已获得印章或已盖位置；地理分区纪念章和大洲纪念章在正式规则启用前不会发放。"
           ]
         },
         {
@@ -30,7 +32,8 @@
           "paragraphs": [
             "游客模式不要求邮箱。语言、城市和饮食偏好、收藏、护照、印章、到访日期、备注及可选照片按功能保存在浏览器 IndexedDB、localStorage 或缓存中。清除站点数据或更换设备可能使本机记录丢失，请先导出备份。仅在你主动点击定位时申请浏览器权限，位置用于本机城市判断和可用的距离功能；拒绝定位仍可使用网站。",
             "受邀账户使用邮箱地址、六位验证码和会话 Cookie。启用密码登录后，密码由 Supabase Auth 校验，Pages 服务端不保存明文密码，也不自建密码哈希。Cloudflare Pages 提供受限网站和同源接口；Supabase Auth 处理邮箱验证与会话，东京区域的 PostgreSQL 存放昵称、同步记录和永久 UID；Resend 发送验证码和密码重置邮件。启用 Turnstile 时，Cloudflare 处理人机验证所需的浏览器信号、IP 和挑战结果。同步可能包含护照、印章、收藏、到访日期、餐厅标识、备注及偏好。可选照片和精确位置不上传。为防滥用，接口以经过密钥哈希处理的邮箱和 IP 标识记录短期限流计数。验证码有效期为 600 秒。",
-            "账户删除需要本人当前会话及新的删除用途验证码。删除后账户与关联云端档案按系统删除流程清除；为防 UID 被重新分配，uid_registry 会保留已退休 UID 和退休时间，但不再关联邮箱。本机游客记录、用户自行导出的备份及服务提供商按各自政策保留的必要日志可能仍存在。离线缓存仅包含公开静态页面、目录和护照美术，不包含账户 API 响应、密码、会话 Cookie 或同步记录。网站使用 Cloudflare 服务，供应商可能为安全和交付处理访问数据。打开 Google Maps、食べログ、餐厅或其他外链后由相应服务处理数据。个人资料访问、更正、删除及隐私咨询请联系 privacy@foodpassport.net；一般反馈使用 feedback@foodpassport.net，勿在公开 Issue 写入个人资料。正式生效版本、运营主体及供应商保留期限尚待负责人确认。"
+            "账户删除需要本人当前会话及新的删除用途验证码。删除后账户与关联云端档案按系统删除流程清除；为防 UID 被重新分配，uid_registry 会保留已退休 UID 和退休时间，但不再关联邮箱。本机游客记录、用户自行导出的备份及服务提供商按各自政策保留的必要日志可能仍存在。离线缓存仅包含公开静态页面、目录和护照美术，不包含账户 API 响应、密码、会话 Cookie 或同步记录。网站使用 Cloudflare 服务，供应商可能为安全和交付处理访问数据。打开 Google Maps、食べログ、餐厅或其他外链后由相应服务处理数据。个人资料访问、更正、删除及隐私咨询请联系 privacy@foodpassport.net；一般反馈使用 feedback@foodpassport.net，勿在公开 Issue 写入个人资料。正式生效版本、运营主体及供应商保留期限尚待负责人确认。",
+            "地方特色料理章暂停期间，既有印章、已盖位置和探索统计随本机或账户记录保留，不因暂停删除。地理分区纪念章和大洲纪念章是独立收藏接口，正式规则启用前不会发放。"
           ]
         },
         {
@@ -66,14 +69,16 @@
         {
           "title": "Food Passport について",
           "paragraphs": [
-            "Food Passport は、各都市の飲食店を通じて世界の食文化を探索する独立したプロジェクトです。料理の由来と公開対象都市に基づいて店舗を整理しています。電子パスポートとスタンプは個人の探索記録であり、公的な旅券、店舗の認証、実際の訪問を証明するものではありません。掲載店舗、政府、外部サービスとの提携や推奨を示すものではありません。"
+            "Food Passport は、各都市の飲食店を通じて世界の食文化を探索する独立したプロジェクトです。料理の由来と公開対象都市に基づいて店舗を整理しています。電子パスポートとスタンプは個人の探索記録であり、公的な旅券、店舗の認証、実際の訪問を証明するものではありません。掲載店舗、政府、外部サービスとの提携や推奨を示すものではありません。",
+            "パスポートコレクションは、国・地域スタンプ、地方料理スタンプ、地理分区記念スタンプ、大陸記念スタンプを区別します。地方料理スタンプは現在コレクション入口を一時停止しており、取得済みスタンプ、押印済み位置、既存記録は保持されます。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。"
           ]
         },
         {
           "title": "利用規約",
           "paragraphs": [
             "法令に従って利用し、サービスの妨害、なりすまし、自動アクセスの濫用、第三者の権利侵害を行わないでください。飲食、予約、取消し、支払いは利用者と店舗または外部サービスとの間で行われます。現時点でコミュニティ機能は公開されておらず、自己申告の訪問記録はコミュニティに投稿されません。機能は変更、一時停止、終了する場合があります。大切な記録は定期的にバックアップしてください。本規約は適用法令に基づく利用者の権利や、法律上制限できない責任を排除するものではありません。",
-            "Alpha 0.1 のアカウント機能は招待されたテスト用メールアドレスに限ります。ゲスト利用にはアカウントは不要です。招待された方はメールで届く6桁のコードで登録・ログインでき、有効化後はメールパスワードでもログインできます。端末内のゲスト記録の統合は選択でき、後回しにもできます。ニックネームの設定、記録の書き出し、ログアウト、本人のメールを再確認したうえでの削除が可能です。確認コードとパスワードを第三者に渡さないでください。永久 UID はアカウント識別用で、譲渡や指定はできません。"
+            "Alpha 0.1 のアカウント機能は招待されたテスト用メールアドレスに限ります。ゲスト利用にはアカウントは不要です。招待された方はメールで届く6桁のコードで登録・ログインでき、有効化後はメールパスワードでもログインできます。端末内のゲスト記録の統合は選択でき、後回しにもできます。ニックネームの設定、記録の書き出し、ログアウト、本人のメールを再確認したうえでの削除が可能です。確認コードとパスワードを第三者に渡さないでください。永久 UID はアカウント識別用で、譲渡や指定はできません。",
+            "スタンプの種類や記念スタンプのルールは変更される場合があります。地方料理スタンプの一時停止により、取得済みスタンプや押印済み位置は削除されません。地理分区記念スタンプと大陸記念スタンプは、正式なルール有効化前は発行されません。"
           ]
         },
         {
@@ -81,7 +86,8 @@
           "paragraphs": [
             "ゲスト利用にメールアドレスは不要です。言語・都市・食事条件、お気に入り、パスポート、スタンプ、訪問日、メモ、任意の写真は、機能に応じてブラウザの IndexedDB、localStorage またはキャッシュに保存されます。サイトデータの削除や端末変更によって失われる可能性があるため、事前にバックアップを書き出してください。位置情報は利用者が明示的に操作したときのみ許可を求め、端末内で都市判定と対応する距離機能に使用します。許可しなくても利用できます。",
             "招待されたアカウントでは、メールアドレス、6桁の確認コード、セッション Cookie を使用します。パスワードログインを有効にした場合、パスワードは Supabase Auth が検証し、Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。Cloudflare Pages は制限付きサイトと同一オリジンの API、Supabase Auth はメール確認とセッション、東京リージョンの PostgreSQL はニックネーム、同期記録、永久 UID、Resend は確認メールとパスワード再設定メールを担当します。Turnstile を有効にすると、Cloudflare は人間確認に必要なブラウザ情報、IP、チャレンジ結果を処理します。同期記録にはパスポート、スタンプ、お気に入り、訪問日、店舗 ID、メモ、設定が含まれます。任意の写真と正確な位置情報はアップロードしません。不正利用防止のため、メールアドレスと IP アドレスを鍵付きハッシュにした識別子で短期の送信制限を管理します。コードの有効期間は600秒です。",
-            "アカウント削除には現在の本人セッションと削除専用の新しい確認コードが必要です。削除後、アカウントと関連するクラウド記録はシステムの削除処理で消去されます。UID の再割当てを防ぐため、uid_registry は退職済み UID と日時を保持しますが、メールアドレスとは紐付けません。端末内のゲスト記録、利用者が書き出したバックアップ、各事業者の方針に基づく必要なログは残る場合があります。オフラインキャッシュには公開静的ページ、店舗データ、パスポート画像のみを含み、アカウント API の応答、パスワード、セッション Cookie、同期記録は含みません。Cloudflare は配信と安全のためアクセス情報を処理する場合があります。Google Maps、食べログ、店舗等の外部リンク先では各事業者の方針が適用されます。アクセス・訂正・削除等のプライバシーの問い合わせは privacy@foodpassport.net、一般の報告は feedback@foodpassport.net へ。公開 Issue に個人情報を記入しないでください。発効版、運営主体、事業者側の保管期間は責任者の確認待ちです。"
+            "アカウント削除には現在の本人セッションと削除専用の新しい確認コードが必要です。削除後、アカウントと関連するクラウド記録はシステムの削除処理で消去されます。UID の再割当てを防ぐため、uid_registry は退職済み UID と日時を保持しますが、メールアドレスとは紐付けません。端末内のゲスト記録、利用者が書き出したバックアップ、各事業者の方針に基づく必要なログは残る場合があります。オフラインキャッシュには公開静的ページ、店舗データ、パスポート画像のみを含み、アカウント API の応答、パスワード、セッション Cookie、同期記録は含みません。Cloudflare は配信と安全のためアクセス情報を処理する場合があります。Google Maps、食べログ、店舗等の外部リンク先では各事業者の方針が適用されます。アクセス・訂正・削除等のプライバシーの問い合わせは privacy@foodpassport.net、一般の報告は feedback@foodpassport.net へ。公開 Issue に個人情報を記入しないでください。発効版、運営主体、事業者側の保管期間は責任者の確認待ちです。",
+            "地方料理スタンプの停止期間中も、既存のスタンプ、押印済み位置、探索統計は端末内またはアカウントの記録として保持され、停止によって削除されません。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。"
           ]
         },
         {
@@ -117,14 +123,16 @@
         {
           "title": "About Food Passport",
           "paragraphs": [
-            "Food Passport is an independent project for exploring world food cultures through restaurants in participating cities. Listings are organized by culinary origin and the selected city. The digital passport and stamps are personal exploration records, not government documents, merchant certifications or proof of a visit. Listing a business or service does not imply affiliation or endorsement."
+            "Food Passport is an independent project for exploring world food cultures through restaurants in participating cities. Listings are organized by culinary origin and the selected city. The digital passport and stamps are personal exploration records, not government documents, merchant certifications or proof of a visit. Listing a business or service does not imply affiliation or endorsement.",
+            "The passport collection distinguishes country/region stamps, local-cuisine stamps, geographic-region memorial stamps, and continent memorial stamps. Local-cuisine stamps are currently hidden from the collection entry; stamps already earned, positions already placed, and existing records remain. Geographic-region and continent memorial stamps are separate collection interfaces and are not issued before their formal rules are enabled."
           ]
         },
         {
           "title": "Terms of use",
           "paragraphs": [
             "Use the service lawfully. Do not disrupt the service, impersonate others, abuse automated access or infringe third-party rights. Purchases, bookings, cancellations and payments are between users and the relevant merchants or external services. Community features are not currently open, and self-reported visits are not published through the community. Features may change, pause or be discontinued. Back up important records regularly. Nothing here restricts statutory consumer rights or excludes liability that cannot lawfully be limited.",
-            "Alpha 0.1 accounts are limited to invited test email addresses. Visitors can continue as guests. Invited users can register and sign in with a six-digit email code, and after enablement with an email password. They can choose whether to merge guest records now or later, set a nickname, export records, sign out, and delete their account after a fresh email check. Do not share verification codes, passwords, or test accounts. A permanent UID identifies the account and cannot be transferred or chosen."
+            "Alpha 0.1 accounts are limited to invited test email addresses. Visitors can continue as guests. Invited users can register and sign in with a six-digit email code, and after enablement with an email password. They can choose whether to merge guest records now or later, set a nickname, export records, sign out, and delete their account after a fresh email check. Do not share verification codes, passwords, or test accounts. A permanent UID identifies the account and cannot be transferred or chosen.",
+            "Stamp categories and memorial rules may change. Pausing local-cuisine stamps does not delete stamps already earned or positions already placed. Geographic-region and continent memorial stamps are not issued before their formal rules are enabled."
           ]
         },
         {
@@ -132,7 +140,8 @@
           "paragraphs": [
             "Guest mode does not require an email address. Language, city and dietary preferences, favorites, passports, stamps, visit dates, notes and optional photos are stored in browser IndexedDB, localStorage or caches as appropriate. Clearing site data or changing devices can remove local records; export a backup first. Location permission is requested only after your action and used on the device for city selection and supported distance features. The site remains usable if you decline.",
             "Invited accounts use an email address, a six-digit verification code and session cookies. When password sign-in is enabled, Supabase Auth verifies the password; the Pages server does not store plaintext passwords or maintain its own password hashes. Cloudflare Pages provides the restricted site and same-origin API; Supabase Auth handles email verification and sessions; PostgreSQL in the Tokyo region stores nicknames, synchronized records and permanent UIDs; Resend delivers verification and password-reset email. When Turnstile is enabled, Cloudflare processes browser signals, IP address and challenge results needed for human verification. Synced records can include passports, stamps, favorites, visit dates, restaurant identifiers, notes and preferences. Optional photos and precise location are not uploaded. To prevent abuse, short-lived rate-limit counters use keyed hashes of email and IP identifiers. Codes expire after 600 seconds.",
-            "Deleting an account requires the current session and a fresh code issued for deletion. The account and associated cloud records are removed through the system deletion flow. To prevent UID reassignment, uid_registry retains retired UIDs and timestamps without email linkage. Local guest records, backups you exported and necessary provider logs retained under their policies may remain. The offline cache contains only public static pages, catalog data and passport artwork; it does not contain account API responses, passwords, session cookies or synced records. Cloudflare may process access information to deliver and secure the site. External links to Google Maps, Tabelog, restaurants and other services lead to their own privacy practices. For access, correction, deletion or privacy questions, contact privacy@foodpassport.net; for general feedback use feedback@foodpassport.net. Do not post personal data in public issues. The effective version, operator identity and provider retention periods await owner review."
+            "Deleting an account requires the current session and a fresh code issued for deletion. The account and associated cloud records are removed through the system deletion flow. To prevent UID reassignment, uid_registry retains retired UIDs and timestamps without email linkage. Local guest records, backups you exported and necessary provider logs retained under their policies may remain. The offline cache contains only public static pages, catalog data and passport artwork; it does not contain account API responses, passwords, session cookies or synced records. Cloudflare may process access information to deliver and secure the site. External links to Google Maps, Tabelog, restaurants and other services lead to their own privacy practices. For access, correction, deletion or privacy questions, contact privacy@foodpassport.net; for general feedback use feedback@foodpassport.net. Do not post personal data in public issues. The effective version, operator identity and provider retention periods await owner review.",
+            "During the local-cuisine pause, existing stamps, placed positions, and exploration statistics remain with the device or account record and are not deleted because of the pause. Geographic-region and continent memorial stamps are separate collection interfaces and are not issued before their formal rules are enabled."
           ]
         },
         {
