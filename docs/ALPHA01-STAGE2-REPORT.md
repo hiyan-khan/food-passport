@@ -80,6 +80,8 @@
 
 最新安全方案见 [原生密码认证免费安全方案](./ALPHA01-PASSWORD-FREE-SECURITY.md)。
 
+UID 本地迁移草案：`supabase/migrations/20261209004000_public_uid.sql`。PGlite 2 项通过：`FP-XXXXXXXX` 唯一、删除后注册表保留且不复用、API 角色无生成函数权限。未应用远程。
+
 ## 五、测试与构建
 
 ```text

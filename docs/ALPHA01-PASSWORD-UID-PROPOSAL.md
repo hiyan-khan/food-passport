@@ -93,6 +93,15 @@ alter table fp_account.profiles add column uid text unique references fp_account
 - 仅通过 `fp_account_read` 和 `session` 返回本人 UID；不提供公开枚举接口。
 - 未来社区 UID 查找必须另行设计隐私开关、限流和防枚举。
 
+### 本地迁移草案与测试
+
+- 迁移文件：`supabase/migrations/20261209004000_public_uid.sql`
+- 未应用远程数据库。
+- PGlite 测试：`tests/security-uid.test.mjs`，2 项通过。
+  - 两个账户各自获得 `FP-XXXXXXXX`，互不相同。
+  - 删除 Auth 用户后 profile 消失，`uid_registry` 保留，`user_id` 置空并记录 `retired_at`。
+  - `anon`、`authenticated`、`service_role` 无 UID 生成/触发器函数 EXECUTE 权限。
+
 ### 迁移顺序（需批准）
 
 1. 只读核对现有 `profiles` 行数、主键和 RLS，确认无异常。
