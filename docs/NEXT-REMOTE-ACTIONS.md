@@ -17,12 +17,10 @@
 
 ## 2. Cloudflare 缓存规则
 
-- **需要提供**：Zone Cache Rules:Edit 权限，或负责人在 Dashboard 直接配置。
-- **入口**：Cloudflare Dashboard → `foodpassport.net` → Caching → Cache Rules → Create rule。
-- **规则**：请求路径等于 `/offline-worker.js` 时 Bypass cache；`/version.json` 保持 no-store。
-- **原因**：正式域名当前仍返回 `Cache-Control: max-age=14400`，固定地址为 `no-cache`。
-- **验证**：`node scripts/release-version-check.mjs`，并确认 `CF-Cache-Status: BYPASS` 或不再出现 4 小时缓存。
-- **回滚**：禁用该 Cache Rule，恢复原行为。
+**已完成（2026-12-09）**：Cache Rules entrypoint `e12d455e24fa4186afc45cdbe6eb38c3`，仅对 `/offline-worker.js` 和 `/version.json` 设置 `cache:false` + `browser_ttl:respect_origin`。实测 `max-age=14400` 已消失，两个路径均为 `no-cache`/`no-store` + `cf-cache-status: DYNAMIC`。详见 [CLOUDFLARE-CACHE-RULE.md](./CLOUDFLARE-CACHE-RULE.md)。
+
+- **回滚**：删除该 entrypoint 或对应 rule。
+- **其他资源**：未修改缓存策略。
 
 ## 3. Supabase 真实数据库备份
 

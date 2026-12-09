@@ -46,7 +46,7 @@ RC6.3 候选：`food-passport-alpha01-rc6.3-40f5a7e.zip`，SHA-256 `D8B119B27D13
 Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本机自动化凭据，必须由负责人执行或提供受限凭据：
 
 1. 轮换聊天中暴露的 Cloudflare Token，并撤销旧 Token。
-2. 检查正式域名 `/offline-worker.js` 的缓存头。当前部署实测为 `max-age=14400`（固定地址为 `no-cache`），说明 zone 级缓存规则覆盖了 Worker 头；建议在 Cloudflare Cache Rules 对 `/offline-worker.js` 设置 bypass/no-store，或授权清理缓存。RC6.1 已用构建号查询参数和 `updateViaCache:none` 缓解，但仍应修正边缘缓存。
+2. **已完成**：Cache Rules 仅对 `/offline-worker.js` 和 `/version.json` 设置 `cache:false` + `browser_ttl:respect_origin`；实测 `max-age=14400` 已消失，两个路径为 `no-cache`/`no-store` + `cf-cache-status: DYNAMIC`。详见 [CLOUDFLARE-CACHE-RULE.md](./CLOUDFLARE-CACHE-RULE.md)。
 3. 备份 Supabase 数据库，记录恢复点（按 Supabase 官方 CLI 指南，不覆盖平台管理的 `auth`/`storage` 结构）：
    ```bash
    supabase db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only
@@ -89,7 +89,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 - `supabase db push --db-url "$SUPABASE_DB_URL"` 可应用仓库迁移；需要只读项目引用、数据库连接串及负责人批准，执行前先备份。
 - Supabase Management API `GET/PATCH /v1/projects/{ref}/config/auth` 可读取/修改部分 Auth 配置，需要 `SUPABASE_ACCESS_TOKEN`；Hook 是否可由 API 完整配置以实际响应为准，不能确认的部分保留 Dashboard 一次性操作。
-- Cloudflare Pages 环境变量和 Turnstile 可通过账户 API 配置，但需要 Pages:Edit、Turnstile:Edit；当前 Token 没有 Zone Cache Rules 权限。
+- Cloudflare Pages 环境变量和 Turnstile 可通过账户 API 配置，但需要 Pages:Edit、Turnstile:Edit；当前 Token 已有 Cache Rules:Read/Write，尚缺 Turnstile 权限。
 - 最小权限建议：Cloudflare Pages:Edit + Account:Read + Zone Cache Rules:Edit + Turnstile:Edit；Supabase Access Token（Auth config 只读/更新）和数据库连接串；两者均不入库、不写入日志。
 
 ## C. 分步验收门
@@ -155,7 +155,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 | 应用迁移 | 负责人逐条批准 + 数据库连接串 | `002` 邀请、`004` UID、`005` RPC 白名单；`001/003` Hook |
 | Auth CAPTCHA/密码策略/限流 | Supabase Access Token 或 Dashboard | 记录修改前后值 |
 | Pages 密码/Turnstile 变量 | Pages:Edit、Turnstile:Edit | 先配置测试 Site/Secret，再切换 |
-| Zone Cache Rules | Zone Cache Rules:Edit | 修正 `/offline-worker.js` 的 `max-age=14400` |
+| Zone Cache Rules | Zone Cache Rules:Edit | 已完成：仅 bypass `/offline-worker.js` 和 `/version.json`，`max-age=14400` 已消失 |
 | Cloudflare Token 轮换 | 账户管理员 | 撤销旧 Token，更新本机安全文件 |
 | 真实账户/iPhone 验收 | 受邀账户和真实设备 | 登录、同步、删除、PWA 更新 |
 

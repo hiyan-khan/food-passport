@@ -30,15 +30,16 @@ if (!token || !accountId) {
 }
 
 const results = [];
-async function call(name, path, { method = "GET" } = {}) {
+async function call(name, path, { method = "GET", allow404 = false } = {}) {
   const response = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
     method,
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
   });
   const body = await response.json().catch(() => ({}));
-  const ok = response.ok && body.success === true;
+  const ok = (response.ok && body.success === true) || (allow404 && response.status === 404);
   results.push({ name, ok, status: response.status, errors: body.errors || [] });
   if (!ok) console.log(`FAIL ${name} HTTP ${response.status}`);
+  else if (response.status === 404) console.log(`PASS ${name} (not configured)`);
   else console.log(`PASS ${name}`);
   return { ok, status: response.status, body };
 }
@@ -61,8 +62,10 @@ if (zone) console.log(`  zone: ${zone.name} (${zone.id}); status: ${zone.status}
 
 let cache = null;
 if (zone) {
-  cache = await call("cache rules read", `/zones/${zone.id}/rulesets/phases/http_request_cache_settings/entrypoint`);
-  if (cache.ok) {
+  cache = await call("cache rules read", `/zones/${zone.id}/rulesets/phases/http_request_cache_settings/entrypoint`, { allow404: true });
+  if (cache.ok && cache.status === 404) {
+    console.log("  cache rules entrypoint: not configured (no existing cache rules)");
+  } else if (cache.ok) {
     const rules = cache.body.result?.rules || [];
     console.log(`  cache ruleset: ${cache.body.result?.id || "entrypoint"}; rules: ${rules.length}`);
     for (const rule of rules) console.log(`    - ${rule.description || rule.id}: ${rule.expression || ""} -> ${rule.action || ""}`);
