@@ -1,4 +1,4 @@
-# RC6.1 安全修订报告
+﻿# RC6.1 安全修订报告
 
 日期：2026-12-09（日本时间）  
 状态：**RC6.1 已部署为受限生产 `90c1ad75`；未执行远程迁移、未修改 Auth 配置、未启用密码功能**。
@@ -64,7 +64,7 @@
 ## 七、测试结果
 
 ```text
-node --test                    139 通过 / 0 失败
+node --test                    140 通过 / 0 失败
 账户测试                        42 通过
 PGlite 数据库测试                9 通过
 真实 PostgreSQL 并发             1 通过
@@ -96,3 +96,4 @@ _worker.js SHA-256: DB1800E3D0116311289FFC38BA02FDA28ACA89A3ED3DB6450D77AA29562E
 - Cloudflare Token 轮换。
 
 最终操作清单见 [RC6 最终远程操作清单](./ALPHA01-RC6-FINAL-REMOTE-CHECKLIST.md)。
+
