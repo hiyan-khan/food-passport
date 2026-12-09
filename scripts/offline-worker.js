@@ -20,9 +20,22 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length && HOME_HTML) {
       // A restricted launch may use a first-party Access cookie. Only the
       // build's static allowlist is eligible for precaching.
       const credentials = NOINDEX ? "same-origin" : "omit";
-      await cache.addAll([...publicUrls].map((url) => new Request(url, { cache: "reload", credentials, redirect: "error" })));
-      // Activate only after the new cache is complete. Without this, an
-      // installed iOS home-screen app can keep an old worker indefinitely.
+      const requests = [...publicUrls].map((url) => new Request(url, { cache: "reload", credentials, redirect: "error" }));
+      try {
+        await cache.addAll(requests);
+      } catch {
+        // A PWA without a current Basic Auth credential must still install the
+        // new worker. Cache whatever is reachable and let navigation/network
+        // recover the rest instead of staying on an old worker forever.
+        await Promise.allSettled(requests.map(async (request) => {
+          try {
+            const response = await fetch(request);
+            if (response.ok && response.status !== 206) await cache.put(request, response);
+          } catch { /* offline or unauthorized asset */ }
+        }));
+      }
+      // Activate only after the new cache attempt. Without this, an installed
+      // iOS home-screen app can keep an old worker indefinitely.
       await self.skipWaiting();
     })());
   });
@@ -32,6 +45,8 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length && HOME_HTML) {
       const names = await caches.keys();
       await Promise.all(names.filter((name) => name.startsWith(prefix) && name !== cacheName).map((name) => caches.delete(name)));
       await self.clients.claim();
+      const clients = await self.clients.matchAll({ type: "window" });
+      for (const client of clients) client.postMessage({ type: "FOOD_PASSPORT_UPDATED" });
     })());
   });
 

@@ -264,11 +264,15 @@ async function pollVersion() {
 }
 pollVersion();
 setInterval(pollVersion, 5 * 60 * 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) pollVersion(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  pollVersion();
+  registrationPromise?.then((registration) => registration?.update()).catch(() => {});
+});
 window.addEventListener("online", pollVersion);
 
 if (offlineEnabled && "serviceWorker" in navigator) {
-  const worker = new URL("../offline-worker.js", import.meta.url);
+  const worker = new URL(`../offline-worker.js?v=${currentBuild}`, import.meta.url);
   const register = () => {
     registrationPromise = navigator.serviceWorker.register(worker, {
       scope: new URL("./", worker).href, updateViaCache: "none"
@@ -288,6 +292,9 @@ if (offlineEnabled && "serviceWorker" in navigator) {
   };
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (hadController) reloadForUpdate();
+  });
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (hadController && event.data?.type === "FOOD_PASSPORT_UPDATED") showUpdate();
   });
   // Let the catalog and first map frame finish before fetching the offline bundle.
   const idle = () => typeof requestIdleCallback === "function" ? requestIdleCallback(register, { timeout: 1800 }) : setTimeout(register, 300);

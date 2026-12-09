@@ -35,7 +35,7 @@ function provider(calls) {
     if (path.endsWith("/admin/generate_link")) return Response.json({
       email: member,
       email_otp: "123456",
-      verification_type: "signup"
+      verification_type: "magiclink"
     });
     if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
     throw new Error("unexpected upstream");

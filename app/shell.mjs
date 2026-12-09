@@ -665,8 +665,18 @@ function renderVisits() {
 function renderMine(reopenVisits = false) {
   const summary = explorationSummary(user);
   const unresolved = pendingAwards(user).filter((award) => award.type !== "journey" && !award.continentId).length;
-  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-screen-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("mine"))}</h1><p>${esc(t(store === guestStore ? "localOnly" : "accountProfile"))}</p></div><button id="mine-account" class="v02-secondary" type="button" aria-haspopup="dialog">${esc(accountController?.nickname() || accountCopy(user.locale).signIn)}</button></header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section><section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section><dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog></div>`;
-  q("#mine-account").addEventListener("click", () => accountController.open());
+  const identity = store !== guestStore ? accountController?.identity?.() : null;
+  const copy = accountCopy(user.locale);
+  const displayName = identity ? (identity.nickname || copy.account) : t("mine");
+  const subline = identity ? (identity.uid ? `${copy.uidLabel} ${identity.uid}` : t("accountProfile")) : "";
+  const avatar = identity ? esc((identity.nickname || identity.email || "FP").slice(0, 1).toUpperCase()) :
+    `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>`;
+  const accountAction = identity ?
+    `<button id="mine-settings" class="v02-secondary v02-mine-settings" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z"/><path d="m19 13.5 1.4 1.1-1.8 3.1-1.7-.7a7 7 0 0 1-1.8 1l-.2 1.9h-3.6l-.2-1.9a7 7 0 0 1-1.8-1l-1.7.7-1.8-3.1L8 13.5a7 7 0 0 1 0-2.1L6.6 10.3l1.8-3.1 1.7.7a7 7 0 0 1 1.8-1l.2-1.9h3.6l.2 1.9a7 7 0 0 1 1.8 1l1.7-.7 1.8 3.1-1.4 1.1a7 7 0 0 1 0 2.1Z"/></svg><span>${esc(copy.settings)}</span></button>` :
+    `<button id="mine-account" class="v02-secondary v02-mine-login" type="button" aria-haspopup="dialog">${esc(copy.signInRegister)}</button>`;
+  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-mine-head"><div class="v02-mine-profile"><span class="v02-mine-avatar${identity ? "" : " is-guest"}" aria-hidden="true">${avatar}</span><div class="v02-mine-copy"><h1 title="${esc(displayName)}">${esc(displayName)}</h1>${subline ? `<p>${esc(subline)}</p>` : ""}</div></div>${accountAction}</header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.countries}</strong><small>${esc(t("countriesExplored"))}</small></article><article><strong>${summary.cuisineRegions}</strong><small>${esc(t("regionsExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section>${store === guestStore ? `<section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section>` : ""}<dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog></div>`;
+  q("#mine-settings")?.addEventListener("click", () => accountController.openSettings());
+  q("#mine-account")?.addEventListener("click", () => accountController.open());
   q("#mine-passport").addEventListener("click", () => enterPassport("mine"));
   const visits = q("#mine-visits");
   const openVisits = q("#mine-visits-open");
@@ -681,11 +691,13 @@ function renderMine(reopenVisits = false) {
       enterPassport("mine", volume.continentId ? null : volume.id);
     });
   }
-  q(".v02-backup p").textContent = t(acceptance ? "backupPreviewHelp" : "backupSiteHelp");
-  q("#backup-export").addEventListener("click", exportBackup);
-  q("#backup-import-button").hidden = store !== guestStore;
-  q("#backup-import-button").addEventListener("click", () => { if (store === guestStore) q("#backup-import-file").click(); });
-  q("#backup-import-file").addEventListener("change", importBackupFile);
+  if (q(".v02-backup p")) q(".v02-backup p").textContent = t(acceptance ? "backupPreviewHelp" : "backupSiteHelp");
+  q("#backup-export")?.addEventListener("click", exportBackup);
+  if (q("#backup-import-button")) {
+    q("#backup-import-button").hidden = store !== guestStore;
+    q("#backup-import-button").addEventListener("click", () => { if (store === guestStore) q("#backup-import-file").click(); });
+    q("#backup-import-file").addEventListener("change", importBackupFile);
+  }
   if (acceptance) {
     for (const button of q("#placeholder-view").querySelectorAll("[data-undo-visit]")) {
       button.onclick = async () => {
@@ -786,9 +798,8 @@ function displayProfile(target, profile) {
 accountController = createAccountController({
   enabled: accountPilot && !acceptanceNamespace, guestStore, locale: () => user.locale,
   useAccount: displayProfile, useGuest: (guest) => displayProfile(guestStore, guest),
-  onHeaderChange: (nickname) => {
-    const button = q("#mine-account");
-    if (button) button.textContent = nickname || accountCopy(user.locale).signIn;
+  onHeaderChange: () => {
+    if (activeTab === "mine") renderMine();
   }
 });
 applyShellLanguage();

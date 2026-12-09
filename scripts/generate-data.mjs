@@ -54,7 +54,7 @@ if (acceptance || offline || accountPilot) {
     .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@foodpassport.net" : "")}`));
 }
 if (accountPilot) {
-  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
+  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
   await writeFile(fromBuild("robots.txt"), "User-agent: *\nDisallow: /\n");
 }
 await writeFile(fromBuild(".nojekyll"), "");
@@ -114,7 +114,11 @@ const worker = offline ? await readFile(fromSource("scripts/offline-worker.js"),
 const build = createHash("sha256").update(worker).update(versionHashes.join(""))
   .digest("hex").slice(0, 20);
 let home = await readFile(fromBuild("index.html"), "utf8");
-home = home.replace('content="build-placeholder"', `content="${build}"`);
+home = home.replace('content="build-placeholder"', `content="${build}"`)
+  .replace('src="./app/boot.mjs"', `src="./app/boot.mjs?v=${build}"`)
+  .replace('href="./app/explore.css"', `href="./app/explore.css?v=${build}"`)
+  .replace('href="./app/shell.css"', `href="./app/shell.css?v=${build}"`)
+  .replace('href="./app/passport/reader.css"', `href="./app/passport/reader.css?v=${build}"`);
 await writeFile(fromBuild("index.html"), home);
 await writeFile(fromBuild("version.json"), JSON.stringify({
   build,

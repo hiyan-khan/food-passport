@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
@@ -16,3 +17,6 @@ await build({
   target: "es2022",
   legalComments: "none"
 });
+const version = JSON.parse(await readFile(file("dist/version.json"), "utf8"));
+const worker = file("dist/_worker.js");
+await writeFile(worker, (await readFile(worker, "utf8")).replaceAll("worker-build-placeholder", version.build));

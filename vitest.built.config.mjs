@@ -7,6 +7,7 @@ export default defineConfig({
       main: "dist/_worker.js",
       miniflare: {
         compatibilityDate: "2025-01-01",
+        assets: { directory: "dist", binding: "ASSETS" },
         bindings: {
           RESTRICTED_SITE_PASSWORD: "a".repeat(36),
           ACCOUNT_ENABLED: "true",

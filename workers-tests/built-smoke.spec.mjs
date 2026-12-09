@@ -8,6 +8,7 @@ it("built artifact keeps anonymous access protected", async () => {
   const response = await SELF.fetch("https://foodpassport.net/api/account/status");
   expect(response.status).toBe(401);
   expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
+  expect(response.headers.get("X-Food-Passport-Build")).toMatch(/^[0-9a-f]{20}$/);
 });
 
 it("built artifact reports available account status after Basic Auth", async () => {
@@ -16,4 +17,26 @@ it("built artifact reports available account status after Basic Auth", async () 
   });
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "", passwordEnabled: false });
+});
+
+it("built artifact exposes only update metadata without Basic Auth and never caches HTML", async () => {
+  const version = await SELF.fetch("https://foodpassport.net/version.json");
+  expect(version.status).toBe(200);
+  expect(version.headers.get("Cache-Control")).toBe("no-store");
+  const value = await version.json();
+  expect(value.build).toMatch(/^[0-9a-f]{20}$/);
+  expect(version.headers.get("X-Food-Passport-Build")).toBe(value.build);
+
+  const page = await SELF.fetch("https://foodpassport.net/", { headers: { Authorization: authorization } });
+  expect(page.status).toBe(200);
+  expect(page.headers.get("Cache-Control")).toBe("no-store");
+  expect(page.headers.get("X-Food-Passport-Build")).toBe(value.build);
+  const html = await page.text();
+  expect(html).toContain(`meta name="food-passport-build" content="${value.build}"`);
+  expect(html).toContain(`./app/boot.mjs?v=${value.build}`);
+  expect(html).toContain(`./app/shell.css?v=${value.build}`);
+
+  const script = await SELF.fetch("https://foodpassport.net/app/boot.mjs", { headers: { Authorization: authorization } });
+  expect(script.status).toBe(200);
+  expect(script.headers.get("Cache-Control")).toBe("no-cache");
 });

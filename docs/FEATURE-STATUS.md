@@ -12,7 +12,8 @@
 | 当前远程文档 HEAD | 本文件所在提交 |
 | RC3 候选 | `62cbe14`；`food-passport-alpha01-rc3-62cbe14.zip`；SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E`；已部署 |
 | RC4 UI 候选 | `9f83961`；`food-passport-alpha01-rc4-9f83961.zip`；不单独部署 |
-| RC5 综合候选 | `4ccc767`；`food-passport-alpha01-rc5-4ccc767.zip`；SHA-256 `001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42`；已部署 `e2008bce-3192-4d52-9d6d-418a7028b741` |
+| RC5 当前生产 | `e2008bce-3192-4d52-9d6d-418a7028b741`；源码 `4ccc767`；已部署 |
+| RC6 本地候选 | 源码/包待打包；正式域名更新、我的主页、密码/注册、UID、Turnstile、法律草案；未部署 |
 | 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
@@ -66,14 +67,14 @@
 
 | 测试层 | 结果 | 说明 |
 |---|---|---|
-| Node.js 回归 | 127 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、Turnstile、密码登录/设置/重置、安全边界、UID、RPC 白名单、真实 PG 并发、迁移兼容、离线缓存隔离、法律草案、护照与数据测试 |
+| Node.js 回归 | 133 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、Turnstile、密码登录/设置/重置/重新认证、注册状态、UID、RPC 白名单、真实 PG 并发、迁移兼容、离线缓存隔离、法律草案、护照与数据测试 |
 | PGlite 数据库安全 | 9 项通过 | 受邀 token Hook 2 项、UID 4 项、RPC 白名单 2 项、RC2/RC3 迁移兼容 1 项 |
 | 真实 PostgreSQL 并发 | 1 项通过 | embedded-postgres 多连接：同用户单 UID、不同用户隔离、删除保留、显式 UID 拒绝 |
 | workerd 运行时 | 4 通过 / 0 失败 | `redirect` 行为、OTP 流程、脱敏日志 |
-| 构建产物冒烟 | 2 通过 / 0 失败 | 实际 `dist/_worker.js`：匿名 401、Basic Auth 后 available |
+| 构建产物冒烟 | 3 通过 / 0 失败 | 实际 `dist/_worker.js`：匿名 401、Basic Auth 后 available、版本头/HTML no-store/JS no-cache |
 | 浏览器测试 | 5 项 + UI 检查 | 语言刷新、暂缓合并、合并、退出、会话恢复；账户中心/登录页重构 |
-| WebKit 1.58.2 | 通过 | 390×844：加载、5 导航、账户暂缓合并、SW、离线、更新提示、缓存升级、Turnstile 开关、密码登录/设置/重置与 UID |
-| Chromium | 通过 | 390×844：加载、版本、5 导航、账户中心、SW |
+| WebKit 1.58.2 | 通过 | 390×844：加载、5 导航、我的主页、设置页、密码登录/显示切换、注册验证/完成、UID、Turnstile、旧 Worker 升级、缓存与本地数据保留 |
+| Chromium | 通过 | 390×844：加载、版本、5 导航、密码登录/注册入口、无控制台错误 |
 | 真实 iPhone | 未验证 | 需负责人 Safari + 主屏幕 App 实测 |
 | 离线缓存隔离 | 通过 | Node 2 项：仅公开静态资源；API/Auth/version/private/.. 不缓存 |
 | 法律草案 | 通过 | 三语隐私政策、用户协议、应用内 about 草案一致性测试 |
@@ -86,8 +87,8 @@
 1. 日语登录邮件尚未取得新到信记录；需限流窗口恢复后从登录入口重试。
 2. Gmail 最新相关邮件进入垃圾箱，原因未定；不得擅自改 DNS/邮箱设置。
 3. 账户删除与 iPhone 真机尚未完成验收；退出/会话恢复已通过自动化与本地浏览器，真实双浏览器仍待负责人确认。
-4. RC5 `e2008bce` 已部署为受限生产；RC3 `3741a025` 与 RC2 `9a4d8126` 保留回滚。Cloudflare CLI 授权已配置，Token 需按安全规范轮换。
-5. 原生密码登录、设置/修改/忘记密码与 Turnstile 已完成本地代码和测试（默认关闭）；远程启用需先应用 UID/RPC/Hook 迁移并配置 Auth CAPTCHA、密码策略与限流。详见 [本地实现说明](./ALPHA01-PASSWORD-LOCAL-IMPLEMENTATION.md) 与 [RC6 远程方案](./ALPHA01-RC6-REMOTE-ROLLOUT.md)。
+4. RC5 `e2008bce` 已部署；RC6 本地候选包含正式域名更新修复与账户体验重构，尚未部署。Cloudflare CLI 授权已配置，Token 需按安全规范轮换。
+5. 原生密码登录、注册/旧账户兼容、设置/修改/重置密码、Turnstile 与 UID 已完成本地代码和测试；远程启用需先应用迁移并配置 Auth CAPTCHA、密码策略与限流。详见 [本地实现说明](./ALPHA01-PASSWORD-LOCAL-IMPLEMENTATION.md)、[正式域名更新记录](./ALPHA01-RC6-VERSION-UPDATE.md) 与 [RC6 远程方案](./ALPHA01-RC6-REMOTE-ROLLOUT.md)。
 6. 社区、商家后台、原生 App 不在 Alpha 0.1 开发范围。
 
 ## 下一阶段门槛

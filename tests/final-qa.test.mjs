@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import test from "node:test";
 import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
@@ -58,7 +58,7 @@ test("the offline worker falls back to its scoped bundle only after a network fa
   const execution = (scope, add, fetcher = async (url) => {
     networkRequests.push(typeof url === "string" ? url : url.url || url.href); throw new TypeError("offline");
   }) => vm.runInNewContext(worker, { URL, Request, Response, caches, fetch: fetcher,
-    self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {} },
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {}, matchAll: async () => [] },
       skipWaiting() {}, addEventListener: add } });
   execution(root, (type, fn) => listeners.set(type, fn));
   const delivered = (type, url, props = {}) => {
@@ -108,7 +108,7 @@ test("a mistaken offline list cannot cache account, auth or private paths", asyn
   vm.runInNewContext(worker, { URL, Request, Response, fetch: async () => { throw new TypeError("offline"); },
     caches: { keys: () => [], delete() {}, open: () => cache },
     self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
-      clients: { claim() {} }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
+      clients: { claim() {}, matchAll: async () => [] }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
   await new Promise((resolve, reject) => {
     let pending;
     listeners.get("install")({ waitUntil: (promise) => { pending = promise; }, });
@@ -119,6 +119,35 @@ test("a mistaken offline list cannot cache account, auth or private paths", asyn
     assert.equal(listeners.get("fetch")({ request: { url: root + path, method: "GET", headers: new Headers() },
       respondWith() { assert.fail(`must not intercept ${path}`); } }), undefined, path);
   }
+});
+
+test("offline worker activates even when a restricted PWA cannot precache every asset", async () => {
+  const root = "https://example.com/project/r10/";
+  const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
+    .replace("/* offline-files */ []", JSON.stringify(["index.html", "data/manifest.json"]))
+    .replace("/* offline-home */ null", JSON.stringify("<!doctype html><title>Offline</title>"))
+    .replace("/* noindex */ false", "true")
+    .replace("offline-build-version", "partial-cache");
+  const stored = [];
+  let skipped = false;
+  const cache = {
+    addAll() { throw new Error("401"); },
+    put(request) { stored.push(request.url); },
+    match: () => undefined
+  };
+  const listeners = new Map();
+  vm.runInNewContext(worker, { URL, Request, Response,
+    fetch: async (request) => request.url.endsWith("data/manifest.json") ?
+      new Response("unauthorized", { status: 401 }) : new Response("ok"),
+    caches: { keys: () => [], delete() {}, open: () => cache },
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
+      clients: { claim() {}, matchAll: async () => [] }, skipWaiting: () => { skipped = true; },
+      addEventListener: (type, fn) => listeners.set(type, fn) } });
+  let pending;
+  listeners.get("install")({ waitUntil: (promise) => { pending = promise; } });
+  await pending;
+  assert.equal(skipped, true);
+  assert.deepEqual(stored, [root]);
 });
 
 test("the V0.3 offline build precaches the passport artwork and only public assets", async (context) => {
@@ -149,3 +178,4 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   assert.match(releaseWorker, /const BUILD = "[a-f0-9]+"/);
   assert.doesNotMatch(releaseWorker, /app\/acceptance\.mjs/);
 });
+

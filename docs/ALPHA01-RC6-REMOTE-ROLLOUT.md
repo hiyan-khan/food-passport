@@ -118,6 +118,17 @@ fp_account_write(bigint,jsonb)
 - 在 Dashboard 启用 Custom Access Token Hook；
 - 不要启用 Password Verification Attempt（Teams/Enterprise）。
 
+### 3.6 注册状态（不需要数据库迁移）
+
+注册流程使用 Supabase `user_metadata`：
+
+- `food_passport_registration: "pending"`：邮箱已开始注册，尚未设置密码/昵称；
+- `"password_set"`：密码已设置，尚未完成昵称；
+- `"complete"`：注册完成；
+- 旧账户没有该字段，按 `legacy` 处理，继续使用验证码登录。
+
+这不是身份认证凭据，只用于恢复未完成注册和界面路由；真正权限仍由 Auth、受邀 Hook、RLS 与 RPC 白名单决定。
+
 ## 四、Auth 与 Turnstile 配置
 
 - [ ] Email provider：启用，Confirm Email 启用。
@@ -132,6 +143,13 @@ fp_account_write(bigint,jsonb)
   - `TURNSTILE_SECRET_KEY=<secret>`
 - [ ] 不要修改 `RESTRICTED_SITE_PASSWORD`、Supabase/Resend 密钥。
 - [ ] 环境变量变更后必须重新构建/部署 RC6 候选，RC5 构建不含密码 UI。
+
+### 版本更新与 CDN
+
+- `/version.json` 与 `/offline-worker.js` 在 RC6 中公开读取，仅含构建号和公开静态资源清单；
+- HTML 返回 `no-store`，JS/CSS 返回 `no-cache`，并带构建号查询参数；
+- 不需要为版本更新清空 CDN 缓存或用户站点数据；如发现边缘异常，先运行
+  `pnpm release:check-version` 对比正式域名、项目别名和固定部署地址。
 
 ## 五、分阶段启用
 

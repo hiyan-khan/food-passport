@@ -17,6 +17,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
   let captchaRequired = false, captchaSiteKey = "", captchaToken = "", captchaScript = null;
   let passwordEnabled = false;
+  let registrationStep = "legacy";
+  let passwordMode = "change";
   let afterPasswordScreen = "active";
   let displayedLocale = locale();
   const dialog = document.createElement("dialog");
@@ -50,12 +52,17 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const name = { label: t.nickname, attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname)}"` };
     const passwordForm = (name, fields, submit) => `<form data-account-form="${name}">${fields.map((field) =>
       `<label for="${id}-${field.name}">${esc(field.label)}</label><input id="${id}-${field.name}" name="${field.name}" maxlength="256" ${field.optional ? "" : "required"} ${field.attributes}>`).join("")}
+      ${fields.some((field) => field.attributes?.includes('type="password"')) ? `<button type="button" class="v02-quiet account-password-toggle" data-account-action="toggle-password">${esc(t.showPassword)}</button>` : ""}
       <button class="v02-primary" type="submit">${esc(submit)}</button></form>`;
     const passwordInput = (key, label, autocomplete) => ({ name: key, label, attributes: `type="password" autocomplete="${autocomplete}"` });
     const emailInput = { name: "email", label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` };
     const currentPassword = { ...passwordInput("currentPassword", t.passwordCurrent, "current-password"), optional: true };
     const newPassword = passwordInput("password", t.passwordNew, "new-password");
     const confirmPassword = passwordInput("confirmPassword", t.passwordConfirm, "new-password");
+    const passwordCode = { name: "code", label: t.code,
+      attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
+    const nicknameInput = { name: "nickname", label: t.nickname,
+      attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname || "")}"` };
     const button = (key, label, kind = "secondary") => `<button class="v02-${kind}${key.startsWith("delete") ? " account-danger-button" : ""}" type="button" data-account-action="${key}">${esc(label)}</button>`;
     const resend = () => `<button type="button" class="v02-quiet" data-account-action="resend" ${cooldown > Date.now() ? "disabled" : ""}>${esc(t.resend)}</button>`;
     const section = (title, body, className = "") => `<section class="account-section ${className}"><h3>${esc(title)}</h3>${body}</section>`;
@@ -63,7 +70,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small>${profile.uid ?
       `<small class="account-uid"><span>${esc(t.uidLabel)}</span> <code>${esc(profile.uid)}</code> <button type="button" class="v02-quiet" data-account-action="copy-uid">${esc(t.copyUid)}</button></small>` : ""}</div></div>` : "";
     const captcha = () => captchaRequired ? `<div class="account-captcha" data-account-captcha></div>` : "";
-    const passwordLinks = () => passwordEnabled ? `<div class="account-links">${button("password-login", t.passwordLogin)}${button("reset", t.passwordForgot)}</div>` : "";
+    const passwordLinks = () => passwordEnabled ? `<div class="account-links">${button("password-login", t.passwordLogin)}${button("register", t.register)}${button("reset", t.passwordForgot)}</div>` : "";
+    const loginLinks = () => passwordEnabled ? `<div class="account-links">${button("register", t.register)}${button("use-code", t.useCode)}${button("reset", t.passwordForgot)}</div>` : "";
     const screens = {
       disabled: () => `<p class="account-empty">${esc(t.unavailable)}</p>`,
       welcome: () => hero(t.welcomeTitle, t.welcomeBody) +
@@ -72,8 +80,19 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         `<p class="account-note">${esc(t.privacyNote)}</p><div class="account-links">${button("policy", t.policy)}</div>`,
       password: () => hero(t.passwordLoginTitle, t.passwordLoginHelp) +
         passwordForm("password-login", [emailInput, passwordInput("password", t.password, "current-password")], t.passwordLogin) +
+        captcha() + loginLinks(),
+      register: () => hero(t.registerTitle, t.registerHelp) +
+        passwordForm("register", [emailInput], t.registerSend) +
         captcha() +
-        `<div class="account-inline-actions">${button("reset", t.passwordForgot)}${button("use-code", t.useCode)}</div>`,
+        `<div class="account-inline-actions">${button("password-login", t.passwordLogin)}${button("use-code", t.useCode)}</div>`,
+      "register-verify": () => hero(t.registerVerifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
+        captcha() +
+        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
+      "register-complete": () => hero(t.registerCompleteTitle, registrationStep === "password_set" ? t.registerNicknameHelp : t.registerCompleteHelp) +
+        (registrationStep === "password_set" ?
+          passwordForm("register-nickname", [nicknameInput], t.saveName) :
+          passwordForm("register-complete", [nicknameInput, newPassword, confirmPassword], t.registerComplete)) +
+        `<p class="account-note">${esc(t.passwordHint)}</p>`,
       reset: () => hero(t.passwordResetTitle, t.passwordResetHelp) +
         passwordForm("reset", [emailInput], t.passwordResetSend) +
         captcha() +
@@ -82,8 +101,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         captcha() +
         `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
       "password-set": () => section(t.passwordSetTitle, passwordForm("password-set",
-        [profile ? currentPassword : null, newPassword, confirmPassword].filter(Boolean), t.passwordSave) +
-        `<p class="account-note">${esc(t.passwordHint)}</p>`, "account-security") +
+        [passwordMode === "reset" ? null : profile?.hasPassword ? { ...currentPassword, optional: false } : passwordCode,
+          newPassword, confirmPassword].filter(Boolean), t.passwordSave) +
+        `<p class="account-note">${esc(t.passwordHint)}</p>` +
+        `${passwordMode !== "reset" && !profile?.hasPassword ? `<div class="account-inline-actions">${button("password-code", t.send)}</div>` : ""}`, "account-security") +
         `<div class="account-inline-actions">${button("back", t.back)}</div>`,
       verify: () => hero(t.verifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
         captcha() +
@@ -92,10 +113,15 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("merge", t.merge)}${button("separate", t.separate)}</div>`, "account-merge"),
       active: () => identity +
         section(t.accountInfo, form("nickname", name, t.saveName) +
+          `<p class="account-meta">${esc(t.emailLabel)}: <strong>${esc(profile?.email || "")}</strong></p>` +
           `<p class="account-sync-status" data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>`, "account-profile") +
         section(t.dataBackup, `<div class="account-actions">${button("sync", t.sync)}${button("export", t.export)}${canMerge ? button("merge", t.merge) : ""}</div>`, "account-data") +
-        section(t.security, `<div class="account-actions">${passwordEnabled ? button("password-set", t.passwordChange) : ""}${button("logout", t.logout)}</div>`, "account-security") +
-        section(t.dangerZone, `<div class="account-actions">${button("delete-code", t.deleteStart)}</div>`, "account-danger"),
+        section(t.security, `<div class="account-actions">${passwordEnabled ? button("password-set", profile?.hasPassword ? t.passwordChange : t.passwordSet) : ""}${button("logout", t.logout)}</div>` +
+          `<label class="account-meta" for="account-email-language">${esc(t.emailLanguage)}</label>` +
+          `<select id="account-email-language" data-account-language>${[["zh-CN", "简体中文"], ["ja-JP", "日本語"], ["en-US", "English"]].map(([code, label]) =>
+            `<option value="${code}" ${profile?.emailLocale === code ? "selected" : ""}>${label}</option>`).join("")}</select>`, "account-security") +
+        section(t.dangerZone, `<div class="account-actions">${button("delete-code", t.deleteStart)}</div>`, "account-danger") +
+        `<div class="account-links">${button("back-home", t.backHome)}</div>`,
       delete: () => hero(t.deleteStart, t.deleteHelp) + form("delete", code, t.deleteConfirm) +
         `<div class="account-inline-actions">${resend()}${button("export", t.export)}${button("back", t.back)}</div>`
     };
@@ -224,8 +250,13 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (!next.authenticated) throw new Error("authentication_required");
     await action("locale", { locale: locale() });
     profile = next;
+    registrationStep = next.registration || "legacy";
     email = "";
     renderHeader();
+    if (registrationStep === "pending" || registrationStep === "password_set") {
+      screen = "register-complete";
+      return;
+    }
     if (!profile.nickname) { screen = "nickname"; return; }
     const local = await createUserStore({ namespace: `food-passport-account-${profile.id}` }).getState();
     if (local.accountBaseline || local.accountGuestMerged) await joinAccount(false);
@@ -242,7 +273,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     setPending(false);
     useGuest(await guestStore.getState());
     renderHeader();
-    screen = "welcome";
+    screen = passwordEnabled ? "password" : "welcome";
     feedback = accountCopy(displayedLocale)[remove ? "removed" : "loggedOut"];
     if (remove) {
       await job?.catch(() => {});
@@ -263,6 +294,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         invalid_origin: "originError", rate_limited: "rateLimited",
         captcha_required: "captchaError", captcha_unavailable: "captchaUnavailable", invalid_credentials: "credentialsError",
         weak_password: "passwordTooShort", password_rejected: "passwordRejected", password_unavailable: "passwordUnavailable",
+        reauthentication_required: "reauthRequired",
         invalid_email: "emailError", invalid_nickname: "nicknameError"
       }[error?.message] || "genericError");
       console.warn("account_ui_error", error?.message || "unknown");
@@ -270,19 +302,19 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     } finally { busy = false; render(); }
   }
 
-  async function requestOtp(removal) {
+  async function requestOtp(removal, purpose = "login") {
     if (!removal && captchaRequired && !captchaToken) {
       feedback = accountCopy(displayedLocale).captchaError;
       return;
     }
-    const result = await action(removal ? "delete-code" : "otp", {
+    const result = await action(removal ? "delete-code" : purpose === "register" ? "register" : "otp", {
       ...(removal ? {} : { email, captchaToken: captchaRequired ? captchaToken : undefined }),
       locale: displayedLocale
     });
     captchaToken = "";
     cooldown = Date.now() + 1000 * (result.retryAfter || 60);
-    screen = removal ? "delete" : "verify";
-    feedback = accountCopy(displayedLocale).requested;
+    screen = removal ? "delete" : purpose === "register" ? "register-verify" : "verify";
+    feedback = accountCopy(displayedLocale)[purpose === "register" ? "registerSent" : "requested"];
   }
 
   async function requestReset() {
@@ -312,6 +344,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     captchaToken = "";
     await enterSession(await session());
     afterPasswordScreen = screen;
+    passwordMode = "reset";
     feedback = accountCopy(displayedLocale).passwordResetVerified;
     screen = "password-set";
   }
@@ -325,10 +358,56 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       feedback = accountCopy(displayedLocale).passwordTooShort;
       return;
     }
+    if (passwordMode === "change" && profile?.hasPassword && !values.currentPassword) {
+      feedback = accountCopy(displayedLocale).passwordCurrentRequired;
+      return;
+    }
     await action("password-set", { password: values.password,
-      ...(values.currentPassword ? { currentPassword: values.currentPassword } : {}) });
+      ...(values.currentPassword ? { currentPassword: values.currentPassword } : {}),
+      ...(values.code ? { code: values.code } : {}),
+      ...(passwordMode === "reset" ? { revokeSessions: true } : {}) });
+    if (profile) profile.hasPassword = true;
+    if (passwordMode === "reset") {
+      await leaveAccount(false);
+      feedback = accountCopy(displayedLocale).passwordResetDone;
+      screen = "password";
+      passwordMode = "change";
+      return;
+    }
     feedback = accountCopy(displayedLocale).passwordChanged;
     screen = afterPasswordScreen;
+  }
+
+  async function completeRegistration(values) {
+    const nickname = String(values.nickname || "").trim();
+    if (!nickname) {
+      feedback = accountCopy(displayedLocale).nicknameError;
+      return;
+    }
+    if (registrationStep === "pending") {
+      if (values.password !== values.confirmPassword) {
+        feedback = accountCopy(displayedLocale).passwordMismatch;
+        return;
+      }
+      if ([...values.password].length < 12) {
+        feedback = accountCopy(displayedLocale).passwordTooShort;
+        return;
+      }
+      await action("password-set", { password: values.password });
+      if (profile) profile.hasPassword = true;
+      await action("registration-step", { step: "password_set" });
+      registrationStep = "password_set";
+    }
+    await action("nickname", { nickname });
+    await action("registration-step", { step: "complete" });
+    registrationStep = "complete";
+    feedback = accountCopy(displayedLocale).registerCompleteDone;
+    await enterSession(await session());
+  }
+
+  async function requestPasswordCode() {
+    await action("password-code", { locale: displayedLocale });
+    feedback = accountCopy(displayedLocale).passwordCodeSent;
   }
 
   async function copyUid() {
@@ -361,6 +440,16 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       switch (form.dataset.accountForm) {
         case "otp": email = String(value).trim(); await requestOtp(false); break;
         case "verify": await action("verify", { email, code: value }); await enterSession(await session()); break;
+        case "register": email = String(data.get("email") || "").trim(); await requestOtp(false, "register"); break;
+        case "register-verify": await action("verify", { email, code: value }); await enterSession(await session()); break;
+        case "register-complete":
+        case "register-nickname":
+          await completeRegistration({
+            nickname: String(data.get("nickname") || ""),
+            password: String(data.get("password") || ""),
+            confirmPassword: String(data.get("confirmPassword") || "")
+          });
+          break;
         case "password-login":
           email = String(data.get("email") || "").trim();
           await passwordLogin(String(data.get("password") || ""));
@@ -374,7 +463,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           await setPassword({
             currentPassword: String(data.get("currentPassword") || ""),
             password: String(data.get("password") || ""),
-            confirmPassword: String(data.get("confirmPassword") || "")
+            confirmPassword: String(data.get("confirmPassword") || ""),
+            code: String(data.get("code") || "")
           });
           break;
         case "nickname": {
@@ -393,20 +483,36 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (!key) return;
     if (key === "close") { dialog.close(); return; }
     if (key === "policy") { dialog.close(); document.querySelector("#global-about-open")?.click(); return; }
+    if (key === "toggle-password") {
+      event.preventDefault();
+      const form = event.target.closest("form");
+      const inputs = [...form.querySelectorAll('input[type="password"], input[data-revealed="true"]')];
+      const reveal = inputs[0]?.type === "password";
+      for (const input of inputs) {
+        input.type = reveal ? "text" : "password";
+        input.dataset.revealed = reveal ? "true" : "false";
+      }
+      event.target.textContent = accountCopy(displayedLocale)[reveal ? "hidePassword" : "showPassword"];
+      return;
+    }
     void exclusive(async () => {
       if (key === "resend") {
-        if (Date.now() >= cooldown) await (screen === "reset-verify" ? requestReset() : requestOtp(screen === "delete"));
+        if (Date.now() >= cooldown) await (screen === "reset-verify" ? requestReset() :
+          requestOtp(screen === "delete", screen === "register-verify" ? "register" : "login"));
       }
       if (key === "merge" || key === "separate") await joinAccount(key === "merge");
       if (key === "sync") await runSync();
       if (key === "logout") { await action("logout", {}); await leaveAccount(false); }
       if (key === "delete-code") await requestOtp(true);
       if (key === "password-login") { screen = "password"; render(); }
+      if (key === "register") { screen = "register"; render(); }
       if (key === "reset") { screen = "reset"; render(); }
       if (key === "use-code") { screen = "welcome"; render(); }
-      if (key === "password-set") { afterPasswordScreen = "active"; screen = "password-set"; render(); }
+      if (key === "password-set") { passwordMode = "change"; afterPasswordScreen = "active"; screen = "password-set"; render(); }
+      if (key === "password-code") await requestPasswordCode();
       if (key === "copy-uid") await copyUid();
-      if (key === "change-email") { screen = screen === "reset-verify" ? "reset" : "welcome"; render(); }
+      if (key === "back-home") { dialog.close(); return; }
+      if (key === "change-email") { screen = screen === "reset-verify" ? "reset" : screen === "register-verify" ? "register" : "welcome"; render(); }
       if (key === "back") { screen = profile ? "active" : "welcome"; render(); }
       if (key === "export" && store) {
         const url = URL.createObjectURL(new Blob([await store.exportJson()], { type: "application/json" }));
@@ -416,6 +522,14 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
+    });
+  });
+  dialog.addEventListener("change", (event) => {
+    if (!event.target.matches("[data-account-language]")) return;
+    void exclusive(async () => {
+      const result = await action("locale", { locale: event.target.value });
+      if (profile) profile.emailLocale = result.emailLocale;
+      feedback = accountCopy(displayedLocale).emailLanguageSaved;
     });
   });
   async function resume() {
@@ -430,6 +544,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         if (!status.available) { screen = "disabled"; return; }
         const current = await session();
         if (current.authenticated) await enterSession(current);
+        else if (passwordEnabled) screen = "password";
       } catch (error) {
         resumeAttempted = false;
         throw error;
@@ -446,6 +561,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   dialog.addEventListener("close", () => document.querySelector("#mine-account")?.focus({ preventScroll: true }));
   return {
     resume, localChanged: scheduleSync, nickname: () => profile?.nickname || null,
+    identity: () => profile ? { nickname: profile.nickname || "", uid: profile.uid || null, email: profile.email || "" } : null,
     async languageChanged() {
       if (dialog.open) {
         const fieldValue = dialog.querySelector('input[name="value"]')?.value;
@@ -454,6 +570,12 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       }
       if (enabled && profile) await action("locale", { locale: locale() });
     },
-    open() { dialog.showModal(); render(); void resume(); }
+    open() { dialog.showModal(); render(); void resume(); },
+    openSettings() {
+      if (!dialog.open) dialog.showModal();
+      screen = profile ? "active" : "welcome";
+      render();
+      void resume();
+    }
   };
 }
