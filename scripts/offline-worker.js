@@ -76,6 +76,13 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
             const response = await fetch(request);
             if (response.status !== 0 && response.status < 500) return response;
           } catch { /* offline */ }
+          // Restricted acceptance must not serve HTML that was protected by
+          // Basic Auth after authorization expires. Guest IndexedDB/photos are
+          // untouched; only the protected HTML shell is withheld.
+          if (NOINDEX) return new Response("Offline", { status: 503, headers: {
+            "content-type": "text/plain; charset=utf-8", "cache-control": "no-store",
+            "x-robots-tag": "noindex, nofollow, noarchive"
+          } });
           // Serve only an authenticated, precached index. The public worker
           // must never embed or expose the protected HTML shell.
           const cache = await caches.open(cacheName);

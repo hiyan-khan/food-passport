@@ -47,4 +47,6 @@ it("built artifact exposes only update metadata without Basic Auth and never cac
   expect(workerText).not.toContain("<html");
   expect(workerText).not.toMatch(/SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|ACCOUNT_RATE_SECRET/);
   expect(workerText).not.toContain("alice@example.invalid");
+  const publicFiles = JSON.parse(workerText.match(/const PUBLIC_FILES = (\[.*\]);/)[1]);
+  expect(publicFiles).not.toContain("index.html");
 });

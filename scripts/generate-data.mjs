@@ -129,7 +129,7 @@ if (offline) {
     .filter((path) => /^(?:app\/|data\/).+\.(?:json|mjs|css)$/.test(path) ||
       /^assets\/(?:icons|passports)\/.+\.(?:png|svg|webp)$/.test(path))
     .filter((path) => !/(^|\/)(?:api|auth|private|backups|staging|profile)(?:\/|$)/.test(path))
-    .concat("index.html", "manifest.webmanifest", "assets/branding/food-passport-mark.png",
+    .concat(...(accountPilot ? [] : ["index.html"]), "manifest.webmanifest", "assets/branding/food-passport-mark.png",
       "assets/maps/country-ownership.png", "assets/maps/ne-50m-admin0.geojson").sort();
   await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", () => JSON.stringify(paths))
     .replace("/* noindex */ false", String(accountPilot))

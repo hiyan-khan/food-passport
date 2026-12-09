@@ -152,6 +152,30 @@ test("offline worker activates even when a restricted PWA cannot precache every 
   assert.deepEqual(stored, [root]);
 });
 
+test("restricted worker never serves cached protected HTML when authorization is unavailable", async () => {
+  const root = "https://example.com/project/r10/";
+  const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
+    .replace("/* offline-files */ []", JSON.stringify(["app/boot.mjs", "data/manifest.json"]))
+    .replace("/* noindex */ false", "true")
+    .replace("offline-build-version", "restricted-offline");
+  const cache = {
+    match: () => new Response("<!doctype html><title>Protected</title>", { headers: { "content-type": "text/html" } }),
+    addAll: async () => {}, put: async () => {}
+  };
+  const listeners = new Map();
+  vm.runInNewContext(worker, { URL, Request, Response, Headers,
+    fetch: async () => { throw new TypeError("offline"); },
+    caches: { keys: () => [], delete() {}, open: () => cache },
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
+      clients: { claim() {}, matchAll: async () => [] }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
+  let pending;
+  listeners.get("fetch")({ request: { url: root, method: "GET", headers: new Headers(), mode: "navigate" },
+    respondWith: (promise) => { pending = promise; } });
+  const response = await pending;
+  assert.equal(response.status, 503);
+  assert.equal(await response.text(), "Offline");
+});
+
 test("the V0.3 offline build precaches the passport artwork and only public assets", async (context) => {
   const directory = await mkdtemp(join(tmpdir(), "food-passport-offline-test-"));
   context.after(() => rm(directory, { recursive: true, force: true }));
