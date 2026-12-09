@@ -6,8 +6,8 @@
 
 | 项目 | 值 |
 |---|---|
-| 当前生产部署 | `50e8e19a-9b21-4966-b3d1-c4b86d4791ad`（RC6.4） |
-| 当前生产构建 | `b17ccac0d57791264f29`；源码 `529d897` |
+| 当前生产部署 | `cb80fb6c-8aaf-418b-89e8-6de254153729`（RC6.5） |
+| 当前生产构建 | `f8badb6dc25109dc64e4`；源码 `8d06f51` |
 | RC6.1 运行时源码 | `7047298` |
 | RC2 回滚基线 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` |
 | 当前远程文档 HEAD | 本文件所在提交 |
@@ -18,7 +18,8 @@
 | RC6.1 回滚基线 | `7047298`；`food-passport-alpha01-rc6.1-7047298.zip`；SHA-256 `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31`；构建 `49e790d3`；部署 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6` |
 | RC6.2 回滚基线 | `b43eaa3`；`food-passport-alpha01-rc6.2-b43eaa3.zip`；SHA-256 `0F61EDE33FE9ABBC2F4A1A8625909CBD384E74DAC8D7DA8662F7E5B01597EA4A`；构建 `89c984a4`；部署 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50` |
 | RC6.3 回滚基线 | `40f5a7e`；`food-passport-alpha01-rc6.3-40f5a7e.zip`；SHA-256 `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465`；构建 `536c2c72f46b128e9df9`；部署 `69051053-a870-4fb6-8e81-ea8ebfc9a15d` |
-| RC6.4 当前生产 | `529d897`；`food-passport-alpha01-rc6.4-529d897.zip`；SHA-256 `FA61D8CF2B04FC0B543AE0484B114AC8A93394543E7D6E94664A2BBD7E4F67F7`；构建 `b17ccac0d57791264f29`；部署 `50e8e19a-9b21-4966-b3d1-c4b86d4791ad` |
+| RC6.4 回滚基线 | `529d897`；`food-passport-alpha01-rc6.4-529d897.zip`；SHA-256 `FA61D8CF2B04FC0B543AE0484B114AC8A93394543E7D6E94664A2BBD7E4F67F7`；构建 `b17ccac0d57791264f29`；部署 `50e8e19a-9b21-4966-b3d1-c4b86d4791ad` |
+| RC6.5 当前生产 | `8d06f51`；`food-passport-alpha01-rc6.5-8d06f51.zip`；SHA-256 `CD208670C8E1C971F635782B8BEAE2FC295F2A578BCE26EFAE4B969E9F296A12`；构建 `f8badb6dc25109dc64e4`；部署 `cb80fb6c-8aaf-418b-89e8-6de254153729` |
 | 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
