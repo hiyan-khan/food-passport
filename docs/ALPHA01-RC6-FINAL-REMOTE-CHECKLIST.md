@@ -51,6 +51,11 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
    pg_dump "$SUPABASE_DB_URL" --schema-only --file=food-passport-schema.sql
    ```
    完整备份应覆盖 `auth.users`、`fp_account`、`supabase_migrations.schema_migrations`；本项目的照片只在本机，不涉及云端对象存储。
+   恢复演练只在隔离项目进行：
+   ```bash
+   pg_restore --clean --if-exists --no-owner --dbname="$RESTORE_DB_URL" food-passport-before-rc6.2.dump
+   ```
+   不要在正式项目直接验证恢复，除非负责人批准并记录维护窗口。
 4. 在 SQL Editor 或受控 CLI 按顺序应用：
    - `20261209001000_deny_direct_auth_email.sql`（若未应用）
    - `20261209002000_invited_auth_users.sql`（若未应用，先写入受邀邮箱）
