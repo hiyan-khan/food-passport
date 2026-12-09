@@ -36,24 +36,60 @@ async function asUser(db, id, sql, params = []) {
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id]);
   return db.query(sql, params);
 }
+async function registryCount(db, userId) {
+  await db.exec("reset role");
+  return (await db.query("select count(*)::int count from fp_account.uid_registry where user_id = $1", [userId])).rows[0].count;
+}
 
-test("public UID is assigned, unique, read by the owner and never reused after deletion", async () => {
+test("first authenticated read creates the permanent UID before nickname or sync", async () => {
   const db = await database();
   try {
-    const aliceWrite = await asUser(db, alice, "select public.fp_account_write(0, $1::jsonb) result", [JSON.stringify(snapshot)]);
-    assert.equal(aliceWrite.rows[0].result.conflict, false);
+    const firstRead = await asUser(db, alice, "select public.fp_account_read() result");
+    const aliceUid = firstRead.rows[0].result.uid;
+    assert.match(aliceUid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
+    assert.equal(await registryCount(db, alice), 1);
+
+    const write = await asUser(db, alice, "select public.fp_account_write(0, $1::jsonb) result", [JSON.stringify(snapshot)]);
+    assert.equal(write.rows[0].result.conflict, false);
+    const readAgain = await asUser(db, alice, "select public.fp_account_read() result");
+    assert.equal(readAgain.rows[0].result.uid, aliceUid);
+    assert.equal(await registryCount(db, alice), 1, "repeated write must not allocate another UID");
+  } finally {
+    await db.close();
+  }
+});
+
+test("ON CONFLICT and repeated writes do not leave unused UID registry rows", async () => {
+  const db = await database();
+  try {
+    await asUser(db, alice, "select public.fp_account_read() result");
+    const before = await registryCount(db, alice);
+    await asUser(db, alice, "select public.fp_account_write(0, $1::jsonb) result", [JSON.stringify(snapshot)]);
+    await asUser(db, alice, "select public.fp_account_write(1, $1::jsonb) result", [JSON.stringify({ ...snapshot, favorites: [{ restaurantId: "x" }] })]);
+    await db.exec("reset role");
+    await db.query("insert into fp_account.profiles(user_id) values ($1) on conflict do nothing", [alice]);
+    assert.equal(await registryCount(db, alice), before);
+    assert.equal((await db.query("select count(*)::int count from fp_account.uid_registry where uid is not null and user_id is null")).rows[0].count, 0);
+  } finally {
+    await db.close();
+  }
+});
+
+test("UID is immutable and unique, and account deletion retires it without reuse", async () => {
+  const db = await database();
+  try {
     const aliceRead = await asUser(db, alice, "select public.fp_account_read() result");
     const aliceUid = aliceRead.rows[0].result.uid;
-    assert.match(aliceUid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
-
-    const bobWrite = await asUser(db, bob, "select public.fp_account_write(0, $1::jsonb) result", [JSON.stringify(snapshot)]);
-    assert.equal(bobWrite.rows[0].result.conflict, false);
     const bobRead = await asUser(db, bob, "select public.fp_account_read() result");
     const bobUid = bobRead.rows[0].result.uid;
-    assert.match(bobUid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
     assert.notEqual(bobUid, aliceUid);
 
     await db.exec("reset role");
+    await assert.rejects(
+      db.query("update fp_account.profiles set uid = 'FP-AAAAAAAA' where user_id = $1", [alice]),
+      /uid_immutable/
+    );
+
     await db.query("delete from auth.users where id = $1", [alice]);
     const retired = await db.query("select user_id, retired_at from fp_account.uid_registry where uid = $1", [aliceUid]);
     assert.equal(retired.rows.length, 1);
@@ -65,10 +101,10 @@ test("public UID is assigned, unique, read by the owner and never reused after d
   }
 });
 
-test("UID generators are not executable by API roles", async () => {
+test("UID generators and protect trigger are not executable by API roles", async () => {
   const db = await database();
   try {
-    for (const fn of ["public.fp_account_new_uid()", "public.fp_account_assign_uid()", "public.fp_account_retire_uid()"]) {
+    for (const fn of ["public.fp_account_new_uid()", "public.fp_account_assign_uid()", "public.fp_account_retire_uid()", "public.fp_account_protect_uid()"]) {
       for (const role of ["anon", "authenticated", "service_role"]) {
         const result = await db.query("select has_function_privilege($1, $2, 'EXECUTE') allowed", [role, fn]);
         assert.equal(result.rows[0].allowed, false, `${role} ${fn}`);

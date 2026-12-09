@@ -48,12 +48,39 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_existing text;
 begin
-  if new.uid is null then
-    new.uid := public.fp_account_new_uid();
-    update fp_account.uid_registry
-      set user_id = new.user_id
-      where uid = new.uid;
+  -- Serialize allocation for the same account. This prevents a losing
+  -- INSERT ... ON CONFLICT path from allocating an unused registry row.
+  perform pg_advisory_xact_lock(hashtext(new.user_id::text)::bigint);
+
+  if new.uid is not null then
+    update fp_account.uid_registry set user_id = new.user_id where uid = new.uid;
+    return new;
+  end if;
+
+  select uid into v_existing from fp_account.profiles where user_id = new.user_id;
+  if v_existing is not null then
+    new.uid := v_existing;
+    return new;
+  end if;
+
+  new.uid := public.fp_account_new_uid();
+  update fp_account.uid_registry set user_id = new.user_id where uid = new.uid;
+  return new;
+end;
+$$;
+
+create or replace function public.fp_account_protect_uid()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.uid is distinct from old.uid then
+    raise exception using errcode = '22023', message = 'uid_immutable';
   end if;
   return new;
 end;
@@ -118,6 +145,11 @@ create trigger fp_account_retire_uid
   before delete on fp_account.profiles
   for each row execute function public.fp_account_retire_uid();
 
+drop trigger if exists fp_account_protect_uid on fp_account.profiles;
+create trigger fp_account_protect_uid
+  before update on fp_account.profiles
+  for each row execute function public.fp_account_protect_uid();
+
 create or replace function public.fp_account_read()
 returns jsonb
 language plpgsql
@@ -131,6 +163,9 @@ begin
   if v_id is null then
     raise exception using errcode = '42501', message = 'account authentication required';
   end if;
+  -- First authenticated read creates the profile and permanent UID before
+  -- nickname, merge, or sync. ON CONFLICT keeps repeated/concurrent reads safe.
+  insert into fp_account.profiles(user_id) values (v_id) on conflict do nothing;
   select * into v_data from fp_account.profiles where user_id = v_id;
   return jsonb_build_object(
     'nickname', v_data.nickname,
@@ -144,6 +179,7 @@ $$;
 revoke all on function public.fp_account_new_uid() from public, anon, authenticated, service_role;
 revoke all on function public.fp_account_assign_uid() from public, anon, authenticated, service_role;
 revoke all on function public.fp_account_retire_uid() from public, anon, authenticated, service_role;
+revoke all on function public.fp_account_protect_uid() from public, anon, authenticated, service_role;
 revoke all on function public.fp_account_read() from public, anon, authenticated, service_role;
 grant execute on function public.fp_account_read() to authenticated;
 

@@ -34,7 +34,7 @@
 | Supabase Turnstile CAPTCHA | A01-026 | 开发中 | 免费方案完成；远程 Bot Protection 未配置 |
 | Custom Access Token 受邀 Hook | A01-027 | 已实现待验收 | 本地迁移 + PGlite 2 项通过；未应用远程 |
 | 原生密码登录 | A01-005/028 | 未开发 | 等待 Auth、Turnstile、限流和 Hook 远程批准 |
-| 永久 UID | A01-007/021 | 已实现待验收 | `FP-XXXXXXXX` + `uid_registry`；本地迁移草案 + PGlite 2 项通过；未应用远程 |
+| 永久 UID | A01-007/021 | 已实现待验收 | `FP-XXXXXXXX` + `uid_registry`；首次读取即分配、ON CONFLICT 无孤儿、不可变；PGlite 4 项通过；未应用远程 |
 | 暂缓合并游客档案 | A01-002 | 已实现待验收 | 浏览器测试通过；`62cbe14`；iPhone 真机待复验 |
 | 合并游客档案 | A01-002 | 已实现待验收 | 浏览器测试通过，游客收藏写入账户 |
 | 退出登录/会话恢复 | A01-019 | 已实现待验收 | 代码存在；两浏览器验收未完成 |
@@ -58,8 +58,8 @@
 
 | 测试层 | 结果 | 说明 |
 |---|---|---|
-| Node.js 回归 | 111 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、UID、护照与数据测试 |
-| PGlite 数据库安全 | 4 项通过 | 受邀 token Hook、UID 分配/删除保留、API 角色无 EXECUTE；账户隔离脚本通过 |
+| Node.js 回归 | 113 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、UID、护照与数据测试 |
+| PGlite 数据库安全 | 6 项通过 | 受邀 token Hook 2 项、UID 4 项；账户隔离脚本通过 |
 | workerd 运行时 | 4 通过 / 0 失败 | `redirect` 行为、OTP 流程、脱敏日志 |
 | 构建产物冒烟 | 2 通过 / 0 失败 | 实际 `dist/_worker.js`：匿名 401、Basic Auth 后 available |
 | 浏览器测试 | 5 项 + UI 检查 | 语言刷新、暂缓合并、合并、退出、会话恢复；账户中心/登录页重构；见 [浏览器记录](./ALPHA01-ACCOUNT-UI-BROWSER-TEST.md) 与 [UI 重构记录](./ALPHA01-ACCOUNT-UI-REFACTOR.md) |
