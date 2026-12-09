@@ -41,6 +41,24 @@
                                                      "app/i18n.mjs":  "b88f0c1434f3a464614e82e97f1ada60f6f6dd61",
                                                      "app/passport/themes.mjs":  "be493ab042531bdc70c2bc275157db3c211118a6"
                                                  }
+                             },
+                     "rc4":  {
+                                 "zip":  "..\\food-passport-alpha01-rc4-9f83961.zip",
+                                 "sha256":  "888F75480C9C72BA984A4B9B7C97BF16AC6964991EC8D4D6495124CD8614A482",
+                                 "commit":  "9f83961",
+                                 "fileCount":  115,
+                                 "manifest":  "rc4-files.json",
+                                 "deployment":  null,
+                                 "sourceBlobs":  {
+                                                     "app/account/controller.mjs":  "dd2c64adabe94bdcfddbc392b91e98727e538b6c",
+                                                     "app/account/copy.mjs":  "c4926b21889427c12f8480e832b8e1a16fb6f504",
+                                                     "app/passport/store.mjs":  "cd758a72b65ad4d5e76a8046d86d0e7cebe88d2d",
+                                                     "app/shell.mjs":  "3e9d0ef27b78027f68601e51bba0aa5a4dd36bcc",
+                                                     "app/account/sync.mjs":  "d83a02feb15f0b32f2bdfdb4345c622e6d7024c5",
+                                                     "app/passport/model.mjs":  "5b2eb517a6908f0dbfb34a2adfc43fdf334df84c",
+                                                     "app/i18n.mjs":  "b88f0c1434f3a464614e82e97f1ada60f6f6dd61",
+                                                     "app/passport/themes.mjs":  "be493ab042531bdc70c2bc275157db3c211118a6"
+                                                 }
                              }
                  }
 }

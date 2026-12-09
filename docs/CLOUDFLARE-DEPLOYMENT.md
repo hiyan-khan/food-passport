@@ -108,7 +108,8 @@ node scripts/deploy-cloudflare.mjs rollback rc2 --yes
 ## 回滚
 
 - RC2 当前生产基线：`9a4d8126-a1ea-404b-bfd0-de75f07f3900`
-- RC1/RC2/RC3 ZIP 与 SHA-256 见 `docs/ALPHA01-RELEASE-ROLLBACK.md` 和 `release/releases.json`。
+- RC1/RC2/RC3/RC4 ZIP 与 SHA-256 见 `docs/ALPHA01-RELEASE-ROLLBACK.md` 和 `release/releases.json`。
+- RC3 已获原则批准，等待 Cloudflare 授权后部署；RC4 是 UI 候选，需另行批准。
 - 回滚使用同一部署脚本的 `rollback <release> --yes`，仍然解压、校验、从临时目录部署同一 ZIP。
 - 如访问层异常，先保持 Basic Auth，必要时将 `ACCOUNT_ENABLED=false` 并重新部署受限包。
 - 不要单独关闭 Send Email Hook，不执行逆向数据库迁移。
