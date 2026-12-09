@@ -10,6 +10,7 @@
 | RC2 运行时源码 | `9d9bf9a` |
 | 当前远程文档 HEAD | `f349de3` |
 | 本地新修复 | `62cbe14`（语言刷新、暂缓合并），尚未部署 |
+| 新候选包 | `food-passport-alpha01-rc3-62cbe14.zip`，SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E` |
 | 构建包 | `food-passport-alpha01-rc2-otpfix.zip` |
 | ZIP SHA-256 | `FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13` |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
