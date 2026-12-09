@@ -24,7 +24,8 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 |---|---|---|
 | RC1 初始受限候选 | `61662bb2-b372-4629-bd90-69f245576ab3` | 原始受限候选；账户开关关闭 |
 | RC1 开启账户后的生产 | `5d86a0f7-d376-4f44-8bd8-5afcf16af8f7` | 出现验证码 503；当前生产 |
-| RC2 最新生产 | `232a6dcd-fc15-4abc-8b76-456a79c97a73` | 2026-12-09 10:50（日本时间）；10:52 真实发码返回 503，Resend 返回 403。线上 Worker 字节校验仍待确认 |
+| RC2 旧生产 | `232a6dcd-fc15-4abc-8b76-456a79c97a73` | 2026-12-09 10:50（日本时间）；10:52 真实发码返回 503，Resend 返回 403 |
+| RC2 当前生产 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` | 2026-12-09 11:27（日本时间）；原 RC2 ZIP 在负责人更新 Resend Secret 后重新上传，部署成功；真实发码待验收 |
 
 ## 回滚顺序
 
@@ -45,3 +46,10 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 - 构建源提交、ZIP SHA-256、Cloudflare Deployment ID
 
 仅通过 Node.js 模拟测试不能作为上线依据。
+
+## 2026-12-09 重新部署检查
+
+- 上传前重新计算原 RC2 ZIP SHA-256：`FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13`，与记录一致；未重新构建或修改源码。
+- Resend 原 `foodpassport.net` 团队的域名为 Verified。负责人创建了仅有 Sending access、限定该域名的新 Key，并通过后台配置 Production `RESEND_API_KEY`；密钥明文未进入聊天或日志记录。部署后的真实发信仍待验证。
+- 当前 Production 部署显示 success，环境变量数量为 10。匿名访问主域名根路径、Pages 别名及当前固定部署的账户状态接口均返回 401，带 Basic challenge、`Cache-Control: no-store` 及 `X-Robots-Tag: noindex, nofollow, noarchive`。
+- 实时 Functions 日志已在当前部署启动。尚未完成受邀邮箱真实发码、到信、注册登录与后续账户验收；不要将本次部署记为功能通过。
