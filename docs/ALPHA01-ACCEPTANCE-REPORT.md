@@ -1,6 +1,6 @@
 # Alpha 0.1 账户上线验收记录
 
-日期：2026-12-09（日本时间）。状态：**RC2 已在正确 Resend 团队密钥配置后重新部署；首个受邀账户真实发码、到信和登录已通过；跨设备、第二账户、三语及删除尚未验收，最终对外开放尚未批准**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
+日期：2026-12-09（日本时间）。状态：**RC2 已在正确 Resend 团队密钥配置后重新部署；首个受邀账户真实发码、到信、登录及跨设备同步已通过；第二账户隔离、三语及删除尚未验收，最终对外开放尚未批准**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
 
 > 2026-12-09 补充：旧部署 `232a6dcd-fc15-4abc-8b76-456a79c97a73` 的发信被 Resend 拒绝。负责人在原 `foodpassport.net` 团队创建限定域名的 Sending access Key，更新 Production Secret；原 RC2 ZIP 重新部署为 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`。首个受邀账户已完成真实验证码登录。未变更 DNS、Auth Hook 或数据库配置。
 
@@ -10,6 +10,11 @@
 - 原 Resend 团队的新限定域名 Sending access Key 记录一次实际使用；其 API 日志 `/emails` 返回 200，邮件列表状态为 delivered。邮件主题显示英文登录码；邮件正文与其他两种语言仍待逐一验收。
 - 目标 Supabase 项目 API Gateway 显示 11:31 后的 `/auth/v1/user`、`fp_account_read`、`fp_account_write`、`fp_account_nickname` 请求均返回 200。记录仅确认接口执行，不代替跨设备数据一致性或双账户隔离验收。
 - 匿名访问主域名、Pages 别名及当前固定部署账户接口均返回 401、Basic challenge 和 `noindex`。网站访问保护仍保持开启。
+
+## 跨设备同步
+
+- 负责人确认同一受邀账户在另一设备或独立浏览器登录后，昵称及一项护照/收藏/备注数据已同步。此为真实设备/浏览器的用户验收结果；未记录账户内容。
+- 第二受邀账户的隔离、退出与会话恢复仍需分别验收。
 
 ## 版本与部署
 

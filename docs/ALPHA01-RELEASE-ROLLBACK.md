@@ -52,4 +52,4 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 - 上传前重新计算原 RC2 ZIP SHA-256：`FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13`，与记录一致；未重新构建或修改源码。
 - Resend 原 `foodpassport.net` 团队的域名为 Verified。负责人创建了仅有 Sending access、限定该域名的新 Key，并通过后台配置 Production `RESEND_API_KEY`；密钥明文未进入聊天或日志记录。部署后的真实发信仍待验证。
 - 当前 Production 部署显示 success，环境变量数量为 10。匿名访问主域名根路径、Pages 别名及当前固定部署的账户状态接口均返回 401，带 Basic challenge、`Cache-Control: no-store` 及 `X-Robots-Tag: noindex, nofollow, noarchive`。
-- 当前部署的首个受邀账户真实发码、到信和登录已通过；Resend `/emails` 为 200，邮件状态 delivered。跨设备同步、第二账户隔离、三语、删除及实机流程仍待验收；不要将本次部署记为完整功能通过。
+- 当前部署的首个受邀账户真实发码、到信、登录及跨设备同步已通过；Resend `/emails` 为 200，邮件状态 delivered。第二账户隔离、三语、删除及其余实机流程仍待验收；不要将本次部署记为完整功能通过。
