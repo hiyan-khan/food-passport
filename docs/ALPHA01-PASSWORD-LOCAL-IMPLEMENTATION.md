@@ -34,8 +34,10 @@ RC5 已部署构建不包含本轮密码 UI/接口；需要下一次候选构建
 `POST /api/account/password-set`（需登录会话）
 
 - 密码 12–256 字符；允许密码管理器与长密码。
-- 调用 Supabase `PUT /auth/v1/user`；已有密码时传入 `current_password`，
-  由 Supabase 的“修改密码需当前密码”策略校验。
+- 首次设置密码使用服务端 `PUT /auth/v1/admin/users/{id}`，避免注册占位随机密码
+  在开启 Secure Password Change 后被误当成用户已知密码；会话、验证码或重置挑战
+  先由 Pages 校验。已有用户密码的修改仍调用 `PUT /auth/v1/user` 并传入
+  `current_password`，由 Supabase 的“修改密码需当前密码”策略校验。
 - 上游 422 的弱密码/策略错误映射为 `weak_password` 或 `password_rejected`。
 - 每账户 10 分钟最多 10 次。
 

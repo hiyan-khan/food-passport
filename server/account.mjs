@@ -118,6 +118,22 @@ function allowedEmail(value) {
   return email.length <= 255 ? email : "";
 }
 function validPassword(value) { return typeof value === "string" && value.length >= 12 && value.length <= 256; }
+function signupPassword() {
+  // GoTrue requires a password for admin/generate_link type=signup. This value
+  // is never stored, returned or logged by the gateway; Supabase only keeps the
+  // derived hash. Accounts stay OTP-only until the user sets a real password.
+  const groups = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%^&*_-+="];
+  const all = groups.join("");
+  const random = crypto.getRandomValues(new Uint32Array(32));
+  const chars = groups.map((group, index) => group[random[index] % group.length]);
+  for (let index = groups.length; index < random.length; index += 1)
+    chars.push(all[random[index] % all.length]);
+  for (let index = chars.length - 1; index > 0; index -= 1) {
+    const swap = random[index] % (index + 1);
+    [chars[index], chars[swap]] = [chars[swap], chars[index]];
+  }
+  return chars.join("");
+}
 const unsafeNickname = /[\u0000-\u001f\u007f\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/u;
 export function validNickname(value) {
   if (typeof value !== "string") return false;
@@ -291,7 +307,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     const linkData = { email_locale: preferred };
     stage = "generate_link";
     let result = await upstream("/auth/v1/admin/generate_link", { admin: true, requestStage: "generate_link", body: {
-      type: linkType, email, data: linkData
+      type: linkType, email, data: linkData,
+      ...(linkType === "signup" ? { password: signupPassword() } : {})
     } });
     if (purpose === "register" && result.status === 422) {
       // The email already has an Auth user: treat registration as a normal
@@ -523,10 +540,18 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         if (!revoked.ok) throw new AccountFailure("password_revoke_others", "upstream_rejected", revoked.status);
       }
       stage = "password_set";
-      const result = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
-        password: input.password,
-        ...(input.currentPassword ? { current_password: input.currentPassword } : {})
-      } });
+      // Accounts created through signup hold an unknown server-generated
+      // placeholder password. Setting their first real password must not require
+      // current_password, which is unavailable and would fail under Secure
+      // Password Change. The gateway has already checked the OTP/reset challenge.
+      const firstPassword = !user.hasPassword;
+      const result = firstPassword ?
+        await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true, requestStage: "password_set",
+          body: { password: input.password } }) :
+        await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
+          password: input.password,
+          ...(input.currentPassword ? { current_password: input.currentPassword } : {})
+        } });
       if ([400, 401, 403].includes(result.status))
         return respond({ error: "invalid_credentials" }, 400, user.cookies);
       if (result.status === 422) {

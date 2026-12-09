@@ -287,7 +287,7 @@ test("deleted invited email can re-register through the normal OTP entry and fin
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "false" };
   let appMetadata = { provider: "email" };
   const userMetadata = { email_locale: "en-US" };
-  let mails = 0, signupCalls = 0;
+  let mails = 0, signupCalls = 0, placeholderPassword = "";
   const fetcher = async (target, options) => {
     const url = new URL(target);
     const body = options.body ? JSON.parse(options.body) : null;
@@ -296,6 +296,7 @@ test("deleted invited email can re-register through the normal OTP entry and fin
     if (url.pathname.endsWith("/admin/generate_link")) {
       signupCalls++;
       assert.equal(body.type, "signup");
+      placeholderPassword = body.password;
       return Response.json({ id: memberId, email: member, email_otp: "123456", verification_type: "signup",
         app_metadata: appMetadata, user_metadata: userMetadata });
     }
@@ -316,6 +317,13 @@ test("deleted invited email can re-register through the normal OTP entry and fin
   assert.equal(sent.status, 202);
   assert.equal(signupCalls, 1);
   assert.equal(mails, 1);
+  assert.equal(placeholderPassword.length, 32);
+  assert.match(placeholderPassword, /[A-Z]/);
+  assert.match(placeholderPassword, /[a-z]/);
+  assert.match(placeholderPassword, /[0-9]/);
+  assert.match(placeholderPassword, /[^A-Za-z0-9]/);
+  assert.equal((await sent.clone().text()).includes(placeholderPassword), false);
+  assert.equal(sent.headers.getSetCookie().length, 0);
   assert.equal(appMetadata.food_passport_registration, "pending");
   assert.equal(appMetadata.food_passport_passwordless, true);
 
@@ -339,6 +347,157 @@ test("deleted invited email can re-register through the normal OTP entry and fin
   const finishedBody = await finished.json();
   assert.equal(finishedBody.registration, "complete");
   assert.equal(finishedBody.hasPassword, false);
+});
+
+test("each new signup gets an independent strong placeholder password that is never exposed", async () => {
+  const bob = "bob@example.invalid";
+  const feature = { ...env, ACCOUNT_PILOT_EMAILS: `${member},${bob}` };
+  const ids = new Map([[member, memberId], [bob, "bbbb0000-0000-0000-0000-000000000002"]]);
+  const passwords = [];
+  const fetcher = async (target, options) => {
+    const targetUrl = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (targetUrl.pathname.endsWith("/admin/generate_link")) {
+      assert.equal(body.type, "signup");
+      assert.equal(typeof body.password, "string");
+      passwords.push(body.password);
+      return Response.json({ id: ids.get(body.email), email: body.email, email_otp: "123456",
+        verification_type: "signup", app_metadata: {} });
+    }
+    if (targetUrl.pathname.includes("/admin/users/") && options.method === "PUT") return Response.json({});
+    if (targetUrl.host === "api.resend.com") return Response.json({ id: "mail" });
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  for (const email of [member, bob]) {
+    const response = await handleAccount(post("register", { email }), feature, "register", fetcher);
+    assert.equal(response.status, 202);
+    assert.equal((await response.clone().text()).includes(passwords.at(-1)), false);
+    assert.equal(response.headers.getSetCookie().length, 0);
+  }
+  assert.equal(passwords.length, 2);
+  assert.notEqual(passwords[0], passwords[1]);
+  for (const password of passwords) {
+    assert.equal(password.length, 32);
+    assert.match(password, /[A-Z]/);
+    assert.match(password, /[a-z]/);
+    assert.match(password, /[0-9]/);
+    assert.match(password, /[^A-Za-z0-9]/);
+  }
+});
+
+test("signup passwords are not logged when account creation fails", async () => {
+  let password = "";
+  const logs = [];
+  const originalError = console.error;
+  console.error = (line) => logs.push(String(line));
+  try {
+    const fetcher = async (target, options) => {
+      const targetUrl = new URL(target);
+      if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+      if (targetUrl.pathname.endsWith("/admin/generate_link")) {
+        password = JSON.parse(options.body).password;
+        return Response.json({ error: "server_error" }, { status: 500 });
+      }
+      throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+    };
+    const response = await handleAccount(post("register", { email: member }), env, "register", fetcher);
+    assert.equal(response.status, 503);
+    assert.equal((await response.text()).includes(password), false);
+  } finally {
+    console.error = originalError;
+  }
+  assert.equal(password.length, 32);
+  assert.equal(logs.join("\n").includes(password), false);
+  assert.match(logs.join("\n"), /account_failure/);
+});
+
+test("duplicate registration falls back to login without resetting the placeholder password", async () => {
+  let existing = false, mails = 0;
+  const passwords = [];
+  const accountWrites = [];
+  const fetcher = async (target, options) => {
+    const targetUrl = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (targetUrl.pathname.endsWith("/admin/generate_link")) {
+      if (body.type === "signup") {
+        passwords.push(body.password);
+        if (existing) return Response.json({ error: "email_exists" }, { status: 422 });
+        existing = true;
+        return Response.json({ id: memberId, email: member, email_otp: "123456",
+          verification_type: "signup", app_metadata: {}, user_metadata: {} });
+      }
+      assert.equal(body.type, "magiclink");
+      assert.equal(body.password, undefined);
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink",
+        user_metadata: {} });
+    }
+    if (targetUrl.pathname.includes("/admin/users/") && options.method === "PUT") {
+      accountWrites.push(body);
+      return Response.json({});
+    }
+    if (targetUrl.host === "api.resend.com") { mails++; return Response.json({ id: "mail" }); }
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const response = await handleAccount(post("register", { email: member }), env, "register", fetcher);
+    assert.equal(response.status, 202);
+  }
+  assert.equal(passwords.length, 2);
+  assert.notEqual(passwords[0], passwords[1]);
+  assert.equal(mails, 2);
+  assert.equal(accountWrites.some((body) => body.password !== undefined), false);
+});
+
+test("uninvited registration never calls generate_link or sends mail", async () => {
+  let providers = 0;
+  const fetcher = async (target) => {
+    const targetUrl = new URL(target);
+    if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    providers += 1;
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  const response = await handleAccount(post("register", { email: "outside@example.invalid" }), env, "register", fetcher);
+  assert.equal(response.status, 202);
+  assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
+  const verified = await handleAccount(post("verify", { email: "outside@example.invalid", code: "123456" }),
+    env, "verify", fetcher);
+  assert.equal(verified.status, 400);
+  assert.equal(providers, 0);
+});
+
+test("passwordless accounts set their first password without the unknown placeholder", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  let appMetadata = { provider: "email", food_passport_passwordless: true, food_passport_registration: "pending" };
+  const writes = [];
+  const fetcher = async (target, options) => {
+    const targetUrl = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (targetUrl.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata, user_metadata: {} });
+    if (targetUrl.pathname.includes("/admin/users/") && options.method === "PUT") {
+      writes.push({ path: targetUrl.pathname, body });
+      if (body.password) return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+      appMetadata = { ...appMetadata, ...body.app_metadata };
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+    }
+    if (targetUrl.pathname.endsWith("/user") && options.method === "PUT") {
+      writes.push({ path: targetUrl.pathname, body });
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+    }
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  const response = await handleAccount(post("password-set", { password: "new correct horse battery" },
+    "__Host-fp-access=actor"), feature, "password-set", fetcher);
+  assert.equal(response.status, 200);
+  const passwordWrite = writes.find((write) => write.body.password !== undefined);
+  assert.ok(passwordWrite.path.includes(`/admin/users/${memberId}`));
+  assert.deepEqual(passwordWrite.body, { password: "new correct horse battery" });
+  assert.equal(writes.some((write) => write.path.endsWith("/user")), false);
+  assert.equal(appMetadata.food_passport_password_set, true);
+  assert.equal(appMetadata.food_passport_registration, "password_set");
 });
 
 test("Turnstile gates only the OTP send when enabled, and the ungated flow stays intact", async () => {
@@ -634,8 +793,10 @@ test("a consumed reset challenge cannot be replayed concurrently", async () => {
       passwordWrites++;
       return Response.json({ id: memberId, email: member });
     }
-    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (body.password) passwordWrites++;
       return Response.json({ id: memberId, email: member });
+    }
     if (url.pathname.endsWith("/logout")) return new Response(null, { status: 204 });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
@@ -657,6 +818,7 @@ test("password metadata failure can be retried without losing the password setup
   let metadataFails = true, passwordWrites = 0;
   const fetcher = async (target, options) => {
     const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     if (url.pathname.endsWith("/user") && options.method === "GET")
       return Response.json({ id: memberId, email: member,
@@ -665,9 +827,11 @@ test("password metadata failure can be retried without losing the password setup
       passwordWrites++;
       return Response.json({ id: memberId, email: member });
     }
-    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (body.password) { passwordWrites++; return Response.json({ id: memberId, email: member }); }
       return metadataFails ? Response.json({ error: "fail" }, { status: 500 }) :
         Response.json({ id: memberId, email: member });
+    }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
   const request = () => handleAccount(post("password-set", { password: "new correct horse battery" },
