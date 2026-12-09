@@ -25,8 +25,10 @@ for (const [name, base] of Object.entries(urls)) {
     results[name] = {
       versionStatus: versionResponse.status,
       versionCache: versionResponse.headers.get("cache-control") || "",
+      versionCfCache: versionResponse.headers.get("cf-cache-status") || "",
       workerStatus: workerResponse.status,
       workerCache: workerResponse.headers.get("cache-control") || "",
+      workerCfCache: workerResponse.headers.get("cf-cache-status") || "",
       build: version?.build || null,
       manifestVersion: version?.manifestVersion || null,
       workerBuild
@@ -35,7 +37,8 @@ for (const [name, base] of Object.entries(urls)) {
       Boolean(results[name].build) && results[name].build === results[name].workerBuild;
     if (!pass) failed = true;
     console.log(`${pass ? "PASS" : "FAIL"} ${name}: build=${results[name].build || "-"} ` +
-      `worker=${workerBuild || "-"} version=${versionResponse.status} worker=${workerResponse.status}`);
+      `worker=${workerBuild || "-"} version=${versionResponse.status} worker=${workerResponse.status} ` +
+      `cf=${results[name].versionCfCache || "-"}`);
   } catch (error) {
     failed = true;
     results[name] = { error: error.message };
