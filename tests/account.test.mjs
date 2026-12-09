@@ -467,39 +467,6 @@ test("uninvited registration never calls generate_link or sends mail", async () 
   assert.equal(providers, 0);
 });
 
-test("passwordless accounts set their first password without the unknown placeholder", async () => {
-  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
-  let appMetadata = { provider: "email", food_passport_passwordless: true, food_passport_registration: "pending" };
-  const writes = [];
-  const fetcher = async (target, options) => {
-    const targetUrl = new URL(target);
-    const body = options.body ? JSON.parse(options.body) : null;
-    if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
-    if (targetUrl.pathname.endsWith("/user") && options.method === "GET")
-      return Response.json({ id: memberId, email: member, app_metadata: appMetadata, user_metadata: {} });
-    if (targetUrl.pathname.includes("/admin/users/") && options.method === "PUT") {
-      writes.push({ path: targetUrl.pathname, body });
-      if (body.password) return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
-      appMetadata = { ...appMetadata, ...body.app_metadata };
-      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
-    }
-    if (targetUrl.pathname.endsWith("/user") && options.method === "PUT") {
-      writes.push({ path: targetUrl.pathname, body });
-      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
-    }
-    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
-  };
-  const response = await handleAccount(post("password-set", { password: "new correct horse battery" },
-    "__Host-fp-access=actor"), feature, "password-set", fetcher);
-  assert.equal(response.status, 200);
-  const passwordWrite = writes.find((write) => write.body.password !== undefined);
-  assert.ok(passwordWrite.path.includes(`/admin/users/${memberId}`));
-  assert.deepEqual(passwordWrite.body, { password: "new correct horse battery" });
-  assert.equal(writes.some((write) => write.path.endsWith("/user")), false);
-  assert.equal(appMetadata.food_passport_password_set, true);
-  assert.equal(appMetadata.food_passport_registration, "password_set");
-});
-
 test("Turnstile gates only the OTP send when enabled, and the ungated flow stays intact", async () => {
   const gated = { ...env, TURNSTILE_ENABLED: "true", TURNSTILE_SITE_KEY: "public-site-key", TURNSTILE_SECRET_KEY: "private-secret-key" };
   let captchaOutcome = "pass", mails = 0;
@@ -794,7 +761,6 @@ test("a consumed reset challenge cannot be replayed concurrently", async () => {
       return Response.json({ id: memberId, email: member });
     }
     if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
-      if (body.password) passwordWrites++;
       return Response.json({ id: memberId, email: member });
     }
     if (url.pathname.endsWith("/logout")) return new Response(null, { status: 204 });
@@ -818,7 +784,6 @@ test("password metadata failure can be retried without losing the password setup
   let metadataFails = true, passwordWrites = 0;
   const fetcher = async (target, options) => {
     const url = new URL(target);
-    const body = options.body ? JSON.parse(options.body) : null;
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     if (url.pathname.endsWith("/user") && options.method === "GET")
       return Response.json({ id: memberId, email: member,
@@ -828,7 +793,6 @@ test("password metadata failure can be retried without losing the password setup
       return Response.json({ id: memberId, email: member });
     }
     if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
-      if (body.password) { passwordWrites++; return Response.json({ id: memberId, email: member }); }
       return metadataFails ? Response.json({ error: "fail" }, { status: 500 }) :
         Response.json({ id: memberId, email: member });
     }
@@ -903,16 +867,25 @@ test("registration tracks pending, password-set and complete states without crea
   const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   assert.equal((await session.json()).registration, "pending");
+  const pendingWrite = await handleAccount(post("state", { expectedRevision: 0, snapshot: {} },
+    "__Host-fp-access=actor"), feature, "state", fetcher);
+  assert.equal(pendingWrite.status, 403);
+  assert.deepEqual(await pendingWrite.json(), { error: "registration_incomplete" });
 
   const passwordSet = await handleAccount(post("password-set", { password: "new correct horse battery" }, "__Host-fp-access=actor"),
     feature, "password-set", fetcher);
   assert.equal(passwordSet.status, 200);
+  assert.equal(calls.some((call) => call.path.includes("/admin/users/") && call.body?.password), false);
   assert.equal(appMetadata.food_passport_registration, "password_set");
   assert.equal(appMetadata.food_passport_password_set, true);
+  const halfFinishedWrite = await handleAccount(post("state", { expectedRevision: 0, snapshot: {} },
+    "__Host-fp-access=actor"), feature, "state", fetcher);
+  assert.equal(halfFinishedWrite.status, 403);
   const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
   assert.equal(nickname.status, 200);
   assert.equal(appMetadata.food_passport_registration, "complete");
+  assert.equal(calls.some((call) => call.path.endsWith("/fp_account_write")), false);
   const finished = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   assert.equal((await finished.json()).registration, "complete");

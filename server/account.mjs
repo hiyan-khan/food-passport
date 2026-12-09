@@ -502,6 +502,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!user && action === "logout") return respond({ signedOut: true, sessionRevoked: false }, 200, clearCookies());
     if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
       respond({ error: "authentication_required" }, 401, clearCookies());
+    if (action === "state" && !read && ["pending", "password_set"].includes(user.registration))
+      return respond({ error: "registration_incomplete" }, 403, user.cookies);
     if (action === "password-code") {
       if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
       stage = "password_code";
@@ -540,18 +542,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         if (!revoked.ok) throw new AccountFailure("password_revoke_others", "upstream_rejected", revoked.status);
       }
       stage = "password_set";
-      // Accounts created through signup hold an unknown server-generated
-      // placeholder password. Setting their first real password must not require
-      // current_password, which is unavailable and would fail under Secure
-      // Password Change. The gateway has already checked the OTP/reset challenge.
-      const firstPassword = !user.hasPassword;
-      const result = firstPassword ?
-        await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true, requestStage: "password_set",
-          body: { password: input.password } }) :
-        await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
-          password: input.password,
-          ...(input.currentPassword ? { current_password: input.currentPassword } : {})
-        } });
+      const result = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
+        password: input.password,
+        ...(input.currentPassword ? { current_password: input.currentPassword } : {})
+      } });
       if ([400, 401, 403].includes(result.status))
         return respond({ error: "invalid_credentials" }, 400, user.cookies);
       if (result.status === 422) {

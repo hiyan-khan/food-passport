@@ -21,16 +21,17 @@ Pages 将该错误统一包装为 `503 / account_unavailable`。
 - 注册仍设置 `food_passport_registration=pending`、
   `food_passport_passwordless=true`，昵称完成前 `hasPassword=false`，
   用户继续使用邮件验证码登录。
-- 未验证邮箱不签发 Pages 会话；注册完成前仍受待完成状态约束。
-- 未来开启密码功能时，首次设置真实密码改用
-  `PUT /auth/v1/admin/users/{id}`，避免 Auth 中未知的占位密码在
-  Secure Password Change 下要求 `current_password`；已有密码的修改路径不变。
+- 未验证邮箱不签发 Pages 会话；注册完成前拒绝账户状态写入。
+- 密码功能仍保持关闭。候选原有的首次密码管理员更新路径因缺少一次性身份
+  授权已移除；未来开启密码功能前，需先补齐该授权并验证 Secure Password Change。
 
 ## 3. 回归
 
 ```text
-tests/account.test.mjs       51 通过 / 0 失败
-node --test                 166 通过 / 0 失败
+tests/account.test.mjs       50 通过 / 0 失败
+node --test                 165 通过 / 0 失败
+workerd 运行时测试            4 通过 / 0 失败
+构建产物 workerd 冒烟        3 通过 / 0 失败
 node scripts/validate-data.mjs
   tokyo: 156 stable IDs / 156 records
   valid manifest, 248 countries, 39 local cuisine nodes
@@ -43,9 +44,12 @@ node scripts/validate-data.mjs
 - 重复注册回退 magiclink，且不改写已有账户密码；
 - 未受邀邮箱不调用 `generate_link`、不发信、不能验证；
 - 注册响应不签发会话；pending 状态 `hasPassword=false`；
-- passwordless 账户首次设置真实密码走 admin 且不要求未知占位密码。
+- pending 与 password_set 状态不能写入账户状态；
+- pending 注册路径不通过管理员接口写入密码。
 
 ## 4. 边界
 
 未修改数据库、邀请名单、Auth Hook、密码/Turnstile 配置；未修改已有账户密码；
 未打包、未部署。需产品负责人批准后再构建 RC6.6 发布包并执行远程验收。
+本候选只针对注册验证码故障；密码功能开启前还需单独完成首次密码设置的
+一次性身份授权与端到端验证。
