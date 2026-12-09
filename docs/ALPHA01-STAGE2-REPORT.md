@@ -84,6 +84,8 @@
 
 UID 本地迁移草案：`supabase/migrations/20261209004000_public_uid.sql`。PGlite 4 项通过：首次认证读取即分配 `FP-XXXXXXXX`、ON CONFLICT 与重复写入无孤儿记录、UID 不可变、删除后注册表保留且不复用、API 角色无生成函数权限。未应用远程。
 
+RPC 白名单复查：`supabase/migrations/20261209005000_account_rpc_allowlist.sql`。PGlite 2 项通过：移出受邀名单后，旧 JWT 仍无法调用 `fp_account_read/write/nickname`；API 角色无 helper 执行权限。未应用远程。
+
 ## 五、测试与构建
 
 ```text

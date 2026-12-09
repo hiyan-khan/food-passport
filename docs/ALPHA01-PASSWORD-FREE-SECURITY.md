@@ -125,6 +125,7 @@ supabase/migrations/20261209003000_invited_access_token.sql
 - 函数使用 `auth.uid()`，只读写本人记录。
 - 现有 PGlite 验证通过：匿名拒绝、Alice/Bob 隔离、私有字段拒绝、修订号冲突、重印防重放、限流、删除级联。
 - 直接密码 JWT 不能读取他人数据；这一点与 OTP JWT 相同。
+- 额外数据库层复查：`fp_account_read/write/nickname` 入口查询受邀名单；移出白名单后，即使旧 JWT 未过期，直接 RPC 也会被拒绝。迁移草案 `20261209005000_account_rpc_allowlist.sql`，PGlite 2 项通过。
 
 ### 6. 保留 OTP 与 Resend
 
