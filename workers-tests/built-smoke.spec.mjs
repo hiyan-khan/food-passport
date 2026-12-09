@@ -15,5 +15,5 @@ it("built artifact reports available account status after Basic Auth", async () 
     headers: { Authorization: authorization }
   });
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ available: true });
+  expect(await response.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "" });
 });

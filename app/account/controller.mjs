@@ -15,6 +15,7 @@ export function accountStoreFor(current, guest, profile, create = createUserStor
 export function createAccountController({ enabled, guestStore, locale, useAccount, useGuest, onHeaderChange }) {
   let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false;
   let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
+  let captchaRequired = false, captchaSiteKey = "", captchaToken = "", captchaScript = null;
   let displayedLocale = locale();
   const dialog = document.createElement("dialog");
   dialog.className = "about-page account-dialog";
@@ -50,12 +51,15 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const section = (title, body, className = "") => `<section class="account-section ${className}"><h3>${esc(title)}</h3>${body}</section>`;
     const hero = (title, body) => `<div class="account-hero"><span class="account-mark" aria-hidden="true">FP</span><div><h3>${esc(title)}</h3><p>${esc(body)}</p></div></div>`;
     const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small></div></div>` : "";
+    const captcha = () => captchaRequired ? `<div class="account-captcha" data-account-captcha></div>` : "";
     const screens = {
       disabled: () => `<p class="account-empty">${esc(t.unavailable)}</p>`,
       welcome: () => hero(t.welcomeTitle, t.welcomeBody) +
         form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send) +
+        captcha() +
         `<p class="account-note">${esc(t.privacyNote)}</p><div class="account-links">${button("policy", t.policy)}</div>`,
       verify: () => hero(t.verifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
+        captcha() +
         `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
       nickname: () => section(t.accountInfo, form("nickname", name, t.saveName), "account-profile"),
       merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("merge", t.merge)}${button("separate", t.separate)}</div>`, "account-merge"),
@@ -72,6 +76,51 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(t.close)}">×</button></header>
       <div class="about-body account-body">${screens[screen]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
     updateCountdown();
+    mountCaptcha();
+  }
+
+  // Load Turnstile only when the server reports that it is enabled, so the
+  // existing OTP flow keeps working unchanged while the pilot is not gated.
+  function mountCaptcha() {
+    const target = dialog.querySelector("[data-account-captcha]");
+    if (!target || !captchaRequired || !captchaSiteKey) return;
+    const renderWidget = () => {
+      if (!target.isConnected || !globalThis.turnstile?.render) return;
+      try {
+        globalThis.turnstile.render(target, {
+          sitekey: captchaSiteKey,
+          callback: (token) => { captchaToken = String(token || ""); },
+          "expired-callback": () => { captchaToken = ""; },
+          "error-callback": () => {
+            captchaToken = "";
+            feedback = accountCopy(displayedLocale).captchaError;
+            const node = dialog.querySelector("[data-account-feedback]");
+            if (node) node.textContent = feedback;
+          }
+        });
+      } catch {
+        feedback = accountCopy(displayedLocale).captchaUnavailable;
+      }
+    };
+    if (globalThis.turnstile?.render) { renderWidget(); return; }
+    if (!captchaScript) {
+      captchaScript = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("captcha_unavailable"));
+        document.head.append(script);
+      });
+    }
+    captchaScript.then(renderWidget).catch(() => {
+      captchaScript = null;
+      if (!target.isConnected) return;
+      feedback = accountCopy(displayedLocale).captchaUnavailable;
+      const node = dialog.querySelector("[data-account-feedback]");
+      if (node) node.textContent = feedback;
+    });
   }
 
   function updateCountdown() {
@@ -185,7 +234,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         invalid_code: "codeError", guest_merge_conflict: "mergeConflict",
         account_unavailable: "serviceError", authentication_required: "sessionExpired",
         invalid_origin: "originError", rate_limited: "rateLimited",
-        captcha_required: "captchaError", invalid_credentials: "credentialsError",
+        captcha_required: "captchaError", captcha_unavailable: "captchaUnavailable", invalid_credentials: "credentialsError",
         invalid_email: "emailError", invalid_nickname: "nicknameError"
       }[error?.message] || "genericError");
       console.warn("account_ui_error", error?.message || "unknown");
@@ -194,7 +243,15 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   }
 
   async function requestOtp(removal) {
-    const result = await action(removal ? "delete-code" : "otp", { ...(removal ? {} : { email }), locale: displayedLocale });
+    if (!removal && captchaRequired && !captchaToken) {
+      feedback = accountCopy(displayedLocale).captchaError;
+      return;
+    }
+    const result = await action(removal ? "delete-code" : "otp", {
+      ...(removal ? {} : { email, captchaToken: captchaRequired ? captchaToken : undefined }),
+      locale: displayedLocale
+    });
+    captchaToken = "";
     cooldown = Date.now() + 1000 * (result.retryAfter || 60);
     screen = removal ? "delete" : "verify";
     feedback = accountCopy(displayedLocale).requested;
@@ -249,6 +306,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     await exclusive(async () => {
       try {
         const status = await action("status");
+        captchaRequired = Boolean(status.captchaRequired);
+        captchaSiteKey = String(status.captchaSiteKey || "");
         if (!status.available) { screen = "disabled"; return; }
         const current = await session();
         if (current.authenticated) await enterSession(current);

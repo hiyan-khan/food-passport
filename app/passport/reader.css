@@ -120,6 +120,8 @@
 .account-hero h3 { margin: 1px 0 5px; font: 500 20px/1.2 Georgia, serif; }
 .account-hero p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
 .account-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.account-captcha { min-height: 0; margin: 12px 0 0; }
+.account-captcha:empty { display: none; }
 .account-links { margin-top: 10px; }
 .account-identity { display: flex; align-items: center; gap: 13px; padding: 20px 0 4px; }
 .account-avatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(217,184,109,.4); color: #10261e; background: linear-gradient(140deg,#d7b66c,#a9853e); font: 700 20px/1 Georgia, serif; }

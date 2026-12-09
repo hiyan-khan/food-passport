@@ -95,8 +95,13 @@ function liveConfig(env) {
     const origin = new URL(env.SUPABASE_URL);
     if (origin.protocol !== "https:" || origin.hostname !== "ntlovpzuiurbhfnxgbql.supabase.co" ||
         origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
+    // Turnstile is optional. When enabled it must be configured completely;
+    // never silently fall back to an unprotected login.
+    const captchaRequired = env.TURNSTILE_ENABLED === "true";
+    if (captchaRequired && (!env.TURNSTILE_SITE_KEY || !env.TURNSTILE_SECRET_KEY)) return null;
     const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
-    return users.size ? { origin: origin.origin, users } : null;
+    return users.size ? { origin: origin.origin, users, captchaRequired,
+      captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "" } : null;
   } catch { return null; }
 }
 
@@ -123,7 +128,8 @@ async function jsonBody(request, maxBytes) {
 export async function handleAccount(request, env, action, fetcher = fetch) {
   let stage = "request";
   const config = liveConfig(env);
-  if (action === "status" && request.method === "GET") return respond({ available: Boolean(config) });
+  if (action === "status" && request.method === "GET") return respond({ available: Boolean(config),
+    captchaRequired: Boolean(config?.captchaRequired), captchaSiteKey: config?.captchaSiteKey || "" });
   if (!config) {
     reportFailure(new AccountFailure("config", "unavailable"), stage);
     return respond({ error: "account_unavailable" }, 503);
@@ -165,6 +171,35 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     }
   }
   const address = request.headers.get("CF-Connecting-IP") || "unavailable";
+  // Cloudflare Turnstile protects the email-sending entry point only. Other
+  // authenticated actions keep their existing rate limits and session checks.
+  async function verifyCaptcha(token) {
+    if (!config.captchaRequired) return true;
+    if (typeof token !== "string" || token.length < 10 || token.length > 4096) return false;
+    stage = "captcha";
+    let result;
+    try {
+      result = await upstreamRequest(fetcher, "https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: address }).toString(),
+        redirect: "manual"
+      }, "captcha");
+    } catch (error) {
+      reportFailure(error, "captcha");
+      return null;
+    }
+    if (!result.ok) {
+      reportFailure(new AccountFailure("captcha", "upstream_rejected", result.status), "captcha");
+      return null;
+    }
+    try {
+      return (await result.json())?.success === true;
+    } catch {
+      reportFailure(new AccountFailure("captcha", "invalid_json", result.status), "captcha");
+      return null;
+    }
+  }
   async function issueOtp(email, createUser, locale, purpose = "login", userId = "") {
     // Always acknowledge a syntactically valid request using the same shape.
     // The pilot allowlist is kept on the server.
@@ -273,7 +308,12 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "email_validate";
       const email = allowedEmail(input.email);
       if (!emailPattern.test(email)) return respond({ error: "invalid_email" }, 400);
-      if (action === "otp") return await issueOtp(email, true, input.locale);
+      if (action === "otp") {
+        const captcha = await verifyCaptcha(input.captchaToken);
+        if (captcha === null) return respond({ error: "captcha_unavailable" }, 503);
+        if (!captcha) return respond({ error: "captcha_required" }, 403);
+        return await issueOtp(email, true, input.locale);
+      }
       stage = "verify_code";
       if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
       const session = await verifyOtp(email, input.code);

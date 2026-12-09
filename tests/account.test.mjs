@@ -178,7 +178,7 @@ test("account dialog copy is complete in all three locales", () => {
   const keys = ["accountInfo", "dataBackup", "security", "dangerZone", "welcomeTitle", "welcomeBody",
     "privacyNote", "verifyTitle", "sentTo", "changeEmail", "back", "emailLabel", "merge", "separate",
     "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
-    "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "credentialsError",
+    "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "captchaUnavailable", "credentialsError",
     "emailError", "nicknameError", "networkError"];
   for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
     const copy = accountCopy(locale);
@@ -233,6 +233,76 @@ test("OTP proxy accepts only the pilot, handles expiry and replay, and supplies 
   assert.deepEqual(await success.json(), { authenticated: true });
   for (const cookie of success.headers.getSetCookie()) assert.match(cookie, /Path=\/; Secure; HttpOnly; SameSite=Strict/);
   assert.equal((await handleAccount(post("verify", { email: member, code: "123456" }), env, "verify", fetcher)).status, 400);
+});
+
+test("Turnstile gates only the OTP send when enabled, and the ungated flow stays intact", async () => {
+  const gated = { ...env, TURNSTILE_ENABLED: "true", TURNSTILE_SITE_KEY: "public-site-key", TURNSTILE_SECRET_KEY: "private-secret-key" };
+  let captchaOutcome = "pass", mails = 0;
+  const captchaCalls = [];
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    if (url.host === "challenges.cloudflare.com") {
+      const form = new URLSearchParams(options.body);
+      captchaCalls.push({ secret: form.get("secret"), response: form.get("response"), remoteip: form.get("remoteip") });
+      if (captchaOutcome === "network") throw new TypeError("offline");
+      if (captchaOutcome === "error") return Response.json({}, { status: 500 });
+      return Response.json({ success: captchaOutcome === "pass" });
+    }
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "signup" });
+    if (url.host === "api.resend.com") { mails++; return Response.json({ id: "mail" }); }
+    if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "a", refresh_token: "r", user: { id: memberId } });
+    throw new Error("unexpected upstream");
+  };
+
+  const status = await (await handleAccount(new Request(`${url}/api/account/status`), gated, "status", fetcher)).json();
+  assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key" });
+  assert.equal(JSON.stringify(status).includes("private-secret-key"), false);
+
+  const missing = await handleAccount(post("otp", { email: member }), gated, "otp", fetcher);
+  assert.equal(missing.status, 403);
+  assert.deepEqual(await missing.json(), { error: "captcha_required" });
+  const short = await handleAccount(post("otp", { email: member, captchaToken: "short" }), gated, "otp", fetcher);
+  assert.equal(short.status, 403);
+  assert.equal(captchaCalls.length, 0);
+  assert.equal(mails, 0);
+
+  captchaOutcome = "fail";
+  const rejected = await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
+  assert.equal(rejected.status, 403);
+  assert.equal(mails, 0);
+  assert.equal(captchaCalls.at(-1).secret, "private-secret-key");
+  assert.equal(captchaCalls.at(-1).response, "token-from-widget");
+  assert.equal(captchaCalls.at(-1).remoteip, "192.0.2.8");
+
+  captchaOutcome = "network";
+  const offline = await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
+  assert.equal(offline.status, 503);
+  assert.deepEqual(await offline.json(), { error: "captcha_unavailable" });
+  captchaOutcome = "error";
+  assert.equal((await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher)).status, 503);
+  assert.equal(mails, 0);
+
+  captchaOutcome = "pass";
+  const accepted = await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
+  assert.equal(accepted.status, 202);
+  assert.equal(mails, 1);
+  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), gated, "verify", fetcher);
+  assert.equal(verified.status, 200);
+  assert.equal(captchaCalls.length, 4);
+
+  // Half-configured Turnstile fails closed instead of silently disabling it.
+  const broken = { ...env, TURNSTILE_ENABLED: "true" };
+  const brokenStatus = await (await handleAccount(new Request(`${url}/api/account/status`), broken, "status", fetcher)).json();
+  assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "" });
+  assert.equal((await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), broken, "otp", fetcher)).status, 503);
+
+  // When Turnstile is not enabled the original OTP request path is unchanged.
+  const plainStatus = await (await handleAccount(new Request(`${url}/api/account/status`), env, "status", fetcher)).json();
+  assert.equal(plainStatus.captchaRequired, false);
+  captchaOutcome = "pass";
+  assert.equal((await handleAccount(post("otp", { email: member }), env, "otp", fetcher)).status, 202);
+  assert.equal(captchaCalls.length, 4);
 });
 
 test("protected account writes use the authenticated JWT, reject photos in projection, and delete only the verified actor", async () => {
