@@ -4,6 +4,8 @@
 
 > 2026-12-09 补充：旧部署 `232a6dcd-fc15-4abc-8b76-456a79c97a73` 的发信被 Resend 拒绝。负责人在原 `foodpassport.net` 团队创建限定域名的 Sending access Key，更新 Production Secret；原 RC2 ZIP 重新部署为 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`。首个受邀账户已完成真实验证码登录。未变更 DNS、Auth Hook 或数据库配置。
 
+> 项目管理：长期路线见 [产品路线图](./PRODUCT-ROADMAP.md)，任务与依赖见 [开发任务清单](./DEVELOPMENT-BACKLOG.md)，功能状态见 [功能状态](./FEATURE-STATUS.md)，本阶段交付见 [阶段一报告](./ALPHA01-STAGE1-REPORT.md)。
+
 ## RC2 真实发码与首次登录（11:30 日本时间）
 
 - 负责人确认受邀邮箱收到验证码并成功登录；Cloudflare 当前部署实时日志记录 11:30:50 的 `POST /api/account/otp`、11:31:09 的 `POST /api/account/verify`，均无 Worker 异常或 `account_failure`。
