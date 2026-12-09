@@ -136,17 +136,17 @@ SHA-256: FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13
 9d9bf9a55b1ca6cfa61b27842f0cc9913bae3fe8
 ```
 
-已推送到 `origin/release/alpha01-account-email-security`，未合并 `main`。该 ZIP 已批准，等待负责人手动部署；RC1/RC2 与回滚记录见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
+已推送到 `origin/release/alpha01-account-email-security`，未合并 `main`。该 ZIP 已手动部署为当前生产 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`；RC1/RC2 与回滚记录见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
 
 ## 部署与回滚
 
-批准后：
+已执行的部署步骤：
 
 1. 保持 `RESTRICTED_SITE_PASSWORD` 不变。
 2. 保持两个 Auth Hook 不变，不修改远程数据库。
 3. 用 rc2 ZIP 重新部署，不重新构建。
-4. 部署后先验证匿名仍为 401，再确认 `/api/account/status` 为 `available:true`。
-5. 用受邀测试邮箱重新请求真实验证码。
+4. 部署后验证匿名仍为 401，并确认 Basic Auth 后 `/api/account/status` 为 `available:true`。
+5. 用受邀测试邮箱重新请求真实验证码，已完成真实发码与登录。
 
 如异常：保持 Basic Auth，将 `ACCOUNT_ENABLED=false` 并重新部署受限包；不要单独关闭 Send Email Hook，不要解除访问保护，不要执行逆向数据库迁移。
 
@@ -162,4 +162,4 @@ SHA-256: FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13
 
 - 已确认原 `foodpassport.net` Resend 团队的域名为 Verified。负责人在该团队创建 Sending access、限定 `foodpassport.net` 的 Key，直接更新 Cloudflare Production Secret；未在聊天传递完整密钥。原 RC2 ZIP 重新部署为 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`。
 - 首个受邀账户真实发码并成功登录。Resend 新 Key 记录一次使用，`POST /emails` 返回 200，邮件状态 delivered。Cloudflare 记录对应的 OTP 和 verify 请求，没有 `account_failure`。
-- 这验证了原 503 阻断点已解除。三语邮件、第二账户、跨设备同步和删除仍按验收报告逐项进行；无需 RC3 代码包。
+- 这验证了原 503 阻断点已解除。简体中文和英文邮件、跨设备同步、第二账户隔离已通过；日语邮件、退出/会话恢复、账户删除及 iPhone 流程仍按验收报告继续；无需 RC3 代码包。
