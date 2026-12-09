@@ -14,6 +14,7 @@
 - `docs/DEVELOPMENT-BACKLOG.md`：带唯一编号、版本、优先级、依赖、状态、验收标准、提交和已知问题的任务清单。
 - `docs/FEATURE-STATUS.md`：当前功能实现/验收/部署状态。
 - `docs/ALPHA01-ACCOUNT-UI-BROWSER-TEST.md`：本轮浏览器验收记录。
+- `docs/ALPHA01-PASSWORD-UID-PROPOSAL.md`：密码登录与永久 UID 的安全/迁移方案，待批准。
 
 状态严格区分：
 
@@ -71,7 +72,7 @@ Fix account locale refresh and deferred guest merge
 
 ```text
 node --test
-103 pass / 0 fail
+105 pass / 0 fail
 
 pnpm run test:workers
 4 pass / 0 fail
