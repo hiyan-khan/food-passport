@@ -31,12 +31,16 @@ function ensurePassport(state, now, idFactory) {
 function unlockContinent(state, continentId, { config, now, idFactory, reason, sourceVisitId = null }) {
   const owned = state.volumes.find((volume) => volume.continentId === continentId);
   if (owned) return owned;
-  ensurePassport(state, now, idFactory);
+  const passport = ensurePassport(state, now, idFactory);
   const id = idFactory("volume"), count = pageCount(config);
   const volume = { id, number: 1, continentId, themeId: continentId, pageCount: count,
     pageIds: Array.from({ length: count }, (_, index) => `${id}-page-${index + 1}`), activePage: 0,
     createdAt: now, unlockedAt: now, unlockReason: reason, sourceVisitId };
   state.volumes.push(volume);
+  // A first visit can unlock a continent before the user has chosen a starter
+  // passport. Make the newly unlocked volume active so the passport reader
+  // opens it instead of showing the starter picker again.
+  if (!passport.activeVolumeId) passport.activeVolumeId = id;
   return volume;
 }
 

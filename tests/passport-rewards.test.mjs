@@ -23,6 +23,7 @@ test("a verified restaurant with mixed cuisine countries still awards its primar
     { now: at, config, taxonomy, idFactory: (kind) => `${kind}-1` });
   assert.equal(result.state.awards.some((award) => award.id === "country:uz"), true);
   assert.equal(result.state.volumes.some((volume) => volume.continentId === "asia"), true);
+  assert.equal(result.state.passport.activeVolumeId, result.state.volumes[0].id);
 });
 
 test("all public verified records map to a country award and continent", () => {
@@ -42,6 +43,7 @@ test("historical visits receive missing country stamps and continent passports i
   const migrated = completePassportMigration(state, taxonomy, { config, rows: [row], now: at, idFactory: (kind) => `${kind}-backfill` });
   assert.ok(migrated.awards.some((award) => award.id === "country:uz" && award.sourceVisitId === "visit-old"));
   assert.ok(migrated.volumes.some((volume) => volume.continentId === "asia"));
+  assert.equal(migrated.passport.activeVolumeId, migrated.volumes[0].id);
   assert.equal(completePassportMigration(migrated, taxonomy, { config, rows: [row], now: at }), migrated);
   const guest = JSON.parse(JSON.stringify(migrated));
   const account = JSON.parse(JSON.stringify(migrated));
@@ -50,6 +52,55 @@ test("historical visits receive missing country stamps and continent passports i
   assert.equal(guestAgain.awards.filter((award) => award.id === "country:uz").length, 1);
   assert.equal(accountAgain.awards.filter((award) => award.id === "country:uz").length, 1);
   assert.equal(guestAgain.volumes.filter((volume) => volume.continentId === "asia").length, 1);
+});
+
+test("a verified local-cuisine region awards one geographic-region stamp on the matching continent", () => {
+  const regionRow = catalog.restaurants.find((item) => item.release_status === "verified" &&
+    item.cuisine_region_ids?.length === 1 && !item.cuisine_region_status);
+  assert.ok(regionRow, "catalog needs one verified single-region restaurant");
+  const regionId = regionRow.cuisine_region_ids[0];
+  const candidates = awardCandidatesForRestaurant(regionRow);
+  assert.deepEqual(candidates.map((item) => item.id ?? `${item.type}:${item.subjectId}`),
+    [`country:${regionRow.country_id}`, `cuisine-region:${regionId}`]);
+  const first = recordVisit(createUserState(), regionRow, {}, { now: at, config, taxonomy, idFactory: (kind) => `${kind}-1` });
+  const countryAward = first.state.awards.find((award) => award.id === `country:${regionRow.country_id}`);
+  const regionAward = first.state.awards.find((award) => award.id === `cuisine-region:${regionId}`);
+  assert.equal(regionAward.continentId, countryAward.continentId);
+  assert.ok(first.state.volumes.some((volume) => volume.continentId === regionAward.continentId));
+  const repeat = recordVisit(first.state, regionRow, {}, { now: at, config, taxonomy, idFactory: (kind) => `${kind}-2` });
+  assert.equal(repeat.newAwards.length, 0);
+  assert.equal(repeat.state.awards.filter((award) => award.id === `cuisine-region:${regionId}`).length, 1);
+});
+
+test("every verified single-region public record maps to a geographic-region stamp and continent", () => {
+  const countries = new Map(taxonomy.countries.map((country) => [country.id, country]));
+  const unresolved = [];
+  for (const restaurant of catalog.restaurants) {
+    if (!isPublicRestaurant(restaurant) || restaurant.release_status !== "verified") continue;
+    if (restaurant.cuisine_region_status === "unverified") continue;
+    const regionIds = [...new Set(restaurant.cuisine_region_ids || [])];
+    if (regionIds.length !== 1) continue;
+    const candidates = awardCandidatesForRestaurant(restaurant);
+    const region = candidates.find((candidate) => candidate.type === "cuisine-region");
+    if (!region || region.subjectId !== regionIds[0]) { unresolved.push(restaurant.id); continue; }
+    const countryId = restaurant.passport_award_country_id || restaurant.country_id;
+    const continent = taxonomy.continentIds?.[countries.get(countryId)?.productContinent];
+    if (!continent) unresolved.push(restaurant.id);
+  }
+  assert.deepEqual(unresolved, []);
+});
+
+test("historical local-cuisine visits backfill one geographic-region stamp idempotently", () => {
+  const regionRow = catalog.restaurants.find((item) => item.release_status === "verified" &&
+    item.cuisine_region_ids?.length === 1 && !item.cuisine_region_status);
+  const regionId = regionRow.cuisine_region_ids[0];
+  const state = createUserState();
+  state.visits.push({ id: "visit-region", restaurantId: regionRow.id, visitedOn: "2026-01-02", note: "", photoData: null });
+  const migrated = completePassportMigration(state, taxonomy, { config, rows: [regionRow], now: at, idFactory: (kind) => `${kind}-backfill` });
+  assert.ok(migrated.awards.some((award) => award.id === `cuisine-region:${regionId}` && award.sourceVisitId === "visit-region"));
+  assert.equal(completePassportMigration(migrated, taxonomy, { config, rows: [regionRow], now: at }), migrated);
+  const again = completePassportMigration(JSON.parse(JSON.stringify(migrated)), taxonomy, { config, rows: [regionRow], now: at });
+  assert.equal(again.awards.filter((award) => award.id === `cuisine-region:${regionId}`).length, 1);
 });
 
 test("placing a stamp twice on one device state is rejected without duplicating placements", () => {

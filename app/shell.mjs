@@ -379,12 +379,13 @@ function renderPassport() {
     `<button id="passport-stamp-open" class="passport-stamp-open" type="button">${esc(t("stampButton"))}</button>` : "";
   const readPage = opened ? `<section class="v02-paper-page v02-single-page" data-page-index="${current}" tabindex="0" aria-label="${esc(t("pageNumber", { page: current + 1 }))}">${paperContent(volume, current)}</section>
     ${passportOpening ? `<div class="v02-passport-flip-cover passport-themed-cover" aria-hidden="true">${coverArtwork(volume)}</div>` : ""}` : "";
-  const pageControls = opened ? `<div class="passport-page-controls"><button id="page-prev" type="button" aria-label="${esc(t("previousPage"))}" ${passportOpening || current === 0 ? "disabled" : ""}>‹</button>
+  const pageControls = opened ? `<div class="passport-bottom-controls"><button id="page-prev" type="button" aria-label="${esc(t("previousPage"))}" ${passportOpening || current === 0 ? "disabled" : ""}>‹</button>
+    ${stampButton}
     <button id="page-next" type="button" aria-label="${esc(t("nextPage"))}" ${passportOpening || current === volume.pageCount - 1 ? "disabled" : ""}>›</button></div>` : "";
   const stageState = opened ? (passportOpening ? "is-opening" : "is-open") : "is-closed";
   const body = volume ? `<div class="v02-passport-stage ${stageState}">${opened ? readPage : passportCover(volume)}</div>` : starterPicker();
   host.innerHTML = `<div class="v02-screen v02-passport-home" data-book-theme="${volume?.themeId || "archive"}" style="${themeStyle(volume?.themeId)}">
-    ${close}${switchButton}${stampButton}${body}${pageControls}${opened && volume.continentId ? renderPendingSection(volume) : ""}</div>`;
+    ${close}${switchButton}${body}${pageControls}${opened && volume.continentId ? renderPendingSection(volume) : ""}</div>`;
   if (passportOpening) {
     const cover = q(".v02-passport-flip-cover", host);
     if (cover) {
