@@ -180,3 +180,5 @@ CAS, reprint replay, rate limiting, account cascade passed.
 
 该方案不购买付费套餐、不自行保存密码哈希，使用 Supabase 原生密码认证，并用免费 Custom Access Token Hook + Turnstile + 内置限流 + RLS 保护直接 Auth 路径。  
 在远程 Auth 配置、Turnstile Secret、限流和 Hook 获批并完成真实验收前，不启用密码登录、不部署相关 UI。
+
+远程执行顺序与操作清单见 [远程配置与迁移操作清单](./ALPHA01-REMOTE-CONFIG-CHECKLIST.md)。
