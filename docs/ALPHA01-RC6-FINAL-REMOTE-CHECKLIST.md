@@ -1,7 +1,7 @@
 # RC6 最终远程操作清单
 
 日期：2026-12-09（日本时间）  
-状态：**RC6.2 已部署为受限生产 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50`；RC6.3 `40f5a7e` 已登记为候选、等待批准；远程数据库/Auth 变更尚未执行**。  
+状态：**RC6.3 已部署为受限生产 `69051053-a870-4fb6-8e81-ea8ebfc9a15d`；RC6.2 `b48c88e5` 为回滚基线；远程数据库/Auth 变更尚未执行**。  
 唯一 Supabase 项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
 唯一 Pages 项目：`food-passport` / `foodpassport.net`  
 RC6.3 候选：`food-passport-alpha01-rc6.3-40f5a7e.zip`，SHA-256 `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465`，源码 `40f5a7e`，构建 `536c2c72f46b128e9df9`。RC6.2 `b48c88e5` 为当前生产与回滚基线。
@@ -161,7 +161,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 ## F. 当前状态
 
 - RC6.2 已部署：`b48c88e5-cfa4-4f15-843d-acd6f58f9f50`；固定地址 `https://b48c88e5.food-passport-dyk.pages.dev/`；线上构建 `89c984a4`。
-- RC6.3 已登记为候选：`40f5a7e`；ZIP SHA-256 `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465`；构建 `536c2c72f46b128e9df9`；未部署。
+- RC6.3 已部署：`69051053-a870-4fb6-8e81-ea8ebfc9a15d`；固定地址 `https://69051053.food-passport-dyk.pages.dev/`；构建 `536c2c72f46b128e9df9`。
 - 未执行任何远程 SQL；
 - 未修改 Supabase Auth/Hook/CAPTCHA/密码策略；
 - 未启用密码/Turnstile Pages 变量；

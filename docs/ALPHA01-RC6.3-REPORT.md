@@ -1,7 +1,7 @@
-# Alpha 0.1 RC6.3 修订候选
+# Alpha 0.1 RC6.3 修订发布
 
 日期：2026-12-09（日本时间）  
-状态：**本地构建候选，未部署；等待负责人批准后再通过 Cloudflare CLI 发布**。  
+状态：**已通过 Cloudflare CLI 部署为当前生产 `69051053-a870-4fb6-8e81-ea8ebfc9a15d`**。  
 基线：RC6.2 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50`（构建 `89c984a4`，源码 `b43eaa3`）。
 
 ## 一、本次修订
@@ -47,12 +47,12 @@ WebKit 390×844                  首次解锁直达护照、底部盖章、实�
 
 ## 三、部署前仍需
 
-- 负责人明确批准 RC6.3 候选。
-- 部署后重新核对正式域名、项目别名、固定地址的构建号与匿名 401/noindex。
+- RC6.3 已获批准并部署；继续保留 RC6.2 回滚。
+- 正式域名、项目别名、固定地址均返回构建 `536c2c72f46b128e9df9`；匿名 401/noindex 通过。
 - 真实 iPhone/PWA、真实账户登录仍未验证。
 - Supabase 备份/隔离恢复、远程迁移、Auth/CAPTCHA/密码配置仍未执行，继续等待集中批准。
 
-## 四、候选包
+## 四、构建包
 
 ```text
 源码提交:      40f5a7e
@@ -63,4 +63,4 @@ ZIP SHA-256:   D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465
 _worker.js:    179B677B93F37085BA8101AC64382493CEFA7ADEAC8A11A672880D40BD83712E
 ```
 
-`node scripts/deploy-cloudflare.mjs verify rc6.3` 已通过。尚未部署；RC6.2 `b48c88e5` 仍是当前生产。
+`node scripts/deploy-cloudflare.mjs verify rc6.3` 与正式部署均已通过。RC6.2 `b48c88e5` 保留为回滚基线。
