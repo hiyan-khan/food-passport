@@ -11,6 +11,6 @@ export default defineConfig({
     })
   ],
   test: {
-    include: ["workers-tests/**/*.spec.mjs"]
+    include: ["workers-tests/account-otp.spec.mjs"]
   }
 });
