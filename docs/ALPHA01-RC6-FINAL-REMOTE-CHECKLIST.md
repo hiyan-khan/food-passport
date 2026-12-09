@@ -1,0 +1,134 @@
+# RC6 最终远程操作清单
+
+日期：2026-12-09（日本时间）  
+状态：**审计与本地修复完成；远程操作尚未执行**。  
+唯一 Supabase 项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
+唯一 Pages 项目：`food-passport` / `foodpassport.net`  
+RC6 候选：`food-passport-alpha01-rc6-dac453c.zip`，SHA-256 `083D8741378AF98685BE409A76AFA38489C757F6EED103E943CBB6082FC65296`，源码 `dac453c`，构建 `a975f3b1`。
+
+## A. 可由现有工具自动执行的步骤
+
+这些步骤只需要已授权的本机凭据，不需要负责人逐项操作：
+
+1. **只读预检**
+   ```bash
+   REMOTE_STRICT=true pnpm remote:preflight
+   ```
+   检查 Auth 配置、UID 列/注册表、RPC 签名、RLS、函数权限。
+2. **构建包校验**
+   ```bash
+   node scripts/deploy-cloudflare.mjs verify rc6
+   ```
+3. **Cloudflare 当前生产与部署元数据核对**
+   ```bash
+   node scripts/deploy-cloudflare.mjs auth-check
+   node scripts/deploy-cloudflare.mjs list
+   ```
+4. **RC6 生产部署（批准后）**
+   ```bash
+   node scripts/deploy-cloudflare.mjs deploy rc6 --yes
+   ```
+   工具会再次校验 ZIP、文件清单、`_worker.js`、固定地址和正式域名匿名 401。
+5. **部署后版本一致性**
+   ```bash
+   pnpm release:check-version
+   ```
+   对比正式域名、项目别名、固定地址的 `version.json`、Worker 构建号和缓存头。
+6. **回滚应用**
+   ```bash
+   node scripts/deploy-cloudflare.mjs rollback rc5 --yes
+   ```
+
+## B. 需要负责人亲自处理或授权
+
+Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本机自动化凭据，必须由负责人执行或提供受限凭据：
+
+1. 轮换聊天中暴露的 Cloudflare Token，并撤销旧 Token。
+2. 备份 Supabase 数据库，记录恢复点。
+3. 在 SQL Editor 按顺序应用：
+   - `20261209001000_deny_direct_auth_email.sql`（若未应用）
+   - `20261209002000_invited_auth_users.sql`（若未应用，先写入受邀邮箱）
+   - `20261209004000_public_uid.sql`
+   - `20261209005000_account_rpc_allowlist.sql`
+   - `20261209003000_invited_access_token.sql`
+4. 在 Dashboard 启用：
+   - Custom Access Token Hook：`public.fp_account_require_invited_token`
+   - Before User Created：`public.fp_account_allow_invited_user`
+   - Send Email：`public.fp_account_deny_direct_auth_email`
+5. 配置 Supabase Auth：
+   - Email provider、Confirm Email
+   - 密码最少 12 字符
+   - Secure password change / 修改密码需当前密码
+   - CAPTCHA：Cloudflare Turnstile
+   - Site URL：`https://foodpassport.net`
+   - 限流：`/token`、sign-up/sign-in、OTP、邮件
+6. 创建 Turnstile widget，取得 Site Key 与 Secret。
+7. 在 Pages Production Variables 添加：
+   - `TURNSTILE_ENABLED=true`
+   - `TURNSTILE_SITE_KEY=<公开值>`
+   - `TURNSTILE_SECRET_KEY=<Secret>`
+   - `ACCOUNT_PASSWORD_ENABLED=true`
+8. 批准 RC6 生产部署；不解除 `RESTRICTED_SITE_PASSWORD`。
+9. 用真实受邀账户和 iPhone 完成验收。
+
+## C. 分步验收门
+
+每一步之后都必须复验现有邮箱验证码登录和账户数据；失败则停在该步，不进入下一步。
+
+### 步骤 1：UID 迁移
+
+- 应用 `20261209004000_public_uid.sql`。
+- 检查 `profiles.uid` 无空值、`uid_registry` 行数合理、`authenticated` 无生成函数权限。
+- 复验：旧账户验证码登录、昵称、同步、护照/印章/收藏不变。
+
+### 步骤 2：RPC 白名单
+
+- 应用 `20261209005000_account_rpc_allowlist.sql`。
+- 检查三个 RPC 签名仍为 `fp_account_read()`、`fp_account_write(bigint,jsonb)`、`fp_account_nickname(text)`。
+- 复验：受邀账户 OTP 登录和同步正常；移出白名单的旧 JWT 调用 RPC 被拒绝。
+
+### 步骤 3：Custom Access Token Hook
+
+- 应用并启用 `20261209003000_invited_access_token.sql`。
+- 复验：受邀 OTP 登录、refresh、旧账户登录正常；非受邀用户无法取得 JWT。
+- 检查现有 OTP 发信和 `/verify` 未受影响。
+
+### 步骤 4：Turnstile / Supabase CAPTCHA
+
+- 先在 Supabase 开启 CAPTCHA，保持 Pages Turnstile 关闭，复验 OTP 发信和登录。
+- 再开启 Pages `TURNSTILE_ENABLED`，复验 OTP、注册、重置发信；密码登录 token 路径。
+- 若 OTP 失败，先关闭 Supabase CAPTCHA，不关闭 Basic Auth，不删除账户数据。
+
+### 步骤 5：密码 UI 与 RC6 部署
+
+- 部署 RC6，设置 `ACCOUNT_PASSWORD_ENABLED=true`。
+- 复验：新注册完整流程、旧账户验证码登录/设置密码、密码登录、重置、UID、双账户隔离、游客合并。
+- 若异常：`ACCOUNT_PASSWORD_ENABLED=false` 并重新部署，或回滚 RC5。
+
+### 步骤 6：真机与更新
+
+- 正式域名、项目别名、固定地址均运行 `release:check-version`，确认同一构建号。
+- iPhone Safari + 主屏幕 PWA：旧版→RC6、版本提示、离线、Basic Auth、数据保留。
+- 不做清除全部网站数据；必要时只重新认证。
+
+## D. 安全回滚
+
+| 故障 | 动作 |
+| --- | --- |
+| RC6 页面/缓存 | `rollback rc5 --yes` |
+| 密码功能 | `ACCOUNT_PASSWORD_ENABLED=false` 并重新部署 |
+| Turnstile 配置 | 先关 Supabase CAPTCHA，再关 Pages `TURNSTILE_ENABLED` |
+| Hook/RPC/UID 函数 | 恢复上一版函数定义，保留列与注册表 |
+| 数据库异常 | 使用备份恢复点，不执行逆向删除 |
+| 更新再次卡住 | 检查 `version.json`/worker 200、`X-Food-Passport-Build`、`release:check-version`；不回退到 RC3 作为长期状态 |
+
+## E. 当前明确未执行
+
+- 未执行任何远程 SQL；
+- 未修改 Supabase Auth/Hook/CAPTCHA/密码策略；
+- 未修改 Pages 环境变量；
+- 未部署 RC6；
+- 未轮换 Cloudflare Token；
+- 未验证真实 iPhone/PWA 和真实账户。
+
+GitHub 已推送源码、迁移文件、截图和报告；RC6 ZIP 已上传到 GitHub Release `rc6-dac453c`。
