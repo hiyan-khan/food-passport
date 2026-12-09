@@ -272,6 +272,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     cooldown = 0;
     setPending(false);
     useGuest(await guestStore.getState());
+    try { navigator.serviceWorker?.controller?.postMessage({ type: "FOOD_PASSPORT_SIGNED_OUT" }); } catch { /* optional */ }
     renderHeader();
     screen = passwordEnabled ? "password" : "welcome";
     feedback = accountCopy(displayedLocale)[remove ? "removed" : "loggedOut"];
@@ -365,7 +366,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     await action("password-set", { password: values.password,
       ...(values.currentPassword ? { currentPassword: values.currentPassword } : {}),
       ...(values.code ? { code: values.code } : {}),
-      ...(passwordMode === "reset" ? { revokeSessions: true } : {}) });
+      ...(passwordMode === "reset" ? { reset: true } : {}) });
     if (profile) profile.hasPassword = true;
     if (passwordMode === "reset") {
       await leaveAccount(false);
@@ -395,11 +396,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       }
       await action("password-set", { password: values.password });
       if (profile) profile.hasPassword = true;
-      await action("registration-step", { step: "password_set" });
-      registrationStep = "password_set";
     }
     await action("nickname", { nickname });
-    await action("registration-step", { step: "complete" });
     registrationStep = "complete";
     feedback = accountCopy(displayedLocale).registerCompleteDone;
     await enterSession(await session());

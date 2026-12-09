@@ -51,6 +51,9 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
 
   self.addEventListener("message", (event) => {
     if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+    if (event.data?.type === "FOOD_PASSPORT_SIGNED_OUT") {
+      event.waitUntil(caches.delete(cacheName));
+    }
   });
 
   self.addEventListener("fetch", (event) => {

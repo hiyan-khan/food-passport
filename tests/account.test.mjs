@@ -234,6 +234,7 @@ test("OTP proxy accepts only the pilot, handles expiry and replay, and supplies 
       assert.equal(JSON.stringify(input).includes(member), false);
       return Response.json(true);
     }
+    if (path.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (path.endsWith("/admin/generate_link")) { assert.equal(input.email, member); assert.equal(input.data.email_locale, "ja-JP");
       return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" }); }
     if (new URL(target).host === "api.resend.com") { assert.equal(input.to[0], member); assert.match(input.subject, /ログイン確認/); return Response.json({ id: "mail" }); }
@@ -260,6 +261,7 @@ test("ordinary email-code login never creates an Auth user", async () => {
   const fetcher = async (target) => {
     const url = new URL(target);
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link")) return Response.json({ error: "user_not_found" }, { status: 422 });
     if (url.host === "api.resend.com") { mails++; return Response.json({ id: "mail" }); }
     throw new Error("unexpected upstream");
@@ -284,6 +286,7 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
       return Response.json({ success: captchaOutcome === "pass" });
     }
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
     if (url.host === "api.resend.com") { mails++; return Response.json({ id: "mail" }); }
     if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "a", refresh_token: "r", user: { id: memberId } });
@@ -349,6 +352,7 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
     const body = options.body && JSON.parse(options.body);
     calls.push({ path: url.pathname, search: url.search, method: options.method, body });
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/token") && url.search.includes("password")) {
       if (body.email !== member || body.password !== password) return Response.json({ error: "invalid_grant" }, { status: 400 });
       return Response.json({ access_token: "password-access", refresh_token: "password-refresh",
@@ -410,8 +414,9 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
   assert.equal(recovery.body.type, "recovery");
   const verify = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
   assert.equal(verify.status, 200);
-  assert.deepEqual(await verify.json(), { authenticated: true });
+  assert.deepEqual(await verify.json(), { authenticated: true, reset: true });
   assert.ok(verify.headers.getSetCookie().some((cookie) => cookie.startsWith("__Host-fp-access=reset-access")));
+  assert.ok(verify.headers.getSetCookie().some((cookie) => cookie.startsWith("__Host-fp-reset=")));
 
   const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
@@ -429,6 +434,7 @@ test("password login forwards a Turnstile token to Supabase only when CAPTCHA is
     const body = options.body && JSON.parse(options.body);
     calls.push({ path: url.pathname, search: url.search, body });
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/token") && url.search.includes("password"))
       return Response.json({ access_token: "a", refresh_token: "r", user: { id: memberId, email: member } });
     throw new Error("unexpected upstream");
@@ -450,6 +456,7 @@ test("Supabase CAPTCHA does not block the existing Pages OTP verify step", async
     if (url.host === "challenges.cloudflare.com") return Response.json({ success: true });
     const body = options.body && JSON.parse(options.body);
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link"))
       return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
     if (url.host === "api.resend.com") return Response.json({ id: "mail" });
@@ -515,6 +522,7 @@ test("reset codes can be used once and unknown invited addresses get the same ac
   const fetcher = async (target, options) => {
     const url = new URL(target);
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link")) {
       if ((options.body && JSON.parse(options.body).email) === "unknown@example.invalid")
         return Response.json({ error: "user_not_found" }, { status: 422 });
@@ -543,6 +551,7 @@ test("password set requires a session and rejects a wrong current password", asy
   const fetcher = async (target, options) => {
     const url = new URL(target);
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/user") && options.method === "GET")
       return Response.json({ id: memberId, email: member, app_metadata: { food_passport_password_set: true } });
     if (url.pathname.endsWith("/user") && options.method === "PUT")
@@ -567,6 +576,7 @@ test("registration tracks pending, password-set and complete states without crea
     const body = options.body && JSON.parse(options.body);
     calls.push({ path: url.pathname, method: options.method, body });
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link")) {
       assert.equal(body.type, "signup");
       assert.deepEqual(body.data, { email_locale: "ja-JP" });
@@ -580,6 +590,8 @@ test("registration tracks pending, password-set and complete states without crea
       appMetadata = { ...appMetadata, ...body.app_metadata };
       return Response.json({ id: memberId, email: member, app_metadata: appMetadata, user_metadata: userMetadata });
     }
+    if (url.pathname.endsWith("/user") && options.method === "PUT")
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata, user_metadata: userMetadata });
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: appMetadata, user_metadata: userMetadata });
     if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "FP-ABCDEFGH", snapshot: null, revision: 0 });
@@ -595,16 +607,14 @@ test("registration tracks pending, password-set and complete states without crea
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   assert.equal((await session.json()).registration, "pending");
 
-  const passwordSet = await handleAccount(post("registration-step", { step: "password_set" }, "__Host-fp-access=actor"),
-    feature, "registration-step", fetcher);
+  const passwordSet = await handleAccount(post("password-set", { password: "new correct horse battery" }, "__Host-fp-access=actor"),
+    feature, "password-set", fetcher);
   assert.equal(passwordSet.status, 200);
   assert.equal(appMetadata.food_passport_registration, "password_set");
+  assert.equal(appMetadata.food_passport_password_set, true);
   const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
   assert.equal(nickname.status, 200);
-  const complete = await handleAccount(post("registration-step", { step: "complete" }, "__Host-fp-access=actor"),
-    feature, "registration-step", fetcher);
-  assert.equal(complete.status, 200);
   assert.equal(appMetadata.food_passport_registration, "complete");
   const finished = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
@@ -619,6 +629,7 @@ test("registration for an existing Auth user falls back to a normal login withou
     const url = new URL(target);
     const body = options.body && JSON.parse(options.body);
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link")) {
       links.push(body);
       if (body.type === "signup") return Response.json({ error: "user_already_exists" }, { status: 422 });
@@ -645,9 +656,12 @@ test("legacy accounts must reauthenticate by email before setting their first pa
     if (url.pathname.endsWith("/user") && options.method === "GET")
       return Response.json({ id: memberId, email: member, user_metadata: { email_locale: "en-US" } });
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link"))
       return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
     if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return Response.json({ id: memberId, email: member });
     if (url.pathname.endsWith("/user") && options.method === "PUT")
       return Response.json({ id: memberId, email: member });
     throw new Error("unexpected upstream");
@@ -670,24 +684,49 @@ test("legacy accounts must reauthenticate by email before setting their first pa
 test("password reset revokes existing sessions and clears cookies", async () => {
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
   const calls = [];
+  let resetConsumed = 0;
   const fetcher = async (target, options) => {
     const url = new URL(target);
+    const body = options.body && JSON.parse(options.body);
     calls.push({ path: url.pathname, search: url.search, method: options.method });
     if (url.pathname.endsWith("/user") && options.method === "GET")
       return Response.json({ id: memberId, email: member, app_metadata: { food_passport_password_set: true } });
-    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("fp_account_take_limit")) {
+      if (body?.p_keys?.some((key) => key.startsWith("reset_consume:"))) {
+        resetConsumed++;
+        return Response.json(resetConsumed <= 1);
+      }
+      return Response.json(true);
+    }
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
+    if (url.pathname.endsWith("/verify"))
+      return Response.json({ access_token: "reset-access", refresh_token: "reset-refresh",
+        user: { id: memberId, email: member, app_metadata: { food_passport_password_set: true } } });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return Response.json({ id: memberId, email: member });
     if (url.pathname.endsWith("/user") && options.method === "PUT")
       return Response.json({ id: memberId, email: member });
+    if (url.pathname.endsWith("/logout") && url.search.includes("scope=others"))
+      return new Response(null, { status: 204 });
     if (url.pathname.endsWith("/logout") && url.search.includes("global"))
       return new Response(null, { status: 204 });
     throw new Error("unexpected upstream");
   };
+  const verified = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  assert.equal(verified.status, 200);
+  const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
+  assert.ok(resetCookie);
   const response = await handleAccount(post("password-set", { password: "new correct horse battery",
-    revokeSessions: true }, "__Host-fp-access=actor"), feature, "password-set", fetcher);
+    reset: true }, `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { passwordSet: true, signedOut: true });
+  assert.ok(calls.some((call) => call.path.endsWith("/logout") && call.search.includes("scope=others")));
   assert.ok(calls.some((call) => call.path.endsWith("/logout") && call.search.includes("global")));
   for (const cookie of response.headers.getSetCookie()) assert.match(cookie, /Max-Age=0/);
+  const replay = await handleAccount(post("password-set", { password: "another correct horse battery",
+    reset: true }, `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set", fetcher);
+  assert.equal(replay.status, 403);
+  assert.deepEqual(await replay.json(), { error: "reauthentication_required" });
 });
 
 test("user-editable metadata cannot mark registration complete or bypass password setup", async () => {
@@ -714,6 +753,7 @@ test("password, deletion and registration challenges cannot be used across purpo
     if (url.pathname.endsWith("/user") && options.method === "GET")
       return Response.json({ id: memberId, email: member, app_metadata: { food_passport_registration: "legacy" } });
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link"))
       return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
     if (url.host === "api.resend.com") return Response.json({ id: "mail" });
@@ -745,6 +785,7 @@ test("pending registration resumes through email-code login without creating a n
     const body = options.body && JSON.parse(options.body);
     calls.push({ path: url.pathname, body });
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link")) {
       assert.equal(body.type, "magiclink");
       return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
@@ -767,6 +808,71 @@ test("pending registration resumes through email-code login without creating a n
   assert.equal(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length, 1);
 });
 
+test("clients cannot advance registration state or complete it without a server-set password", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const calls = [];
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    calls.push({ path: url.pathname, method: options.method });
+    if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      app_metadata: { food_passport_registration: "pending" } });
+    if (url.pathname.endsWith("/fp_account_nickname")) return Response.json("Alice");
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: "Alice", uid: "FP-ABCDEFGH", snapshot: null, revision: 1 });
+    throw new Error("unexpected upstream");
+  };
+  const step = await handleAccount(post("registration-step", { step: "complete" }, "__Host-fp-access=actor"),
+    feature, "registration-step", fetcher);
+  assert.equal(step.status, 405);
+  const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
+    feature, "nickname", fetcher);
+  assert.equal(nickname.status, 200);
+  assert.equal(calls.filter((call) => call.path.includes("/admin/users/")).length, 0);
+});
+
+test("password metadata and global logout failures are not reported as success", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const base = async (target, options, failStage) => {
+    const url = new URL(target);
+    if (url.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: { food_passport_password_set: true } });
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "a", refresh_token: "r",
+      user: { id: memberId, email: member, app_metadata: { food_passport_password_set: true } } });
+    if (url.pathname.endsWith("/user") && options.method === "PUT") return Response.json({ id: memberId, email: member });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return failStage === "metadata" ? Response.json({ error: "fail" }, { status: 500 }) :
+        Response.json({ id: memberId, email: member });
+    if (url.pathname.endsWith("/logout") && url.search.includes("scope=global"))
+      return failStage === "logout" ? Response.json({ error: "fail" }, { status: 500 }) : new Response(null, { status: 204 });
+    if (url.pathname.endsWith("/logout") && url.search.includes("scope=others")) return new Response(null, { status: 204 });
+    throw new Error("unexpected upstream");
+  };
+  const metadataFailure = await handleAccount(post("password-set", { password: "new correct horse battery",
+    currentPassword: "old correct horse battery" }, "__Host-fp-access=actor"), feature, "password-set",
+    (target, options) => base(target, options, "metadata"));
+  assert.equal(metadataFailure.status, 503);
+
+  const verified = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify",
+    (target, options) => base(target, options, "logout"));
+  const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
+  const logoutFailure = await handleAccount(post("password-set", { password: "new correct horse battery",
+    reset: true }, `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set",
+    (target, options) => base(target, options, "logout"));
+  assert.equal(logoutFailure.status, 503);
+});
+
+test("an invited but unregistered email gets the same acknowledgement without creating a user", async () => {
+  const fetcher = async (target) => {
+    const url = new URL(target);
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [] });
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const response = await handleAccount(post("otp", { email: member }), env, "otp", fetcher);
+  assert.equal(response.status, 202);
+  assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
+});
+
 test("protected account writes use the authenticated JWT, reject photos in projection, and delete only the verified actor", async () => {
   const calls = [];
   const fetcher = async (target, options) => {
@@ -776,6 +882,7 @@ test("protected account writes use the authenticated JWT, reject photos in proje
     if (path.endsWith("/user")) return Response.json({ id: memberId, email: member });
     if (path.endsWith("/fp_account_write")) return Response.json({ conflict: false, revision: 2 });
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (path.endsWith("/verify")) return Response.json({ access_token: "fresh", refresh_token: "next", user: { id: memberId } });
     if (path.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
     if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
@@ -813,6 +920,7 @@ test("verified account saves locale, deletion requests its language, and unsuppo
     if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
       user_metadata: { email_locale: "zh-CN" } });
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (path.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
     if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
     throw new Error("unexpected upstream");
@@ -839,6 +947,7 @@ test("deletion challenge cannot authorize another account or a later login code"
     if (path.endsWith("/user")) return Response.json(options.headers.Authorization === "Bearer bob-token" ?
       { id: otherId, email: "bob@example.invalid" } : { id: memberId, email: member });
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (path.endsWith("/admin/generate_link")) return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
     if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
     if (path.endsWith("/verify")) { verified++; return Response.json({ access_token: "fresh", refresh_token: "next", user: { id: memberId } }); }
@@ -860,6 +969,9 @@ test("simultaneous OTP requests keep each request's locale separate at the Pages
   const fetcher = async (target, options) => {
     const path = new URL(target).pathname;
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/users")) return Response.json({ users: [
+      { id: memberId, email: member }, { id: "bbbb0000-0000-0000-0000-000000000002", email: "bob@example.invalid" }
+    ] });
     if (path.endsWith("/admin/generate_link")) { const input = JSON.parse(options.body); sent.push(input);
       return Response.json({ email: input.email, email_otp: "123456", verification_type: "magiclink" }); }
     if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
@@ -880,6 +992,7 @@ test("gateway refuses mismatched provider OTPs and never sends for non-invited m
     const path = new URL(target).pathname;
     calls.push(path);
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (path.endsWith("/admin/generate_link")) return Response.json({
       email: "other@example.invalid", email_otp: "123456", verification_type: "magiclink"
     });
@@ -989,6 +1102,7 @@ test("upstream calls use redirect manual and never follow redirects", async () =
     seen.push(options.redirect);
     const path = new URL(target).pathname;
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (path.endsWith("/admin/generate_link")) return Response.json({
       email: member, email_otp: "123456", verification_type: "magiclink"
     });

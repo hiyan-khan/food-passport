@@ -2,7 +2,7 @@
 import { accountEmailLocale } from "./account-locale.mjs";
 import { accountEmail } from "./account-email.mjs";
 
-const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password" };
+const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", reset: "__Host-fp-reset" };
 const DAY = 86400;
 const DELETE_CODE_AGE = 600;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -93,6 +93,25 @@ const validDeletionChallenge = (secret, request, id, email, code) =>
 const passwordChallenge = (secret, id, email, code) => challenge(secret, "password", id, email, code);
 const validPasswordChallenge = (secret, request, id, email, code) =>
   validChallenge(secret, request, COOKIE.password, "password", id, email, code);
+function resetMessage(id, email, nonce, issuedAt) {
+  return encoder.encode(`food-passport:reset:v1|${id}|${email}|${nonce}|${issuedAt}`);
+}
+async function resetChallenge(secret, id, email) {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const signature = await crypto.subtle.sign("HMAC", await deletionKey(secret), resetMessage(id, email, nonce, issuedAt));
+  return `v1.${issuedAt}.${nonce}.${Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+async function validResetChallenge(secret, request, id, email) {
+  const match = /^v1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(readCookie(request, COOKIE.reset));
+  if (!match) return null;
+  const issuedAt = Number(match[1]), age = Math.floor(Date.now() / 1000) - issuedAt;
+  if (age < 0 || age > DELETE_CODE_AGE) return null;
+  const signature = Uint8Array.from(match[3].match(/../g), (part) => parseInt(part, 16));
+  const ok = await crypto.subtle.verify("HMAC", await deletionKey(secret), signature,
+    resetMessage(id, email, match[2], issuedAt));
+  return ok ? match[2] : null;
+}
 function allowedEmail(value) { return typeof value === "string" ? value.trim().toLowerCase().slice(0, 255) : ""; }
 function validPassword(value) { return typeof value === "string" && value.length >= 12 && value.length <= 256; }
 function registrationState(value) {
@@ -147,7 +166,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     reportFailure(new AccountFailure("config", "unavailable"), stage);
     return respond({ error: "account_unavailable" }, 503);
   }
-  const mutations = new Set(["otp", "verify", "register", "registration-step", "reset", "reset-verify", "password-login", "password-code", "password-set",
+  const mutations = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login", "password-code", "password-set",
     "nickname", "locale", "state", "logout", "delete-code", "delete"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
   if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
@@ -166,6 +185,21 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       body: body === undefined ? undefined : JSON.stringify(body) }, requestStage);
   };
   const rpc = (name, body, options) => upstream(`/rest/v1/rpc/${name}`, { ...options, body });
+  async function findAuthUser(email) {
+    // GoTrue's admin filter is a substring match. Re-check exact email locally
+    // so a similar address cannot satisfy the existence check.
+    const response = await upstream(`/auth/v1/admin/users?page=1&per_page=50&filter=${encodeURIComponent(email)}`,
+      { admin: true, requestStage: "user_lookup" });
+    if (!response.ok) throw new AccountFailure("user_lookup", "upstream_rejected", response.status);
+    let users;
+    try {
+      const value = await response.json();
+      users = Array.isArray(value) ? value : value?.users;
+    } catch {
+      throw new AccountFailure("user_lookup", "invalid_json", response.status);
+    }
+    return Array.isArray(users) ? users.find((user) => allowedEmail(user.email) === email) || null : null;
+  }
 
   async function bucket(scope, value) {
     const key = await crypto.subtle.importKey("raw", encoder.encode(env.ACCOUNT_RATE_SECRET),
@@ -228,6 +262,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return respond({ accepted: true, retryAfter: 60 }, 202);
     }
     const preferred = accountEmailLocale(locale);
+    if (purpose === "login" || purpose === "reset") {
+      stage = "user_lookup";
+      if (!await findAuthUser(email)) return respond({ accepted: true, retryAfter: 60 }, 202);
+    }
     const linkType = purpose === "reset" ? "recovery" : purpose === "register" ? "signup" : "magiclink";
     const linkData = { email_locale: preferred };
     stage = "generate_link";
@@ -386,7 +424,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         stage = "reset_verify_code";
         if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
         const session = await verifyOtp(email, input.code, "recovery");
-        return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
+        if (!session) return respond({ error: "invalid_code" }, 400);
+        const reset = await resetChallenge(env.ACCOUNT_RATE_SECRET, session.user.id, email);
+        return respond({ authenticated: true, reset: true }, 200,
+          [...sessionCookies(session), cookie(COOKIE.reset, reset, DELETE_CODE_AGE)]);
       }
       // Password login. Supabase validates the password and, when configured,
       // the Turnstile token in gotrue_meta_security. Pages keeps its own
@@ -422,17 +463,6 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!user && action === "logout") return respond({ signedOut: true, sessionRevoked: false }, 200, clearCookies());
     if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
       respond({ error: "authentication_required" }, 401, clearCookies());
-    if (action === "registration-step") {
-      if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
-      if (!["password_set", "complete"].includes(input.step)) return respond({ error: "invalid_step" }, 400, user.cookies);
-      stage = "registration_step";
-      const saved = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,
-        requestStage: "registration_step", body: { app_metadata: {
-          ...user.appMetadata, food_passport_registration: input.step
-        } } });
-      if (!saved.ok) throw new AccountFailure("registration_step", "upstream_rejected", saved.status);
-      return respond({ registration: input.step }, 200, user.cookies);
-    }
     if (action === "password-code") {
       if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
       stage = "password_code";
@@ -448,7 +478,13 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       if (input.currentPassword !== undefined && input.currentPassword !== null &&
           (typeof input.currentPassword !== "string" || input.currentPassword.length > 256))
         return respond({ error: "invalid_credentials" }, 400, user.cookies);
-      const recoveryOrRegistration = input.revokeSessions === true ||
+      const resetNonce = input.reset === true
+        ? await validResetChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email) : null;
+      if (input.reset === true && !resetNonce)
+        return respond({ error: "reauthentication_required" }, 403, user.cookies);
+      if (resetNonce && !await take([["reset_consume", resetNonce]], 10, 1, "reset_consume"))
+        return respond({ error: "reauthentication_required" }, 403, user.cookies);
+      const recoveryOrRegistration = Boolean(resetNonce) ||
         user.registration === "pending" || user.registration === "password_set";
       if (user.hasPassword && !input.currentPassword && !recoveryOrRegistration)
         return respond({ error: "reauthentication_required" }, 403, user.cookies);
@@ -458,6 +494,12 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "password_set_rate_limit";
       if (!await take([["password_set", user.id]], 10, 10, "password_set_rate_limit"))
         return respond({ error: "rate_limited" }, 429, user.cookies);
+      if (resetNonce) {
+        stage = "password_revoke_others";
+        const revoked = await upstream("/auth/v1/logout?scope=others",
+          { method: "POST", token: user.token, requestStage: "password_revoke_others" });
+        if (!revoked.ok) throw new AccountFailure("password_revoke_others", "upstream_rejected", revoked.status);
+      }
       stage = "password_set";
       const result = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
         password: input.password,
@@ -473,17 +515,23 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       }
       if (!result.ok) throw new AccountFailure("password_set", "upstream_rejected", result.status);
       stage = "password_metadata";
-      await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true, requestStage: "password_metadata", body: {
-        app_metadata: { ...user.appMetadata, food_passport_password_set: true,
-          ...(user.registration === "pending" ? { food_passport_registration: "password_set" } : {}) }
-      } }).catch(() => null);
-      if (input.revokeSessions === true) {
+      const metadata = await upstream(`/auth/v1/admin/users/${user.id}`, {
+        method: "PUT", admin: true, requestStage: "password_metadata", body: {
+          app_metadata: { ...user.appMetadata, food_passport_password_set: true,
+            ...(user.registration === "pending" ? { food_passport_registration: "password_set" } : {}) }
+        }
+      });
+      if (!metadata.ok) throw new AccountFailure("password_metadata", "upstream_rejected", metadata.status);
+      if (resetNonce) {
         stage = "password_revoke";
-        await upstream("/auth/v1/logout?scope=global", { method: "POST", token: user.token, requestStage: "password_revoke" })
-          .catch(() => null);
-        return respond({ passwordSet: true, signedOut: true }, 200, [...clearCookies(), cookie(COOKIE.password, "", 0)]);
+        const revoked = await upstream("/auth/v1/logout?scope=global",
+          { method: "POST", token: user.token, requestStage: "password_revoke" });
+        if (!revoked.ok) throw new AccountFailure("password_revoke", "upstream_rejected", revoked.status);
+        return respond({ passwordSet: true, signedOut: true }, 200,
+          [...clearCookies(), cookie(COOKIE.password, "", 0), cookie(COOKIE.reset, "", 0)]);
       }
-      return respond({ passwordSet: true, hasPassword: true }, 200, [...user.cookies, cookie(COOKIE.password, "", 0)]);
+      return respond({ passwordSet: true, hasPassword: true }, 200,
+        [...user.cookies, cookie(COOKIE.password, "", 0)]);
     }
     if (action === "delete-code") {
       // This authenticated path can update metadata before requesting a deletion OTP.
@@ -548,6 +596,14 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         nickname = await result.json();
       } catch {
         throw new AccountFailure("nickname", "invalid_json", result.status);
+      }
+      if (user.registration === "password_set" && user.hasPassword) {
+        stage = "registration_complete";
+        const saved = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,
+          requestStage: "registration_complete", body: { app_metadata: {
+            ...user.appMetadata, food_passport_registration: "complete"
+          } } });
+        if (!saved.ok) throw new AccountFailure("registration_complete", "upstream_rejected", saved.status);
       }
       return respond({ nickname }, 200, user.cookies);
     }

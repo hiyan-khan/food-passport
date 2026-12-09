@@ -14,6 +14,7 @@
 | RC4 UI 候选 | `9f83961`；`food-passport-alpha01-rc4-9f83961.zip`；不单独部署 |
 | RC5 当前生产 | `e2008bce-3192-4d52-9d6d-418a7028b741`；源码 `4ccc767`；已部署 |
 | RC6 本地候选 | `dac453c`；`food-passport-alpha01-rc6-dac453c.zip`；SHA-256 `083D8741378AF98685BE409A76AFA38489C757F6EED103E943CBB6082FC65296`；构建 `a975f3b1`；未部署 |
+| RC6.1 安全修订候选 | 打包后记录；P0-1…P0-6 修复、app_metadata、一次性重置挑战、公开 Worker 无 HTML；未部署 |
 | 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
@@ -67,7 +68,7 @@
 
 | 测试层 | 结果 | 说明 |
 |---|---|---|
-| Node.js 回归 | 136 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、Turnstile、密码登录/设置/重置/重新认证、注册状态与 app_metadata、UID、RPC 白名单、真实 PG 并发、迁移兼容、离线缓存隔离、法律草案、护照与数据测试 |
+| Node.js 回归 | 139 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、Turnstile、密码登录/设置/重置/重新认证、app_metadata 注册状态、UID、RPC 白名单、真实 PG 并发、迁移兼容、离线缓存隔离、法律草案、护照与数据测试 |
 | PGlite 数据库安全 | 9 项通过 | 受邀 token Hook 2 项、UID 4 项、RPC 白名单 2 项、RC2/RC3 迁移兼容 1 项 |
 | 真实 PostgreSQL 并发 | 1 项通过 | embedded-postgres 多连接：同用户单 UID、不同用户隔离、删除保留、显式 UID 拒绝 |
 | workerd 运行时 | 4 通过 / 0 失败 | `redirect` 行为、OTP 流程、脱敏日志 |

@@ -93,6 +93,10 @@ test("the offline worker falls back to its scoped bundle only after a network fa
   const cachedHtml = await (await home()).text();
   assert.doesNotMatch(cachedHtml, /authenticated|account-session|FP-[A-HJ-NP-Z2-9]{8}|Bearer /);
   execution("https://example.com/project/", () => assert.fail("Worker must reject a site-wide scope"));
+  let signout;
+  listeners.get("message")({ data: { type: "FOOD_PASSPORT_SIGNED_OUT" }, waitUntil: (promise) => { signout = promise; } });
+  await signout;
+  assert.ok(removed.includes(prefix(root) + "new"));
 });
 
 test("a mistaken offline list cannot cache account, auth or private paths", async () => {
