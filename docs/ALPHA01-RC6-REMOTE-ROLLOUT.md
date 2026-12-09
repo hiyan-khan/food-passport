@@ -120,7 +120,7 @@ fp_account_write(bigint,jsonb)
 
 ### 3.6 注册状态（不需要数据库迁移）
 
-注册流程使用 Supabase `user_metadata`：
+注册流程使用 Supabase **`app_metadata`**（仅服务端 service role 可写）：
 
 - `food_passport_registration: "pending"`：邮箱已开始注册，尚未设置密码/昵称；
 - `"password_set"`：密码已设置，尚未完成昵称；

@@ -44,7 +44,8 @@ RC3 Worker（源码 `62cbe14`）的实际行为：
 
 ### 1. 允许更新元数据在 Basic Auth 之外读取
 
-- `/version.json` 与 `/offline-worker.js` 不再要求 Basic Auth；只包含构建号、公开静态文件列表和静态 HTML 外壳，不含账户 API、Cookie、密码或用户数据。
+- `/version.json`、`/offline-worker.js` 允许在 Basic Auth 之外读取；version 仅含构建号/清单版本，worker 仅含公开静态文件清单与缓存逻辑，**不再内嵌 HTML 外壳**。
+- 离线导航回退只返回已认证预缓存中的 index；未授权 PWA 无法通过公开 worker 取得受保护 HTML。
 - 这样已安装 PWA 即使暂未持有 Basic Auth 凭据，也能发现并安装新 Worker。
 - HTML、目录、账户 API 仍返回 401，Basic Auth 保护范围没有解除。
 
@@ -108,7 +109,17 @@ pnpm release:check-version
 
 读取 `/version.json` 和 `/offline-worker.js`，比对 `build` 与 Worker 内 `BUILD`，并检查缓存头。RC6 部署后应输出同一构建号；RC5 当前因 `/version.json` 仍受保护，不能无凭据比对。
 
-## 六、仍需真机确认
+## 六、回滚到 RC5 的更新安全
+
+RC6 回滚 RC5 时，已安装 RC6 的客户端仍由 RC6 Worker 控制；RC6 Worker 的导航是网络优先，会直接读取 RC5 的新 HTML。若浏览器尝试安装 RC5 Worker：
+
+- RC5 的 `/offline-worker.js` 仍受 Basic Auth 保护；PWA 无凭据时安装失败，但 RC6 Worker 继续工作，不会回到“永远旧 HTML”的 RC3 状态。
+- 若 RC5 Worker 安装成功，RC5 已包含网络优先与 `skipWaiting`，仍可继续更新。
+- 因此 RC5 是新的最低回滚基线；不要回滚到 RC3 作为长期状态。
+
+部署回滚后仍需用 `release:check-version` 和真机确认正式域名/固定地址。
+
+## 七、仍需真机确认
 
 - RC6 尚未部署，正式域名仍为 RC5 旧行为。
 - 部署后由负责人在同一台 iPhone 上分别验证 Safari 和主屏幕 PWA。

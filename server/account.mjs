@@ -1,4 +1,4 @@
-import { accountSnapshot } from "../app/account/sync.mjs";
+﻿import { accountSnapshot } from "../app/account/sync.mjs";
 import { accountEmailLocale } from "./account-locale.mjs";
 import { accountEmail } from "./account-email.mjs";
 
@@ -229,8 +229,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     }
     const preferred = accountEmailLocale(locale);
     const linkType = purpose === "reset" ? "recovery" : purpose === "register" ? "signup" : "magiclink";
-    const linkData = { email_locale: preferred,
-      ...(purpose === "register" ? { food_passport_registration: "pending" } : {}) };
+    const linkData = { email_locale: preferred };
     stage = "generate_link";
     let result = await upstream("/auth/v1/admin/generate_link", { admin: true, requestStage: "generate_link", body: {
       type: linkType, email, data: linkData
@@ -257,6 +256,16 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         !(purpose === "reset" ? kind === "recovery" : ["signup", "magiclink"].includes(kind)) ||
         (purpose !== "reset" && !createUser && kind !== "magiclink")) {
       throw new AccountFailure("generate_link_validation", "invalid_provider_response", result.status);
+    }
+    if (purpose === "register" && kind === "signup") {
+      if (!uuidPattern.test(generated.id || ""))
+        throw new AccountFailure("registration_state", "invalid_provider_response", result.status);
+      stage = "registration_state";
+      const saved = await upstream(`/auth/v1/admin/users/${generated.id}`, { method: "PUT", admin: true,
+        requestStage: "registration_state", body: { app_metadata: {
+          ...(generated.app_metadata || {}), food_passport_registration: "pending"
+        } } });
+      if (!saved.ok) throw new AccountFailure("registration_state", "upstream_rejected", saved.status);
     }
     stage = "email_render";
     let message;
@@ -329,10 +338,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     const email = allowedEmail(user.email);
     return uuidPattern.test(user.id || "") && config.users.has(email) ?
       { id: user.id, email, token, cookies, emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
-        registration: registrationState(user.user_metadata?.food_passport_registration),
-        hasPassword: user.user_metadata?.food_passport_password_set === true ||
-          user.user_metadata?.food_passport_registration === "complete",
-        metadata: user.user_metadata || {} } : null;
+        registration: registrationState(user.app_metadata?.food_passport_registration),
+        hasPassword: user.app_metadata?.food_passport_password_set === true ||
+          user.app_metadata?.food_passport_registration === "complete",
+        appMetadata: user.app_metadata || {}, userMetadata: user.user_metadata || {} } : null;
   }
   try {
     stage = "body";
@@ -417,8 +426,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
       if (!["password_set", "complete"].includes(input.step)) return respond({ error: "invalid_step" }, 400, user.cookies);
       stage = "registration_step";
-      const saved = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "registration_step",
-        body: { data: { ...user.metadata, food_passport_registration: input.step } } });
+      const saved = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,
+        requestStage: "registration_step", body: { app_metadata: {
+          ...user.appMetadata, food_passport_registration: input.step
+        } } });
       if (!saved.ok) throw new AccountFailure("registration_step", "upstream_rejected", saved.status);
       return respond({ registration: input.step }, 200, user.cookies);
     }
@@ -462,8 +473,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       }
       if (!result.ok) throw new AccountFailure("password_set", "upstream_rejected", result.status);
       stage = "password_metadata";
-      await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_metadata", body: {
-        data: { ...user.metadata, food_passport_password_set: true,
+      await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true, requestStage: "password_metadata", body: {
+        app_metadata: { ...user.appMetadata, food_passport_password_set: true,
           ...(user.registration === "pending" ? { food_passport_registration: "password_set" } : {}) }
       } }).catch(() => null);
       if (input.revokeSessions === true) {
@@ -479,7 +490,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "locale";
       const preferred = accountEmailLocale(input.locale);
       const saved = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "locale",
-        body: { data: { ...user.metadata, email_locale: preferred } } });
+        body: { data: { ...user.userMetadata, email_locale: preferred } } });
       if (!saved.ok) throw new AccountFailure("locale", "upstream_rejected", saved.status);
       const response = await issueOtp(user.email, false, preferred, "delete", user.id);
       for (const value of user.cookies) response.headers.append("Set-Cookie", value);
@@ -522,7 +533,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "locale";
       const preferred = accountEmailLocale(input.locale);
       const response = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "locale",
-        body: { data: { ...user.metadata, email_locale: preferred } } });
+        body: { data: { ...user.userMetadata, email_locale: preferred } } });
       if (!response.ok) throw new AccountFailure("locale", "upstream_rejected", response.status);
       return respond({ emailLocale: preferred }, 200, user.cookies);
     }
@@ -563,3 +574,4 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     return error instanceof SyntaxError ? respond({ error: "invalid_body" }, 400) : respond({ error: "account_unavailable" }, 503);
   }
 }
+

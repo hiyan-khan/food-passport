@@ -1,6 +1,5 @@
 /* Filled by the static release builder for this registration scope. */
 const PUBLIC_FILES = /* offline-files */ [];
-const HOME_HTML = /* offline-home */ null;
 const NOINDEX = /* noindex */ false;
 const BUILD = "offline-build-version";
 const root = new URL("./", self.location.href);
@@ -13,7 +12,7 @@ const publicUrls = new Set(PUBLIC_FILES
     path !== "offline-worker.js" && !path.split("/").includes(".."))
   .map((path) => new URL(path === "index.html" ? "./" : path, root).href));
 
-if (self.registration.scope === root.href && PUBLIC_FILES.length && HOME_HTML) {
+if (self.registration.scope === root.href && PUBLIC_FILES.length) {
   self.addEventListener("install", (event) => {
     event.waitUntil((async () => {
       const cache = await caches.open(cacheName);
@@ -74,11 +73,18 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length && HOME_HTML) {
             const response = await fetch(request);
             if (response.status !== 0 && response.status < 500) return response;
           } catch { /* offline */ }
-          return new Response(HOME_HTML, { headers: {
-            "content-type": "text/html; charset=utf-8",
-            "content-security-policy": "frame-ancestors 'none'",
-            "referrer-policy": "strict-origin-when-cross-origin",
-            "x-content-type-options": "nosniff",
+          // Serve only an authenticated, precached index. The public worker
+          // must never embed or expose the protected HTML shell.
+          const cache = await caches.open(cacheName);
+          const cached = await cache.match(new URL("./", root).href) || await cache.match(new URL("index.html", root).href);
+          if (cached) {
+            const headers = new Headers(cached.headers);
+            if (NOINDEX) headers.set("x-robots-tag", "noindex, nofollow, noarchive");
+            return new Response(cached.body, { status: cached.status, headers });
+          }
+          return new Response("Offline", { status: 503, headers: {
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "no-store",
             ...(NOINDEX ? { "x-robots-tag": "noindex, nofollow, noarchive" } : {})
           } });
         })());

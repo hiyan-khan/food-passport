@@ -45,19 +45,19 @@ test("the offline worker falls back to its scoped bundle only after a network fa
     "assets/passports/antarctica/page-01.webp"];
   const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
     .replace("/* offline-files */ []", JSON.stringify(paths))
-    .replace("/* offline-home */ null", JSON.stringify("<!doctype html><title>Offline</title>"))
     .replace("offline-build-version", "new");
   const prefix = (url) => `food-passport-public:${encodeURIComponent(url)}:`;
   const listeners = new Map(), installed = [], removed = [], networkRequests = [];
   const cache = {
     addAll(requests) { installed.push(...requests); },
-    match: (url) => url
+    match: (url) => url === root || url === root + "index.html" ?
+      new Response("<!doctype html><title>Offline</title>", { headers: { "content-type": "text/html; charset=utf-8" } }) : url
   };
   const caches = { keys: () => [prefix(root) + "old", prefix(root) + "new", prefix(sibling) + "old", "private-cache"],
     delete: (key) => removed.push(key), open: () => cache };
   const execution = (scope, add, fetcher = async (url) => {
     networkRequests.push(typeof url === "string" ? url : url.url || url.href); throw new TypeError("offline");
-  }) => vm.runInNewContext(worker, { URL, Request, Response, caches, fetch: fetcher,
+  }) => vm.runInNewContext(worker, { URL, Request, Response, Headers, caches, fetch: fetcher,
     self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {}, matchAll: async () => [] },
       skipWaiting() {}, addEventListener: add } });
   execution(root, (type, fn) => listeners.set(type, fn));
@@ -100,12 +100,11 @@ test("a mistaken offline list cannot cache account, auth or private paths", asyn
   const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
     .replace("/* offline-files */ []", JSON.stringify(["index.html", "data/manifest.json", "api/account/state",
       "auth/v1/token", "version.json", "offline-worker.js", "../private/secret.json", "private/backup.json"]))
-    .replace("/* offline-home */ null", JSON.stringify("<!doctype html><title>Offline</title>"))
     .replace("offline-build-version", "guard-test");
   const installed = [];
   const listeners = new Map();
   const cache = { addAll(requests) { installed.push(...requests.map((request) => request.url)); }, match: () => undefined };
-  vm.runInNewContext(worker, { URL, Request, Response, fetch: async () => { throw new TypeError("offline"); },
+  vm.runInNewContext(worker, { URL, Request, Response, Headers, fetch: async () => { throw new TypeError("offline"); },
     caches: { keys: () => [], delete() {}, open: () => cache },
     self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
       clients: { claim() {}, matchAll: async () => [] }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
@@ -125,7 +124,6 @@ test("offline worker activates even when a restricted PWA cannot precache every 
   const root = "https://example.com/project/r10/";
   const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
     .replace("/* offline-files */ []", JSON.stringify(["index.html", "data/manifest.json"]))
-    .replace("/* offline-home */ null", JSON.stringify("<!doctype html><title>Offline</title>"))
     .replace("/* noindex */ false", "true")
     .replace("offline-build-version", "partial-cache");
   const stored = [];
@@ -136,7 +134,7 @@ test("offline worker activates even when a restricted PWA cannot precache every 
     match: () => undefined
   };
   const listeners = new Map();
-  vm.runInNewContext(worker, { URL, Request, Response,
+  vm.runInNewContext(worker, { URL, Request, Response, Headers,
     fetch: async (request) => request.url.endsWith("data/manifest.json") ?
       new Response("unauthorized", { status: 401 }) : new Response("ok"),
     caches: { keys: () => [], delete() {}, open: () => cache },
@@ -169,6 +167,11 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   assert.ok(bundle.every((path) => !/(^|\/)(?:\.\.|private|backups|staging|profile)(?:\/|$)/.test(path)));
   assert.ok(bundle.every((path) => !/^(?:api|auth|server|supabase)(?:\/|$)/.test(path)));
   assert.ok(!bundle.includes("version.json") && !bundle.includes("offline-worker.js"));
+  assert.ok(!worker.includes("HOME_HTML") && !worker.includes("<!doctype html") && !worker.includes("<html"),
+    "public worker must not embed the protected HTML shell");
+  assert.doesNotMatch(worker, /SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|ACCOUNT_RATE_SECRET|alice@example/);
+  const version = JSON.parse(await readFile(join(directory, "dist/version.json"), "utf8"));
+  assert.deepEqual(Object.keys(version).sort(), ["build", "manifestVersion"]);
   await promisify(execFile)(process.execPath, [join(directory, "scripts/generate-data.mjs"), "--offline"]);
   const releaseMode = await readFile(join(directory, "dist/app/release-mode.mjs"), "utf8");
   assert.match(releaseMode, /acceptanceNamespace = null/);
@@ -178,4 +181,7 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   assert.match(releaseWorker, /const BUILD = "[a-f0-9]+"/);
   assert.doesNotMatch(releaseWorker, /app\/acceptance\.mjs/);
 });
+
+
+
 

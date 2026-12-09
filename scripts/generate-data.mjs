@@ -132,7 +132,6 @@ if (offline) {
     .concat("index.html", "manifest.webmanifest", "assets/branding/food-passport-mark.png",
       "assets/maps/country-ownership.png", "assets/maps/ne-50m-admin0.geojson").sort();
   await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", () => JSON.stringify(paths))
-    .replace("/* offline-home */ null", () => JSON.stringify(home))
     .replace("/* noindex */ false", String(accountPilot))
     .replace("offline-build-version", build));
 }

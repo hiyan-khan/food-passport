@@ -55,7 +55,7 @@ IndexedDB probe: keep
 - 密码功能启用时，登录页默认邮箱+密码，含显示/隐藏、忘记密码、注册和验证码备用入口。
 - 普通验证码登录不再自动创建账户；注册使用独立注册入口。
 - 注册链路：邮箱 → 验证码 → 密码+昵称 → 完成初始化 → 自动登录 → 游客合并/使用账户 → 主页。
-- 注册状态保存在 Supabase `user_metadata`：`pending`、`password_set`、`complete`；旧账户为 `legacy`。
+- 注册状态保存在 Supabase `app_metadata`（仅服务端可写）：`pending`、`password_set`、`complete`；旧账户为 `legacy`。用户直接修改 `user_metadata` 不能改变注册状态或密码要求。
 - 中断后可继续：未验证、已设密码但未完成昵称、已完成三种状态分别恢复；不重复创建用户或 UID。
 - 旧账户继续使用验证码；设置密码需近期邮箱验证；不改变账户数据或 UID。
 - 修改密码需要当前密码；忘记密码使用 recovery 验证码；重置后撤销现有会话并要求新密码登录。
@@ -86,8 +86,8 @@ IndexedDB probe: keep
 ## 七、本地测试
 
 ```text
-node --test                         133 pass / 0 fail
-账户测试                            36 pass
+node --test                         136 pass / 0 fail
+账户测试                            39 pass
 PGlite 数据库测试                    9 pass
 真实 PostgreSQL 并发                  1 pass
 pnpm run test:workers                4 pass

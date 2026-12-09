@@ -39,4 +39,12 @@ it("built artifact exposes only update metadata without Basic Auth and never cac
   const script = await SELF.fetch("https://foodpassport.net/app/boot.mjs", { headers: { Authorization: authorization } });
   expect(script.status).toBe(200);
   expect(script.headers.get("Cache-Control")).toBe("no-cache");
+
+  const worker = await SELF.fetch("https://foodpassport.net/offline-worker.js");
+  expect(worker.status).toBe(200);
+  const workerText = await worker.text();
+  expect(workerText).not.toContain("<!doctype html");
+  expect(workerText).not.toContain("<html");
+  expect(workerText).not.toMatch(/SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|ACCOUNT_RATE_SECRET/);
+  expect(workerText).not.toContain("alice@example.invalid");
 });
