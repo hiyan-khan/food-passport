@@ -372,6 +372,56 @@ test("deferred guest merge creates an account store instead of reusing the guest
   assert.equal(accountStoreFor(otherAccount, guest, { id: "user-1" }, () => account), account);
 });
 
+test("logout revokes the local session and clears all account cookies", async () => {
+  const calls = [];
+  const fetcher = async (target, options) => {
+    const path = new URL(target).pathname;
+    calls.push({ path, options });
+    if (path.endsWith("/auth/v1/user")) return Response.json({ id: memberId, email: member });
+    if (path.endsWith("/auth/v1/logout")) return Response.json({});
+    throw new Error("unexpected upstream");
+  };
+  const response = await handleAccount(post("logout", {}, "__Host-fp-access=access-token"), env, "logout", fetcher);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { signedOut: true, sessionRevoked: true });
+  assert.equal(calls.find((call) => call.path.endsWith("/auth/v1/logout")).options.headers.Authorization,
+    "Bearer access-token");
+  const cookies = response.headers.getSetCookie();
+  for (const name of ["__Host-fp-access", "__Host-fp-refresh", "__Host-fp-delete"]) {
+    assert.ok(cookies.some((cookie) => cookie.startsWith(`${name}=`) && /Max-Age=0/.test(cookie)));
+  }
+});
+
+test("session restores from a refresh token and rotates both cookies", async () => {
+  const calls = [];
+  const fetcher = async (target, options) => {
+    const path = new URL(target).pathname;
+    calls.push({ path, options });
+    if (path.endsWith("/auth/v1/token")) {
+      assert.deepEqual(JSON.parse(options.body), { refresh_token: "refresh-token" });
+      return Response.json({ access_token: "new-access", refresh_token: "new-refresh", expires_in: 900 });
+    }
+    if (path.endsWith("/auth/v1/user")) return Response.json({
+      id: memberId, email: member, user_metadata: { email_locale: "ja-JP" }
+    });
+    if (path.endsWith("/fp_account_read")) return Response.json({ revision: 0, snapshot: null, nickname: "Test" });
+    throw new Error("unexpected upstream");
+  };
+  const request = new Request(`${url}/api/account/session`, {
+    headers: { Cookie: "__Host-fp-refresh=refresh-token" }
+  });
+  const response = await handleAccount(request, env, "session", fetcher);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    authenticated: true, id: memberId, nickname: "Test", emailLocale: "ja-JP"
+  });
+  const cookies = response.headers.getSetCookie();
+  assert.ok(cookies.some((cookie) => cookie.startsWith("__Host-fp-access=new-access")));
+  assert.ok(cookies.some((cookie) => cookie.startsWith("__Host-fp-refresh=new-refresh")));
+  assert.equal(calls.find((call) => call.path.endsWith("/auth/v1/user")).options.headers.Authorization,
+    "Bearer new-access");
+});
+
 test("upstream calls use redirect manual and never follow redirects", async () => {
   const seen = [];
   const fetcher = async (target, options) => {
