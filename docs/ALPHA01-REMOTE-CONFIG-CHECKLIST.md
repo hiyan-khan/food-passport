@@ -2,6 +2,7 @@
 
 日期：2026-12-09（日本时间）  
 状态：**待负责人审核；当前未执行任何远程数据库迁移或 Auth 配置变更**。  
+完整启用顺序、CAPTCHA 与 OTP 兼容性、回滚矩阵见 [RC6 远程启用与回滚方案](./ALPHA01-RC6-REMOTE-ROLLOUT.md)。  
 目标项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
 目标站点：`food-passport` / `foodpassport.net`
 
@@ -116,6 +117,13 @@ Pages OTP 发信已实现可选的 Turnstile 校验（默认关闭）。Supabase
 - [ ] 部署后验证匿名 401/noindex，保持访问保护。
 
 ## 6. 远程安全验收
+
+先运行只读预检：
+
+```bash
+node scripts/remote-preflight.mjs
+REMOTE_STRICT=true node scripts/remote-preflight.mjs
+```
 
 ### 6.1 直接密码登录
 

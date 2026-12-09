@@ -408,6 +408,122 @@ test("password login forwards a Turnstile token to Supabase only when CAPTCHA is
     { captcha_token: "turnstile-password-token" });
 });
 
+test("Supabase CAPTCHA does not block the existing Pages OTP verify step", async () => {
+  const gated = { ...env, TURNSTILE_ENABLED: "true", TURNSTILE_SITE_KEY: "public-site-key",
+    TURNSTILE_SECRET_KEY: "private-secret-key" };
+  const verifyBodies = [];
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    if (url.host === "challenges.cloudflare.com") return Response.json({ success: true });
+    const body = options.body && JSON.parse(options.body);
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/generate_link"))
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.endsWith("/verify")) {
+      verifyBodies.push(body);
+      return Response.json({ access_token: "otp-access", refresh_token: "otp-refresh",
+        user: { id: memberId, email: member } });
+    }
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const sent = await handleAccount(post("otp", { email: member, captchaToken: "pages-turnstile-token" }),
+    gated, "otp", fetcher);
+  assert.equal(sent.status, 202);
+  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), gated, "verify", fetcher);
+  assert.equal(verified.status, 200);
+  // GoTrue's /verify route is not behind the CAPTCHA middleware; the Pages OTP
+  // exchange must not send a second, already-consumed CAPTCHA token.
+  assert.deepEqual(verifyBodies, [{ email: member, token: "123456", type: "email" }]);
+  assert.ok(verified.headers.getSetCookie().some((cookie) => cookie.startsWith("__Host-fp-access=otp-access")));
+});
+
+test("password failures are uniform, rate-limited, and never log identifiers or secrets", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const logs = [];
+  const original = console.error;
+  console.error = (line) => logs.push(String(line));
+  try {
+    let limit = false, attempts = 0;
+    const fetcher = async (target, options) => {
+      const url = new URL(target);
+      if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(!limit);
+      if (url.pathname.endsWith("/token") && url.search.includes("password")) {
+        attempts++;
+        return Response.json({ error: "invalid_grant" }, { status: 401 });
+      }
+      throw new Error("unexpected upstream");
+    };
+    limit = true;
+    const limited = await handleAccount(post("password-login", { email: member, password: "correct horse battery" }),
+      feature, "password-login", fetcher);
+    assert.equal(limited.status, 429);
+    assert.equal(attempts, 0);
+    limit = false;
+    const denied = await handleAccount(post("password-login", { email: member, password: "wrong password value" }),
+      feature, "password-login", fetcher);
+    assert.equal(denied.status, 400);
+    assert.deepEqual(await denied.json(), { error: "invalid_credentials" });
+    assert.equal(attempts, 1);
+    for (const line of logs) {
+      assert.doesNotMatch(line, /alice@example|wrong password|correct horse|192\.0\.2\.8/);
+    }
+    const parsed = logs.map((line) => JSON.parse(line));
+    assert.ok(parsed.every((entry) => entry.event === "account_failure" &&
+      ["password_rate_limit", "password_login"].includes(entry.stage)));
+  } finally {
+    console.error = original;
+  }
+});
+
+test("reset codes can be used once and unknown invited addresses get the same acknowledgement", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  let verifyCalls = 0;
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/generate_link")) {
+      if ((options.body && JSON.parse(options.body).email) === "unknown@example.invalid")
+        return Response.json({ error: "user_not_found" }, { status: 422 });
+      return Response.json({ email: member, email_otp: "123456", verification_type: "recovery" });
+    }
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.endsWith("/verify")) {
+      verifyCalls++;
+      if (verifyCalls > 1) return Response.json({ error: "otp_expired" }, { status: 403 });
+      return Response.json({ access_token: "a", refresh_token: "r", user: { id: memberId, email: member } });
+    }
+    throw new Error("unexpected upstream");
+  };
+  const first = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  const replay = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  assert.equal(first.status, 200);
+  assert.equal(replay.status, 400);
+  assert.deepEqual(await replay.json(), { error: "invalid_code" });
+  const accepted = await handleAccount(post("reset", { email: "unknown@example.invalid" }), feature, "reset", fetcher);
+  assert.equal(accepted.status, 202);
+  assert.deepEqual(await accepted.json(), { accepted: true, retryAfter: 60 });
+});
+
+test("password set requires a session and rejects a wrong current password", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member });
+    if (url.pathname.endsWith("/user") && options.method === "PUT")
+      return Response.json({ msg: "current password required" }, { status: 401 });
+    throw new Error("unexpected upstream");
+  };
+  assert.equal((await handleAccount(post("password-set", { password: "new correct horse battery" }), feature,
+    "password-set", fetcher)).status, 401);
+  const denied = await handleAccount(post("password-set", { password: "new correct horse battery",
+    currentPassword: "wrong current" }, "__Host-fp-access=actor"), feature, "password-set", fetcher);
+  assert.equal(denied.status, 400);
+  assert.deepEqual(await denied.json(), { error: "invalid_credentials" });
+});
+
 test("protected account writes use the authenticated JWT, reject photos in projection, and delete only the verified actor", async () => {
   const calls = [];
   const fetcher = async (target, options) => {

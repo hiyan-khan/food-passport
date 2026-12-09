@@ -1,5 +1,5 @@
 {
-  "version": "Alpha 0.1 RC1",
+  "version": "Alpha 0.1 RC6",
   "status": "draft",
   "links": {
     "repository": "https://github.com/hiyan-khan/food-passport",
@@ -22,15 +22,15 @@
           "title": "使用条款",
           "paragraphs": [
             "请合法使用网站，不得干扰服务、冒用他人身份、滥用自动访问或侵害他人权益。餐厅消费、预约、取消及付款由用户与相应商家或第三方服务自行处理。当前社区功能尚未开放，个人自主打卡不会通过社区公开。网站可能更新、暂停或停止部分功能；请定期备份重要个人记录。本说明不限制适用法律赋予用户的权利，亦不排除依法不得限制的责任。",
-            "Alpha 0.1 账户功能仅向受邀测试邮箱开放。游客无需账户；受邀者可用六位邮件验证码注册或登录。同步本机游客档案前会提供合并选择，也可暂缓。用户可设置昵称、导出记录、退出，并在近期验证本人邮箱后删除账户。验证码不得分享；请勿将测试账户交给他人使用。"
+            "Alpha 0.1 账户功能仅向受邀测试邮箱开放。游客无需账户；受邀者可用六位邮件验证码注册或登录，也可在启用后使用邮箱密码登录。同步本机游客档案前会提供合并选择，也可暂缓。用户可设置昵称、导出记录、退出，并在近期验证本人邮箱后删除账户。验证码和密码不得分享；请勿将测试账户交给他人使用。永久 UID 仅用于识别账户，不可转让或指定。"
           ]
         },
         {
           "title": "隐私政策",
           "paragraphs": [
             "游客模式不要求邮箱。语言、城市和饮食偏好、收藏、护照、印章、到访日期、备注及可选照片按功能保存在浏览器 IndexedDB、localStorage 或缓存中。清除站点数据或更换设备可能使本机记录丢失，请先导出备份。仅在你主动点击定位时申请浏览器权限，位置用于本机城市判断和可用的距离功能；拒绝定位仍可使用网站。",
-            "受邀账户使用邮箱地址、六位验证码和会话 Cookie。Cloudflare Pages 提供受限网站和同源接口；Supabase Auth 处理邮箱验证与会话，东京区域的 PostgreSQL 存放昵称及同步记录；Resend 发送验证码。同步可能包含护照、印章、收藏、到访日期、餐厅标识、备注及偏好。可选照片和精确位置不上传。为防滥用，接口以经过密钥哈希处理的邮箱和 IP 标识记录短期限流计数。验证码有效期为 600 秒。",
-            "账户删除需要本人当前会话及新的删除用途验证码。删除后账户与关联云端档案按系统删除流程清除；本机游客记录、用户自行导出的备份及服务提供商按各自政策保留的必要日志可能仍存在。网站使用 Cloudflare 服务，供应商可能为安全和交付处理访问数据。打开 Google Maps、食べログ、餐厅或其他外链后由相应服务处理数据。个人资料访问、更正、删除及隐私咨询请联系 privacy@foodpassport.net；一般反馈使用 feedback@foodpassport.net，勿在公开 Issue 写入个人资料。正式生效版本、运营主体及供应商保留期限尚待负责人确认。"
+            "受邀账户使用邮箱地址、六位验证码和会话 Cookie。启用密码登录后，密码由 Supabase Auth 校验，Pages 服务端不保存明文密码，也不自建密码哈希。Cloudflare Pages 提供受限网站和同源接口；Supabase Auth 处理邮箱验证与会话，东京区域的 PostgreSQL 存放昵称、同步记录和永久 UID；Resend 发送验证码和密码重置邮件。启用 Turnstile 时，Cloudflare 处理人机验证所需的浏览器信号、IP 和挑战结果。同步可能包含护照、印章、收藏、到访日期、餐厅标识、备注及偏好。可选照片和精确位置不上传。为防滥用，接口以经过密钥哈希处理的邮箱和 IP 标识记录短期限流计数。验证码有效期为 600 秒。",
+            "账户删除需要本人当前会话及新的删除用途验证码。删除后账户与关联云端档案按系统删除流程清除；为防 UID 被重新分配，uid_registry 会保留已退休 UID 和退休时间，但不再关联邮箱。本机游客记录、用户自行导出的备份及服务提供商按各自政策保留的必要日志可能仍存在。离线缓存仅包含公开静态页面、目录和护照美术，不包含账户 API 响应、密码、会话 Cookie 或同步记录。网站使用 Cloudflare 服务，供应商可能为安全和交付处理访问数据。打开 Google Maps、食べログ、餐厅或其他外链后由相应服务处理数据。个人资料访问、更正、删除及隐私咨询请联系 privacy@foodpassport.net；一般反馈使用 feedback@foodpassport.net，勿在公开 Issue 写入个人资料。正式生效版本、运营主体及供应商保留期限尚待负责人确认。"
           ]
         },
         {
@@ -73,15 +73,15 @@
           "title": "利用規約",
           "paragraphs": [
             "法令に従って利用し、サービスの妨害、なりすまし、自動アクセスの濫用、第三者の権利侵害を行わないでください。飲食、予約、取消し、支払いは利用者と店舗または外部サービスとの間で行われます。現時点でコミュニティ機能は公開されておらず、自己申告の訪問記録はコミュニティに投稿されません。機能は変更、一時停止、終了する場合があります。大切な記録は定期的にバックアップしてください。本規約は適用法令に基づく利用者の権利や、法律上制限できない責任を排除するものではありません。",
-            "Alpha 0.1 のアカウント機能は招待されたテスト用メールアドレスに限ります。ゲスト利用にはアカウントは不要です。招待された方はメールで届く6桁のコードで登録・ログインできます。端末内のゲスト記録の統合は選択でき、後回しにもできます。ニックネームの設定、記録の書き出し、ログアウト、本人のメールを再確認したうえでの削除が可能です。確認コードを第三者に渡さないでください。"
+            "Alpha 0.1 のアカウント機能は招待されたテスト用メールアドレスに限ります。ゲスト利用にはアカウントは不要です。招待された方はメールで届く6桁のコードで登録・ログインでき、有効化後はメールパスワードでもログインできます。端末内のゲスト記録の統合は選択でき、後回しにもできます。ニックネームの設定、記録の書き出し、ログアウト、本人のメールを再確認したうえでの削除が可能です。確認コードとパスワードを第三者に渡さないでください。永久 UID はアカウント識別用で、譲渡や指定はできません。"
           ]
         },
         {
           "title": "プライバシーポリシー",
           "paragraphs": [
             "ゲスト利用にメールアドレスは不要です。言語・都市・食事条件、お気に入り、パスポート、スタンプ、訪問日、メモ、任意の写真は、機能に応じてブラウザの IndexedDB、localStorage またはキャッシュに保存されます。サイトデータの削除や端末変更によって失われる可能性があるため、事前にバックアップを書き出してください。位置情報は利用者が明示的に操作したときのみ許可を求め、端末内で都市判定と対応する距離機能に使用します。許可しなくても利用できます。",
-            "招待されたアカウントでは、メールアドレス、6桁の確認コード、セッション Cookie を使用します。Cloudflare Pages は制限付きサイトと同一オリジンの API、Supabase Auth はメール確認とセッション、東京リージョンの PostgreSQL はニックネームと同期記録、Resend は確認メールを担当します。同期記録にはパスポート、スタンプ、お気に入り、訪問日、店舗 ID、メモ、設定が含まれます。任意の写真と正確な位置情報はアップロードしません。不正利用防止のため、メールアドレスと IP アドレスを鍵付きハッシュにした識別子で短期の送信制限を管理します。コードの有効期間は600秒です。",
-            "アカウント削除には現在の本人セッションと削除専用の新しい確認コードが必要です。削除後、アカウントと関連するクラウド記録はシステムの削除処理で消去されますが、端末内のゲスト記録、利用者が書き出したバックアップ、各事業者の方針に基づく必要なログは残る場合があります。Cloudflare は配信と安全のためアクセス情報を処理する場合があります。Google Maps、食べログ、店舗等の外部リンク先では各事業者の方針が適用されます。アクセス・訂正・削除等のプライバシーの問い合わせは privacy@foodpassport.net、一般の報告は feedback@foodpassport.net へ。公開 Issue に個人情報を記入しないでください。発効版、運営主体、事業者側の保管期間は責任者の確認待ちです。"
+            "招待されたアカウントでは、メールアドレス、6桁の確認コード、セッション Cookie を使用します。パスワードログインを有効にした場合、パスワードは Supabase Auth が検証し、Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。Cloudflare Pages は制限付きサイトと同一オリジンの API、Supabase Auth はメール確認とセッション、東京リージョンの PostgreSQL はニックネーム、同期記録、永久 UID、Resend は確認メールとパスワード再設定メールを担当します。Turnstile を有効にすると、Cloudflare は人間確認に必要なブラウザ情報、IP、チャレンジ結果を処理します。同期記録にはパスポート、スタンプ、お気に入り、訪問日、店舗 ID、メモ、設定が含まれます。任意の写真と正確な位置情報はアップロードしません。不正利用防止のため、メールアドレスと IP アドレスを鍵付きハッシュにした識別子で短期の送信制限を管理します。コードの有効期間は600秒です。",
+            "アカウント削除には現在の本人セッションと削除専用の新しい確認コードが必要です。削除後、アカウントと関連するクラウド記録はシステムの削除処理で消去されます。UID の再割当てを防ぐため、uid_registry は退職済み UID と日時を保持しますが、メールアドレスとは紐付けません。端末内のゲスト記録、利用者が書き出したバックアップ、各事業者の方針に基づく必要なログは残る場合があります。オフラインキャッシュには公開静的ページ、店舗データ、パスポート画像のみを含み、アカウント API の応答、パスワード、セッション Cookie、同期記録は含みません。Cloudflare は配信と安全のためアクセス情報を処理する場合があります。Google Maps、食べログ、店舗等の外部リンク先では各事業者の方針が適用されます。アクセス・訂正・削除等のプライバシーの問い合わせは privacy@foodpassport.net、一般の報告は feedback@foodpassport.net へ。公開 Issue に個人情報を記入しないでください。発効版、運営主体、事業者側の保管期間は責任者の確認待ちです。"
           ]
         },
         {
@@ -124,15 +124,15 @@
           "title": "Terms of use",
           "paragraphs": [
             "Use the service lawfully. Do not disrupt the service, impersonate others, abuse automated access or infringe third-party rights. Purchases, bookings, cancellations and payments are between users and the relevant merchants or external services. Community features are not currently open, and self-reported visits are not published through the community. Features may change, pause or be discontinued. Back up important records regularly. Nothing here restricts statutory consumer rights or excludes liability that cannot lawfully be limited.",
-            "Alpha 0.1 accounts are limited to invited test email addresses. Visitors can continue as guests. Invited users can register and sign in with a six-digit email code, choose whether to merge guest records now or later, set a nickname, export records, sign out, and delete their account after a fresh email check. Do not share verification codes or test accounts."
+            "Alpha 0.1 accounts are limited to invited test email addresses. Visitors can continue as guests. Invited users can register and sign in with a six-digit email code, and after enablement with an email password. They can choose whether to merge guest records now or later, set a nickname, export records, sign out, and delete their account after a fresh email check. Do not share verification codes, passwords, or test accounts. A permanent UID identifies the account and cannot be transferred or chosen."
           ]
         },
         {
           "title": "Privacy policy",
           "paragraphs": [
             "Guest mode does not require an email address. Language, city and dietary preferences, favorites, passports, stamps, visit dates, notes and optional photos are stored in browser IndexedDB, localStorage or caches as appropriate. Clearing site data or changing devices can remove local records; export a backup first. Location permission is requested only after your action and used on the device for city selection and supported distance features. The site remains usable if you decline.",
-            "Invited accounts use an email address, a six-digit verification code and session cookies. Cloudflare Pages provides the restricted site and same-origin API; Supabase Auth handles email verification and sessions; PostgreSQL in the Tokyo region stores nicknames and synchronized records; Resend delivers verification email. Synced records can include passports, stamps, favorites, visit dates, restaurant identifiers, notes and preferences. Optional photos and precise location are not uploaded. To prevent abuse, short-lived rate-limit counters use keyed hashes of email and IP identifiers. Codes expire after 600 seconds.",
-            "Deleting an account requires the current session and a fresh code issued for deletion. The account and associated cloud records are removed through the system deletion flow. Local guest records, backups you exported and necessary provider logs retained under their policies may remain. Cloudflare may process access information to deliver and secure the site. External links to Google Maps, Tabelog, restaurants and other services lead to their own privacy practices. For access, correction, deletion or privacy questions, contact privacy@foodpassport.net; for general feedback use feedback@foodpassport.net. Do not post personal data in public issues. The effective version, operator identity and provider retention periods await owner review."
+            "Invited accounts use an email address, a six-digit verification code and session cookies. When password sign-in is enabled, Supabase Auth verifies the password; the Pages server does not store plaintext passwords or maintain its own password hashes. Cloudflare Pages provides the restricted site and same-origin API; Supabase Auth handles email verification and sessions; PostgreSQL in the Tokyo region stores nicknames, synchronized records and permanent UIDs; Resend delivers verification and password-reset email. When Turnstile is enabled, Cloudflare processes browser signals, IP address and challenge results needed for human verification. Synced records can include passports, stamps, favorites, visit dates, restaurant identifiers, notes and preferences. Optional photos and precise location are not uploaded. To prevent abuse, short-lived rate-limit counters use keyed hashes of email and IP identifiers. Codes expire after 600 seconds.",
+            "Deleting an account requires the current session and a fresh code issued for deletion. The account and associated cloud records are removed through the system deletion flow. To prevent UID reassignment, uid_registry retains retired UIDs and timestamps without email linkage. Local guest records, backups you exported and necessary provider logs retained under their policies may remain. The offline cache contains only public static pages, catalog data and passport artwork; it does not contain account API responses, passwords, session cookies or synced records. Cloudflare may process access information to deliver and secure the site. External links to Google Maps, Tabelog, restaurants and other services lead to their own privacy practices. For access, correction, deletion or privacy questions, contact privacy@foodpassport.net; for general feedback use feedback@foodpassport.net. Do not post personal data in public issues. The effective version, operator identity and provider retention periods await owner review."
           ]
         },
         {

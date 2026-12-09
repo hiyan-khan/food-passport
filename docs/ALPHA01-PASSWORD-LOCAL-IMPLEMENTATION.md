@@ -76,15 +76,15 @@ RC5 已部署构建不包含本轮密码 UI/接口；需要下一次候选构建
 
 ```text
 node --test
-120 pass / 0 fail
+127 pass / 0 fail
 
 账户测试
-27 pass / 0 fail
+31 pass / 0 fail
   - 密码登录成功/失败/未启用/限流路径
   - Turnstile token 转发
   - 设置密码、当前密码、弱密码映射
-  - recovery 发信与验证
-  - session 返回 UID
+  - recovery 发信与验证、一次性重置码
+  - 日志脱敏、UID、CAPTCHA 与 OTP 兼容
 
 WebKit 1.58.2（390×844，触摸）
   - 密码登录
@@ -128,7 +128,19 @@ pnpm run test:built
 - 不因密码回滚删除已设置密码的 Supabase 用户；密码仅停止使用。
 - 保留 RC5 `e2008bce`、RC3 `3741a025`、RC2 `9a4d8126` 作为应用回滚基线。
 
-## 八、仍待确认
+## 八、离线缓存与未授权访问
+
+- 离线缓存只接收构建时显式列出的公开静态资源：`app/`、`data/`、护照美术、图标和首页。
+- 运行时再次过滤 `api/`、`auth/`、`private/`、`backups/`、`staging/`、`version.json`、`offline-worker.js` 和 `..` 路径。
+- `/api/account/*`、`/auth/v1/*` 不进入 Service Worker 缓存；带 `Authorization` 的请求直接放行。
+- 导航网络优先；401/403 保留认证挑战，只有真实网络失败才返回静态离线首页。
+- 缓存按来源和构建版本隔离，固定部署地址与正式域名互不共享；旧版本缓存在激活时删除。
+- 缓存内容是目录与公开美术，不含账户 API 响应、密码、会话 Cookie、照片或同步记录。
+- 设备被他人直接使用时，本机 IndexedDB 记录仍可能被读取；这是设备访问风险，需通过设备锁屏和退出登录控制。
+
+测试：`tests/final-qa.test.mjs` 2 项覆盖仅公开资源、恶意构建清单不缓存 API/Auth/version/private，以及离线首页不含账户状态。
+
+## 九、仍待确认
 
 - 远程迁移与 Auth 配置审批。
 - Turnstile Site/Secret 的实际值。

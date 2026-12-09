@@ -84,12 +84,41 @@ test("the offline worker falls back to its scoped bundle only after a network fa
   assert.equal(await delivered("fetch", root + "data/manifest.json"), root + "data/manifest.json");
   assert.equal(await delivered("fetch", root + "assets/passports/marks.svg#journey"), root + "assets/passports/marks.svg");
   assert.equal(await delivered("fetch", root + "assets/passports/antarctica/page-01.webp"), root + "assets/passports/antarctica/page-01.webp");
-  for (const url of [sibling, root + "api/profile", "https://example.com/project/", "https://other.example/restaurants.json"]) {
+  for (const url of [sibling, root + "api/profile", root + "api/account/state", root + "auth/v1/token",
+    root + "version.json", "https://example.com/project/", "https://other.example/restaurants.json"]) {
     assert.equal(delivered("fetch", url), undefined, url);
   }
   assert.equal(delivered("fetch", root + "app/boot.mjs", { method: "POST" }), undefined);
   assert.equal(delivered("fetch", root + "app/boot.mjs", { headers: new Headers({ authorization: "test" }) }), undefined);
+  const cachedHtml = await (await home()).text();
+  assert.doesNotMatch(cachedHtml, /authenticated|account-session|FP-[A-HJ-NP-Z2-9]{8}|Bearer /);
   execution("https://example.com/project/", () => assert.fail("Worker must reject a site-wide scope"));
+});
+
+test("a mistaken offline list cannot cache account, auth or private paths", async () => {
+  const root = "https://example.com/project/r10/";
+  const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
+    .replace("/* offline-files */ []", JSON.stringify(["index.html", "data/manifest.json", "api/account/state",
+      "auth/v1/token", "version.json", "offline-worker.js", "../private/secret.json", "private/backup.json"]))
+    .replace("/* offline-home */ null", JSON.stringify("<!doctype html><title>Offline</title>"))
+    .replace("offline-build-version", "guard-test");
+  const installed = [];
+  const listeners = new Map();
+  const cache = { addAll(requests) { installed.push(...requests.map((request) => request.url)); }, match: () => undefined };
+  vm.runInNewContext(worker, { URL, Request, Response, fetch: async () => { throw new TypeError("offline"); },
+    caches: { keys: () => [], delete() {}, open: () => cache },
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
+      clients: { claim() {} }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
+  await new Promise((resolve, reject) => {
+    let pending;
+    listeners.get("install")({ waitUntil: (promise) => { pending = promise; }, });
+    Promise.resolve(pending).then(resolve, reject);
+  });
+  assert.deepEqual(installed, [root, root + "data/manifest.json"]);
+  for (const path of ["api/account/state", "auth/v1/token", "version.json", "offline-worker.js", "../private/secret.json"]) {
+    assert.equal(listeners.get("fetch")({ request: { url: root + path, method: "GET", headers: new Headers() },
+      respondWith() { assert.fail(`must not intercept ${path}`); } }), undefined, path);
+  }
 });
 
 test("the V0.3 offline build precaches the passport artwork and only public assets", async (context) => {
@@ -109,6 +138,8 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   assert.ok(bundle.some((path) => /^data\/global\/cameraIndex-/.test(path)));
   assert.ok(bundle.some((path) => /^data\/cities\/tokyo\//.test(path)));
   assert.ok(bundle.every((path) => !/(^|\/)(?:\.\.|private|backups|staging|profile)(?:\/|$)/.test(path)));
+  assert.ok(bundle.every((path) => !/^(?:api|auth|server|supabase)(?:\/|$)/.test(path)));
+  assert.ok(!bundle.includes("version.json") && !bundle.includes("offline-worker.js"));
   await promisify(execFile)(process.execPath, [join(directory, "scripts/generate-data.mjs"), "--offline"]);
   const releaseMode = await readFile(join(directory, "dist/app/release-mode.mjs"), "utf8");
   assert.match(releaseMode, /acceptanceNamespace = null/);

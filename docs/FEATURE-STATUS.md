@@ -37,6 +37,9 @@
 | 账户 RPC 白名单复查 | A01-029 | 已实现待验收 | `fp_account_read/write/nickname` 入口复查受邀名单；PGlite 2 项通过；未应用远程 |
 | 原生密码登录 | A01-005/028 | 已实现待验收 | 本地默认关闭；`password-login`、限流、受邀复查、Turnstile token 转发；测试与 WebKit 通过 |
 | 设置/修改/忘记密码 | A01-035 | 已实现待验收 | 12 字符下限、当前密码、recovery 邮件、三语 UI；本地测试通过 |
+| 密码安全边界 | A01-037 | 已实现待验收 | 统一失败响应、限流、一次性重置码、错误当前密码、日志脱敏；Node 4 项通过 |
+| 三语法律草案 | A01-038 | 已实现待验收 | 隐私政策、用户协议、应用内 about 草案；覆盖密码/UID/Turnstile/离线缓存/退休 UID |
+| RC6 远程预检/回滚 | A01-039 | 已实现待验收 | `remote-preflight.mjs` 只读检查；分阶段启用与回滚矩阵；未执行远程 |
 | 永久 UID | A01-007/021 | 已实现待验收 | `FP-XXXXXXXX` + `uid_registry`；首次读取即分配、ON CONFLICT 无孤儿、不可变；PGlite 4 项 + 真实 PG 并发通过；账户中心显示/复制；未应用远程 |
 | 版本更新/缓存 | A01-030 | 已实现待验收 | `version.json`、构建号、更新提示、SW skipWaiting/网络优先/旧缓存清理；WebKit 升级测试通过；真实 iPhone 待验收 |
 | Safari 兼容回退 | A01-031 | 已实现待验收 | `at`/`hasOwn`/`randomUUID`/dialog 回退；WebKit 390×844 通过 |
@@ -63,7 +66,7 @@
 
 | 测试层 | 结果 | 说明 |
 |---|---|---|
-| Node.js 回归 | 120 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、Turnstile、密码登录/设置/重置、UID、RPC 白名单、真实 PG 并发、迁移兼容、护照与数据测试 |
+| Node.js 回归 | 127 通过 / 0 失败 | 含账户存储、语言、诊断、同步、合并幂等、退出、刷新、密码 Hook、Turnstile、密码登录/设置/重置、安全边界、UID、RPC 白名单、真实 PG 并发、迁移兼容、离线缓存隔离、法律草案、护照与数据测试 |
 | PGlite 数据库安全 | 9 项通过 | 受邀 token Hook 2 项、UID 4 项、RPC 白名单 2 项、RC2/RC3 迁移兼容 1 项 |
 | 真实 PostgreSQL 并发 | 1 项通过 | embedded-postgres 多连接：同用户单 UID、不同用户隔离、删除保留、显式 UID 拒绝 |
 | workerd 运行时 | 4 通过 / 0 失败 | `redirect` 行为、OTP 流程、脱敏日志 |
@@ -72,6 +75,8 @@
 | WebKit 1.58.2 | 通过 | 390×844：加载、5 导航、账户暂缓合并、SW、离线、更新提示、缓存升级、Turnstile 开关、密码登录/设置/重置与 UID |
 | Chromium | 通过 | 390×844：加载、版本、5 导航、账户中心、SW |
 | 真实 iPhone | 未验证 | 需负责人 Safari + 主屏幕 App 实测 |
+| 离线缓存隔离 | 通过 | Node 2 项：仅公开静态资源；API/Auth/version/private/.. 不缓存 |
+| 法律草案 | 通过 | 三语隐私政策、用户协议、应用内 about 草案一致性测试 |
 | 数据校验 | 通过 | 156 个唯一稳定 ID；248 个国家/地区；39 个地方料理节点 |
 | 受限构建 | 通过 | `dist/` 116 个文件；RC5 ZIP 已构建并逐文件校验 |
 | 生产匿名保护 | 通过 | 主域名、Pages 别名、固定部署、`/api/account/status` 均 401 |
@@ -82,12 +87,13 @@
 2. Gmail 最新相关邮件进入垃圾箱，原因未定；不得擅自改 DNS/邮箱设置。
 3. 账户删除与 iPhone 真机尚未完成验收；退出/会话恢复已通过自动化与本地浏览器，真实双浏览器仍待负责人确认。
 4. RC5 `e2008bce` 已部署为受限生产；RC3 `3741a025` 与 RC2 `9a4d8126` 保留回滚。Cloudflare CLI 授权已配置，Token 需按安全规范轮换。
-5. 原生密码登录、设置/修改/忘记密码与 Turnstile 已完成本地代码和测试（默认关闭）；远程启用需先应用 UID/RPC/Hook 迁移并配置 Auth CAPTCHA、密码策略与限流。详见 [本地实现说明](./ALPHA01-PASSWORD-LOCAL-IMPLEMENTATION.md)。
+5. 原生密码登录、设置/修改/忘记密码与 Turnstile 已完成本地代码和测试（默认关闭）；远程启用需先应用 UID/RPC/Hook 迁移并配置 Auth CAPTCHA、密码策略与限流。详见 [本地实现说明](./ALPHA01-PASSWORD-LOCAL-IMPLEMENTATION.md) 与 [RC6 远程方案](./ALPHA01-RC6-REMOTE-ROLLOUT.md)。
 6. 社区、商家后台、原生 App 不在 Alpha 0.1 开发范围。
 
 ## 下一阶段门槛
 
 - RC3 已部署，复验语言刷新与暂缓合并。
 - RC5 已部署，进行负责人手机验收与版本更新复验。
+- RC6 本地准备：密码/UID/Turnstile/法律草案/远程预检完成；等待 RC5 体验反馈与集中审批。
 - 完成日语邮件、账户删除、iPhone 真机后，Alpha 0.1 才能进入最终开放决策。
 - 正式对外开放仍需单独批准，不在普通开发授权内。
