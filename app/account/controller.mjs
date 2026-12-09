@@ -88,8 +88,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       "register-verify": () => hero(t.registerVerifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
         captcha() +
         `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
-      "register-complete": () => hero(t.registerCompleteTitle, registrationStep === "password_set" ? t.registerNicknameHelp : t.registerCompleteHelp) +
-        (registrationStep === "password_set" ?
+      "register-complete": () => hero(t.registerCompleteTitle, registrationStep === "password_set" ? t.registerNicknameHelp : !passwordEnabled ? t.registerPasswordlessHelp : t.registerCompleteHelp) +
+        (registrationStep === "password_set" || !passwordEnabled ?
           passwordForm("register-nickname", [nicknameInput], t.saveName) :
           passwordForm("register-complete", [nicknameInput, newPassword, confirmPassword], t.registerComplete)) +
         `<p class="account-note">${esc(t.passwordHint)}</p>`,
@@ -381,7 +381,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       feedback = accountCopy(displayedLocale).nicknameError;
       return;
     }
-    if (registrationStep === "pending") {
+    if (registrationStep === "pending" && passwordEnabled) {
       if (values.password !== values.confirmPassword) {
         feedback = accountCopy(displayedLocale).passwordMismatch;
         return;

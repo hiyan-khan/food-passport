@@ -274,7 +274,18 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     const preferred = accountEmailLocale(locale);
     if (purpose === "login" || purpose === "reset") {
       stage = "user_lookup";
-      if (!await findAuthUser(email)) return respond({ accepted: true, retryAfter: 60 }, 202);
+      const existing = await findAuthUser(email);
+      if (!existing) {
+        // An invited email with no Auth user is a returning deleted account or
+        // a first-time invited account. In passwordless mode, use the normal
+        // sign-in entry to create it instead of acknowledging without mail.
+        if (purpose === "login" && !config.passwordEnabled) {
+          purpose = "register";
+          createUser = true;
+        } else {
+          return respond({ accepted: true, retryAfter: 60 }, 202);
+        }
+      }
     }
     const linkType = purpose === "reset" ? "recovery" : purpose === "register" ? "signup" : "magiclink";
     const linkData = { email_locale: preferred };
@@ -311,7 +322,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "registration_state";
       const saved = await upstream(`/auth/v1/admin/users/${generated.id}`, { method: "PUT", admin: true,
         requestStage: "registration_state", body: { app_metadata: {
-          ...(generated.app_metadata || {}), food_passport_registration: "pending"
+          ...(generated.app_metadata || {}), food_passport_registration: "pending",
+          ...(config.passwordEnabled ? {} : { food_passport_passwordless: true })
         } } });
       if (!saved.ok) throw new AccountFailure("registration_state", "upstream_rejected", saved.status);
     }
@@ -388,7 +400,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       { id: user.id, email, token, cookies, emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
         registration: registrationState(user.app_metadata?.food_passport_registration),
         hasPassword: user.app_metadata?.food_passport_password_set === true ||
-          user.app_metadata?.food_passport_registration === "complete",
+          (user.app_metadata?.food_passport_registration === "complete" &&
+            user.app_metadata?.food_passport_passwordless !== true),
         appMetadata: user.app_metadata || {}, userMetadata: user.user_metadata || {} } : null;
   }
   try {
@@ -410,7 +423,6 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
     }
     if (action === "register") {
-      if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403);
       stage = "email_validate";
       const email = allowedEmail(input.email);
       if (!emailPattern.test(email)) return respond({ error: "invalid_email" }, 400);
@@ -607,7 +619,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       } catch {
         throw new AccountFailure("nickname", "invalid_json", result.status);
       }
-      if (user.registration === "password_set" && user.hasPassword) {
+      if ((user.registration === "password_set" && user.hasPassword) ||
+          (user.registration === "pending" && user.appMetadata?.food_passport_passwordless === true)) {
         stage = "registration_complete";
         const saved = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,
           requestStage: "registration_complete", body: { app_metadata: {

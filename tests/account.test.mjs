@@ -208,7 +208,7 @@ test("account dialog copy is complete in all three locales", () => {
     "reauthRequired", "passwordCodeSent", "passwordCurrentRequired",
     "useCode", "uidLabel", "copyUid", "uidCopied", "copyFailed", "register", "registerTitle", "registerHelp",
     "registerSend", "registerVerifyTitle", "registerSent", "registerCompleteTitle", "registerCompleteHelp",
-    "registerNicknameHelp", "registerComplete", "registerCompleteDone", "emailLanguage", "emailLanguageSaved",
+    "registerNicknameHelp", "registerPasswordlessHelp", "registerComplete", "registerCompleteDone", "emailLanguage", "emailLanguageSaved",
     "backHome", "settings", "signInRegister", "showPassword", "hidePassword",
     "emailError", "nicknameError", "networkError"];
   for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
@@ -281,6 +281,64 @@ test("ordinary email-code login never creates an Auth user", async () => {
   assert.equal(response.status, 202);
   assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
   assert.equal(mails, 0);
+});
+
+test("deleted invited email can re-register through the normal OTP entry and finish without a password", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "false" };
+  let appMetadata = { provider: "email" };
+  const userMetadata = { email_locale: "en-US" };
+  let mails = 0, signupCalls = 0;
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [] });
+    if (url.pathname.endsWith("/admin/generate_link")) {
+      signupCalls++;
+      assert.equal(body.type, "signup");
+      return Response.json({ id: memberId, email: member, email_otp: "123456", verification_type: "signup",
+        app_metadata: appMetadata, user_metadata: userMetadata });
+    }
+    if (url.host === "api.resend.com") { mails++; return Response.json({ id: "mail" }); }
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      appMetadata = { ...appMetadata, ...body.app_metadata };
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata, user_metadata: userMetadata });
+    }
+    if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "a", refresh_token: "r",
+      user: { id: memberId, email: member, app_metadata: appMetadata, user_metadata: userMetadata } });
+    if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      app_metadata: appMetadata, user_metadata: userMetadata });
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, snapshot: null, revision: 0, uid: "FP-ABCDEFGH" });
+    if (url.pathname.endsWith("/fp_account_nickname")) return Response.json("New Name");
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const sent = await handleAccount(post("otp", { email: member }), feature, "otp", fetcher);
+  assert.equal(sent.status, 202);
+  assert.equal(signupCalls, 1);
+  assert.equal(mails, 1);
+  assert.equal(appMetadata.food_passport_registration, "pending");
+  assert.equal(appMetadata.food_passport_passwordless, true);
+
+  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  assert.equal(verified.status, 200);
+  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+    Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
+  const sessionBody = await session.json();
+  assert.equal(sessionBody.registration, "pending");
+  assert.equal(sessionBody.hasPassword, false);
+
+  const nickname = await handleAccount(post("nickname", { nickname: "New Name" }, "__Host-fp-access=actor"),
+    feature, "nickname", fetcher);
+  assert.equal(nickname.status, 200);
+  assert.equal(appMetadata.food_passport_registration, "complete");
+  assert.equal(appMetadata.food_passport_passwordless, true);
+  assert.equal(appMetadata.food_passport_password_set, undefined);
+
+  const finished = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+    Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
+  const finishedBody = await finished.json();
+  assert.equal(finishedBody.registration, "complete");
+  assert.equal(finishedBody.hasPassword, false);
 });
 
 test("Turnstile gates only the OTP send when enabled, and the ungated flow stays intact", async () => {
@@ -936,14 +994,15 @@ test("password metadata and global logout failures are not reported as success",
   assert.equal(logoutFailure.status, 503);
 });
 
-test("an invited but unregistered email gets the same acknowledgement without creating a user", async () => {
+test("invited but unregistered email stays generic when password registration is enabled", async () => {
   const fetcher = async (target) => {
     const url = new URL(target);
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [] });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const response = await handleAccount(post("otp", { email: member }), env, "otp", fetcher);
+  const response = await handleAccount(post("otp", { email: member }),
+    { ...env, ACCOUNT_PASSWORD_ENABLED: "true" }, "otp", fetcher);
   assert.equal(response.status, 202);
   assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
 });
