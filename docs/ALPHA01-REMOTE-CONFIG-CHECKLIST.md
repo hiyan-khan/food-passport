@@ -60,6 +60,8 @@ order by p.proname;
 
 ## 3. Turnstile
 
+Pages OTP 发信已实现可选的 Turnstile 校验（默认关闭）。Supabase Auth CAPTCHA 仍需单独启用，用于直接 password/signup/recovery 请求；两者互不替代。
+
 - [ ] Cloudflare Dashboard → Turnstile → Add widget：
   - Hostnames：`foodpassport.net`、`localhost`
   - 复制 Site Key（公开）和 Secret Key（仅后台）
@@ -67,8 +69,13 @@ order by p.proname;
   - 启用 CAPTCHA
   - Provider：Cloudflare Turnstile
   - 填入 Turnstile Secret
-- [ ] 前端构建使用 Turnstile Site Key；不要提交 Secret。
+- [ ] Pages 环境变量启用 OTP 发信校验：
+  - `TURNSTILE_ENABLED=true`
+  - `TURNSTILE_SITE_KEY=<公开 Site Key>`
+  - `TURNSTILE_SECRET_KEY=<Secret>`
+  - Site Key 只经 `/api/account/status` 返回；Secret 不得进入构建产物。
 - [ ] 验证 CAPTCHA 覆盖：
+  - Pages OTP 登录发信与再次发送
   - password sign-in
   - signup
   - OTP / magic link
@@ -98,8 +105,10 @@ order by p.proname;
 - [ ] 不修改 Supabase/Resend 既有密钥。
 - [ ] 新增（仅当密码接口启用）：
   - `ACCOUNT_PASSWORD_ENABLED=true`
-  - `TURNSTILE_SECRET_KEY=<Secret>`（若 Pages 需要直接校验重置 CAPTCHA）
-- [ ] 前端构建注入 Turnstile Site Key（公开值）。
+  - `TURNSTILE_ENABLED=true`
+  - `TURNSTILE_SITE_KEY=<公开 Site Key>`
+  - `TURNSTILE_SECRET_KEY=<Secret>`
+- [ ] Secret 仅放 Cloudflare 环境变量；Site Key 由 `/api/account/status` 下发，不写入仓库。
 - [ ] 使用 `scripts/deploy-cloudflare.mjs` 部署新候选包；不手动上传 ZIP。
 - [ ] 部署后验证匿名 401/noindex，保持访问保护。
 
@@ -131,6 +140,9 @@ order by p.proname;
 
 ### 6.4 回归
 
+- [ ] Pages OTP：`TURNSTILE_ENABLED=false` 时现有流程完全不变。
+- [ ] Pages OTP：启用后无 token 被拒，有效 token 可发信，再次发送同样携带 token。
+- [ ] Turnstile 半配置（启用但缺 Site/Secret Key）时账户服务 fail closed，不发信。
 - [ ] 现有 OTP 注册/登录
 - [ ] Resend 三语邮件
 - [ ] 会话恢复 / refresh token

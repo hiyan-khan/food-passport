@@ -8,6 +8,8 @@
 
 > 2026-12-09 部署：RC3（源码 `62cbe14`）已通过 `scripts/deploy-cloudflare.mjs` + Wrangler CLI 部署为 Production `3741a025-c3b8-43e0-a4df-860d4ca79ee8`；匿名主域名、固定地址、项目别名和 `/api/account/status` 均返回 401 + `noindex`。RC2 `9a4d8126` 保留为回滚基线。
 
+> 2026-12-09 RC5：全站缓存/版本、Safari 回退、账户错误可见性、可选 Turnstile、UID/RPC 安全修订及 RC2/RC3 迁移兼容已完成本地验证；候选 `food-passport-alpha01-rc5-4ccc767.zip`，SHA-256 `001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42`，未部署。详见 [RC5 报告](./ALPHA01-RC5-REPORT.md)。
+
 ## RC2 真实发码与首次登录（11:30 日本时间）
 
 - 负责人确认受邀邮箱收到验证码并成功登录；Cloudflare 当前部署实时日志记录 11:30:50 的 `POST /api/account/otp`、11:31:09 的 `POST /api/account/verify`，均无 Worker 异常或 `account_failure`。

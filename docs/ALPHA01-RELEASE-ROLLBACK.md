@@ -10,9 +10,10 @@
 | RC1 | `2990316` | `food-passport-alpha01-rc1-2990316.zip` | `E15A0384F57AA9F1FC463133AD5A2AAC98ABE1757748000EE67DAD5530FA7E73` | 已部署过；保留用于回滚 |
 | RC2 | `9d9bf9a` | `food-passport-alpha01-rc2-otpfix.zip` | `FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13` | 已手动部署；当前生产 `9a4d8126`；真实发码、登录、同步与双账户隔离已通过，日语与删除待验收 |
 | RC3 | `62cbe14` | `food-passport-alpha01-rc3-62cbe14.zip` | `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E` | 已部署为当前生产 `3741a025-c3b8-43e0-a4df-860d4ca79ee8`；账户语言刷新与暂缓合并修复 |
-| RC4 | `9f83961` | `food-passport-alpha01-rc4-9f83961.zip` | `888F75480C9C72BA984A4B9B7C97BF16AC6964991EC8D4D6495124CD8614A482` | 已构建待批准；账户中心/登录页 UI 重构 |
+| RC4 | `9f83961` | `food-passport-alpha01-rc4-9f83961.zip` | `888F75480C9C72BA984A4B9B7C97BF16AC6964991EC8D4D6495124CD8614A482` | UI 候选，不单独部署 |
+| RC5 | `4ccc767` | `food-passport-alpha01-rc5-4ccc767.zip` | `001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42` | 全站综合候选，已构建待批准；未部署 |
 
-四个 ZIP 当前保存在源码工作目录的上一级：
+五个 ZIP 当前保存在源码工作目录的上一级：
 
 ```text
 C:\Users\Administrator\Documents\ChatGPT\美食护照\
@@ -29,7 +30,8 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 | RC2 旧生产 | `232a6dcd-fc15-4abc-8b76-456a79c97a73` | 2026-12-09 10:50（日本时间）；10:52 真实发码返回 503，Resend 返回 403 |
 | RC2 回滚基线 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` | 2026-12-09 11:27（日本时间）；真实发码、登录、同步与双账户隔离通过；保留用于回滚 |
 | RC3 当前生产 | `3741a025-c3b8-43e0-a4df-860d4ca79ee8` | 2026-12-09 13:15（日本时间）；Wrangler CLI 部署；源码 `62cbe14`；匿名 401/noindex 通过 |
-| RC4 候选 | 未部署 | 源码 `9f83961`；UI 重构候选；等待负责人批准 |
+| RC4 候选 | 未部署 | 源码 `9f83961`；UI 重构候选；不单独部署 |
+| RC5 候选 | 未部署 | 源码 `4ccc767`；全站缓存/版本/账户/Turnstile 综合更新；等待负责人批准 |
 
 ## 回滚顺序
 
