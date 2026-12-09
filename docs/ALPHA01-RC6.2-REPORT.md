@@ -1,4 +1,4 @@
-# Alpha 0.1 RC6.2 综合候选报告
+﻿# Alpha 0.1 RC6.2 综合候选报告
 
 日期：2026-12-09（日本时间）  
 状态：**已部署为受限生产 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50`；远程数据库/Auth 配置等待集中审批**。  
@@ -70,7 +70,7 @@
 ## 七、测试
 
 ```text
-node --test                    143 通过 / 0 失败
+node --test                    144 通过 / 0 失败
 账户测试                        42 通过
 PGlite 数据库测试                9 通过
 真实 PostgreSQL 并发             1 通过
@@ -100,3 +100,4 @@ _worker.js SHA-256: 0B908D99007D2B7E91A013D2468172426A126E5F97CD4F9768004C5ABD72
 - [RC6 最终远程操作清单](./ALPHA01-RC6-FINAL-REMOTE-CHECKLIST.md)
 - [RC6 远程启用与回滚方案](./ALPHA01-RC6-REMOTE-ROLLOUT.md)
 - [美术素材规范](./ARTWORK-PIPELINE.md)
+
