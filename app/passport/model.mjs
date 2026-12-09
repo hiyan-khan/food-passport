@@ -71,17 +71,40 @@ export function claimPassport(state, { continentId, config, now = new Date().toI
   return next;
 }
 
-export function completePassportMigration(state, taxonomy, { config, now = new Date().toISOString(), idFactory = defaultId } = {}) {
+export function completePassportMigration(state, taxonomy, { config, now = new Date().toISOString(), idFactory = defaultId, rows = [] } = {}) {
   if (!taxonomy?.continentIds) return state;
   const resolve = continentResolver(taxonomy);
   const routes = state.awards.filter((award) => !award.continentId && resolve(award));
-  if (!routes.length) return state;
+  const byAward = new Map(state.awards.map((award) => [award.id, award]));
+  const rowsById = new Map((rows || []).filter((row) => row?.id).map((row) => [row.id, row]));
+  const missing = [];
+  const continents = new Set();
+  for (const award of state.awards || []) {
+    if (award.continentId && !state.volumes.some((volume) => volume.continentId === award.continentId)) {
+      continents.add(award.continentId);
+    }
+  }
+  for (const visit of state.visits || []) {
+    const row = rowsById.get(visit.restaurantId);
+    if (!row) continue;
+    for (const item of enabledAwardCandidates(row, config)) {
+      const id = awardId(item.type, item.subjectId), continentId = resolve(item);
+      if (!continentId) continue;
+      if (!state.volumes.some((volume) => volume.continentId === continentId)) continents.add(continentId);
+      if (!byAward.has(id)) missing.push({ id, ...item, continentId, title: row.localized?.cuisine?.[state.locale] || row.cuisine || row.country || item.subjectId, status: "pending", awardedAt: now, sourceVisitId: visit.id });
+    }
+  }
+  if (!routes.length && !missing.length && !continents.size) return state;
   const next = clone(state);
-  const byAward = new Map(next.awards.map((award) => [award.id, award]));
+  const nextByAward = new Map(next.awards.map((award) => [award.id, award]));
   for (const award of routes) {
     const continentId = resolve(award);
-    byAward.get(award.id).continentId = continentId;
+    nextByAward.get(award.id).continentId = continentId;
     unlockContinent(next, continentId, { config, now, idFactory, reason: "legacy" });
+  }
+  for (const continentId of continents) unlockContinent(next, continentId, { config, now, idFactory, reason: "backfill" });
+  for (const award of missing) {
+    if (!awardExists(next, award.id)) next.awards.push(award);
   }
   unlockCommemorative(next, { config, now, idFactory });
   return next;
@@ -93,11 +116,11 @@ export function awardCandidatesForRestaurant(row) {
   if (!verified) return [];
   const countries = new Set((row.cuisine_country_ids || []).filter(Boolean));
   if (row.country_id) countries.add(row.country_id);
-  const countryId = row.passport_award_country_id || (countries.size === 1 ? [...countries][0] : null);
+  const countryId = row.passport_award_country_id || row.country_id || (countries.size === 1 ? [...countries][0] : null);
   const ids = (row.passport_award_cuisine_region_ids || row.cuisine_region_ids || []).filter((id) => typeof id === "string" && id.trim());
   const regionIds = [...new Set(ids)];
   const candidates = [];
-  if (countryId && (countries.size <= 1 || row.passport_award_country_id)) candidates.push({ type: "country", subjectId: countryId });
+  if (countryId) candidates.push({ type: "country", subjectId: countryId });
   if (regionIds.length === 1 && (countries.size <= 1 || row.passport_award_cuisine_region_ids?.length) && row.cuisine_region_status !== "unverified") candidates.push({ type: "cuisine-region", subjectId: regionIds[0] });
   return candidates;
 }

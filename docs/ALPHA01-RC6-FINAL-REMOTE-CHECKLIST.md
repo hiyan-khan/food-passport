@@ -45,32 +45,44 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 1. 轮换聊天中暴露的 Cloudflare Token，并撤销旧 Token。
 2. 检查正式域名 `/offline-worker.js` 的缓存头。当前部署实测为 `max-age=14400`（固定地址为 `no-cache`），说明 zone 级缓存规则覆盖了 Worker 头；建议在 Cloudflare Cache Rules 对 `/offline-worker.js` 设置 bypass/no-store，或授权清理缓存。RC6.1 已用构建号查询参数和 `updateViaCache:none` 缓解，但仍应修正边缘缓存。
-2. 备份 Supabase 数据库，记录恢复点。
-3. 在 SQL Editor 按顺序应用：
+3. 备份 Supabase 数据库，记录恢复点：
+   ```bash
+   pg_dump "$SUPABASE_DB_URL" --format=custom --file=food-passport-before-rc6.2.dump
+   pg_dump "$SUPABASE_DB_URL" --schema-only --file=food-passport-schema.sql
+   ```
+   完整备份应覆盖 `auth.users`、`fp_account`、`supabase_migrations.schema_migrations`；本项目的照片只在本机，不涉及云端对象存储。
+4. 在 SQL Editor 或受控 CLI 按顺序应用：
    - `20261209001000_deny_direct_auth_email.sql`（若未应用）
    - `20261209002000_invited_auth_users.sql`（若未应用，先写入受邀邮箱）
    - `20261209004000_public_uid.sql`
    - `20261209005000_account_rpc_allowlist.sql`
    - `20261209003000_invited_access_token.sql`
-4. 在 Dashboard 启用：
+5. 在 Dashboard 启用：
    - Custom Access Token Hook：`public.fp_account_require_invited_token`
    - Before User Created：`public.fp_account_allow_invited_user`
    - Send Email：`public.fp_account_deny_direct_auth_email`
-5. 配置 Supabase Auth：
+6. 配置 Supabase Auth：
    - Email provider、Confirm Email
    - 密码最少 12 字符
    - Secure password change / 修改密码需当前密码
    - CAPTCHA：Cloudflare Turnstile
    - Site URL：`https://foodpassport.net`
    - 限流：`/token`、sign-up/sign-in、OTP、邮件
-6. 创建 Turnstile widget，取得 Site Key 与 Secret。
-7. 在 Pages Production Variables 添加：
+7. 创建 Turnstile widget，取得 Site Key 与 Secret。
+8. 在 Pages Production Variables 添加：
    - `TURNSTILE_ENABLED=true`
    - `TURNSTILE_SITE_KEY=<公开值>`
    - `TURNSTILE_SECRET_KEY=<Secret>`
    - `ACCOUNT_PASSWORD_ENABLED=true`
-8. 批准 RC6.1 生产部署；不解除 `RESTRICTED_SITE_PASSWORD`。
-9. 用真实受邀账户和 iPhone 完成验收。
+9. 批准下一个候选（RC6.2 或后续）生产部署；不解除 `RESTRICTED_SITE_PASSWORD`。
+10. 用真实受邀账户和 iPhone 完成验收。
+
+### 自动化与最小权限
+
+- `supabase db push --db-url "$SUPABASE_DB_URL"` 可应用仓库迁移；需要只读项目引用、数据库连接串及负责人批准，执行前先备份。
+- Supabase Management API `GET/PATCH /v1/projects/{ref}/config/auth` 可读取/修改部分 Auth 配置，需要 `SUPABASE_ACCESS_TOKEN`；Hook 是否可由 API 完整配置以实际响应为准，不能确认的部分保留 Dashboard 一次性操作。
+- Cloudflare Pages 环境变量和 Turnstile 可通过账户 API 配置，但需要 Pages:Edit、Turnstile:Edit；当前 Token 没有 Zone Cache Rules 权限。
+- 最小权限建议：Cloudflare Pages:Edit + Account:Read + Zone Cache Rules:Edit + Turnstile:Edit；Supabase Access Token（Auth config 只读/更新）和数据库连接串；两者均不入库、不写入日志。
 
 ## C. 分步验收门
 
@@ -100,16 +112,16 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 - 再开启 Pages `TURNSTILE_ENABLED`，复验 OTP、注册、重置发信；密码登录 token 路径。
 - 若 OTP 失败，先关闭 Supabase CAPTCHA，不关闭 Basic Auth，不删除账户数据。
 
-### 步骤 5：密码 UI 与 RC6 部署
+### 步骤 5：密码 UI 与下一个候选部署
 
-- 部署 RC6，设置 `ACCOUNT_PASSWORD_ENABLED=true`。
+- 部署 RC6.2 或后续候选，设置 `ACCOUNT_PASSWORD_ENABLED=true`。
 - 复验：新注册完整流程、旧账户验证码登录/设置密码、密码登录、重置、UID、双账户隔离、游客合并。
-- 若异常：`ACCOUNT_PASSWORD_ENABLED=false` 并重新部署，或回滚 RC5。
+- 若异常：`ACCOUNT_PASSWORD_ENABLED=false` 并重新部署，或回滚 RC6.1。
 
 ### 步骤 6：真机与更新
 
 - 正式域名、项目别名、固定地址均运行 `release:check-version`，确认同一构建号。
-- iPhone Safari + 主屏幕 PWA：旧版→RC6、版本提示、离线、Basic Auth、数据保留。
+- iPhone Safari + 主屏幕 PWA：旧版→下一个候选、版本提示、离线、Basic Auth、数据保留。
 - 不做清除全部网站数据；必要时只重新认证。
 
 ## D. 安全回滚

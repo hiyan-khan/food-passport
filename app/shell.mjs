@@ -42,7 +42,7 @@ let migratingPassports;
 async function migrateSavedPassports() {
   if (migratingPassports) await migratingPassports;
   migratingPassports = (async () => {
-    const next = completePassportMigration(user, window.__FOOD_TAXONOMY, { config });
+    const next = completePassportMigration(user, window.__FOOD_TAXONOMY, { config, rows: restaurantRows });
     const changed = next !== user;
     if (changed) await persist(next);
     await migrateFormalFavorites();
@@ -348,7 +348,7 @@ function enterPassport(previous = activeTab, archiveId = null) {
 }
 
 function leavePassport() {
-  if (q("#v02-stamp-dialog") || switcher?.isOpen) return;
+  if (q("#v02-stamp-dialog") || q("#v02-stamp-drawer") || switcher?.isOpen) return;
   paperTurn?.destroy();
   readingArchive = null;
   passportOpen = false;
@@ -375,6 +375,8 @@ function renderPassport() {
   const close = `<button id="passport-cover-close" class="passport-exit" type="button" aria-label="${esc(t("close"))}">×</button>`;
   const switchButton = user.volumes.some((book) => book.continentId) ?
     `<button class="passport-reader-switch" type="button" data-passport-switch="reader" aria-haspopup="dialog" aria-label="${esc(t("switchPassport"))}">${bookIcon(volume)}</button>` : "";
+  const stampButton = opened && volume?.continentId ?
+    `<button id="passport-stamp-open" class="passport-stamp-open" type="button">${esc(t("stampButton"))}</button>` : "";
   const readPage = opened ? `<section class="v02-paper-page v02-single-page" data-page-index="${current}" tabindex="0" aria-label="${esc(t("pageNumber", { page: current + 1 }))}">${paperContent(volume, current)}</section>
     ${passportOpening ? `<div class="v02-passport-flip-cover passport-themed-cover" aria-hidden="true">${coverArtwork(volume)}</div>` : ""}` : "";
   const pageControls = opened ? `<div class="passport-page-controls"><button id="page-prev" type="button" aria-label="${esc(t("previousPage"))}" ${passportOpening || current === 0 ? "disabled" : ""}>‹</button>
@@ -382,7 +384,7 @@ function renderPassport() {
   const stageState = opened ? (passportOpening ? "is-opening" : "is-open") : "is-closed";
   const body = volume ? `<div class="v02-passport-stage ${stageState}">${opened ? readPage : passportCover(volume)}</div>` : starterPicker();
   host.innerHTML = `<div class="v02-screen v02-passport-home" data-book-theme="${volume?.themeId || "archive"}" style="${themeStyle(volume?.themeId)}">
-    ${close}${switchButton}${body}${pageControls}${opened && volume.continentId ? renderPendingSection(volume) : ""}</div>`;
+    ${close}${switchButton}${stampButton}${body}${pageControls}${opened && volume.continentId ? renderPendingSection(volume) : ""}</div>`;
   if (passportOpening) {
     const cover = q(".v02-passport-flip-cover", host);
     if (cover) {
@@ -398,7 +400,7 @@ function renderPassport() {
     }
   }
   if (opened) paperTurn = bindPaperTurn(q(".v02-single-page", host), {
-    canTurn: (direction) => !passportOpening && !q("#v02-stamp-dialog") && !switcher?.isOpen && current + direction >= 0 && current + direction < volume.pageCount,
+    canTurn: (direction) => !passportOpening && !q("#v02-stamp-dialog") && !q("#v02-stamp-drawer") && !switcher?.isOpen && current + direction >= 0 && current + direction < volume.pageCount,
     nextContent: (direction) => paperContent(volume, current + direction, false),
     onTurn: async (direction) => {
       try { await persist(setActivePage(user, current + direction, volume.id)); }
@@ -442,6 +444,7 @@ function bindPassportActions() {
     q(".v02-single-page")?.focus({ preventScroll: true });
   });
   q("#passport-cover-close")?.addEventListener("click", leavePassport);
+  q("#passport-stamp-open")?.addEventListener("click", () => openStampDrawer(displayedVolume()));
   q("#page-prev")?.addEventListener("click", () => paperTurn?.turn(-1));
   q("#page-next")?.addEventListener("click", () => paperTurn?.turn(1));
   for (const button of document.querySelectorAll("[data-starter]")) {
@@ -480,7 +483,7 @@ function bindPassportActions() {
 }
 
 document.addEventListener("keydown", (event) => {
-  if (activeTab !== "passport" || q("#v02-stamp-dialog") || switcher?.isOpen) return;
+  if (activeTab !== "passport" || q("#v02-stamp-dialog") || q("#v02-stamp-drawer") || switcher?.isOpen) return;
   if (event.key === "Escape") { event.preventDefault(); leavePassport(); }
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
@@ -495,6 +498,57 @@ document.addEventListener("keydown", (event) => {
     }
   }
 });
+
+function openStampDrawer(volume) {
+  if (!volume?.continentId || q("#v02-stamp-drawer")) return;
+  const pending = pendingAwards(user, volume);
+  const placed = user.placements.filter((item) => item.volumeId === volume.id)
+    .map((item) => ({ placement: item, award: user.awards.find((award) => award.id === item.awardId) }))
+    .filter((item) => item.award);
+  const taxonomy = window.__FOOD_TAXONOMY || {};
+  const countries = new Map((taxonomy.countries || []).map((country) => [country.id, country]));
+  const awarded = new Set((user.awards || []).map((award) => award.id));
+  const volumeCountries = [...countries.values()].filter((country) =>
+    (taxonomy.continentIds?.[country.productContinent] || taxonomy.continentIds?.[country.continent] || country.continent) === volume.themeId);
+  const volumeCountryIds = new Set(volumeCountries.map((country) => country.id));
+  const regions = (taxonomy.cuisineRegions || []).filter((region) => volumeCountryIds.has(region.countryId));
+  const unearned = [
+    ...volumeCountries.filter((country) => !awarded.has(`country:${country.id}`))
+      .map((country) => localizedTaxonomyLabel(user.locale, "country", country.id, country.name, country)),
+    ...regions.filter((region) => !awarded.has(`cuisine-region:${region.id}`))
+      .map((region) => localizedTaxonomyLabel(user.locale, "cuisines", region.id, region.culinaryName || region.name, region))
+  ];
+  const item = (award, extra = "") => `<article class="stamp-drawer-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(extra)}</small></div>${award.status === "pending" ?
+    `<button class="v02-secondary" type="button" data-stamp-award="${esc(award.id)}">${esc(t("previewStamp"))}</button>` : ""}</article>`;
+  const dialog = document.createElement("dialog");
+  dialog.id = "v02-stamp-drawer";
+  dialog.className = "v02-dialog-backdrop stamp-drawer";
+  dialog.innerHTML = `<section class="v02-dialog"><header class="stamp-drawer-head"><div><h2>${esc(t("stampDrawerTitle"))}</h2><p>${esc(bookName(volume))} · ${esc(t("stampDrawerHint"))}</p></div><button class="v02-dialog-close" type="button" data-stamp-close aria-label="${esc(t("close"))}">×</button></header>
+    <div class="stamp-drawer-body">
+      ${pending.length ? `<h3>${esc(t("stampPending"))}</h3>${pending.map((award) => item(award, t("stampPending"))).join("")}` : `<p class="v02-empty">${esc(t("stampNone"))}</p>`}
+      ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(t("stampPlaced"))} · ${esc(t("pageNumber", { page: placement.pageIndex + 1 }))}</small></div>${stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
+      ${unearned.length ? `<details class="stamp-drawer-unearned"><summary>${esc(t("stampUnobtained"))} · ${unearned.length}</summary><div>${unearned.map((name) => `<span>${esc(name)}</span>`).join("")}</div></details>` : ""}
+    </div></section>`;
+  document.body.append(dialog);
+  const close = () => { if (dialog.open) dialog.close(); };
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog || event.target.closest("[data-stamp-close]")) { close(); return; }
+    const awardId = event.target.closest("[data-stamp-award]")?.dataset.stampAward;
+    const placementId = event.target.closest("[data-stamp-reprint]")?.dataset.stampReprint;
+    if (!awardId && !placementId) return;
+    event.target.closest("button").disabled = true;
+    close();
+    setTimeout(() => {
+      if (awardId) openStampPreview(awardId);
+      else {
+        const placement = user.placements.find((item) => item.id === placementId);
+        if (placement && stampReprintAvailable(user, placement)) openStampPreview(placement.awardId, placement);
+      }
+    }, 0);
+  });
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.showModal();
+}
 
 function openStampPreview(awardId, previous = null) {
   const award = user.awards.find((item) => item.id === awardId), volume = displayedVolume();
@@ -791,6 +845,7 @@ bindGlobalMenu();
 function displayProfile(target, profile) {
   store = target;
   adoptUser(profile);
+  void migrateSavedPassports().catch(console.error);
   window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
   if (activeTab === "mine") renderMine();
   applyShellLanguage();

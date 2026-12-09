@@ -52,14 +52,14 @@ test("six owned ordinary passports issue one commemorative passport and no Antar
   assert.equal(activeVolume(state).continentId, "asia");
 });
 
-test("mixed cuisines use a declared award country or leave the passport collection as-is", () => {
+test("mixed cuisines award their declared primary country and unlock that continent", () => {
   const options = makeOptions();
   const row = { ...brazil, cuisine_country_ids: ["br", "jp"], cuisine_region_ids: [] };
   const first = recordVisit(createUserState(), row, {}, options);
-  assert.equal(first.unlocked.length, 0);
-  assert.equal(first.newAwards.length, 0);
+  assert.deepEqual(first.unlocked.map((book) => book.continentId), ["south-america"]);
+  assert.ok(first.newAwards.some((award) => award.id === "country:br"));
   const mapped = recordVisit(first.state, { ...row, passport_award_country_id: "br" }, {}, options);
-  assert.deepEqual(mapped.unlocked.map((book) => book.continentId), ["south-america"]);
+  assert.equal(mapped.newAwards.filter((award) => award.id === "country:br").length, 0);
 });
 
 test("the V0.2 mixed book is archived without moving placements, recreating awards or replacing the source backup", async () => {

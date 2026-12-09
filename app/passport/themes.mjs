@@ -1,3 +1,5 @@
+import { passportEmblemPath, passportWatermarkPath } from "./artwork.mjs";
+
 export const themes = Object.freeze({
   asia: { names: ["亚洲", "アジア", "Asia"], cover: "#742c30", edge: "#2c192b", foil: "#f3c876", paper: "#f7e6ca", ink: "#822f3d", border: "cloud" },
   europe: { names: ["欧洲", "ヨーロッパ", "Europe"], cover: "#593143", edge: "#281d2b", foil: "#d9be87", paper: "#f2e8db", ink: "#69425c", border: "shield" },
@@ -18,12 +20,9 @@ export function themeName(id, locale, { cover = false } = {}) {
 }
 
 export function emblemPath(id) {
-  return continents.includes(id) ? `./assets/passports/${id}/emblem.webp` : "";
+  return passportEmblemPath(id);
 }
 
 export function watermarkPath(id, pageIndex) {
-  if (!continents.includes(id) || !Number.isInteger(pageIndex) || pageIndex < 0) return "";
-  const artworkPageCount = 8;
-  const number = String(pageIndex % artworkPageCount + 1).padStart(2, "0");
-  return `./assets/passports/${id}/page-${number}.webp`;
+  return passportWatermarkPath(id, pageIndex, 8);
 }

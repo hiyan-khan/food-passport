@@ -113,13 +113,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("merge", t.merge)}${button("separate", t.separate)}</div>`, "account-merge"),
       active: () => identity +
         section(t.accountInfo, form("nickname", name, t.saveName) +
-          `<p class="account-meta">${esc(t.emailLabel)}: <strong>${esc(profile?.email || "")}</strong></p>` +
           `<p class="account-sync-status" data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>`, "account-profile") +
         section(t.dataBackup, `<div class="account-actions">${button("sync", t.sync)}${button("export", t.export)}${canMerge ? button("merge", t.merge) : ""}</div>`, "account-data") +
-        section(t.security, `<div class="account-actions">${passwordEnabled ? button("password-set", profile?.hasPassword ? t.passwordChange : t.passwordSet) : ""}${button("logout", t.logout)}</div>` +
-          `<label class="account-meta" for="account-email-language">${esc(t.emailLanguage)}</label>` +
-          `<select id="account-email-language" data-account-language>${[["zh-CN", "简体中文"], ["ja-JP", "日本語"], ["en-US", "English"]].map(([code, label]) =>
-            `<option value="${code}" ${profile?.emailLocale === code ? "selected" : ""}>${label}</option>`).join("")}</select>`, "account-security") +
+        section(t.security, `<div class="account-actions">${passwordEnabled ? button("password-set", profile?.hasPassword ? t.passwordChange : t.passwordSet) : ""}${button("logout", t.logout)}</div>`, "account-security") +
         section(t.dangerZone, `<div class="account-actions">${button("delete-code", t.deleteStart)}</div>`, "account-danger") +
         `<div class="account-links">${button("back-home", t.backHome)}</div>`,
       delete: () => hero(t.deleteStart, t.deleteHelp) + form("delete", code, t.deleteConfirm) +
@@ -520,14 +516,6 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
-    });
-  });
-  dialog.addEventListener("change", (event) => {
-    if (!event.target.matches("[data-account-language]")) return;
-    void exclusive(async () => {
-      const result = await action("locale", { locale: event.target.value });
-      if (profile) profile.emailLocale = result.emailLocale;
-      feedback = accountCopy(displayedLocale).emailLanguageSaved;
     });
   });
   async function resume() {

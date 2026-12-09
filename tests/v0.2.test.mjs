@@ -102,11 +102,12 @@ test("check-ins stay device-local, award only verified single cuisines, and neve
   assert.throws(() => recordVisit(state, { ...row, operating_status: "unknown" }), /restaurant_not_eligible/);
 });
 
-test("closed or ambiguous restaurants cannot create visit records or exploration awards", () => {
+test("closed restaurants cannot create visits; mixed cuisine uses its primary country", () => {
   const base = { id: "r-2", operating_status: "confirmed_open", verification_level: "店铺与菜系已核实", country_id: "jp", cuisine_country_ids: ["jp", "kr"], cuisine_region_ids: ["jp-kansai", "korean"] };
   assert.throws(() => recordVisit(createUserState(), { ...base, operating_status: "permanently_closed" }), /restaurant_not_eligible/);
   const result = recordVisit(createUserState(), base, {}, { config });
-  assert.equal(result.newAwards.length, 0);
+  assert.equal(result.newAwards.length, 1);
+  assert.equal(result.newAwards[0].id, "country:jp");
   assert.equal(result.state.visits.length, 1);
 });
 

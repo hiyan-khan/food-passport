@@ -13,6 +13,22 @@
 .passport-immersive .passport-exit { z-index: 3; left: max(13px, env(safe-area-inset-left)); right: auto; width: 43px; height: 43px; color: var(--book-foil); border: 1px solid var(--book-foil); background: var(--book-edge); }
 .passport-reader-switch { position: absolute; z-index: 3; top: max(7px, env(safe-area-inset-top)); right: max(13px, env(safe-area-inset-right)); width: 43px; height: 43px; background: var(--book-cover); color: var(--book-foil); border: 1px solid var(--book-foil); border-radius: 50%; display: grid; place-items: center; }
 .passport-reader-switch .passport-art-emblem { width: 29px; }
+.passport-stamp-open { position: absolute; z-index: 5; top: max(7px, env(safe-area-inset-top)); left: max(13px, env(safe-area-inset-left)); min-height: 40px; padding: 9px 16px; border: 1px solid rgba(232,204,134,.7); border-radius: 22px; color: #10261e; background: linear-gradient(135deg,#e8cc86,#b9924c); box-shadow: 0 4px 18px rgba(0,0,0,.28); font: 700 12px system-ui,sans-serif; letter-spacing: .04em; }
+.stamp-drawer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; }
+.stamp-drawer .v02-dialog { width: min(100%, 560px); max-height: 88dvh; overflow: auto; margin: auto; }
+.stamp-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 1; padding-bottom: 10px; background: inherit; }
+.stamp-drawer-head h2 { margin: 0 0 4px; font: 500 20px Georgia,serif; }
+.stamp-drawer-head p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.stamp-drawer-body h3 { margin: 15px 0 8px; color: var(--gold-soft); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.stamp-drawer-item { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.stamp-drawer-item:first-of-type { border-top: 0; }
+.stamp-drawer-item strong { display: block; font-size: 12px; }
+.stamp-drawer-item small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+.stamp-drawer-item .v02-secondary, .stamp-drawer-item .v02-quiet { min-height: 30px; padding: 6px 9px; font-size: 9px; white-space: nowrap; }
+.stamp-drawer-unearned { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
+.stamp-drawer-unearned summary { cursor: pointer; color: var(--muted); font-size: 10px; }
+.stamp-drawer-unearned div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.stamp-drawer-unearned span { padding: 4px 7px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; color: var(--muted); font-size: 9px; }
 .passport-art-mask {
   display: block;
   pointer-events: none;

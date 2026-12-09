@@ -1,0 +1,25 @@
+// Stable artwork locations. Business logic must use these helpers instead of
+// constructing asset paths inline, so reviewed artwork can be replaced without
+// changing award IDs or user records.
+export const PASSPORT_ARTWORK_BASE = "./assets/passports";
+const CONTINENTS = new Set(["asia", "europe", "africa", "north-america", "south-america", "oceania", "antarctica"]);
+
+export function passportEmblemPath(continentId) {
+  return CONTINENTS.has(continentId) ? `${PASSPORT_ARTWORK_BASE}/${continentId}/emblem.webp` : "";
+}
+
+export function passportWatermarkPath(continentId, pageIndex, pageCount = 8) {
+  if (!CONTINENTS.has(continentId) || !Number.isInteger(pageIndex) || pageIndex < 0) return "";
+  const number = String(pageIndex % pageCount + 1).padStart(2, "0");
+  return `${PASSPORT_ARTWORK_BASE}/${continentId}/page-${number}.webp`;
+}
+
+// Reserved for reviewed stamp frames and commemorative centers. Returning an
+// empty path means the current CSS placeholder remains in use.
+export function stampFramePath(stampId) {
+  return typeof stampId === "string" && stampId ? `${PASSPORT_ARTWORK_BASE}/stamps/${stampId}-frame.webp` : "";
+}
+
+export function commemorativeCenterPath(regionId) {
+  return typeof regionId === "string" && regionId ? `${PASSPORT_ARTWORK_BASE}/commemorative/${regionId}.webp` : "";
+}
