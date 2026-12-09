@@ -27,13 +27,15 @@
 | A01-025 | P1 | Cloudflare CLI 部署/回滚/日志 | Wrangler、最小权限 Token | 已实现待验收 | auth-check、verify、deploy、check、logs、rollback 可用 | `4c4a93d` | 等待 Cloudflare 授权后首次部署 |
 | A01-026 | P0 | Supabase Turnstile CAPTCHA | 原生密码方案批准 | 开发中 | password/OTP/recovery 无有效 token 失败，refresh 不受影响 | — | 方案已完成，远程 CAPTCHA 未启用 |
 | A01-027 | P0 | Custom Access Token 受邀 Hook | 受邀表、Free Hook | 已实现待验收 | 非受邀用户 password/OTP/refresh 均无法取得 JWT | 本地迁移 `20261209003000` | PGlite 2 项通过；未应用远程 |
-| A01-028 | P1 | 原生密码登录 UI/接口 | A01-026、A01-027、远程配置批准 | 未开发 | 密码登录、设置/重置、限流、会话回归通过 | — | 不自建密码哈希；等待远程批准 |
+| A01-028 | P1 | 原生密码登录 UI/接口 | A01-026、A01-027、远程配置批准 | 已实现待验收 | 密码登录、设置/重置、限流、会话回归通过 | 本地实现 | 默认关闭；Node 2 项 + WebKit 流程通过；远程未配置 |
 | A01-029 | P0 | 账户 RPC 白名单复查 | A01-027 | 已实现待验收 | 移出白名单后旧 JWT 无法调用 read/write/nickname | 本地迁移 `20261209005000` | PGlite 2 项通过；未应用远程 |
 | A01-030 | P0 | 版本更新与 Service Worker 缓存 | A01-020 | 已实现待验收 | 构建号可见、更新提示、SW 自动升级、旧缓存清理、401 不被离线页覆盖 | `4ccc767` | WebKit 升级测试通过；真实 iPhone 待验收 |
 | A01-031 | P0 | Safari/iOS 兼容回退 | A01-030 | 已实现待验收 | `at`/`hasOwn`/`randomUUID`/dialog 回退可用 | `4ccc767` | WebKit 390×844 通过；旧版 iOS 仍待实机 |
 | A01-032 | P0 | 真实 PostgreSQL 并发测试 | A01-007 | 已实现待验收 | 多连接同用户单 UID、不同用户隔离、显式 UID 拒绝 | `4ccc767` | embedded-postgres 1 项通过 |
 | A01-033 | P0 | Turnstile 与 OTP 联调 | A01-020 | 已实现待验收 | 默认关闭；开启后仅 OTP 发信校验，缺失/无效/服务不可用均 fail closed；关闭时流程不变 | `4ccc767` | Node 1 项 + WebKit 流程通过；远程密钥未配置 |
 | A01-034 | P0 | RC2/RC3 迁移兼容 | A01-007 | 已实现待验收 | 新迁移只增量修改；RPC 签名、授权和已存数据在升级后保持 | `4ccc767` | PGlite 1 项通过；远程未执行 |
+| A01-035 | P1 | 设置/修改/忘记密码 | A01-028 | 已实现待验收 | 12 字符下限、当前密码、recovery 邮件、三语 UI | 本地实现 | Node + WebKit 通过；默认关闭 |
+| A01-036 | P1 | UID 账户中心展示 | A01-007 | 已实现待验收 | session 返回 UID，账户中心显示/复制，迁移前隐藏 | 本地实现 | WebKit 通过；远程未迁移 |
 | A01-010 | P0 | 验证码邮件三语 | A01-004 | 已实现待验收 | 中/日/英主题、正文、安全提示单语言；未知语言回退英语 | `f88de2e`、`9d9bf9a` | 中/英已验收；日语待验收 |
 | A01-011 | P0 | 跨设备同步 | A01-004、A01-003 | 已验收 | 昵称、护照、收藏、备注跨设备一致 | `9d9bf9a`；部署 `9a4d8126` | 无 |
 | A01-012 | P0 | 双账户数据隔离 | A01-011 | 已验收 | 第二账户看不到第一账户昵称及数据 | `9d9bf9a`；部署 `9a4d8126` | 无 |

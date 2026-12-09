@@ -87,6 +87,7 @@ async function validDeletionChallenge(secret, request, id, email, code) {
   return crypto.subtle.verify("HMAC", await deletionKey(secret), signature, deletionMessage(id, email, code, issuedAt));
 }
 function allowedEmail(value) { return typeof value === "string" ? value.trim().toLowerCase().slice(0, 255) : ""; }
+function validPassword(value) { return typeof value === "string" && value.length >= 12 && value.length <= 256; }
 function liveConfig(env) {
   if (env.ACCOUNT_ENABLED !== "true" || env.ACCOUNT_RATE_SECRET?.length < 32 || !env.ACCOUNT_RATE_SECRET ||
       !env.SUPABASE_PUBLISHABLE_KEY || !env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -101,7 +102,8 @@ function liveConfig(env) {
     if (captchaRequired && (!env.TURNSTILE_SITE_KEY || !env.TURNSTILE_SECRET_KEY)) return null;
     const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
     return users.size ? { origin: origin.origin, users, captchaRequired,
-      captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "" } : null;
+      captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "",
+      passwordEnabled: env.ACCOUNT_PASSWORD_ENABLED === "true" } : null;
   } catch { return null; }
 }
 
@@ -129,12 +131,14 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   let stage = "request";
   const config = liveConfig(env);
   if (action === "status" && request.method === "GET") return respond({ available: Boolean(config),
-    captchaRequired: Boolean(config?.captchaRequired), captchaSiteKey: config?.captchaSiteKey || "" });
+    captchaRequired: Boolean(config?.captchaRequired), captchaSiteKey: config?.captchaSiteKey || "",
+    passwordEnabled: Boolean(config?.passwordEnabled) });
   if (!config) {
     reportFailure(new AccountFailure("config", "unavailable"), stage);
     return respond({ error: "account_unavailable" }, 503);
   }
-  const mutations = new Set(["otp", "verify", "nickname", "locale", "state", "logout", "delete-code", "delete"]);
+  const mutations = new Set(["otp", "verify", "reset", "reset-verify", "password-login", "password-set",
+    "nickname", "locale", "state", "logout", "delete-code", "delete"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
   if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
   if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
@@ -214,10 +218,13 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return respond({ accepted: true, retryAfter: 60 }, 202);
     }
     const preferred = accountEmailLocale(locale);
+    const linkType = purpose === "reset" ? "recovery" : "magiclink";
     stage = "generate_link";
     const result = await upstream("/auth/v1/admin/generate_link", { admin: true, requestStage: "generate_link", body: {
-      type: "magiclink", email, data: { email_locale: preferred }
+      type: linkType, email, data: { email_locale: preferred }
     } });
+    if (!result.ok && purpose === "reset" && [400, 404, 422].includes(result.status))
+      return respond({ accepted: true, retryAfter: 60 }, 202);
     if (!result.ok) throw new AccountFailure("generate_link", "upstream_rejected", result.status);
     let generated;
     try {
@@ -228,14 +235,15 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     const generatedEmail = allowedEmail(generated.email);
     const kind = generated.verification_type;
     if (generatedEmail !== email || !codePattern.test(generated.email_otp || "") ||
-        !["signup", "magiclink"].includes(kind) || (!createUser && kind !== "magiclink")) {
+        !(purpose === "reset" ? kind === "recovery" : ["signup", "magiclink"].includes(kind)) ||
+        (purpose !== "reset" && !createUser && kind !== "magiclink")) {
       throw new AccountFailure("generate_link_validation", "invalid_provider_response", result.status);
     }
     stage = "email_render";
     let message;
     try {
-      message = accountEmail(preferred, purpose === "delete" ? "delete" : kind === "signup" ? "signup" : "login",
-        generated.email_otp);
+      message = accountEmail(preferred, purpose === "delete" ? "delete" : purpose === "reset" ? "reset" :
+        kind === "signup" ? "signup" : "login", generated.email_otp);
     } catch {
       throw new AccountFailure("email_render", "invalid_provider_otp", result.status);
     }
@@ -250,12 +258,12 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       [cookie(COOKIE.delete, await deletionChallenge(env.ACCOUNT_RATE_SECRET, userId, email, generated.email_otp), DELETE_CODE_AGE)] : [];
     return respond({ accepted: true, retryAfter: 60 }, 202, cookies);
   }
-  async function verifyOtp(email, code) {
+  async function verifyOtp(email, code, type = "email") {
     stage = "verify";
     if (!await take([["verify_ip", address], ["verify_email", email]], 10, 8, "verify_rate_limit") ||
         !config.users.has(email)) return null;
     const response = await upstream("/auth/v1/verify", { requestStage: "verify",
-      body: { email, token: code, type: "email" } });
+      body: { email, token: code, type } });
     if (response.status >= 500) throw new AccountFailure("verify", "auth_unavailable", response.status);
     if (!response.ok) return null;
     let session;
@@ -319,10 +327,83 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       const session = await verifyOtp(email, input.code);
       return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
     }
+    if (action === "reset" || action === "reset-verify" || action === "password-login") {
+      if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403);
+      stage = "email_validate";
+      const email = allowedEmail(input.email);
+      if (!emailPattern.test(email)) return respond({ error: "invalid_email" }, 400);
+      if (action === "reset") {
+        const captcha = await verifyCaptcha(input.captchaToken);
+        if (captcha === null) return respond({ error: "captcha_unavailable" }, 503);
+        if (!captcha) return respond({ error: "captcha_required" }, 403);
+        return await issueOtp(email, false, input.locale, "reset");
+      }
+      if (action === "reset-verify") {
+        stage = "reset_verify_code";
+        if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
+        const session = await verifyOtp(email, input.code, "recovery");
+        return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
+      }
+      // Password login. Supabase validates the password and, when configured,
+      // the Turnstile token in gotrue_meta_security. Pages keeps its own
+      // invite check and IP/email rate limits.
+      stage = "password_validate";
+      if (!validPassword(input.password)) return respond({ error: "invalid_credentials" }, 400);
+      if (config.captchaRequired && (typeof input.captchaToken !== "string" || !input.captchaToken))
+        return respond({ error: "captcha_required" }, 403);
+      stage = "password_rate_limit";
+      const allowed = await take([["password_ip", address]], 10, 10, "password_rate_limit") &&
+        await take([["password_email", email]], 10, 8, "password_rate_limit");
+      if (!allowed) return respond({ error: "rate_limited" }, 429);
+      stage = "password_login";
+      const result = await upstream("/auth/v1/token?grant_type=password", { requestStage: "password_login", body: {
+        email, password: input.password,
+        ...(input.captchaToken ? { gotrue_meta_security: { captcha_token: input.captchaToken } } : {})
+      } });
+      if ([400, 401].includes(result.status)) return respond({ error: "invalid_credentials" }, 400, clearCookies());
+      if (result.status === 429) return respond({ error: "rate_limited" }, 429, clearCookies());
+      if (!result.ok) throw new AccountFailure("password_login", "upstream_rejected", result.status);
+      let session;
+      try {
+        session = await result.json();
+      } catch {
+        throw new AccountFailure("password_login", "invalid_json", result.status);
+      }
+      const sessionEmail = allowedEmail(session.user?.email) || email;
+      if (!session.access_token || !session.refresh_token || !uuidPattern.test(session.user?.id || "") ||
+          !config.users.has(sessionEmail)) return respond({ error: "authentication_required" }, 401, clearCookies());
+      return respond({ authenticated: true }, 200, sessionCookies(session));
+    }
     const user = await actor();
     if (!user && action === "logout") return respond({ signedOut: true, sessionRevoked: false }, 200, clearCookies());
     if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
       respond({ error: "authentication_required" }, 401, clearCookies());
+    if (action === "password-set") {
+      if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
+      stage = "password_policy";
+      if (!validPassword(input.password)) return respond({ error: "weak_password" }, 400, user.cookies);
+      if (input.currentPassword !== undefined && input.currentPassword !== null &&
+          (typeof input.currentPassword !== "string" || input.currentPassword.length > 256))
+        return respond({ error: "invalid_credentials" }, 400, user.cookies);
+      stage = "password_set_rate_limit";
+      if (!await take([["password_set", user.id]], 10, 10, "password_set_rate_limit"))
+        return respond({ error: "rate_limited" }, 429, user.cookies);
+      stage = "password_set";
+      const result = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
+        password: input.password,
+        ...(input.currentPassword ? { current_password: input.currentPassword } : {})
+      } });
+      if ([400, 401, 403].includes(result.status))
+        return respond({ error: "invalid_credentials" }, 400, user.cookies);
+      if (result.status === 422) {
+        let message = "";
+        try { message = String((await result.json())?.msg || ""); } catch { /* opaque provider error */ }
+        return respond({ error: /weak|strength|length|character/i.test(message) ? "weak_password" : "password_rejected" },
+          400, user.cookies);
+      }
+      if (!result.ok) throw new AccountFailure("password_set", "upstream_rejected", result.status);
+      return respond({ passwordSet: true }, 200, user.cookies);
+    }
     if (action === "delete-code") {
       // This authenticated path can update metadata before requesting a deletion OTP.
       stage = "locale";
@@ -364,7 +445,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         throw new AccountFailure("state_read", "invalid_json", response.status);
       }
       return respond(action === "session" ? { authenticated: true, id: user.id, email: user.email,
-        nickname: record.nickname || null, emailLocale: user.emailLocale } : record, 200, user.cookies);
+        nickname: record.nickname || null, uid: record.uid || null, emailLocale: user.emailLocale } : record, 200, user.cookies);
     }
     if (action === "locale") {
       stage = "locale";

@@ -179,6 +179,11 @@ test("account dialog copy is complete in all three locales", () => {
     "privacyNote", "verifyTitle", "sentTo", "changeEmail", "back", "emailLabel", "merge", "separate",
     "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
     "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "captchaUnavailable", "credentialsError",
+    "passwordLogin", "passwordLoginTitle", "passwordLoginHelp", "passwordForgot", "password", "passwordCurrent",
+    "passwordNew", "passwordConfirm", "passwordSave", "passwordChange", "passwordSetTitle", "passwordHint",
+    "passwordResetTitle", "passwordResetHelp", "passwordResetSend", "passwordResetSent", "passwordResetVerified",
+    "passwordChanged", "passwordMismatch", "passwordTooShort", "passwordRejected", "passwordUnavailable",
+    "useCode", "uidLabel", "copyUid", "uidCopied", "copyFailed",
     "emailError", "nicknameError", "networkError"];
   for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
     const copy = accountCopy(locale);
@@ -256,7 +261,7 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   };
 
   const status = await (await handleAccount(new Request(`${url}/api/account/status`), gated, "status", fetcher)).json();
-  assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key" });
+  assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key", passwordEnabled: false });
   assert.equal(JSON.stringify(status).includes("private-secret-key"), false);
 
   const missing = await handleAccount(post("otp", { email: member }), gated, "otp", fetcher);
@@ -294,7 +299,7 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   // Half-configured Turnstile fails closed instead of silently disabling it.
   const broken = { ...env, TURNSTILE_ENABLED: "true" };
   const brokenStatus = await (await handleAccount(new Request(`${url}/api/account/status`), broken, "status", fetcher)).json();
-  assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "" });
+  assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "", passwordEnabled: false });
   assert.equal((await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), broken, "otp", fetcher)).status, 503);
 
   // When Turnstile is not enabled the original OTP request path is unchanged.
@@ -303,6 +308,104 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   captchaOutcome = "pass";
   assert.equal((await handleAccount(post("otp", { email: member }), env, "otp", fetcher)).status, 202);
   assert.equal(captchaCalls.length, 4);
+});
+
+test("password login, set, change, reset, and UID stay inside the invited Pages gateway", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const calls = [];
+  let password = "correct horse battery";
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    const body = options.body && JSON.parse(options.body);
+    calls.push({ path: url.pathname, search: url.search, method: options.method, body });
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/token") && url.search.includes("password")) {
+      if (body.email !== member || body.password !== password) return Response.json({ error: "invalid_grant" }, { status: 400 });
+      return Response.json({ access_token: "password-access", refresh_token: "password-refresh",
+        user: { id: memberId, email: member } });
+    }
+    if (url.pathname.endsWith("/admin/generate_link")) {
+      assert.equal(body.type, "recovery");
+      return Response.json({ email: member, email_otp: "123456", verification_type: "recovery" });
+    }
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.endsWith("/verify")) {
+      if (body.type !== "recovery" || body.token !== "123456") return Response.json({}, { status: 403 });
+      return Response.json({ access_token: "reset-access", refresh_token: "reset-refresh",
+        user: { id: memberId, email: member } });
+    }
+    if (url.pathname.endsWith("/user") && options.method === "PUT") {
+      if (body.current_password && body.current_password !== password) return Response.json({ msg: "invalid" }, { status: 401 });
+      password = body.password;
+      return Response.json({ id: memberId, email: member });
+    }
+    if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      user_metadata: { email_locale: "en-US" } });
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ revision: 1, nickname: "Alice",
+      uid: "FP-ABCDEFGH", snapshot: null });
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+
+  const status = await (await handleAccount(new Request(`${url}/api/account/status`), feature, "status", fetcher)).json();
+  assert.equal(status.passwordEnabled, true);
+  assert.equal((await handleAccount(post("password-login", { email: member, password }), env, "password-login", fetcher)).status, 403);
+
+  assert.equal((await handleAccount(post("password-login", { email: member, password: "wrong password" }), feature,
+    "password-login", fetcher)).status, 400);
+  const login = await handleAccount(post("password-login", { email: member, password }), feature, "password-login", fetcher);
+  assert.equal(login.status, 200);
+  assert.deepEqual(await login.json(), { authenticated: true });
+  for (const cookie of login.headers.getSetCookie()) assert.match(cookie, /Path=\/; Secure; HttpOnly; SameSite=Strict/);
+  const tokenCall = calls.find((call) => call.path.endsWith("/token") && call.search.includes("password"));
+  assert.equal(tokenCall.body.gotrue_meta_security, undefined);
+
+  const weak = await handleAccount(post("password-set", { password: "short" }, "__Host-fp-access=actor"),
+    feature, "password-set", fetcher);
+  assert.equal(weak.status, 400);
+  assert.deepEqual(await weak.json(), { error: "weak_password" });
+  const changed = await handleAccount(post("password-set", { password: "new correct horse battery",
+    currentPassword: password }, "__Host-fp-access=actor"), feature, "password-set", fetcher);
+  assert.equal(changed.status, 200);
+  const put = calls.filter((call) => call.path.endsWith("/user") && call.method === "PUT").at(-1);
+  assert.deepEqual(put.body, { password: "new correct horse battery", current_password: "correct horse battery" });
+  assert.equal(password, "new correct horse battery");
+
+  const reset = await handleAccount(post("reset", { email: member, locale: "en-US" }), feature, "reset", fetcher);
+  assert.equal(reset.status, 202);
+  assert.deepEqual(await reset.json(), { accepted: true, retryAfter: 60 });
+  const recovery = calls.find((call) => call.path.endsWith("/admin/generate_link"));
+  assert.equal(recovery.body.type, "recovery");
+  const verify = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  assert.equal(verify.status, 200);
+  assert.deepEqual(await verify.json(), { authenticated: true });
+  assert.ok(verify.headers.getSetCookie().some((cookie) => cookie.startsWith("__Host-fp-access=reset-access")));
+
+  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+    Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
+  const sessionBody = await session.json();
+  assert.equal(sessionBody.uid, "FP-ABCDEFGH");
+  assert.equal(sessionBody.nickname, "Alice");
+});
+
+test("password login forwards a Turnstile token to Supabase only when CAPTCHA is enabled", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true", TURNSTILE_ENABLED: "true",
+    TURNSTILE_SITE_KEY: "public-site-key", TURNSTILE_SECRET_KEY: "private-secret-key" };
+  const calls = [];
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    const body = options.body && JSON.parse(options.body);
+    calls.push({ path: url.pathname, search: url.search, body });
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/token") && url.search.includes("password"))
+      return Response.json({ access_token: "a", refresh_token: "r", user: { id: memberId, email: member } });
+    throw new Error("unexpected upstream");
+  };
+  assert.equal((await handleAccount(post("password-login", { email: member, password: "correct horse battery" }),
+    feature, "password-login", fetcher)).status, 403);
+  assert.equal((await handleAccount(post("password-login", { email: member, password: "correct horse battery",
+    captchaToken: "turnstile-password-token" }), feature, "password-login", fetcher)).status, 200);
+  assert.deepEqual(calls.find((call) => call.path.endsWith("/token")).body.gotrue_meta_security,
+    { captcha_token: "turnstile-password-token" });
 });
 
 test("protected account writes use the authenticated JWT, reject photos in projection, and delete only the verified actor", async () => {
@@ -512,7 +615,7 @@ test("session restores from a refresh token and rotates both cookies", async () 
   const response = await handleAccount(request, env, "session", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    authenticated: true, id: memberId, email: member, nickname: "Test", emailLocale: "ja-JP"
+    authenticated: true, id: memberId, email: member, nickname: "Test", uid: null, emailLocale: "ja-JP"
   });
   const cookies = response.headers.getSetCookie();
   assert.ok(cookies.some((cookie) => cookie.startsWith("__Host-fp-access=new-access")));

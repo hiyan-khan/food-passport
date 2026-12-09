@@ -1,8 +1,8 @@
 # Alpha 0.1 RC5 全站综合更新报告
 
 日期：2026-12-09（日本时间）  
-状态：**RC5 候选已构建，未部署；真实 iPhone 仍需负责人验收**。  
-当前生产：RC3 `3741a025-c3b8-43e0-a4df-860d4ca79ee8`。
+状态：**RC5 已部署为受限生产 `e2008bce-3192-4d52-9d6d-418a7028b741`；真实 iPhone 仍需负责人验收**。  
+当前生产：RC5 `e2008bce`（源码 `4ccc767`）；RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线。
 
 ## 一、手机问题与系统性修复
 
@@ -133,18 +133,21 @@ Chromium（390 × 844，触摸）：
 - 主屏幕 App 的 Basic Auth 凭据共享行为需负责人实测。
 - 真实手机上的按钮、滚动、弹窗、离线更新仍需负责人验收。
 
-## 四、RC5 候选包
+## 四、RC5 生产部署
 
 ```text
-food-passport-alpha01-rc5-4ccc767.zip
-SHA-256: 001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42
+Deployment: e2008bce-3192-4d52-9d6d-418a7028b741
+固定地址: https://e2008bce.food-passport-dyk.pages.dev/
+正式域名: https://foodpassport.net/
 源码: 4ccc767
+ZIP SHA-256: 001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42
 ```
 
-- 未部署。
-- RC3 `3741a025` 保留为当前生产。
-- RC2 `9a4d8126` 保留为回滚基线。
+- 2026-12-09 使用 `scripts/deploy-cloudflare.mjs deploy rc5 --yes` 部署，未重新构建。
+- 匿名访问：正式域名、项目别名、固定部署地址及 `/api/account/status` 均返回 401 + `noindex`。
+- RC3 `3741a025` 保留为当前回滚基线，RC2 `9a4d8126` 保留为更早基线。
 - RC4 不单独部署。
+- 已认证的 `version.json` / Service Worker 构建号核对需访问密码；如未完成，由负责人用验收密码复核。
 
 ## 五、仍待审批/远程配置
 

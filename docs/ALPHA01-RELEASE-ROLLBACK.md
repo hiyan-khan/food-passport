@@ -1,7 +1,7 @@
 # Alpha 0.1 构建包与回滚记录
 
 日期：2026-12-09（日本时间）  
-状态：**RC3 已通过 Wrangler CLI 部署为当前生产 `3741a025`；RC2 `9a4d8126` 保留为回滚基线；RC4 UI 候选待批准**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
+状态：**RC5 已通过 Wrangler CLI 部署为当前生产 `e2008bce`；RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线；RC4 未单独部署**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
 
 ## 构建包
 
@@ -11,7 +11,7 @@
 | RC2 | `9d9bf9a` | `food-passport-alpha01-rc2-otpfix.zip` | `FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13` | 已手动部署；当前生产 `9a4d8126`；真实发码、登录、同步与双账户隔离已通过，日语与删除待验收 |
 | RC3 | `62cbe14` | `food-passport-alpha01-rc3-62cbe14.zip` | `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E` | 已部署为当前生产 `3741a025-c3b8-43e0-a4df-860d4ca79ee8`；账户语言刷新与暂缓合并修复 |
 | RC4 | `9f83961` | `food-passport-alpha01-rc4-9f83961.zip` | `888F75480C9C72BA984A4B9B7C97BF16AC6964991EC8D4D6495124CD8614A482` | UI 候选，不单独部署 |
-| RC5 | `4ccc767` | `food-passport-alpha01-rc5-4ccc767.zip` | `001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42` | 全站综合候选，已构建待批准；未部署 |
+| RC5 | `4ccc767` | `food-passport-alpha01-rc5-4ccc767.zip` | `001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42` | 已部署为当前生产 `e2008bce-3192-4d52-9d6d-418a7028b741`；全站综合更新 |
 
 五个 ZIP 当前保存在源码工作目录的上一级：
 
@@ -31,7 +31,7 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 | RC2 回滚基线 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` | 2026-12-09 11:27（日本时间）；真实发码、登录、同步与双账户隔离通过；保留用于回滚 |
 | RC3 当前生产 | `3741a025-c3b8-43e0-a4df-860d4ca79ee8` | 2026-12-09 13:15（日本时间）；Wrangler CLI 部署；源码 `62cbe14`；匿名 401/noindex 通过 |
 | RC4 候选 | 未部署 | 源码 `9f83961`；UI 重构候选；不单独部署 |
-| RC5 候选 | 未部署 | 源码 `4ccc767`；全站缓存/版本/账户/Turnstile 综合更新；等待负责人批准 |
+| RC5 当前生产 | `e2008bce-3192-4d52-9d6d-418a7028b741` | 2026-12-09（日本时间）；Wrangler CLI 部署；源码 `4ccc767`；匿名 401/noindex 通过；固定地址 `https://e2008bce.food-passport-dyk.pages.dev/` |
 
 ## 回滚顺序
 

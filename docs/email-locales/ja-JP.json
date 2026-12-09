@@ -3,6 +3,7 @@
   "generic": { "subject": "Food Passport｜確認コード", "intro": "Food Passport で、先ほど開始したアカウント操作を完了するには、次のコードを入力してください。" },
   "signup": { "subject": "Food Passport｜アカウント確認コード", "intro": "Food Passport で次のコードを入力し、メールアドレスを確認してアカウントを作成してください。" },
   "login": { "subject": "Food Passport｜ログイン確認コード", "intro": "Food Passport で次のコードを入力し、アカウントにログインしてください。" },
+  "reset": { "subject": "Food Passport｜パスワード再設定コード", "intro": "Food Passport で次のコードを入力し、パスワードを再設定してください。" },
   "delete": { "subject": "Food Passport｜アカウント削除の確認コード", "intro": "Food Passport で次のコードを入力し、アカウントとクラウド上の記録の削除を確認してください。この操作は取り消せません。" },
   "expiry": "コードの有効期限は 10 分で、使用できるのは 1 回だけです。",
   "security": "この操作に心当たりがない場合は、このメールを無視してください。コードを他人に教えないでください。Food Passport がコードを尋ねることはありません。"

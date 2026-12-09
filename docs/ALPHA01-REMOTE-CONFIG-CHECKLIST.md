@@ -12,18 +12,20 @@
 - [ ] 轮换本次在聊天中暴露的 Cloudflare Token。
 - [ ] 确认 Free 套餐、不购买任何付费功能。
 - [ ] 保持 `RESTRICTED_SITE_PASSWORD`、Before User Created、Send Email Hook 不变。
-- [ ] 记录当前生产 Deployment ID：`3741a025-c3b8-43e0-a4df-860d4ca79ee8`（RC3）。
-- [ ] RC2 回滚基线：`9a4d8126-a1ea-404b-bfd0-de75f07f3900`。
+- [ ] 记录当前生产 Deployment ID：`e2008bce-3192-4d52-9d6d-418a7028b741`（RC5）。
+- [ ] RC3 回滚基线：`3741a025-c3b8-43e0-a4df-860d4ca79ee8`；RC2：`9a4d8126-a1ea-404b-bfd0-de75f07f3900`。
 
 ## 1. 数据库迁移顺序
 
 在目标项目 SQL Editor 按顺序执行，每步后做只读检查：
 
-1. `supabase/migrations/20261209003000_invited_access_token.sql`
+1. 确认 `20261209001000_deny_direct_auth_email.sql` 与
+   `20261209002000_invited_auth_users.sql` 已应用；先写入受邀邮箱。
+2. `supabase/migrations/20261209003000_invited_access_token.sql`
    - Custom Access Token Hook：非受邀用户 password/OTP/refresh/recovery 拒绝。
-2. `supabase/migrations/20261209004000_public_uid.sql`
+3. `supabase/migrations/20261209004000_public_uid.sql`
    - `uid_registry`、`profiles.uid`、首次读取分配、ON CONFLICT 防孤儿、UID 不可变、删除保留。
-3. `supabase/migrations/20261209005000_account_rpc_allowlist.sql`
+4. `supabase/migrations/20261209005000_account_rpc_allowlist.sql`
    - `fp_account_read/write/nickname` 入口复查受邀名单，阻止旧 JWT 直接 RPC。
 
 迁移后只读核对：
@@ -103,12 +105,13 @@ Pages OTP 发信已实现可选的 Turnstile 校验（默认关闭）。Supabase
 
 - [ ] 不修改 `RESTRICTED_SITE_PASSWORD`。
 - [ ] 不修改 Supabase/Resend 既有密钥。
-- [ ] 新增（仅当密码接口启用）：
+- [ ] 新增（密码功能启用时）：
   - `ACCOUNT_PASSWORD_ENABLED=true`
   - `TURNSTILE_ENABLED=true`
   - `TURNSTILE_SITE_KEY=<公开 Site Key>`
   - `TURNSTILE_SECRET_KEY=<Secret>`
 - [ ] Secret 仅放 Cloudflare 环境变量；Site Key 由 `/api/account/status` 下发，不写入仓库。
+- [ ] RC5 已部署构建不含密码 UI；启用密码必须重新构建并部署后续候选，不能只改变量。
 - [ ] 使用 `scripts/deploy-cloudflare.mjs` 部署新候选包；不手动上传 ZIP。
 - [ ] 部署后验证匿名 401/noindex，保持访问保护。
 
@@ -140,6 +143,9 @@ Pages OTP 发信已实现可选的 Turnstile 校验（默认关闭）。Supabase
 
 ### 6.4 回归
 
+- [ ] 密码登录：未启用时 `/password-login` 403；启用后受邀用户成功、错误密码统一失败。
+- [ ] 设置/修改密码：12 字符下限、当前密码校验、弱密码提示。
+- [ ] 忘记密码：recovery 邮件、验证码一次性、设置新密码后可登录。
 - [ ] Pages OTP：`TURNSTILE_ENABLED=false` 时现有流程完全不变。
 - [ ] Pages OTP：启用后无 token 被拒，有效 token 可发信，再次发送同样携带 token。
 - [ ] Turnstile 半配置（启用但缺 Site/Secret Key）时账户服务 fail closed，不发信。
@@ -153,7 +159,9 @@ Pages OTP 发信已实现可选的 Turnstile 校验（默认关闭）。Supabase
 
 ## 7. 回滚
 
-- [ ] 保留 RC3 `3741a025` 与 RC2 `9a4d8126`。
+- [ ] 保留 RC5 `e2008bce`、RC3 `3741a025` 与 RC2 `9a4d8126`。
+- [ ] 密码功能异常时先 `ACCOUNT_PASSWORD_ENABLED=false` 并部署上一已验证候选；
+      OTP 保持可用。
 - [ ] 新版本异常时先 `ACCOUNT_ENABLED=false` 并重新部署受限包。
 - [ ] 不单独关闭 Send Email Hook。
 - [ ] UID/Hook 迁移不执行逆向删除；保留列和注册表。

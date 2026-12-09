@@ -18,7 +18,18 @@ const locales = {
     accountInfo: "账户信息", dataBackup: "数据与备份", security: "账户与安全", dangerZone: "危险操作",
     welcomeTitle: "登录 Food Passport", welcomeBody: "使用邮箱验证码登录，跨设备同步护照、印章、收藏和备注。",
     privacyNote: "验证码仅用于本次登录；照片和精确位置不会同步。", verifyTitle: "输入验证码",
-    sentTo: "验证码已发送至", changeEmail: "更换邮箱", back: "返回", emailLabel: "邮箱"
+    sentTo: "验证码已发送至", changeEmail: "更换邮箱", back: "返回", emailLabel: "邮箱",
+    passwordLogin: "使用密码登录", passwordLoginTitle: "使用密码登录", passwordLoginHelp: "使用已设置的邮箱和密码登录。仍可使用验证码登录。",
+    passwordForgot: "忘记密码", password: "密码", passwordCurrent: "当前密码（首次设置可留空）",
+    passwordNew: "新密码（至少 12 个字符）", passwordConfirm: "确认新密码", passwordSave: "保存密码",
+    passwordChange: "设置或修改密码", passwordSetTitle: "设置或修改密码",
+    passwordHint: "密码至少 12 个字符，可使用密码管理器。忘记密码时可通过邮箱验证码重置。",
+    passwordResetTitle: "重置密码", passwordResetHelp: "向受邀邮箱发送验证码，验证后设置新密码。",
+    passwordResetSend: "发送重置验证码", passwordResetSent: "重置验证码已发送。获准的试点邮箱会收到邮件。",
+    passwordResetVerified: "邮箱已验证，请设置新密码。", passwordChanged: "密码已保存。",
+    passwordMismatch: "两次输入的新密码不一致。", passwordTooShort: "密码至少需要 12 个字符。",
+    passwordRejected: "密码未通过安全校验，请换一个更强的密码。", passwordUnavailable: "密码登录尚未启用。",
+    useCode: "改用邮箱验证码", uidLabel: "UID", copyUid: "复制", uidCopied: "UID 已复制。", copyFailed: "复制失败，请手动选择 UID。"
   },
   "ja-JP": {
     mergeConflict: "ゲスト記録とアカウントの記録が競合したため、統合を中止しました。両方の元の記録は保持されています。",
@@ -39,7 +50,18 @@ const locales = {
     accountInfo: "アカウント情報", dataBackup: "データとバックアップ", security: "アカウントと安全", dangerZone: "危険な操作",
     welcomeTitle: "Food Passport にログイン", welcomeBody: "メール確認コードでログインし、パスポート、スタンプ、お気に入り、メモを端末間で同期します。",
     privacyNote: "確認コードは今回のログインにのみ使用します。写真と正確な位置情報は同期されません。", verifyTitle: "確認コードを入力",
-    sentTo: "確認コードの送信先", changeEmail: "メールアドレスを変更", back: "戻る", emailLabel: "メールアドレス"
+    sentTo: "確認コードの送信先", changeEmail: "メールアドレスを変更", back: "戻る", emailLabel: "メールアドレス",
+    passwordLogin: "パスワードでログイン", passwordLoginTitle: "パスワードでログイン", passwordLoginHelp: "設定済みのメールアドレスとパスワードでログインします。確認コードも引き続き使えます。",
+    passwordForgot: "パスワードを忘れた", password: "パスワード", passwordCurrent: "現在のパスワード（初回は空欄可）",
+    passwordNew: "新しいパスワード（12文字以上）", passwordConfirm: "新しいパスワードを再入力", passwordSave: "パスワードを保存",
+    passwordChange: "パスワードを設定・変更", passwordSetTitle: "パスワードを設定・変更",
+    passwordHint: "パスワードは12文字以上。パスワードマネージャーを使えます。忘れた場合はメール確認コードで再設定できます。",
+    passwordResetTitle: "パスワードを再設定", passwordResetHelp: "対象のメールアドレスに確認コードを送り、確認後に新しいパスワードを設定します。",
+    passwordResetSend: "再設定コードを送信", passwordResetSent: "再設定コードを送信しました。対象のメールアドレスに届きます。",
+    passwordResetVerified: "メールを確認しました。新しいパスワードを設定してください。", passwordChanged: "パスワードを保存しました。",
+    passwordMismatch: "新しいパスワードが一致しません。", passwordTooShort: "パスワードは12文字以上必要です。",
+    passwordRejected: "パスワードが安全基準を満たしていません。より強いパスワードを設定してください。", passwordUnavailable: "パスワードログインはまだ有効ではありません。",
+    useCode: "メール確認コードを使う", uidLabel: "UID", copyUid: "コピー", uidCopied: "UID をコピーしました。", copyFailed: "コピーできませんでした。UID を手動で選択してください。"
   },
   "en-US": {
     mergeConflict: "The guest and account records conflict. The merge stopped and both originals were kept. You can export backups or continue with the account.",
@@ -60,7 +82,18 @@ const locales = {
     accountInfo: "Account information", dataBackup: "Data and backup", security: "Account and security", dangerZone: "Danger zone",
     welcomeTitle: "Sign in to Food Passport", welcomeBody: "Use an email code to sign in and sync your passport, stamps, favorites, and notes across devices.",
     privacyNote: "The code is used only for this sign-in. Photos and precise location are not synced.", verifyTitle: "Enter your code",
-    sentTo: "Code sent to", changeEmail: "Change email", back: "Back", emailLabel: "Email"
+    sentTo: "Code sent to", changeEmail: "Change email", back: "Back", emailLabel: "Email",
+    passwordLogin: "Sign in with password", passwordLoginTitle: "Sign in with password", passwordLoginHelp: "Use the email and password you set. Email codes still work.",
+    passwordForgot: "Forgot password", password: "Password", passwordCurrent: "Current password (leave blank if not set)",
+    passwordNew: "New password (12+ characters)", passwordConfirm: "Confirm new password", passwordSave: "Save password",
+    passwordChange: "Set or change password", passwordSetTitle: "Set or change password",
+    passwordHint: "Use at least 12 characters. Password managers are welcome. If you forget it, reset it with an email code.",
+    passwordResetTitle: "Reset password", passwordResetHelp: "Send a code to your invited email, verify it, then set a new password.",
+    passwordResetSend: "Send reset code", passwordResetSent: "Reset code sent. Eligible pilot addresses will receive it.",
+    passwordResetVerified: "Email verified. Set your new password.", passwordChanged: "Password saved.",
+    passwordMismatch: "The new passwords do not match.", passwordTooShort: "The password must be at least 12 characters.",
+    passwordRejected: "The password did not pass the security check. Choose a stronger one.", passwordUnavailable: "Password sign-in is not enabled yet.",
+    useCode: "Use an email code", uidLabel: "UID", copyUid: "Copy", uidCopied: "UID copied.", copyFailed: "Could not copy. Select the UID manually."
   }
 };
 

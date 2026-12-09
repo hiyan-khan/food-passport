@@ -1,7 +1,8 @@
 # Alpha 0.1 原生密码认证免费安全方案
 
 日期：2026-12-09（日本时间）  
-状态：**本地实现与验证完成，未修改远程 Auth 配置**。  
+状态：**本地实现与验证完成，默认关闭；未修改远程 Auth 配置、未部署密码 UI**。  
+> 实现说明见 [原生密码登录本地实现](./ALPHA01-PASSWORD-LOCAL-IMPLEMENTATION.md)。  
 目标：Supabase 原生邮箱密码认证 + 现有验证码/Resend + 免费限流与 Turnstile，不购买付费套餐，不自行保存密码哈希。
 
 ## 一、结论
@@ -94,7 +95,8 @@
 - Turnstile widget hostnames：`foodpassport.net`、`localhost`（本地测试）。
 - CAPTCHA 覆盖 signup、password sign-in、OTP、magic link、recovery、resend；refresh 不要求 CAPTCHA。
 - 每次登录/重试都使用新的 Turnstile token；失败后重置 widget。
-- Pages OTP 发信已在 `server/account.mjs` 实现可选校验（`TURNSTILE_ENABLED`、Site Key、Secret）；默认关闭，启用后只校验 `otp` 发信，缺 token/无效 token/服务不可用均 fail closed，关闭时原 OTP 流程不变。
+- Pages OTP 发信已在 `server/account.mjs` 实现可选校验（`TURNSTILE_ENABLED`、Site Key、Secret）；默认关闭，启用后只校验 `otp` 与密码重置发信，缺 token/无效 token/服务不可用均 fail closed，关闭时原 OTP 流程不变。
+- 密码登录把同一个 Turnstile token 通过 `gotrue_meta_security.captcha_token` 交给 Supabase 校验；不要让 Pages 与 Supabase 重复消耗同一 token。
 - 本地可用 Turnstile 测试 key 验证前端；远程 Supabase CAPTCHA 配置需另行批准。
 
 ### 4. Custom Access Token Hook（免费）
