@@ -17,16 +17,16 @@ RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-7047298.zip`，SHA-256 `
    检查 Auth 配置、UID 列/注册表、RPC 签名、RLS、函数权限。
 2. **构建包校验**
    ```bash
-   node scripts/deploy-cloudflare.mjs verify rc6.1
+   node scripts/deploy-cloudflare.mjs verify rc6.2
    ```
 3. **Cloudflare 当前生产与部署元数据核对**
    ```bash
    node scripts/deploy-cloudflare.mjs auth-check
    node scripts/deploy-cloudflare.mjs list
    ```
-4. **RC6 生产部署（批准后）**
+4. **RC6.2 生产部署（批准后）**
    ```bash
-   node scripts/deploy-cloudflare.mjs deploy rc6.1 --yes
+   node scripts/deploy-cloudflare.mjs deploy rc6.2 --yes
    ```
    工具会再次校验 ZIP、文件清单、`_worker.js`、固定地址和正式域名匿名 401。
 5. **部署后版本一致性**
@@ -36,7 +36,7 @@ RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-7047298.zip`，SHA-256 `
    对比正式域名、项目别名、固定地址的 `version.json`、Worker 构建号和缓存头。
 6. **回滚应用**
    ```bash
-   node scripts/deploy-cloudflare.mjs rollback rc5 --yes
+   node scripts/deploy-cloudflare.mjs rollback rc6.1 --yes
    ```
 
 ## B. 需要负责人亲自处理或授权
@@ -128,7 +128,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 | 故障 | 动作 |
 | --- | --- |
-| RC6.1 页面/缓存 | `rollback rc5 --yes` |
+| RC6.2 页面/缓存 | `rollback rc6.1 --yes` |
 | 密码功能 | `ACCOUNT_PASSWORD_ENABLED=false` 并重新部署 |
 | Turnstile 配置 | 先关 Supabase CAPTCHA，再关 Pages `TURNSTILE_ENABLED` |
 | Hook/RPC/UID 函数 | 恢复上一版函数定义，保留列与注册表 |
