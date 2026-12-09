@@ -75,11 +75,11 @@ Chromium 390×844                页面、版本、账户入口
 ## 七、候选包
 
 ```text
-文件: __RC62_ZIP__
-SHA-256: __RC62_SHA__
-源码: __RC62_COMMIT__
-构建号: __RC62_BUILD__
-_worker.js SHA-256: __RC62_WORKER_SHA__
+文件: food-passport-alpha01-rc6.2-b43eaa3.zip
+SHA-256: 0F61EDE33FE9ABBC2F4A1A8625909CBD384E74DAC8D7DA8662F7E5B01597EA4A
+源码: b43eaa3
+构建号: 89c984a4
+_worker.js SHA-256: 0B908D99007D2B7E91A013D2468172426A126E5F97CD4F9768004C5ABD72D747
 ```
 
 未部署。RC6.1 `90c1ad75` 保留为当前生产/回滚基线。

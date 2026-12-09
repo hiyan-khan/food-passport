@@ -1,7 +1,7 @@
 # Alpha 0.1 构建包与回滚记录
 
 日期：2026-12-09（日本时间）  
-状态：**RC6.1 已通过 Wrangler CLI 部署为当前生产 `90c1ad75`；RC5 `e2008bce`、RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线；RC4 未单独部署**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
+状态：**RC6.1 已通过 Wrangler CLI 部署为当前生产 `90c1ad75`；RC6.2 `b43eaa3` 已构建为本地候选、未部署；RC5 `e2008bce`、RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线；RC4 未单独部署**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
 
 ## 构建包
 
@@ -14,8 +14,9 @@
 | RC5 | `4ccc767` | `food-passport-alpha01-rc5-4ccc767.zip` | `001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42` | 已部署为当前生产 `e2008bce-3192-4d52-9d6d-418a7028b741`；全站综合更新 |
 | RC6 | `dac453c` | `food-passport-alpha01-rc6-dac453c.zip` | `083D8741378AF98685BE409A76AFA38489C757F6EED103E943CBB6082FC65296` | 本地候选，未部署；正式域名更新修复、我的主页/设置、密码/注册、UID、Turnstile、法律草案 |
 | RC6.1 | `7047298` | `food-passport-alpha01-rc6.1-7047298.zip` | `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31` | 已部署为当前生产 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`；安全修订 |
+| RC6.2 | `b43eaa3` | `food-passport-alpha01-rc6.2-b43eaa3.zip` | `0F61EDE33FE9ABBC2F4A1A8625909CBD384E74DAC8D7DA8662F7E5B01597EA4A` | 本地候选，未部署；护照解锁/补发、手动盖章、账户设置精简 |
 
-六个 ZIP 当前保存在源码工作目录的上一级：
+七个 ZIP 当前保存在源码工作目录的上一级：
 
 ```text
 C:\Users\Administrator\Documents\ChatGPT\美食护照\

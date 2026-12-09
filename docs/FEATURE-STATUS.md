@@ -1,4 +1,4 @@
-﻿# Food Passport 功能实现与验收状态
+# Food Passport 功能实现与验收状态
 
 更新日期：2026-12-09（日本时间）
 
@@ -6,8 +6,9 @@
 
 | 项目 | 值 |
 |---|---|
-| 当前生产部署 | `3741a025-c3b8-43e0-a4df-860d4ca79ee8`（RC3） |
-| RC3 运行时源码 | `62cbe14` |
+| 当前生产部署 | `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`（RC6.1） |
+| 当前生产构建 | `49e790d3`；源码 `7047298` |
+| RC6.1 运行时源码 | `7047298` |
 | RC2 回滚基线 | `9a4d8126-a1ea-404b-bfd0-de75f07f3900` |
 | 当前远程文档 HEAD | 本文件所在提交 |
 | RC3 候选 | `62cbe14`；`food-passport-alpha01-rc3-62cbe14.zip`；SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E`；已部署 |
@@ -15,7 +16,7 @@
 | RC5 回滚基线 | `e2008bce-3192-4d52-9d6d-418a7028b741`；源码 `4ccc767`；保留回滚 |
 | RC6 历史候选 | `dac453c`；`food-passport-alpha01-rc6-dac453c.zip`；未部署 |
 | RC6.1 当前生产 | `7047298`；`food-passport-alpha01-rc6.1-7047298.zip`；SHA-256 `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31`；构建 `49e790d3`；部署 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6` |
-| RC6.2 候选 | 本地待打包；护照解锁/补发、手动盖章、账户设置精简；未部署 |
+| RC6.2 候选 | `b43eaa3`；`food-passport-alpha01-rc6.2-b43eaa3.zip`；SHA-256 `0F61EDE33FE9ABBC2F4A1A8625909CBD384E74DAC8D7DA8662F7E5B01597EA4A`；构建 `89c984a4`；未部署 |
 | 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
