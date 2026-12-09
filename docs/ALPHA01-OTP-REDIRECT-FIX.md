@@ -1,9 +1,9 @@
 # Alpha 0.1 验证码 503 根因与修复候选
 
 日期：2026-12-09（日本时间）  
-状态：**根因已在 Cloudflare Workers 真实运行时复现；RC2 修复候选已批准并推送到 release 分支，等待负责人手动部署**。
+状态：**RC1 的 Workers redirect 故障已由 RC2 修复；RC2 线上验证码仍返回 503，新增故障已定位到 Resend 域名归属**。
 
-生产部署：`5d86a0f7-d376-4f44-8bd8-5afcf16af8f7`（仍运行旧候选）。
+RC1 故障发生时的生产部署：`5d86a0f7-d376-4f44-8bd8-5afcf16af8f7`。当前部署见文末补充。
 
 ## 现象
 
@@ -149,3 +149,11 @@ SHA-256: FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13
 5. 用受邀测试邮箱重新请求真实验证码。
 
 如异常：保持 Basic Auth，将 `ACCOUNT_ENABLED=false` 并重新部署受限包；不要单独关闭 Send Email Hook，不要解除访问保护，不要执行逆向数据库迁移。
+
+## RC2 上线后故障（2026-12-09 补充）
+
+- Cloudflare 当前 Production 部署为 `232a6dcd-fc15-4abc-8b76-456a79c97a73`（日本时间 10:50）。部署详情显示 114 个静态资产；本地 RC2 ZIP 的 SHA-256 与上文记录一致，包内同为 114 个静态资产，另有 `_worker.js` 和 `_headers`。Cloudflare 界面不提供已部署 Worker 的字节校验值，因此尚未完成逐字节一致性证明。
+- Cloudflare HTTP 日志显示，10:52:22 的 `POST /api/account/otp` 返回 503。目标 Supabase 项目 `ntlovpzuiurbhfnxgbql` 的 API Gateway 日志显示，该请求对应的四次 `fp_account_take_limit` RPC 和一次 `admin/generate_link` 均返回 200。
+- Resend API 日志显示对应的 `POST /emails` 返回 403，错误为 `Domain not verified: Verify foodpassport.net or update your from domain.`。因此本次失败位于 `resend` 阶段；按 RC2 源码应产生 `category=upstream_rejected`、`exception=AccountFailure`、`upstreamStatus=403`，但该次 `account_failure` 控制台日志未被历史存储，不能把推断写作实测日志。
+- 当前 Resend 团队没有已验证域名。尝试添加 `foodpassport.net` 时，Resend 明示该域名由另一个团队使用；验证归属会转移域名并撤销原团队访问。只创建了未验证的待认领条目，**未添加验证 DNS 记录，未执行认领**。现有 Cloudflare DNS 有 Resend 发信记录及 Cloudflare 收件路由记录，均未修改。
+- 最小配置修复待确认原 Resend 团队归属：由负责人通过安全后台将生产 `RESEND_API_KEY` 对接到持有已验证域名的团队，并重新部署同一 RC2 包以使 Secret 生效；不在聊天中传递密钥。此配置修复不需要 RC3 代码包。修复后仍须真实发码、三语邮件及账户流程验收。

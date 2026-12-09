@@ -1,8 +1,8 @@
 # Alpha 0.1 账户上线验收记录
 
-日期：2026-12-09（日本时间）。状态：**受限候选版已部署；只读安全审计通过；P2 已启用后发现验证码 503，RC2 已批准并推送，等待负责人部署；真实账户流程与最终对外开放尚未验收**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
+日期：2026-12-09（日本时间）。状态：**RC2 受限候选版已手动部署；只读安全审计通过；真实验证码仍返回 503，已定位到 Resend 发件域名归属问题；真实账户流程与最终对外开放尚未验收**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
 
-> 2026-12-09 补充：P2 后 `POST /api/account/otp` 返回 503。根因是 Cloudflare Workers 当前运行时不支持 `redirect: "error"`，已在 workerd 中复现并修复为 `redirect: "manual"` + 显式拒绝 3xx。当前生产仍运行旧候选，rc2 ZIP 等待负责人批准部署。
+> 2026-12-09 补充：RC1 的 Workers `redirect` 故障已由 RC2 修复；RC2 线上请求到达 Supabase 并成功生成链接，但 Resend 因 `foodpassport.net` 未在当前 API Key 所属团队验证而返回 403。当前 Production 部署 ID 为 `232a6dcd-fc15-4abc-8b76-456a79c97a73`。不得直接认领域名，以免撤销原 Resend 团队的访问。
 
 ## 版本与部署
 
