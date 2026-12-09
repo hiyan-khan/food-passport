@@ -37,17 +37,15 @@
 
 ## 5. UID 数据库迁移
 
-**待批准**。完整步骤和验收 SQL 见 [SUPABASE-MIGRATION-PLAN.md](./SUPABASE-MIGRATION-PLAN.md)。
+**已完成（2026-12-09）**：004 已事务执行并验收；UID 唯一、不可变、并发读取一致，现有账户/邀请/快照保留。详见 [SUPABASE-MIGRATION-004-REPORT.md](./SUPABASE-MIGRATION-004-REPORT.md)。
 
-- **前置**：备份和隔离恢复已通过；当前 `profiles` 1 行，`uid`/`uid_registry` 不存在。
-- **入口**：Supabase Dashboard → SQL Editor，或经批准使用 `psql --single-transaction`。
-- **迁移**：`supabase/migrations/20261209004000_public_uid.sql`。
-- **验收**：`profiles.uid` 无空值、`uid_registry` 绑定一致、RLS/函数权限正确、验证码登录和同步正常。
-- **回滚**：恢复上一版函数定义；保留 UID 列和注册表，不逆向删除。
+- **执行前备份**：`20261209-213708`；**执行后备份**：`20261209-213832`。
+- **结果**：`profiles.uid` 无空值；`uid_registry` 1 条绑定；UID 格式、唯一性、不可变性和权限验证通过。
+- **限制**：未发送真实邮件 OTP；需负责人在手机完成一次验证码登录确认。
 
 ## 6. RPC 白名单
 
-- **前置**：`fp_account.invited_emails` 已写入受邀邮箱。
+**待批准**。004 已完成，`invited_emails` 有 2 条邀请。
 - **迁移**：`supabase/migrations/20261209005000_account_rpc_allowlist.sql`。
 - **入口**：SQL Editor 或 `supabase db push`。
 - **验收**：受邀 JWT 可读写；移除邀请后同一 JWT 被拒绝；匿名调用被拒绝。

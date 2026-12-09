@@ -98,9 +98,10 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 ### 步骤 1：UID 迁移
 
-- 应用 `20261209004000_public_uid.sql`。
-- 检查 `profiles.uid` 无空值、`uid_registry` 行数合理、`authenticated` 无生成函数权限。
-- 复验：旧账户验证码登录、昵称、同步、护照/印章/收藏不变。
+**已完成（2026-12-09）**：`20261209004000_public_uid.sql` 已事务执行；`profiles.uid` 无空值、`uid_registry` 1 条绑定、UID 格式/唯一性/不可变性/权限通过。详见 [SUPABASE-MIGRATION-004-REPORT.md](./SUPABASE-MIGRATION-004-REPORT.md)。
+
+- 执行前备份 `20261209-213708`；执行后备份 `20261209-213832`。
+- 未发送真实邮件 OTP；需负责人在手机完成一次验证码登录确认。
 
 ### 步骤 2：RPC 白名单
 

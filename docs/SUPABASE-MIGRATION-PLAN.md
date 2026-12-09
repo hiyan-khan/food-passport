@@ -4,7 +4,7 @@
 项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
 前置：真实备份与隔离恢复已通过，见 [SUPABASE-BACKUP-2026-12-09.md](./SUPABASE-BACKUP-2026-12-09.md)。
 
-**本方案尚未执行。每个迁移仍需负责人明确批准。**
+**当前进度：004 UID 已于 2026-12-09 执行并验收，见 [SUPABASE-MIGRATION-004-REPORT.md](./SUPABASE-MIGRATION-004-REPORT.md)。005 和 003 尚未执行。**
 
 ## 0. 当前远程状态
 
