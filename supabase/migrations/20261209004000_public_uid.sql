@@ -55,9 +55,10 @@ begin
   -- INSERT ... ON CONFLICT path from allocating an unused registry row.
   perform pg_advisory_xact_lock(hashtext(new.user_id::text)::bigint);
 
+  -- Never accept a caller-supplied UID. In particular, this prevents a
+  -- retired UID from being rebound to a new account through an explicit INSERT.
   if new.uid is not null then
-    update fp_account.uid_registry set user_id = new.user_id where uid = new.uid;
-    return new;
+    raise exception using errcode = '22023', message = 'uid_must_be_generated';
   end if;
 
   select uid into v_existing from fp_account.profiles where user_id = new.user_id;

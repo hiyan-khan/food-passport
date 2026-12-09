@@ -211,3 +211,7 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
   min-width: 0;
   margin: 0;
 }
+.app-update{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));border-bottom:1px solid rgba(217,184,109,.45);background:linear-gradient(135deg,#1c2b30,#10202b);color:#f5e7c4;font-size:11px;line-height:1.45}
+.app-update[hidden]{display:none}
+.app-update button{flex:0 0 auto;min-height:32px;padding:7px 11px;border:1px solid rgba(217,184,109,.65);border-radius:18px;background:rgba(217,184,109,.16);color:#ffe7ad;font:600 11px system-ui,sans-serif}
+.app-version{margin:8px 0 0;color:var(--muted);font-size:9px;letter-spacing:.04em;text-align:right}

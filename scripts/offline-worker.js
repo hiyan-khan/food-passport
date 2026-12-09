@@ -17,6 +17,9 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length && HOME_HTML) {
       // build's static allowlist is eligible for precaching.
       const credentials = NOINDEX ? "same-origin" : "omit";
       await cache.addAll([...publicUrls].map((url) => new Request(url, { cache: "reload", credentials, redirect: "error" })));
+      // Activate only after the new cache is complete. Without this, an
+      // installed iOS home-screen app can keep an old worker indefinitely.
+      await self.skipWaiting();
     })());
   });
 
@@ -28,6 +31,10 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length && HOME_HTML) {
     })());
   });
 
+  self.addEventListener("message", (event) => {
+    if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+  });
+
   self.addEventListener("fetch", (event) => {
     const { request } = event;
     if (request.method !== "GET" || request.headers.has("range") || request.headers.has("authorization")) return;
@@ -37,15 +44,22 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length && HOME_HTML) {
     url.hash = "";
     if (request.mode === "navigate") {
       if (url.pathname === root.pathname || url.pathname === entryPath) {
-        // Keep the launch document with its worker version. WebKit can reject
-        // navigation responses carrying the URL or body of a cached redirect.
-        event.respondWith(new Response(HOME_HTML, { headers: {
-          "content-type": "text/html; charset=utf-8",
-          "content-security-policy": "frame-ancestors 'none'",
-          "referrer-policy": "strict-origin-when-cross-origin",
-          "x-content-type-options": "nosniff",
-          ...(NOINDEX ? { "x-robots-tag": "noindex, nofollow, noarchive" } : {})
-        } }));
+        // Network-first for navigations: never hide a new deployment behind
+        // an old HTML shell. Preserve 401/403 challenges; cached HTML is only
+        // an offline fallback after a real network failure.
+        event.respondWith((async () => {
+          try {
+            const response = await fetch(request);
+            if (response.status !== 0 && response.status < 500) return response;
+          } catch { /* offline */ }
+          return new Response(HOME_HTML, { headers: {
+            "content-type": "text/html; charset=utf-8",
+            "content-security-policy": "frame-ancestors 'none'",
+            "referrer-policy": "strict-origin-when-cross-origin",
+            "x-content-type-options": "nosniff",
+            ...(NOINDEX ? { "x-robots-tag": "noindex, nofollow, noarchive" } : {})
+          } });
+        })());
       }
       return;
     }

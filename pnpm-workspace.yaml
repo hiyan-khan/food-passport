@@ -1,6 +1,7 @@
 allowBuilds:
   esbuild: false
   workerd: true
+  '@embedded-postgres/windows-x64': true
 minimumReleaseAgeExclude:
   - '@cloudflare/vitest-plugin@1.11.0'
   - '@cloudflare/workerd-darwin-64@1.20261207.1'

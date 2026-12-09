@@ -2,6 +2,35 @@ import { offlineEnabled, preferenceKey } from "./release-mode.mjs";
 import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "./catalog/runtime.mjs";
 import { validateAbout, validateManifest } from "./catalog/validation.mjs";
 
+// Safari/iOS compatibility fallbacks. Keep these before the dynamic imports
+// below so older WebKit versions can load the shell and passport modules.
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", {
+  configurable: true, writable: true,
+  value(index) { const length = this.length >>> 0; const offset = Math.trunc(Number(index)) || 0;
+    return this[offset < 0 ? length + offset : offset]; }
+});
+if (!Object.hasOwn) Object.hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+if (!globalThis.crypto) globalThis.crypto = {};
+if (!globalThis.crypto.randomUUID) globalThis.crypto.randomUUID = () => {
+  const bytes = new Uint8Array(16);
+  if (globalThis.crypto.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+  else for (let index = 0; index < bytes.length; index++) bytes[index] = Math.floor(Math.random() * 256);
+  bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+const dialogPrototype = globalThis.HTMLDialogElement?.prototype || globalThis.HTMLElement?.prototype;
+if (dialogPrototype && !dialogPrototype.showModal) {
+  dialogPrototype.showModal = function showModal() {
+    this.setAttribute("open", ""); this.setAttribute("aria-modal", "true"); this.open = true;
+  };
+  dialogPrototype.close = function close() {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open"); this.removeAttribute("aria-modal"); this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+}
+
 const manifestUrl = new URL("../data/manifest.json", import.meta.url);
 const memoryCache = new Map();
 const storage = (() => { try { return sessionStorage; } catch { return null; } })();
@@ -19,6 +48,38 @@ const retry = document.createElement("button");
 retry.type = "button";
 banner.append(message, retry);
 document.querySelector(".app-shell").prepend(banner);
+
+const currentBuild = document.querySelector('meta[name="food-passport-build"]')?.content || "dev";
+const updateCopies = {
+  "zh-CN": { message: "发现新版本。更新会保留本机护照、收藏和打卡。", action: "更新并刷新", version: "版本" },
+  "ja-JP": { message: "新しいバージョンがあります。端末のパスポート、お気に入り、訪問記録は保持されます。", action: "更新して再読み込み", version: "バージョン" },
+  "en-US": { message: "A new version is available. Your passport, favorites, and visits stay on this device.", action: "Update and reload", version: "Version" }
+};
+const updateBanner = document.createElement("div");
+updateBanner.className = "app-update";
+updateBanner.hidden = true;
+updateBanner.setAttribute("role", "status");
+const updateMessage = document.createElement("span");
+const updateButton = document.createElement("button");
+updateButton.type = "button";
+updateBanner.append(updateMessage, updateButton);
+document.querySelector(".app-shell").prepend(updateBanner);
+
+function updateCopy() {
+  return updateCopies[window.__FOOD_PASSPORT_LOCALE || document.documentElement.lang] || updateCopies["zh-CN"];
+}
+function showVersion() {
+  const node = document.querySelector("#app-version");
+  if (node) node.textContent = `${updateCopy().version} ${currentBuild.slice(0, 8)}`;
+}
+function showUpdate() {
+  const copy = updateCopy();
+  updateMessage.textContent = copy.message;
+  updateButton.textContent = copy.action;
+  updateBanner.hidden = false;
+}
+showVersion();
+window.addEventListener("food-passport:language", showVersion);
 
 let current;
 let loadState = "";
@@ -166,10 +227,68 @@ performance.mark("app-ready");
 
 window.dispatchEvent(new Event("food-passport:ui-ready"));
 
+let registrationPromise = null;
+const hadController = Boolean(navigator.serviceWorker?.controller);
+let reloadingForUpdate = false;
+function reloadForUpdate() {
+  if (reloadingForUpdate) return;
+  reloadingForUpdate = true;
+  location.reload();
+}
+async function applyUpdate() {
+  updateButton.disabled = true;
+  try {
+    const registration = await registrationPromise?.catch(() => null);
+    if (registration?.waiting) {
+      registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      return;
+    }
+    try { await registration?.update(); } catch { /* offline or unsupported */ }
+    if (registration?.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
+    else setTimeout(reloadForUpdate, 700);
+  } catch {
+    reloadForUpdate();
+  }
+}
+updateButton.addEventListener("click", applyUpdate);
+
+async function pollVersion() {
+  try {
+    const response = await fetch(new URL("../version.json", import.meta.url), {
+      cache: "no-store", credentials: "same-origin", redirect: "error"
+    });
+    if (!response.ok) return;
+    const value = await response.json();
+    if (value?.build && value.build !== currentBuild) showUpdate();
+  } catch { /* offline or protected network */ }
+}
+pollVersion();
+setInterval(pollVersion, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollVersion(); });
+window.addEventListener("online", pollVersion);
+
 if (offlineEnabled && "serviceWorker" in navigator) {
   const worker = new URL("../offline-worker.js", import.meta.url);
-  const register = () => navigator.serviceWorker.register(worker, { scope: new URL("./", worker).href, updateViaCache: "none" })
-    .catch((error) => console.warn("Offline preparation unavailable", error));
+  const register = () => {
+    registrationPromise = navigator.serviceWorker.register(worker, {
+      scope: new URL("./", worker).href, updateViaCache: "none"
+    }).then((registration) => {
+      registration.addEventListener("updatefound", () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate();
+        });
+      });
+      return registration;
+    }).catch((error) => {
+      console.warn("Offline preparation unavailable", error);
+      return null;
+    });
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController) reloadForUpdate();
+  });
   // Let the catalog and first map frame finish before fetching the offline bundle.
   const idle = () => typeof requestIdleCallback === "function" ? requestIdleCallback(register, { timeout: 1800 }) : setTimeout(register, 300);
   if (document.readyState === "complete") idle(); else window.addEventListener("load", idle, { once: true });

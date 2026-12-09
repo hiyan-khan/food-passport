@@ -41,6 +41,10 @@ test("an existing JWT loses direct account RPC access after removal from the all
     const before = await asUser(db, alice, "select public.fp_account_read() result");
     assert.match(before.rows[0].result.uid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
     await asUser(db, alice, "select public.fp_account_nickname($1)", ["Alice"]);
+    await assert.rejects(
+      asUser(db, alice, "select public.fp_account_nickname($1)", ["Alice\u0001"]),
+      /invalid nickname/
+    );
 
     await db.exec("reset role");
     await db.query("delete from fp_account.invited_emails where email = 'alice@example.invalid'");

@@ -177,7 +177,9 @@ test("disabled and cross-origin pilot paths never reach a mail or account provid
 test("account dialog copy is complete in all three locales", () => {
   const keys = ["accountInfo", "dataBackup", "security", "dangerZone", "welcomeTitle", "welcomeBody",
     "privacyNote", "verifyTitle", "sentTo", "changeEmail", "back", "emailLabel", "merge", "separate",
-    "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError"];
+    "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
+    "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "credentialsError",
+    "emailError", "nicknameError", "networkError"];
   for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
     const copy = accountCopy(locale);
     for (const key of keys) assert.equal(typeof copy[key], "string", `${locale}.${key}`);

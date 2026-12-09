@@ -181,7 +181,15 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     for (const node of dialog.querySelectorAll("button:not([data-account-action=close])")) node.disabled = true;
     try { await run(); }
     catch (error) {
-      feedback = accountCopy(displayedLocale)[{ invalid_code: "codeError", guest_merge_conflict: "mergeConflict" }[error.message] || "genericError"];
+      const key = error?.name === "TypeError" ? "networkError" : ({
+        invalid_code: "codeError", guest_merge_conflict: "mergeConflict",
+        account_unavailable: "serviceError", authentication_required: "sessionExpired",
+        invalid_origin: "originError", rate_limited: "rateLimited",
+        captcha_required: "captchaError", invalid_credentials: "credentialsError",
+        invalid_email: "emailError", invalid_nickname: "nicknameError"
+      }[error?.message] || "genericError");
+      console.warn("account_ui_error", error?.message || "unknown");
+      feedback = accountCopy(displayedLocale)[key];
     } finally { busy = false; render(); }
   }
 

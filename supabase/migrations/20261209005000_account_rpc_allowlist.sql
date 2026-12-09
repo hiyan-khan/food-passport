@@ -58,7 +58,7 @@ begin
   if v_id is null or not public.fp_account_is_invited() then
     raise exception using errcode = '42501', message = 'account not invited';
   end if;
-  if v_name is null or char_length(v_name) not between 1 and 32 then
+  if v_name is null or char_length(v_name) not between 1 and 32 or v_name ~ '[[:cntrl:]]' then
     raise exception using errcode = '22023', message = 'invalid nickname';
   end if;
   insert into fp_account.profiles(user_id, nickname) values (v_id, v_name)

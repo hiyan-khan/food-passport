@@ -96,6 +96,13 @@ test("UID is immutable and unique, and account deletion retires it without reuse
     assert.equal(retired.rows[0].user_id, null);
     assert.ok(retired.rows[0].retired_at);
     assert.equal((await db.query("select count(*)::int count from fp_account.profiles where user_id = $1", [alice])).rows[0].count, 0);
+
+    await assert.rejects(
+      db.query("insert into fp_account.profiles(user_id, uid) values ($1, $2)", [bob, aliceUid]),
+      /uid_must_be_generated/
+    );
+    const stillRetired = await db.query("select user_id from fp_account.uid_registry where uid = $1", [aliceUid]);
+    assert.equal(stillRetired.rows[0].user_id, null);
   } finally {
     await db.close();
   }

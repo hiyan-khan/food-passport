@@ -54,7 +54,7 @@ if (acceptance || offline || accountPilot) {
     .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@foodpassport.net" : "")}`));
 }
 if (accountPilot) {
-  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n");
+  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
   await writeFile(fromBuild("robots.txt"), "User-agent: *\nDisallow: /\n");
 }
 await writeFile(fromBuild(".nojekyll"), "");
@@ -103,17 +103,29 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
   console.log(`${city.id}: ${openCount} searchable stores, ${restaurants.length - openCount} memorial entries (${city.dataVersion})`);
 }
 await write("data/manifest.json", manifest);
+const versionPaths = (await readdir(pending, { recursive: true }))
+  .map((path) => path.replaceAll("\\", "/"))
+  .filter((path) => /\.(?:html|mjs|css|json|webmanifest|png|svg|webp|geojson)$/.test(path))
+  .filter((path) => path !== "version.json" && path !== "offline-worker.js")
+  .sort();
+const versionHashes = await Promise.all(versionPaths.map(async (path) => createHash("sha256").update(path)
+  .update(await readFile(fromBuild(path))).digest("hex")));
+const worker = offline ? await readFile(fromSource("scripts/offline-worker.js"), "utf8") : "";
+const build = createHash("sha256").update(worker).update(versionHashes.join(""))
+  .digest("hex").slice(0, 20);
+let home = await readFile(fromBuild("index.html"), "utf8");
+home = home.replace('content="build-placeholder"', `content="${build}"`);
+await writeFile(fromBuild("index.html"), home);
+await writeFile(fromBuild("version.json"), JSON.stringify({
+  build,
+  manifestVersion: manifest.manifestVersion
+}, null, 2) + "\n");
 if (offline) {
   const paths = (await readdir(pending, { recursive: true })).map((path) => path.replaceAll("\\", "/"))
     .filter((path) => /^(?:app\/|data\/).+\.(?:json|mjs|css)$/.test(path) ||
       /^assets\/(?:icons|passports)\/.+\.(?:png|svg|webp)$/.test(path))
     .concat("index.html", "manifest.webmanifest", "assets/branding/food-passport-mark.png",
       "assets/maps/country-ownership.png", "assets/maps/ne-50m-admin0.geojson").sort();
-  const hashes = await Promise.all(paths.map(async (path) => createHash("sha256").update(path)
-    .update(await readFile(fromBuild(path))).digest("hex")));
-  const worker = await readFile(fromSource("scripts/offline-worker.js"), "utf8");
-  const home = await readFile(fromBuild("index.html"), "utf8");
-  const build = createHash("sha256").update(worker).update(hashes.join("")).digest("hex").slice(0, 20);
   await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", () => JSON.stringify(paths))
     .replace("/* offline-home */ null", () => JSON.stringify(home))
     .replace("/* noindex */ false", String(accountPilot))

@@ -38,7 +38,7 @@ test("small brand typos suggest candidates only when exact matches are absent in
   assert.deepEqual(search("Ice-boiled lamb hot pot", [store]).rows, []);
 });
 
-test("the offline worker serves one version of its scoped bundle without waiting for the network", async () => {
+test("the offline worker falls back to its scoped bundle only after a network failure", async () => {
   const root = "https://example.com/project/preview/r10/";
   const sibling = "https://example.com/project/preview/r9/";
   const paths = ["index.html", "app/boot.mjs", "data/manifest.json", "assets/passports/marks.svg",
@@ -55,9 +55,11 @@ test("the offline worker serves one version of its scoped bundle without waiting
   };
   const caches = { keys: () => [prefix(root) + "old", prefix(root) + "new", prefix(sibling) + "old", "private-cache"],
     delete: (key) => removed.push(key), open: () => cache };
-  const execution = (scope, add) => vm.runInNewContext(worker, { URL, Request, Response, caches,
-    async fetch(url) { networkRequests.push(url.href); throw new TypeError("offline"); },
-    self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {} }, addEventListener: add } });
+  const execution = (scope, add, fetcher = async (url) => {
+    networkRequests.push(typeof url === "string" ? url : url.url || url.href); throw new TypeError("offline");
+  }) => vm.runInNewContext(worker, { URL, Request, Response, caches, fetch: fetcher,
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {} },
+      skipWaiting() {}, addEventListener: add } });
   execution(root, (type, fn) => listeners.set(type, fn));
   const delivered = (type, url, props = {}) => {
     let pending;
@@ -77,7 +79,7 @@ test("the offline worker serves one version of its scoped bundle without waiting
     assert.equal(restored.url, "");
     assert.equal(restored.headers.get("content-type"), "text/html; charset=utf-8");
   }
-  assert.deepEqual(networkRequests, []);
+  assert.deepEqual(networkRequests, [root, root + "?globeStyle=pixel", root + "index.html?globeStyle=vector"]);
   assert.equal(home("data/manifest.json"), undefined);
   assert.equal(await delivered("fetch", root + "data/manifest.json"), root + "data/manifest.json");
   assert.equal(await delivered("fetch", root + "assets/passports/marks.svg#journey"), root + "assets/passports/marks.svg");
