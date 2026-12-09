@@ -323,7 +323,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       } catch {
         throw new AccountFailure("state_read", "invalid_json", response.status);
       }
-      return respond(action === "session" ? { authenticated: true, id: user.id,
+      return respond(action === "session" ? { authenticated: true, id: user.id, email: user.email,
         nickname: record.nickname || null, emailLocale: user.emailLocale } : record, 200, user.cookies);
     }
     if (action === "locale") {

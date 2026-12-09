@@ -113,3 +113,30 @@
 .passport-paper-under { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
 .passport-curl { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 .passport-curl-back { fill: var(--book-paper); stroke: #56432c4d; stroke-width: .6; filter: drop-shadow(2px 4px 5px #281d1a63); }
+
+/* Account center */
+.account-hero { display: flex; gap: 14px; align-items: flex-start; padding: 20px 0 6px; }
+.account-mark { display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border: 1px solid rgba(217,184,109,.45); border-radius: 14px; color: var(--gold-soft); background: radial-gradient(circle at 35% 25%, rgba(217,184,109,.2), rgba(217,184,109,.04)); font: 700 13px/1 Georgia, serif; letter-spacing: .08em; }
+.account-hero h3 { margin: 1px 0 5px; font: 500 20px/1.2 Georgia, serif; }
+.account-hero p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.account-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.account-links { margin-top: 10px; }
+.account-identity { display: flex; align-items: center; gap: 13px; padding: 20px 0 4px; }
+.account-avatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(217,184,109,.4); color: #10261e; background: linear-gradient(140deg,#d7b66c,#a9853e); font: 700 20px/1 Georgia, serif; }
+.account-identity strong { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.account-identity small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.account-section { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
+.account-section h3 { margin: 0 0 10px; color: var(--gold-soft); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.account-section form { margin-block: 0 10px; }
+.account-actions, .account-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.account-actions button, .account-inline-actions button { margin: 0; }
+.account-sync-status { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+.account-danger h3 { color: #e7a38f; }
+.account-danger-button { border-color: rgba(226,120,96,.55) !important; background: rgba(180,58,40,.12) !important; color: #ffd6cb !important; }
+.account-empty { color: var(--muted); font-size: 12px; line-height: 1.7; }
+@media (max-width: 420px) {
+  .account-hero { gap: 10px; }
+  .account-mark { flex-basis: 40px; width: 40px; height: 40px; }
+  .account-hero h3 { font-size: 18px; }
+  .account-actions button, .account-inline-actions button { flex: 1 1 auto; }
+}

@@ -10,7 +10,11 @@ const locales = {
     export: "下载账户档案备份", deleteStart: "删除账户", deleteConfirm: "验证并删除账户",
     deleteHelp: "需要新的邮箱验证码。账户和云端档案删除后无法恢复。本机游客档案会保留。",
     codeError: "验证码无效、已使用或已过期。", genericError: "请求未完成，请重试。", removed: "账户已删除。",
-    loggedOut: "已退出。未同步的账户副本留在此设备，下次登录可重试。", close: "关闭"
+    loggedOut: "已退出。未同步的账户副本留在此设备，下次登录可重试。", close: "关闭",
+    accountInfo: "账户信息", dataBackup: "数据与备份", security: "账户与安全", dangerZone: "危险操作",
+    welcomeTitle: "登录 Food Passport", welcomeBody: "使用邮箱验证码登录，跨设备同步护照、印章、收藏和备注。",
+    privacyNote: "验证码仅用于本次登录；照片和精确位置不会同步。", verifyTitle: "输入验证码",
+    sentTo: "验证码已发送至", changeEmail: "更换邮箱", back: "返回", emailLabel: "邮箱"
   },
   "ja-JP": {
     mergeConflict: "ゲスト記録とアカウントの記録が競合したため、統合を中止しました。両方の元の記録は保持されています。",
@@ -23,7 +27,11 @@ const locales = {
     export: "アカウントのバックアップを保存", deleteStart: "アカウントを削除", deleteConfirm: "確認コードで削除",
     deleteHelp: "新しいメール確認コードが必要です。削除したアカウントとクラウドの記録は復元できません。端末のゲスト記録は保持されます。",
     codeError: "コードが無効、使用済み、または期限切れです。", genericError: "処理できませんでした。もう一度お試しください。", removed: "アカウントを削除しました。",
-    loggedOut: "ログアウトしました。未同期のアカウント記録は次回ログイン時に再同期できます。", close: "閉じる"
+    loggedOut: "ログアウトしました。未同期のアカウント記録は次回ログイン時に再同期できます。", close: "閉じる",
+    accountInfo: "アカウント情報", dataBackup: "データとバックアップ", security: "アカウントと安全", dangerZone: "危険な操作",
+    welcomeTitle: "Food Passport にログイン", welcomeBody: "メール確認コードでログインし、パスポート、スタンプ、お気に入り、メモを端末間で同期します。",
+    privacyNote: "確認コードは今回のログインにのみ使用します。写真と正確な位置情報は同期されません。", verifyTitle: "確認コードを入力",
+    sentTo: "確認コードの送信先", changeEmail: "メールアドレスを変更", back: "戻る", emailLabel: "メールアドレス"
   },
   "en-US": {
     mergeConflict: "The guest and account records conflict. The merge stopped and both originals were kept. You can export backups or continue with the account.",
@@ -36,7 +44,11 @@ const locales = {
     export: "Download account backup", deleteStart: "Delete account", deleteConfirm: "Verify and delete account",
     deleteHelp: "Enter a new code from your email. Deleting the account and its cloud records is permanent. Your local guest profile stays on this device.",
     codeError: "The code is invalid, expired, or already used.", genericError: "The request could not be completed. Please try again.", removed: "Account deleted.",
-    loggedOut: "Signed out. Unsynced account changes stay on this device for your next sign-in.", close: "Close"
+    loggedOut: "Signed out. Unsynced account changes stay on this device for your next sign-in.", close: "Close",
+    accountInfo: "Account information", dataBackup: "Data and backup", security: "Account and security", dangerZone: "Danger zone",
+    welcomeTitle: "Sign in to Food Passport", welcomeBody: "Use an email code to sign in and sync your passport, stamps, favorites, and notes across devices.",
+    privacyNote: "The code is used only for this sign-in. Photos and precise location are not synced.", verifyTitle: "Enter your code",
+    sentTo: "Code sent to", changeEmail: "Change email", back: "Back", emailLabel: "Email"
   }
 };
 

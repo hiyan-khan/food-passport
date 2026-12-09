@@ -34,7 +34,6 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   const session = () => action("session");
   const read = () => action("state");
   const write = (snapshot) => action("state", snapshot);
-  const copy = () => accountCopy(locale());
   const renderHeader = () => onHeaderChange(profile?.nickname || null);
 
   function render() {
@@ -46,21 +45,30 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       <button class="v02-primary" type="submit">${esc(button)}</button></form>`;
     const code = { label: t.code, attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
     const name = { label: t.nickname, attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname)}"` };
-    const button = (key, label) => `<button class="v02-secondary" type="button" data-account-action="${key}">${esc(label)}</button>`;
+    const button = (key, label, kind = "secondary") => `<button class="v02-${kind}${key.startsWith("delete") ? " account-danger-button" : ""}" type="button" data-account-action="${key}">${esc(label)}</button>`;
     const resend = () => `<button type="button" class="v02-quiet" data-account-action="resend" ${cooldown > Date.now() ? "disabled" : ""}>${esc(t.resend)}</button>`;
+    const section = (title, body, className = "") => `<section class="account-section ${className}"><h3>${esc(title)}</h3>${body}</section>`;
+    const hero = (title, body) => `<div class="account-hero"><span class="account-mark" aria-hidden="true">FP</span><div><h3>${esc(title)}</h3><p>${esc(body)}</p></div></div>`;
+    const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small></div></div>` : "";
     const screens = {
-      disabled: () => `<p>${esc(t.unavailable)}</p>`,
-      welcome: () => `<p>${esc(t.policyHelp)} ${button("policy", t.policy)}</p>` +
-        form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send),
-      verify: () => form("verify", code, t.verify) + resend(),
-      nickname: () => form("nickname", name, t.saveName),
-      merge: () => `<p>${esc(t.mergeHelp)}</p>${button("merge", t.merge)}${button("separate", t.separate)}`,
-      active: () => `<p data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>` +
-        form("nickname", name, t.saveName) + button("sync", t.sync) + button("export", t.export) +
-        (canMerge ? button("merge", t.merge) : "") + button("logout", t.logout) + button("delete-code", t.deleteStart),
-      delete: () => `<p>${esc(t.deleteHelp)}</p>` + button("export", t.export) + form("delete", code, t.deleteConfirm) + resend()
+      disabled: () => `<p class="account-empty">${esc(t.unavailable)}</p>`,
+      welcome: () => hero(t.welcomeTitle, t.welcomeBody) +
+        form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send) +
+        `<p class="account-note">${esc(t.privacyNote)}</p><div class="account-links">${button("policy", t.policy)}</div>`,
+      verify: () => hero(t.verifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
+        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
+      nickname: () => section(t.accountInfo, form("nickname", name, t.saveName), "account-profile"),
+      merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("merge", t.merge)}${button("separate", t.separate)}</div>`, "account-merge"),
+      active: () => identity +
+        section(t.accountInfo, form("nickname", name, t.saveName) +
+          `<p class="account-sync-status" data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>`, "account-profile") +
+        section(t.dataBackup, `<div class="account-actions">${button("sync", t.sync)}${button("export", t.export)}${canMerge ? button("merge", t.merge) : ""}</div>`, "account-data") +
+        section(t.security, `<div class="account-actions">${button("logout", t.logout)}</div>`, "account-security") +
+        section(t.dangerZone, `<div class="account-actions">${button("delete-code", t.deleteStart)}</div>`, "account-danger"),
+      delete: () => hero(t.deleteStart, t.deleteHelp) + form("delete", code, t.deleteConfirm) +
+        `<div class="account-inline-actions">${resend()}${button("export", t.export)}${button("back", t.back)}</div>`
     };
-    dialog.innerHTML = `<header class="about-header"><h2 id="account-title">${esc(profile?.nickname || t.signIn)}</h2>
+    dialog.innerHTML = `<header class="about-header"><h2 id="account-title">${esc(profile ? t.account : t.signIn)}</h2>
       <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(t.close)}">×</button></header>
       <div class="about-body account-body">${screens[screen]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
     updateCountdown();
@@ -80,7 +88,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   function setPending(value) {
     pending = value;
     const status = dialog.querySelector("[data-account-sync]");
-    if (status) status.textContent = value ? copy().pending : copy().synced;
+    const t = accountCopy(displayedLocale);
+    if (status) status.textContent = value ? t.pending : t.synced;
   }
 
   function scheduleSync(wait = 450) {
@@ -158,7 +167,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     useGuest(await guestStore.getState());
     renderHeader();
     screen = "welcome";
-    feedback = copy()[remove ? "removed" : "loggedOut"];
+    feedback = accountCopy(displayedLocale)[remove ? "removed" : "loggedOut"];
     if (remove) {
       await job?.catch(() => {});
       await previous?.clearAccountState();
@@ -172,7 +181,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     for (const node of dialog.querySelectorAll("button:not([data-account-action=close])")) node.disabled = true;
     try { await run(); }
     catch (error) {
-      feedback = copy()[{ invalid_code: "codeError", guest_merge_conflict: "mergeConflict" }[error.message] || "genericError"];
+      feedback = accountCopy(displayedLocale)[{ invalid_code: "codeError", guest_merge_conflict: "mergeConflict" }[error.message] || "genericError"];
     } finally { busy = false; render(); }
   }
 
@@ -180,7 +189,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const result = await action(removal ? "delete-code" : "otp", { ...(removal ? {} : { email }), locale: displayedLocale });
     cooldown = Date.now() + 1000 * (result.retryAfter || 60);
     screen = removal ? "delete" : "verify";
-    feedback = copy().requested;
+    feedback = accountCopy(displayedLocale).requested;
   }
 
   dialog.addEventListener("submit", (event) => {
@@ -214,6 +223,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       if (key === "sync") await runSync();
       if (key === "logout") { await action("logout", {}); await leaveAccount(false); }
       if (key === "delete-code") await requestOtp(true);
+      if (key === "change-email") { screen = "welcome"; render(); }
+      if (key === "back") { screen = "active"; render(); }
       if (key === "export" && store) {
         const url = URL.createObjectURL(new Blob([await store.exportJson()], { type: "application/json" }));
         const link = document.createElement("a");

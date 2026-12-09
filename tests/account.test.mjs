@@ -14,6 +14,7 @@ test("sync compares PostgreSQL JSONB snapshots independently of object key order
 import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorite } from "../app/passport/model.mjs";
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
 import { accountStoreFor } from "../app/account/controller.mjs";
+import { accountCopy } from "../app/account/copy.mjs";
 import { handleAccount } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
 import { accountEmail } from "../server/account-email.mjs";
@@ -67,6 +68,22 @@ test("guest migration rejects conflicting stamp positions and preserves both ori
   assert.equal(guest.placements[0].x, .2);
   assert.equal(remote.placements[0].x, .8);
 });
+test("guest merge is idempotent and does not mutate account isolation", () => {
+  const guestState = stamped("guest");
+  guestState.favorites.push({ restaurantId: "guest-favorite", addedAt: at });
+  const guest = accountSnapshot(guestState);
+  const empty = accountSnapshot(createUserState());
+  const once = mergeGuestIntoAccount(guest, empty);
+  const twice = mergeGuestIntoAccount(guest, once);
+  assert.deepEqual(twice, once);
+  assert.deepEqual(once.favorites, guest.favorites);
+  assert.equal(empty.favorites.length, 0);
+  assert.equal(guest.favorites.length, 1);
+  const otherAccount = mergeGuestIntoAccount(accountSnapshot(createUserState()), empty);
+  assert.equal(otherAccount.favorites.length, 0);
+  assert.equal(otherAccount.visits.length, 0);
+});
+
 function reprintRequest(state, id) {
   return { placementId: state.placements[0].id, volumeId: state.volumes[0].id, pageIndex: 2, x: .63, y: .54, reprintId: id };
 }
@@ -155,6 +172,16 @@ test("disabled and cross-origin pilot paths never reach a mail or account provid
     { ...env, ACCOUNT_AUTH_MAIL_HOOK_READY: "false" }, "otp", fetcher)).status, 503);
   assert.equal((await handleAccount(post("otp", { email: member }, "", "https://other.example.invalid"), env, "otp", fetcher)).status, 403);
   assert.equal(calls, 0);
+});
+
+test("account dialog copy is complete in all three locales", () => {
+  const keys = ["accountInfo", "dataBackup", "security", "dangerZone", "welcomeTitle", "welcomeBody",
+    "privacyNote", "verifyTitle", "sentTo", "changeEmail", "back", "emailLabel", "merge", "separate",
+    "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError"];
+  for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
+    const copy = accountCopy(locale);
+    for (const key of keys) assert.equal(typeof copy[key], "string", `${locale}.${key}`);
+  }
 });
 
 test("account email language accepts three locales and falls back to English", () => {
@@ -413,7 +440,7 @@ test("session restores from a refresh token and rotates both cookies", async () 
   const response = await handleAccount(request, env, "session", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    authenticated: true, id: memberId, nickname: "Test", emailLocale: "ja-JP"
+    authenticated: true, id: memberId, email: member, nickname: "Test", emailLocale: "ja-JP"
   });
   const cookies = response.headers.getSetCookie();
   assert.ok(cookies.some((cookie) => cookie.startsWith("__Host-fp-access=new-access")));
