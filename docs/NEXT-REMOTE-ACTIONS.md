@@ -45,13 +45,14 @@
 
 ## 6. RPC 白名单
 
-**待批准**。004 已完成，`invited_emails` 有 2 条邀请。
-- **迁移**：`supabase/migrations/20261209005000_account_rpc_allowlist.sql`。
-- **入口**：SQL Editor 或 `supabase db push`。
-- **验收**：受邀 JWT 可读写；移除邀请后同一 JWT 被拒绝；匿名调用被拒绝。
-- **回滚**：恢复上一版 `fp_account_read/write/nickname` 函数定义。
+**已完成（2026-12-09）**：005 已事务执行；受邀 read/write/nickname 通过，移除邀请后的旧 JWT、未受邀 UUID 和匿名调用均被拒绝。详见 [SUPABASE-MIGRATION-005-REPORT.md](./SUPABASE-MIGRATION-005-REPORT.md)。
+
+- **执行前备份**：`20261209-215541`；**执行后备份**：`20261209-215616`。
+- **结果**：现有 UID、profiles、snapshot、护照数据、邀请名单完整；未永久移除任何邀请。
 
 ## 7. Custom Access Token Hook
+
+**待批准**。005 已完成。
 
 - **迁移**：`supabase/migrations/20261209003000_invited_access_token.sql`。
 - **入口**：Supabase Dashboard → Authentication → Hooks → Custom Access Token → 选择 `public.fp_account_require_invited_token`。

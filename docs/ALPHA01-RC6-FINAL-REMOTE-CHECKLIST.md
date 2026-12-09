@@ -105,9 +105,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 ### 步骤 2：RPC 白名单
 
-- 应用 `20261209005000_account_rpc_allowlist.sql`。
-- 检查三个 RPC 签名仍为 `fp_account_read()`、`fp_account_write(bigint,jsonb)`、`fp_account_nickname(text)`。
-- 复验：受邀账户 OTP 登录和同步正常；移出白名单的旧 JWT 调用 RPC 被拒绝。
+**已完成（2026-12-09）**：005 已事务执行；受邀 read/write/nickname 通过，移除邀请后的旧 JWT、未受邀 UUID 和匿名调用均被拒绝；现有 UID、快照、护照和邀请名单完整。详见 [SUPABASE-MIGRATION-005-REPORT.md](./SUPABASE-MIGRATION-005-REPORT.md)。
 
 ### 步骤 3：Custom Access Token Hook
 
