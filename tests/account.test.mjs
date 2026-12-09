@@ -557,6 +557,70 @@ test("reset codes can be used once and unknown invited addresses get the same ac
   assert.deepEqual(await accepted.json(), { accepted: true, retryAfter: 60 });
 });
 
+test("a consumed reset challenge cannot be replayed concurrently", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  let resetConsumptions = 0, passwordWrites = 0;
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) {
+      const keys = body?.p_keys || [];
+      if (keys.some((key) => key.startsWith("reset_consume:"))) return Response.json(++resetConsumptions === 1);
+      return Response.json(true);
+    }
+    if (url.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: {} });
+    if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "a", refresh_token: "r",
+      user: { id: memberId, email: member, app_metadata: {} } });
+    if (url.pathname.endsWith("/user") && options.method === "PUT") {
+      passwordWrites++;
+      return Response.json({ id: memberId, email: member });
+    }
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return Response.json({ id: memberId, email: member });
+    if (url.pathname.endsWith("/logout")) return new Response(null, { status: 204 });
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const verified = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature,
+    "reset-verify", fetcher);
+  const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
+  const request = () => handleAccount(post("password-set", { password: "new correct horse battery", reset: true },
+    `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set", fetcher);
+  const first = await request();
+  const replay = await request();
+  assert.equal(first.status, 200);
+  assert.equal(replay.status, 403);
+  assert.deepEqual(await replay.json(), { error: "reauthentication_required" });
+  assert.equal(passwordWrites, 1);
+});
+
+test("password metadata failure can be retried without losing the password setup", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  let metadataFails = true, passwordWrites = 0;
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member,
+        app_metadata: { food_passport_registration: "password_set" } });
+    if (url.pathname.endsWith("/user") && options.method === "PUT") {
+      passwordWrites++;
+      return Response.json({ id: memberId, email: member });
+    }
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return metadataFails ? Response.json({ error: "fail" }, { status: 500 }) :
+        Response.json({ id: memberId, email: member });
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const request = () => handleAccount(post("password-set", { password: "new correct horse battery" },
+    "__Host-fp-access=actor"), feature, "password-set", fetcher);
+  assert.equal((await request()).status, 503);
+  metadataFails = false;
+  const recovered = await request();
+  assert.equal(recovered.status, 200);
+  assert.equal(passwordWrites, 2);
+});
+
 test("password set requires a session and rejects a wrong current password", async () => {
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
   const fetcher = async (target, options) => {

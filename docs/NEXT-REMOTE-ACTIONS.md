@@ -26,27 +26,30 @@
 
 ## 3. Supabase 真实数据库备份
 
-- **需要提供**：项目 `food-passport-auth` / `ntlovpzuiurbhfnxgbql` 的数据库连接串（优先只读/导出用途），以及执行窗口。
+- **需要提供**：项目 `food-passport-auth` / `ntlovpzuiurbhfnxgbql` 的数据库连接串（直连或 Session pooler），以及执行窗口。
 - **获取入口**：Supabase Dashboard → Project Settings → Database → Connection string → URI；或 Supabase CLI 已登录的 `supabase link`。
+- **工具**：Supabase CLI + Docker Desktop（官方 `db dump` 在容器内运行 `pg_dump`），保持 Free 套餐。
 - **执行**：
   ```bash
-  pg_dump "$SUPABASE_DB_URL" --format=custom --file=food-passport-before-next.dump
-  pg_dump "$SUPABASE_DB_URL" --schema-only --file=food-passport-schema.sql
+  supabase db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only
+  supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql -s public,fp_account
+  supabase db dump --remote="$SUPABASE_DB_URL" -f data.sql --use-copy --data-only -s public,fp_account
+  supabase db dump --remote="$SUPABASE_DB_URL" -f history_schema.sql -s supabase_migrations
+  supabase db dump --remote="$SUPABASE_DB_URL" -f history_data.sql --use-copy --data-only -s supabase_migrations
   ```
-- **覆盖范围**：`auth.users`、`fp_account` 全部表、`supabase_migrations.schema_migrations`。照片仍只在本机。
+- **边界**：不导出/覆盖平台管理的 `auth`、`storage`、`realtime` 结构；Auth 用户数据单独只读校验或加密导出，不恢复到平台 `auth` schema。
 - **记录**：备份时间、项目引用、文件 SHA-256；文件不入库、不提交 Git。
-- **本地预演**：`pnpm backup:drill` 已通过，但只覆盖逻辑导出/导入，不能替代真实 `pg_dump`。
+- **本地预演**：`pnpm backup:drill` 已通过，但只覆盖逻辑导出/导入，不能替代真实 `supabase db dump` / `psql`。
 
 ## 4. 隔离恢复验收
 
 - **需要提供**：一个隔离 Supabase 项目或本地 PostgreSQL 的 `RESTORE_DB_URL`；不要在正式项目执行清理式恢复。
 - **入口**：新建免费隔离项目 `food-passport-restore-drill`，完成后删除。
-- **执行**：
-  ```bash
-  pg_restore --clean --if-exists --no-owner --dbname="$RESTORE_DB_URL" food-passport-before-next.dump
-  ```
-- **验收**：Auth 用户数、`fp_account.profiles` 快照与 revision、UID 注册表、邀请邮箱、迁移记录逐项一致。
+- **执行**：按官方顺序用 `psql --single-transaction --variable ON_ERROR_STOP=1` 恢复 `schema.sql`、`data.sql`、迁移历史；不使用整库 `pg_restore --clean`。
+- **验收**：`fp_account.profiles` 快照与 revision、UID 注册表、邀请邮箱、迁移记录、RLS/权限逐项一致；Auth 用户用源库只读摘要独立核对。
 - **回滚**：隔离项目直接销毁，不影响正式库。
+
+完整命令见 [SUPABASE-BACKUP-RESTORE.md](./SUPABASE-BACKUP-RESTORE.md)。
 
 ## 5. UID 数据库迁移
 
@@ -89,7 +92,7 @@
 ## 10. 原生密码注册及登录
 
 - **需要提供**：明确批准启用密码功能。
-- **Supabase**：Authentication → Providers → Email → 启用密码登录；设置最小密码长度和免费可用的泄漏密码保护；配置限流。
+- **Supabase**：Authentication → Providers → Email → 启用密码登录；设置最小密码长度 12 和登录限流。保持 Free 套餐，不启用 Pro 的泄漏密码保护。
 - **Pages**：`ACCOUNT_PASSWORD_ENABLED=true`；同时保留邀请名单和 Custom Access Token Hook。
 - **顺序**：先 Hook/RPC 白名单，再 CAPTCHA，最后密码；避免未受保护的注册入口。
 - **验收**：邀请用户注册、密码登录、忘记密码、重置、刷新令牌、退出、删除；非邀请邮箱被拒绝。

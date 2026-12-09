@@ -30,11 +30,17 @@ assets/passports/commemorative/continents/<continent-id>.webp
 - 大洲纪念章不得复用大洲护照封面或 `emblem.webp`。
 - 素材文件只使用小写 ASCII、数字和连字符；不使用空格、中文文件名或版本后缀。
 
-## 3. 文件规格
+## 3. 原始文件与运行素材
+
+- **最终运行素材规格：`1024 × 1024` px**。
+- **原始美术资源尺寸不受限制**；负责人提供的全部高清原图必须完整保留，不得只保留 1024 版本。
+- 从原始图生成运行时，保持原始比例，四周用透明像素补边到 1024×1024；**禁止拉伸、压扁或裁切主体**。
+- 不通过 AI 放大、重绘或生成替代素材。
+- 原始文件、运行文件和 SHA-256 都要记录；原始文件可放在部署包外的高清素材归档，不进入生产构建。
 
 ### 纪念章中央图
 
-- 建议画布：`1024 × 1024` px，正方形。
+- 运行文件：`1024 × 1024` px，正方形。
 - 透明背景 WebP 或 PNG；优先 WebP。
 - sRGB，单文件建议 ≤ 300 KB。
 - 安全边距：四周至少 8%，不得裁切主体。
@@ -44,7 +50,7 @@ assets/passports/commemorative/continents/<continent-id>.webp
 
 ### 印章外框
 
-- 建议画布：`1024 × 1024` px，透明背景。
+- 运行文件：`1024 × 1024` px，透明背景。
 - 外框与中央图案分开；外框不得包含中央图案。
 - 外环安全边距至少 6%，适配 CSS 旋转、缩放和自然叠加。
 - 同一外框可用于多枚章，但稳定 ID 不因换图改变。
@@ -66,12 +72,17 @@ assets/passports/commemorative/continents/<continent-id>.webp
     {
       "kind": "geographic-region",
       "id": "southern-cone",
+      "sourceFile": "originals/southern-cone-4096.png",
+      "sourceWidth": 4096,
+      "sourceHeight": 4096,
+      "sourceSha256": "UPPERCASE_SHA256",
       "file": "regions/southern-cone.webp",
       "width": 1024,
       "height": 1024,
+      "fit": "contain-transparent-padding",
       "sha256": "UPPERCASE_SHA256",
       "approved": false,
-      "notes": "南锥体中央图"
+      "notes": "南锥体中央图；原图保留，运行图不拉伸不裁切"
     }
   ]
 }
@@ -117,6 +128,8 @@ assets/passports/commemorative/continents/<continent-id>.webp
 ## 8. 验收标准
 
 - 透明背景无白边、黑边或纸张底色；
+- 运行文件为 1024×1024；原始高清文件已归档且 SHA-256 可核对；
+- 从原图生成运行图时保持比例、透明补边，无拉伸、无裁切；
 - 中心图案居中，四周安全边距一致；
 - 外框与中央图独立，缩放后不模糊、不裁切；
 - 印章在护照页任意位置叠加自然，不遮挡关键文字；

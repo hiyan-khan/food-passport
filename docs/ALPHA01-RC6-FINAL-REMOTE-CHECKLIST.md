@@ -47,18 +47,18 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 1. 轮换聊天中暴露的 Cloudflare Token，并撤销旧 Token。
 2. 检查正式域名 `/offline-worker.js` 的缓存头。当前部署实测为 `max-age=14400`（固定地址为 `no-cache`），说明 zone 级缓存规则覆盖了 Worker 头；建议在 Cloudflare Cache Rules 对 `/offline-worker.js` 设置 bypass/no-store，或授权清理缓存。RC6.1 已用构建号查询参数和 `updateViaCache:none` 缓解，但仍应修正边缘缓存。
-3. 备份 Supabase 数据库，记录恢复点：
+3. 备份 Supabase 数据库，记录恢复点（按 Supabase 官方 CLI 指南，不覆盖平台管理的 `auth`/`storage` 结构）：
    ```bash
-   pg_dump "$SUPABASE_DB_URL" --format=custom --file=food-passport-before-rc6.2.dump
-   pg_dump "$SUPABASE_DB_URL" --schema-only --file=food-passport-schema.sql
+   supabase db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only
+   supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql -s public,fp_account
+   supabase db dump --remote="$SUPABASE_DB_URL" -f data.sql --use-copy --data-only -s public,fp_account
+   supabase db dump --remote="$SUPABASE_DB_URL" -f history_schema.sql -s supabase_migrations
+   supabase db dump --remote="$SUPABASE_DB_URL" -f history_data.sql --use-copy --data-only -s supabase_migrations
    ```
-   完整备份应覆盖 `auth.users`、`fp_account`、`supabase_migrations.schema_migrations`；本项目的照片只在本机，不涉及云端对象存储。
-   恢复演练只在隔离项目进行：
-   ```bash
-   pg_restore --clean --if-exists --no-owner --dbname="$RESTORE_DB_URL" food-passport-before-rc6.2.dump
-   ```
-   不要在正式项目直接验证恢复，除非负责人批准并记录维护窗口。
-   本机隔离逻辑演练：`node scripts/backup-restore-drill.mjs`。已在 PGlite 中验证 `auth.users`、`fp_account.profiles`（含 UID、快照、revision）、`fp_account.uid_registry`、`fp_account.invited_emails`、`fp_account.attempts`、`supabase_migrations.schema_migrations` 的导出→干净库按依赖顺序导入→逐行一致。该演练不能替代真实 Supabase `pg_dump`/`pg_restore`；真实恢复仍需 `SUPABASE_DB_URL`、隔离项目 `RESTORE_DB_URL` 和负责人批准。
+   自有 schema 和数据必须备份；`auth.users` 单独只读校验或加密导出，不恢复到平台 `auth` schema。照片只在本机。
+   恢复演练只在隔离项目进行，按官方顺序用 `psql --single-transaction --variable ON_ERROR_STOP=1` 恢复 `schema.sql`、`data.sql` 和迁移历史；不要整库 `pg_restore --clean`。
+   不要在正式项目直接验证恢复，除非负责人批准并记录维护窗口。完整命令见 [SUPABASE-BACKUP-RESTORE.md](./SUPABASE-BACKUP-RESTORE.md)。
+   本机隔离逻辑演练：`node scripts/backup-restore-drill.mjs`。该演练不能替代真实 Supabase CLI `db dump` / `psql`；真实恢复仍需 `SUPABASE_DB_URL`、Supabase CLI、Docker 和隔离项目。
 4. 在 SQL Editor 或受控 CLI 按顺序应用：
    - `20261209001000_deny_direct_auth_email.sql`（若未应用）
    - `20261209002000_invited_auth_users.sql`（若未应用，先写入受邀邮箱）

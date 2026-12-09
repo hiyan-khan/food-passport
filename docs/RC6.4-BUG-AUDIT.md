@@ -48,7 +48,7 @@ WebKit 390×844 无控制台错误。页面截图：`docs/previews/rc6.4/01-loca
 ## 5. 复核命令
 
 ```text
-node --test                       158 通过 / 0 失败
+node --test                       160 通过 / 0 失败
 node --test tests/postgres-concurrency.test.mjs  1 通过
 vitest workers                    4 通过
 vitest built                      3 通过

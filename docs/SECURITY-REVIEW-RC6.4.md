@@ -1,7 +1,7 @@
 # RC6.4 账户与密码认证安全复核
 
 日期：2026-12-09（日本时间）  
-范围：`server/account.mjs`、`server/restricted-pages.mjs`、`app/account/controller.mjs`、`app/account/sync.mjs`、`supabase/migrations/`、账户测试。  
+范围：`server/account.mjs`、`server/restricted-pages.mjs`、`app/account/controller.mjs`、`app/account/sync.mjs`、`supabase/migrations/`、账户测试。密码上线前的并发/重放/部分写入验证见 [PASSWORD-PRELAUNCH-VERIFICATION.md](./PASSWORD-PRELAUNCH-VERIFICATION.md)。  
 限制：本轮未连接远程 Supabase，未修改数据库、Auth、Turnstile 或生产部署。
 
 ## 1. 已在本机修复
@@ -32,7 +32,7 @@
 | 严重度 | 问题 | 影响 | 建议 |
 | --- | --- | --- | --- |
 | 高（密码启用前必须关闭） | 正式库尚未应用 Custom Access Token Hook 和 RPC 白名单 | 被移出邀请名单但仍有 Auth 用户/刷新令牌的人，理论上可绕过 Pages 直接访问 Supabase Auth 并获得自己的 JWT；RLS 仍阻止跨账户读取 | 按顺序应用 `20261209003000_invited_access_token.sql`、`20261209005000_account_rpc_allowlist.sql`，并启用 Hook；完成后复验移除邀请后的 JWT |
-| 中 | 密码策略目前只保证 12 字符，Supabase 的泄漏密码保护和更严格策略尚未启用 | 弱密码或已泄漏密码可能通过 | 启用 Supabase 最小长度、泄漏密码保护和登录限流；在密码功能开启前验证 |
+| 中 | 密码策略目前只保证 12 字符；Free 套餐不启用泄漏密码保护（Pro 功能） | 弱密码可能通过 | 保持 Free；启用 12+ 字符、登录限流和 Turnstile，并在密码界面提示使用密码管理器；不调用付费密码检查服务 |
 | 中 | `findAuthUser` 只取 `per_page=50` 的子串匹配结果 | 极端情况下合法用户可能被误判为不存在，验证码不发送 | 改为分页查询直到找到精确邮箱，或使用按邮箱精确查询的管理接口 |
 | 低 | `verify_email` 限流桶可被知道受邀邮箱的人耗尽 | 可能造成该邮箱 10 分钟内无法验证 | 区分 IP 与邮箱预算，增加监控；保留人工解锁流程 |
 | 低 | 限流 HMAC 和 challenge HMAC 共用 `ACCOUNT_RATE_SECRET` | 密钥用途未分离 | 后续派生 `rate` 与 `challenge` 子密钥，迁移时保持兼容 |
