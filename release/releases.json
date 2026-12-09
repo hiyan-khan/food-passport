@@ -126,7 +126,7 @@
                                  "commit":  "b43eaa3",
                                  "fileCount":  117,
                                  "manifest":  "rc6.2-files.json",
-                                 "deployment":  null,
+                                 "deployment":  "b48c88e5-cfa4-4f15-843d-acd6f58f9f50",
                                  "workerSha256":  "0B908D99007D2B7E91A013D2468172426A126E5F97CD4F9768004C5ABD72D747",
                                  "sourceBlobs":  {
                                                      "app/account/controller.mjs":  "4202f3e6eab057977790181c09f71b38d70ac137",
