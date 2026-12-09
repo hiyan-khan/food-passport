@@ -72,11 +72,13 @@
 
 关键结论：
 
-- Free 计划没有 Password Verification Attempt Hook（该 Hook 仅 Teams/Enterprise）。
-- 直接 Supabase `/token?grant_type=password` 会绕过 Pages 限流、受邀名单和访问保护，因此**不启用 Supabase 原生 password provider**。
-- 建议 Pages-only 密码验证 + OTP 会话签发；需要私有凭据表和单独批准。
+- 负责人确认 Supabase 原生邮箱密码在 Free 套餐可用，不采用自建密码系统。
+- 免费安全组合调整为：Supabase 原生密码 + 内置限流 + Cloudflare Turnstile + Custom Access Token 受邀 Hook + RLS。
+- Password Verification Attempt Hook 仅 Teams/Enterprise；改用 Custom Access Token Hook 在 JWT 签发前拒绝非受邀用户。
 - 密码至少 12 字符，支持密码管理器，不使用外部密码检查 API，不增加付费服务。
 - 公开 UID 采用 `FP-XXXXXXXX`；使用 `uid_registry` 永久注册表，删除账户后不主动重新分配。
+
+最新安全方案见 [原生密码认证免费安全方案](./ALPHA01-PASSWORD-FREE-SECURITY.md)。
 
 ## 五、测试与构建
 
