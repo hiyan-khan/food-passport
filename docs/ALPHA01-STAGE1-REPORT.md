@@ -85,7 +85,7 @@ node scripts/build-restricted.mjs
 passed; dist 115 files
 ```
 
-浏览器：3 项通过（语言刷新、暂缓合并、合并游客档案）。
+浏览器：5 项通过（语言刷新、暂缓合并、合并游客档案、退出登录、会话恢复）。
 
 ## 验收候选包
 
