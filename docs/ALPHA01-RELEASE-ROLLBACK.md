@@ -1,7 +1,7 @@
 # Alpha 0.1 构建包与回滚记录
 
 日期：2026-12-09（日本时间）  
-状态：**RC5 已通过 Wrangler CLI 部署为当前生产 `e2008bce`；RC6.1 `9ff632b` 已构建为本地安全修订候选、未部署；RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线；RC4 未单独部署**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
+状态：**RC6.1 已通过 Wrangler CLI 部署为当前生产 `90c1ad75`；RC5 `e2008bce`、RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线；RC4 未单独部署**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
 
 ## 构建包
 
@@ -13,7 +13,7 @@
 | RC4 | `9f83961` | `food-passport-alpha01-rc4-9f83961.zip` | `888F75480C9C72BA984A4B9B7C97BF16AC6964991EC8D4D6495124CD8614A482` | UI 候选，不单独部署 |
 | RC5 | `4ccc767` | `food-passport-alpha01-rc5-4ccc767.zip` | `001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42` | 已部署为当前生产 `e2008bce-3192-4d52-9d6d-418a7028b741`；全站综合更新 |
 | RC6 | `dac453c` | `food-passport-alpha01-rc6-dac453c.zip` | `083D8741378AF98685BE409A76AFA38489C757F6EED103E943CBB6082FC65296` | 本地候选，未部署；正式域名更新修复、我的主页/设置、密码/注册、UID、Turnstile、法律草案 |
-| RC6.1 | `9ff632b` | `food-passport-alpha01-rc6.1-9ff632b.zip` | `F8AD48EE3D0A77D754655C7C7AFB0C76086332D62BEA0BA0B767553A44853E18` | 安全修订候选，未部署；app_metadata、一次性重置挑战、公开 Worker 无 HTML |
+| RC6.1 | `7047298` | `food-passport-alpha01-rc6.1-7047298.zip` | `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31` | 已部署为当前生产 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`；安全修订 |
 
 六个 ZIP 当前保存在源码工作目录的上一级：
 
@@ -35,7 +35,7 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 | RC4 候选 | 未部署 | 源码 `9f83961`；UI 重构候选；不单独部署 |
 | RC5 当前生产 | `e2008bce-3192-4d52-9d6d-418a7028b741` | 2026-12-09（日本时间）；Wrangler CLI 部署；源码 `4ccc767`；匿名 401/noindex 通过；固定地址 `https://e2008bce.food-passport-dyk.pages.dev/` |
 | RC6 候选 | 未部署 | 源码 `dac453c`；构建 `a975f3b1`；固定地址待部署后生成 |
-| RC6.1 安全修订候选 | 未部署 | 源码 `9ff632b`；构建 `ece7864d`；固定地址待部署后生成 |
+| RC6.1 当前生产 | `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6` | 2026-12-09（日本时间）；源码 `7047298`；构建 `49e790d3`；固定地址 `https://90c1ad75.food-passport-dyk.pages.dev/`；匿名 401/noindex 通过 |
 
 ## 回滚顺序
 

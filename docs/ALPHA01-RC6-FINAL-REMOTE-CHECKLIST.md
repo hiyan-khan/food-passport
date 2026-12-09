@@ -1,10 +1,10 @@
-﻿# RC6 最终远程操作清单
+# RC6 最终远程操作清单
 
 日期：2026-12-09（日本时间）  
-状态：**审计与本地修复完成；远程操作尚未执行**。  
+状态：**RC6.1 已部署为受限生产 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`；远程数据库/Auth 变更尚未执行**。  
 唯一 Supabase 项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
 唯一 Pages 项目：`food-passport` / `foodpassport.net`  
-RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-9ff632b.zip`，SHA-256 `F8AD48EE3D0A77D754655C7C7AFB0C76086332D62BEA0BA0B767553A44853E18`，源码 `9ff632b`，构建 `ece7864d`。
+RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-7047298.zip`，SHA-256 `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31`，源码 `7047298`，构建 `49e790d3`。
 
 ## A. 可由现有工具自动执行的步骤
 
@@ -122,14 +122,14 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 | 数据库异常 | 使用备份恢复点，不执行逆向删除 |
 | 更新再次卡住 | 检查 `version.json`/worker 200、`X-Food-Passport-Build`、`release:check-version`；不回退到 RC3 作为长期状态 |
 
-## E. 当前明确未执行
+## E. 当前状态
 
+- RC6.1 已部署：`90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`；固定地址 `https://90c1ad75.food-passport-dyk.pages.dev/`；线上构建 `49e790d3`。
 - 未执行任何远程 SQL；
 - 未修改 Supabase Auth/Hook/CAPTCHA/密码策略；
-- 未修改 Pages 环境变量；
-- 未部署 RC6；
-- 未轮换 Cloudflare Token；
-- 未验证真实 iPhone/PWA 和真实账户。
+- 未启用密码/Turnstile Pages 变量；
+- 未验证真实 iPhone/真实账户；
+- 未轮换 Cloudflare Token。
 
-GitHub 已推送源码、迁移文件、截图和报告；RC6.1 ZIP 已上传到 GitHub Release `rc6.1-9ff632b`。
+GitHub 已推送源码、迁移文件、截图和报告；RC6.1 ZIP 已上传到 GitHub Release `rc6.1-7047298`。
 

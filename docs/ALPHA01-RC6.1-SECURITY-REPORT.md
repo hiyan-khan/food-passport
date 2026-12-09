@@ -1,7 +1,7 @@
 # RC6.1 安全修订报告
 
 日期：2026-12-09（日本时间）  
-状态：**本地安全修订完成；未部署、未执行远程迁移、未修改 Auth 配置、未启用密码功能**。
+状态：**RC6.1 已部署为受限生产 `90c1ad75`；未执行远程迁移、未修改 Auth 配置、未启用密码功能**。
 
 ## 一、P0-1 注册状态改为服务端控制
 
@@ -78,21 +78,20 @@ Chromium 390×844                页面、版本、密码/注册入口
 ## 八、RC6.1 候选包
 
 ```text
-文件: food-passport-alpha01-rc6.1-9ff632b.zip
-SHA-256: F8AD48EE3D0A77D754655C7C7AFB0C76086332D62BEA0BA0B767553A44853E18
-源码: 9ff632b
-构建号: ece7864d
-_worker.js SHA-256: 58D736D444A1CA064DB4F504492E4D58325DE6C38E26EF85F5081F741CB89AA4
+文件: food-passport-alpha01-rc6.1-7047298.zip
+SHA-256: 565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31
+源码: 7047298
+构建号: 49e790d3
+_worker.js SHA-256: DB1800E3D0116311289FFC38BA02FDA28ACA89A3ED3DB6450D77AA29562E5EDF
 ```
 
-未部署。保留 RC6 `dac453c`、RC5 `e2008bce`、RC3、RC2 记录。
+未部署前记录已更新为：**Deployment `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`，固定地址 `https://90c1ad75.food-passport-dyk.pages.dev/`。** 保留 RC6 `dac453c`、RC5 `e2008bce`、RC3、RC2 记录。
 
 ## 九、未执行
 
 - 远程数据库迁移；
 - Supabase Auth/Hook/CAPTCHA/密码策略；
-- Pages 环境变量；
-- RC6.1 生产部署；
+- Pages 环境变量中的密码/Turnstile 启用；
 - 真实 iPhone/真实账户验收；
 - Cloudflare Token 轮换。
 

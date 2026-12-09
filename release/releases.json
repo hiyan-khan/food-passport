@@ -101,13 +101,13 @@
                                                  }
                              },
                      "rc6.1":  {
-                                 "zip":  "..\\food-passport-alpha01-rc6.1-9ff632b.zip",
-                                 "sha256":  "F8AD48EE3D0A77D754655C7C7AFB0C76086332D62BEA0BA0B767553A44853E18",
-                                 "commit":  "9ff632b",
+                                 "zip":  "..\\food-passport-alpha01-rc6.1-7047298.zip",
+                                 "sha256":  "565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31",
+                                 "commit":  "7047298",
                                  "fileCount":  116,
                                  "manifest":  "rc6.1-files.json",
-                                 "deployment":  null,
-                                 "workerSha256":  "58D736D444A1CA064DB4F504492E4D58325DE6C38E26EF85F5081F741CB89AA4",
+                                 "deployment":  "90c1ad75-b2cf-40d7-a8e2-6048ad1852d6",
+                                 "workerSha256":  "DB1800E3D0116311289FFC38BA02FDA28ACA89A3ED3DB6450D77AA29562E5EDF",
                                  "sourceBlobs":  {
                                                      "app/account/controller.mjs":  "c50216d6682ea1404a44c686466585fbbeb817d5",
                                                      "app/account/copy.mjs":  "432943b27e1a2dd7087985ee1666946308fd5b7f",

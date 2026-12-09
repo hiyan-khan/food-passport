@@ -12,9 +12,9 @@
 | 当前远程文档 HEAD | 本文件所在提交 |
 | RC3 候选 | `62cbe14`；`food-passport-alpha01-rc3-62cbe14.zip`；SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E`；已部署 |
 | RC4 UI 候选 | `9f83961`；`food-passport-alpha01-rc4-9f83961.zip`；不单独部署 |
-| RC5 当前生产 | `e2008bce-3192-4d52-9d6d-418a7028b741`；源码 `4ccc767`；已部署 |
-| RC6 本地候选 | `dac453c`；`food-passport-alpha01-rc6-dac453c.zip`；SHA-256 `083D8741378AF98685BE409A76AFA38489C757F6EED103E943CBB6082FC65296`；构建 `a975f3b1`；未部署 |
-| RC6.1 安全修订候选 | `9ff632b`；`food-passport-alpha01-rc6.1-9ff632b.zip`；SHA-256 `F8AD48EE3D0A77D754655C7C7AFB0C76086332D62BEA0BA0B767553A44853E18`；构建 `ece7864d`；未部署 |
+| RC5 回滚基线 | `e2008bce-3192-4d52-9d6d-418a7028b741`；源码 `4ccc767`；保留回滚 |
+| RC6 历史候选 | `dac453c`；`food-passport-alpha01-rc6-dac453c.zip`；未部署 |
+| RC6.1 当前生产 | `7047298`；`food-passport-alpha01-rc6.1-7047298.zip`；SHA-256 `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31`；构建 `49e790d3`；部署 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6` |
 | 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
@@ -88,8 +88,8 @@
 1. 日语登录邮件尚未取得新到信记录；需限流窗口恢复后从登录入口重试。
 2. Gmail 最新相关邮件进入垃圾箱，原因未定；不得擅自改 DNS/邮箱设置。
 3. 账户删除与 iPhone 真机尚未完成验收；退出/会话恢复已通过自动化与本地浏览器，真实双浏览器仍待负责人确认。
-4. RC5 `e2008bce` 已部署；RC6 本地候选包含正式域名更新修复与账户体验重构，尚未部署。Cloudflare CLI 授权已配置，Token 需按安全规范轮换。
-5. 原生密码登录、注册/旧账户兼容、设置/修改/重置密码、Turnstile 与 UID 已完成本地代码和测试；远程启用需先应用迁移并配置 Auth CAPTCHA、密码策略与限流。详见 [本地实现说明](./ALPHA01-PASSWORD-LOCAL-IMPLEMENTATION.md)、[正式域名更新记录](./ALPHA01-RC6-VERSION-UPDATE.md) 与 [RC6 远程方案](./ALPHA01-RC6-REMOTE-ROLLOUT.md)。
+4. RC6.1 `90c1ad75` 已部署为受限生产；RC5 `e2008bce`、RC3、RC2 保留回滚。Cloudflare Token 需按安全规范轮换。
+5. 密码登录、注册/旧账户兼容、设置/修改/重置密码、Turnstile 与 UID 已完成本地代码和测试；远程启用需先应用迁移并配置 Auth CAPTCHA、密码策略与限流。详见 [本地实现说明](./ALPHA01-PASSWORD-LOCAL-IMPLEMENTATION.md)、[正式域名更新记录](./ALPHA01-RC6-VERSION-UPDATE.md) 与 [RC6 远程方案](./ALPHA01-RC6-REMOTE-ROLLOUT.md)。
 6. 社区、商家后台、原生 App 不在 Alpha 0.1 开发范围。
 
 ## 下一阶段门槛
