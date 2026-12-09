@@ -141,13 +141,14 @@ Deployment: e2008bce-3192-4d52-9d6d-418a7028b741
 正式域名: https://foodpassport.net/
 源码: 4ccc767
 ZIP SHA-256: 001FCE781FC180B0EFF06D5338B7D36290E3524910FFA2E07878518C7F688F42
+_worker.js SHA-256: 1ACE50FA9F8465919D176321871DDC33B64B76B1E0BBBBE9AB4AE6BBCD016CEB
 ```
 
 - 2026-12-09 使用 `scripts/deploy-cloudflare.mjs deploy rc5 --yes` 部署，未重新构建。
 - 匿名访问：正式域名、项目别名、固定部署地址及 `/api/account/status` 均返回 401 + `noindex`。
 - RC3 `3741a025` 保留为当前回滚基线，RC2 `9a4d8126` 保留为更早基线。
 - RC4 不单独部署。
-- 已认证的 `version.json` / Service Worker 构建号核对需访问密码；如未完成，由负责人用验收密码复核。
+- 已认证的 `version.json` / Service Worker 构建号核对需访问密码；部署直接来自已校验 ZIP，但线上逐项抓取仍需负责人用验收密码复核。
 
 ## 五、仍待审批/远程配置
 

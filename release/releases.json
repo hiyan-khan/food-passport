@@ -67,6 +67,7 @@
                                  "fileCount":  116,
                                  "manifest":  "rc5-files.json",
                                  "deployment":  "e2008bce-3192-4d52-9d6d-418a7028b741",
+                                 "workerSha256":  "1ACE50FA9F8465919D176321871DDC33B64B76B1E0BBBBE9AB4AE6BBCD016CEB",
                                  "sourceBlobs":  {
                                                      "app/account/controller.mjs":  "7ae7d5a8267fada8cc4659962464a2daa7bc2f30",
                                                      "app/account/copy.mjs":  "2d71c95abdfc90d1ea3513ea9651a60cc5f5c185",
