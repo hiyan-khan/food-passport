@@ -8,6 +8,7 @@ const geography = JSON.parse(await readFile(new URL("../data/global/geography.js
 const cuisines = JSON.parse(await readFile(new URL("../data/global/cuisines.json", import.meta.url), "utf8"));
 const catalog = JSON.parse(await readFile(new URL("../data/cities/tokyo/restaurants.json", import.meta.url), "utf8"));
 const taxonomy = { countries: geography.countries, cuisineRegions: cuisines.cuisineRegions, continentIds: geography.continentIds };
+const config = { awards: { firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: true } };
 const at = "2026-12-09T05:00:00Z";
 const regionRow = catalog.restaurants.find((row) => row.release_status === "verified" &&
   row.operating_status === "confirmed_open" && row.cuisine_region_ids?.length === 1 && !row.cuisine_region_status);
@@ -26,7 +27,7 @@ function sharedHistory() {
 
 function backfill(device) {
   return completePassportMigration(sharedHistory(), taxonomy,
-    { rows, now: at, idFactory: (kind) => `${kind}-${device}` });
+    { rows, now: at, config, idFactory: (kind) => `${kind}-${device}` });
 }
 
 function accountServer(initial) {
@@ -69,7 +70,7 @@ test("two devices backfilling the same history sync one award and one passport p
 });
 
 test("two devices stamping the same pending award keep exactly one placement", async () => {
-  const seed = recordVisit(createUserState(), regionRow, {}, { now: at, taxonomy, idFactory: (kind) => `${kind}-seed` }).state;
+  const seed = recordVisit(createUserState(), regionRow, {}, { now: at, config, taxonomy, idFactory: (kind) => `${kind}-seed` }).state;
   const base = accountSnapshot(seed);
   const award = seed.awards.find((item) => item.id === `country:${regionRow.country_id}`);
   const volume = seed.volumes.find((book) => book.continentId === award.continentId);
@@ -90,7 +91,7 @@ test("two devices stamping the same pending award keep exactly one placement", a
 });
 
 test("two devices stamping different awards preserve both placements", () => {
-  const seed = recordVisit(createUserState(), regionRow, {}, { now: at, taxonomy, idFactory: (kind) => `${kind}-seed` }).state;
+  const seed = recordVisit(createUserState(), regionRow, {}, { now: at, config, taxonomy, idFactory: (kind) => `${kind}-seed` }).state;
   const ids = seed.awards.map((award) => award.id);
   const first = seed.awards.find((award) => award.id === `country:${regionRow.country_id}`);
   const second = seed.awards.find((award) => award.id === `cuisine-region:${regionRow.cuisine_region_ids[0]}`);
@@ -104,4 +105,5 @@ test("two devices stamping different awards preserve both placements", () => {
   assert.equal(merged.placements.length, 2);
   assert.ok(ids.length >= 2);
 });
+
 

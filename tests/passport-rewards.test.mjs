@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { awardCandidatesForRestaurant, completePassportMigration, createUserState, placeAward, recordVisit } from "../app/passport/model.mjs";
+import { awardCandidatesForRestaurant, completePassportMigration, createUserState, enabledAwardCandidates, explorationSummary, placeAward, recordVisit } from "../app/passport/model.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 
 const geography = JSON.parse(await readFile(new URL("../data/global/geography.json", import.meta.url), "utf8"));
 const cuisines = JSON.parse(await readFile(new URL("../data/global/cuisines.json", import.meta.url), "utf8"));
 const catalog = JSON.parse(await readFile(new URL("../data/cities/tokyo/restaurants.json", import.meta.url), "utf8"));
 const taxonomy = { countries: geography.countries, cuisineRegions: cuisines.cuisineRegions, continentIds: geography.continentIds };
-const config = { awards: { firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true } };
+const config = { awards: { firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: true } };
+const pausedConfig = { awards: { ...config.awards, localCuisineStampsEnabled: false } };
 const at = "2026-12-09T03:00:00Z";
 const row = {
   id: "fixture-mixed", country_id: "uz", cuisine_country_ids: ["uz", "ru"],
@@ -90,7 +91,7 @@ test("every verified single-region public record maps to a geographic-region sta
   assert.deepEqual(unresolved, []);
 });
 
-test("historical local-cuisine visits backfill one geographic-region stamp idempotently", () => {
+test("historical local-cuisine visits backfill one local-cuisine stamp idempotently when enabled", () => {
   const regionRow = catalog.restaurants.find((item) => item.release_status === "verified" &&
     item.cuisine_region_ids?.length === 1 && !item.cuisine_region_status);
   const regionId = regionRow.cuisine_region_ids[0];
@@ -101,6 +102,44 @@ test("historical local-cuisine visits backfill one geographic-region stamp idemp
   assert.equal(completePassportMigration(migrated, taxonomy, { config, rows: [regionRow], now: at }), migrated);
   const again = completePassportMigration(JSON.parse(JSON.stringify(migrated)), taxonomy, { config, rows: [regionRow], now: at });
   assert.equal(again.awards.filter((award) => award.id === `cuisine-region:${regionId}`).length, 1);
+});
+
+test("the local-cuisine algorithm is retained but paused by default", () => {
+  const regionRow = catalog.restaurants.find((item) => item.release_status === "verified" &&
+    item.cuisine_region_ids?.length === 1 && !item.cuisine_region_status);
+  const regionId = regionRow.cuisine_region_ids[0];
+  // Candidate generation still sees the cuisine region; only issuance is gated.
+  assert.ok(awardCandidatesForRestaurant(regionRow).some((item) => item.type === "cuisine-region" && item.subjectId === regionId));
+  assert.equal(enabledAwardCandidates(regionRow, pausedConfig).some((item) => item.type === "cuisine-region"), false);
+  assert.equal(enabledAwardCandidates(regionRow, config).some((item) => item.type === "cuisine-region"), true);
+  const first = recordVisit(createUserState(), regionRow, {}, { now: at, config: pausedConfig, taxonomy, idFactory: (kind) => `${kind}-paused` });
+  assert.deepEqual(first.newAwards.map((award) => award.id), [`country:${regionRow.country_id}`]);
+  assert.equal(first.state.awards.some((award) => award.id === `cuisine-region:${regionId}`), false);
+  assert.equal(explorationSummary(first.state, { rows: [regionRow] }).cuisineRegions, 1);
+  const historical = createUserState();
+  historical.visits.push({ id: "visit-paused", restaurantId: regionRow.id, visitedOn: "2026-01-03", note: "", photoData: null });
+  const migrated = completePassportMigration(historical, taxonomy,
+    { config: pausedConfig, rows: [regionRow], now: at, idFactory: (kind) => `${kind}-paused` });
+  assert.equal(migrated.awards.some((award) => award.id === `cuisine-region:${regionId}`), false);
+  assert.ok(migrated.awards.some((award) => award.id === `country:${regionRow.country_id}`));
+});
+
+test("pausing local-cuisine stamps keeps already earned stamps and existing placements", () => {
+  const regionRow = catalog.restaurants.find((item) => item.release_status === "verified" &&
+    item.cuisine_region_ids?.length === 1 && !item.cuisine_region_status);
+  const regionId = regionRow.cuisine_region_ids[0];
+  const earned = recordVisit(createUserState(), regionRow, {}, { now: at, config, taxonomy, idFactory: (kind) => `${kind}-earned` });
+  const volume = earned.state.volumes.find((book) => book.continentId === "asia");
+  const award = earned.state.awards.find((item) => item.id === `cuisine-region:${regionId}`);
+  const placed = placeAward(earned.state, { awardId: award.id, volumeId: volume.id, pageIndex: 2, x: .4, y: .6 },
+    { now: at, idFactory: () => "placement-local" });
+  assert.equal(placed.placed, true);
+  const afterPause = completePassportMigration(placed.state, taxonomy,
+    { config: pausedConfig, rows: [regionRow], now: at });
+  assert.equal(afterPause.awards.filter((item) => item.id === `cuisine-region:${regionId}`).length, 1);
+  assert.equal(afterPause.awards.find((item) => item.id === `cuisine-region:${regionId}`).status, "placed");
+  assert.equal(afterPause.placements.filter((item) => item.id === "placement-local").length, 1);
+  assert.equal(afterPause.placements.find((item) => item.id === "placement-local").x, .4);
 });
 
 test("placing a stamp twice on one device state is rejected without duplicating placements", () => {

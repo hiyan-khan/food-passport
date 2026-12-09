@@ -27,7 +27,7 @@ test("first passport can be Europe, Brazil auto-unlocks South America, and award
   assert.equal(repeat.newAwards.length, 0);
   assert.equal(repeat.state.passport.activeVolumeId, activeId);
   const volume = pass.unlocked[0];
-  assert.deepEqual(pendingAwards(repeat.state, volume).map((award) => award.id), ["country:br", "cuisine-region:br.south"]);
+  assert.deepEqual(pendingAwards(repeat.state, volume).map((award) => award.id), ["country:br"]);
   assert.equal(placeAward(repeat.state, { awardId: "country:br", pageIndex: 0, x: .4, y: .5 }, options).placed, false);
   const next = selectPassportVolume(repeat.state, volume.id);
   const placed = placeAward(next, { awardId: "country:br", pageIndex: 2, x: .4, y: .5 }, options);

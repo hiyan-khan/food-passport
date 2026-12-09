@@ -88,14 +88,15 @@ test("passport claim and journey award are idempotent and use provisional config
   assert.equal(validateUserState(first).valid, true);
 });
 
-test("check-ins stay device-local, award only verified single cuisines, and never repeat an award", () => {
+test("check-ins award the country stamp and keep local-cuisine statistics while its collection is paused", () => {
   const state = createUserState();
   const row = { id: "r-1", operating_status: "confirmed_open", verification_level: "店铺与菜系已核实", country_id: "jp", cuisine_region_ids: ["jp-kansai"], cuisine: "关西料理" };
   const first = recordVisit(state, row, { visitedOn: "2026-12-01", note: "再来店", photoData: "data:image/png;base64,AA==" }, { now: "2026-12-06T00:00:00.000Z", idFactory: stableIds, config });
   const second = recordVisit(first.state, row, {}, { now: "2026-12-07T00:00:00.000Z", idFactory: stableIds, config });
   assert.equal(first.visit.storage, "device-only");
   assert.equal(first.visit.photoData.startsWith("data:image/"), true);
-  assert.equal(first.newAwards.length, 2);
+  assert.equal(first.newAwards.length, 1);
+  assert.equal(first.newAwards[0].id, "country:jp");
   assert.equal(second.newAwards.length, 0);
   assert.equal(second.state.visits.length, 2);
   assert.equal(explorationSummary(second.state).countries, 1);
@@ -175,12 +176,12 @@ test("check-in to stamp placement to exploration history survives save, refresh 
   let state = createUserState();
   const first = recordVisit(state, restaurant, { visitedOn: "2026-12-06", note: "test visit" }, { idFactory: stableIds, config, taxonomy: catalogTaxonomy });
   state = claimPassport(first.state, { continentId: "asia", idFactory: stableIds, config });
-  assert.equal(pendingAwards(state).length, 3);
+  assert.equal(pendingAwards(state).length, 2);
   const awards = [...pendingAwards(state)];
   for (let index = 0; index < awards.length; index++) state = placeAward(state, { awardId: awards[index].id, pageIndex: index }, { idFactory: stableIds }).state;
   assert.equal(pendingAwards(state).length, 0);
   assert.equal(explorationSummary(state).countries, 1);
-  assert.equal(explorationSummary(state).cuisineRegions, 1);
+  assert.equal(explorationSummary(state, { rows: [restaurant] }).cuisineRegions, 1);
   const repeat = recordVisit(state, { ...restaurant, id: "branch-b" }, { visitedOn: "2026-12-07" }, { idFactory: stableIds, config });
   assert.equal(repeat.newAwards.length, 0);
   state = toggleFavorite(repeat.state, "branch-a", { now: "2026-12-06T00:00:00.000Z" });
@@ -190,7 +191,7 @@ test("check-in to stamp placement to exploration history survives save, refresh 
   await store.saveState(state);
   const refreshed = await store.getState();
   assert.equal(refreshed.visits.length, 2);
-  assert.equal(refreshed.placements.length, 3);
+  assert.equal(refreshed.placements.length, 2);
   assert.equal(refreshed.favorites[0].restaurantId, "branch-a");
   assert.equal(explorationSummary(refreshed).countries, 1);
   assert.equal(dietaryEligible(restaurant, { halal: true }), false);

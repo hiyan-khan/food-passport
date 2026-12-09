@@ -129,9 +129,17 @@ export function awardCandidatesForRestaurant(row) {
   return candidates;
 }
 
+export function localCuisineStampsEnabled(config = {}) {
+  return config?.awards?.localCuisineStampsEnabled === true;
+}
+
 export function enabledAwardCandidates(row, config = {}) {
-  return awardCandidatesForRestaurant(row).filter((item) =>
-    config.awards?.[item.type === "country" ? "firstCountryVisit" : "firstVerifiedLocalCuisineVisit"] !== false);
+  return awardCandidatesForRestaurant(row).filter((item) => {
+    // The product is hiding local-cuisine collection for now. Keep the award
+    // algorithm intact and gate only new issuance/backfill behind this flag.
+    if (item.type === "cuisine-region" && !localCuisineStampsEnabled(config)) return false;
+    return config.awards?.[item.type === "country" ? "firstCountryVisit" : "firstVerifiedLocalCuisineVisit"] !== false;
+  });
 }
 
 export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {}, taxonomy } = {}) {
@@ -220,9 +228,19 @@ export function toggleFavorite(state, restaurantId, { now = new Date().toISOStri
   return next;
 }
 
-export function explorationSummary(state) {
-  const unique = (type) => new Set((state?.awards || []).filter((award) => award.type === type).map((award) => award.subjectId)).size;
-  return { countries: unique("country"), cuisineRegions: unique("cuisine-region"), visits: state?.visits?.length || 0, stamps: state?.awards?.length || 0 };
+export function explorationSummary(state, { rows = [] } = {}) {
+  const unique = (type) => new Set((state?.awards || []).filter((award) => award.type === type).map((award) => award.subjectId));
+  const countries = unique("country"), cuisineRegions = unique("cuisine-region");
+  const rowsById = new Map((rows || []).filter((row) => row?.id).map((row) => [row.id, row]));
+  for (const visit of state?.visits || []) {
+    const row = rowsById.get(visit.restaurantId);
+    if (!row) continue;
+    const countryId = row.passport_award_country_id || row.country_id;
+    if (countryId) countries.add(countryId);
+    const regionIds = [...new Set(row.passport_award_cuisine_region_ids || row.cuisine_region_ids || [])].filter(Boolean);
+    if (regionIds.length === 1 && row.cuisine_region_status !== "unverified") cuisineRegions.add(regionIds[0]);
+  }
+  return { countries: countries.size, cuisineRegions: cuisineRegions.size, visits: state?.visits?.length || 0, stamps: state?.awards?.length || 0 };
 }
 
 export function validateUserState(value) {

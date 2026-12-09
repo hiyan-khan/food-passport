@@ -1,6 +1,6 @@
 # 护照美术素材接入规范
 
-状态：**RC6.1 本地准备；正式素材等待负责人提供**。
+状态：**RC6.3 生产使用国家章；地方特色料理章暂停收藏入口；地理分区/大洲纪念章素材接口已独立，正式素材和发放规则等待负责人确认**。
 
 ## 1. 路径与职责
 
@@ -9,16 +9,18 @@
 - 大洲封面/徽章：`assets/passports/<continent>/emblem.webp`
 - 内页水印：`assets/passports/<continent>/page-01.webp` … `page-08.webp`
 - 印章外框预留：`assets/passports/stamps/<stable-stamp-id>-frame.webp`
-- 地理分区纪念章中央图预留：`assets/passports/commemorative/<stable-region-id>.webp`
+- 地理分区纪念章中央图：`assets/passports/commemorative/regions/<stable-region-id>.webp`
+- 大洲纪念章中央图：`assets/passports/commemorative/continents/<continent-id>.webp`
 
 当前使用已审核的占位素材；未提供的正式图不会自动生成或替换。
 
 ## 2. 稳定 ID
 
 - 大洲 ID：`asia`、`europe`、`africa`、`north-america`、`south-america`、`oceania`、`antarctica`。
-- 国家印章 ID：`country:<ISO alpha-2>`。
-- 地方料理印章 ID：`cuisine-region:<cuisine-region-id>`。
-- 地理分区纪念章：`<stable-region-id>`。
+- 国家及地区印章 ID：`country:<ISO alpha-2>`。
+- 地方特色料理印章 ID：`cuisine-region:<cuisine-region-id>`；暂停期间不改 ID。
+- 地理分区纪念章 ID：`geo-region:<stable-region-id>`；**不得复用** `cuisine-region:`。
+- 大洲纪念章 ID：`continent-stamp:<continent-id>`；**不得复用**大洲护照册 ID。
 - 印章 ID 与用户 `awards`、`placements` 绑定；更换图片不得修改 ID。
 
 ## 3. 替换流程

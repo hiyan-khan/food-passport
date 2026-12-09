@@ -4,7 +4,8 @@ import { flattenRestaurants } from "./catalog/queries.mjs";
 import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
-import { claimPassport, completePassportMigration, recordVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary } from "./passport/model.mjs";
+import { claimPassport, completePassportMigration, recordVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
+import { COLLECTION_TYPES, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
@@ -16,7 +17,7 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&":
 const guestStore = createUserStore({ namespace: acceptanceNamespace });
 let store = guestStore, accountController;
 const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
-let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true } };
+let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: false, geographicRegionCommemorativeStamps: false, continentCommemorativeStamps: false } };
 const [initialUser, suppliedConfig, acceptance] = await Promise.all([
   store.getState(),
   fetch(new URL("./passport/config.json", import.meta.url)).then((response) => response.ok ? response.json() : null).catch(() => null),
@@ -263,8 +264,18 @@ function stampTitle(award) {
     const name=localizedTaxonomyLabel(user.locale,"country",country?.id||award.subjectId,country?.name||award.title||award.subjectId,country);
     return user.locale==="en-US"?name+" cuisine":name+"料理";
   }
+  if (award.type === COLLECTION_TYPES.geographicRegion || award.type === COLLECTION_TYPES.continent) {
+    const stamp = commemorativeStampByAwardId(award.id);
+    if (stamp) return commemorativeStampTitle(stamp, user.locale);
+  }
   const region=(window.__FOOD_TAXONOMY?.cuisineRegions||[]).find(item=>item.id===award.subjectId);
   return localizedTaxonomyLabel(user.locale,"cuisines",award.subjectId,region?.culinaryName||region?.name||award.title||award.subjectId,region);
+}
+
+// Local-cuisine stamps are paused. Existing awards and placements stay in the
+// stored state; only the collection entry is hidden until the flag is enabled.
+function inStampCollection(award) {
+  return award?.type !== COLLECTION_TYPES.localCuisine || localCuisineStampsEnabled(config);
 }
 function renderPlacement(placement, interactive = false) {
   const award = user.awards.find((item) => item.id === placement.awardId);
@@ -430,7 +441,7 @@ async function chooseBook(volumeId) {
 }
 
 function renderPendingSection(volume) {
-  const pending = pendingAwards(user, volume);
+  const pending = pendingAwards(user, volume).filter(inStampCollection);
   const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong></div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
   return pending.length ? `<details class="v02-pending"><summary>${esc(t("pendingStamps"))} · ${pending.length}</summary>${entries}</details>` : "";
 }
@@ -502,17 +513,19 @@ document.addEventListener("keydown", (event) => {
 
 function openStampDrawer(volume) {
   if (!volume?.continentId || q("#v02-stamp-drawer")) return;
-  const pending = pendingAwards(user, volume);
+  const pending = pendingAwards(user, volume).filter(inStampCollection);
   const placed = user.placements.filter((item) => item.volumeId === volume.id)
     .map((item) => ({ placement: item, award: user.awards.find((award) => award.id === item.awardId) }))
-    .filter((item) => item.award);
+    .filter((item) => item.award && inStampCollection(item.award));
   const taxonomy = window.__FOOD_TAXONOMY || {};
   const countries = new Map((taxonomy.countries || []).map((country) => [country.id, country]));
   const awarded = new Set((user.awards || []).map((award) => award.id));
   const volumeCountries = [...countries.values()].filter((country) =>
     (taxonomy.continentIds?.[country.productContinent] || taxonomy.continentIds?.[country.continent] || country.continent) === volume.themeId);
   const volumeCountryIds = new Set(volumeCountries.map((country) => country.id));
-  const regions = (taxonomy.cuisineRegions || []).filter((region) => volumeCountryIds.has(region.countryId));
+  const regions = localCuisineStampsEnabled(config)
+    ? (taxonomy.cuisineRegions || []).filter((region) => volumeCountryIds.has(region.countryId))
+    : [];
   const unearned = [
     ...volumeCountries.filter((country) => !awarded.has(`country:${country.id}`))
       .map((country) => localizedTaxonomyLabel(user.locale, "country", country.id, country.name, country)),
@@ -718,7 +731,7 @@ function renderVisits() {
 }
 
 function renderMine(reopenVisits = false) {
-  const summary = explorationSummary(user);
+  const summary = explorationSummary(user, { rows: restaurantRows });
   const unresolved = pendingAwards(user).filter((award) => award.type !== "journey" && !award.continentId).length;
   const identity = store !== guestStore ? accountController?.identity?.() : null;
   const copy = accountCopy(user.locale);

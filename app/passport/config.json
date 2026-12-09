@@ -18,6 +18,9 @@
     "journeyBegins": true,
     "firstCountryVisit": true,
     "firstVerifiedLocalCuisineVisit": true,
+    "localCuisineStampsEnabled": false,
+    "geographicRegionCommemorativeStamps": false,
+    "continentCommemorativeStamps": false,
     "repeatVisitsCreateVisitHistoryOnly": true,
     "fusionCuisineMode": "explicit-product-mapping-only",
     "merchantVerifiedStampEnabled": false

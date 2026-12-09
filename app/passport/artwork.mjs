@@ -21,5 +21,17 @@ export function stampFramePath(stampId) {
 }
 
 export function commemorativeCenterPath(regionId) {
-  return typeof regionId === "string" && regionId ? `${PASSPORT_ARTWORK_BASE}/commemorative/${regionId}.webp` : "";
+  return geographicRegionCommemorativePath(regionId);
+}
+
+// Geographic-region memorial and continent memorial are separate collections
+// with separate artwork trees. Neither reuses cuisine-region artwork or IDs.
+export function geographicRegionCommemorativePath(regionId) {
+  return typeof regionId === "string" && regionId
+    ? `${PASSPORT_ARTWORK_BASE}/commemorative/regions/${regionId}.webp` : "";
+}
+
+export function continentCommemorativePath(continentId) {
+  return CONTINENTS.has(continentId)
+    ? `${PASSPORT_ARTWORK_BASE}/commemorative/continents/${continentId}.webp` : "";
 }

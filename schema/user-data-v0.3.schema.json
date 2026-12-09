@@ -245,6 +245,8 @@
             "journey",
             "country",
             "cuisine-region",
+            "geographic-region",
+            "continent-commemorative",
             "merchant"
           ]
         },
