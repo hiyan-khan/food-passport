@@ -13,7 +13,7 @@
 | RC3 候选 | `62cbe14`；`food-passport-alpha01-rc3-62cbe14.zip`；SHA-256 `5B69340713F589894EA6403235E0BF9D41A68C8E2B6AD356D70164759326709E`；已部署 |
 | RC4 UI 候选 | `9f83961`；`food-passport-alpha01-rc4-9f83961.zip`；不单独部署 |
 | RC5 当前生产 | `e2008bce-3192-4d52-9d6d-418a7028b741`；源码 `4ccc767`；已部署 |
-| RC6 本地候选 | `da13604`；`food-passport-alpha01-rc6-da13604.zip`；SHA-256 `9EF5B8FB8F0CBAA0D80F6B0A538B07DB0E6DAC37704FA07E85EDD5A43F17B4DF`；构建 `5e9f6c26`；未部署 |
+| RC6 本地候选 | `dac453c`；`food-passport-alpha01-rc6-dac453c.zip`；SHA-256 `083D8741378AF98685BE409A76AFA38489C757F6EED103E943CBB6082FC65296`；构建 `a975f3b1`；未部署 |
 | 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
