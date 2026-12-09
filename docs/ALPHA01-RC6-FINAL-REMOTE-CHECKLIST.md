@@ -47,7 +47,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 1. 轮换聊天中暴露的 Cloudflare Token，并撤销旧 Token。
 2. **已完成**：Cache Rules 仅对 `/offline-worker.js` 和 `/version.json` 设置 `cache:false` + `browser_ttl:respect_origin`；实测 `max-age=14400` 已消失，两个路径为 `no-cache`/`no-store` + `cf-cache-status: DYNAMIC`。详见 [CLOUDFLARE-CACHE-RULE.md](./CLOUDFLARE-CACHE-RULE.md)。
-3. 备份 Supabase 数据库，记录恢复点（按 Supabase 官方 CLI 指南，不覆盖平台管理的 `auth`/`storage` 结构）：
+3. **已完成（2026-12-09）**：备份 Supabase 数据库，记录恢复点（使用 EnterpriseDB PostgreSQL 17.12 便携客户端；不覆盖平台管理的 `auth`/`storage` 结构）：
    ```bash
    supabase db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only
    supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql -s public,fp_account
@@ -58,7 +58,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
    自有 schema 和数据必须备份；`auth.users` 单独只读校验或加密导出，不恢复到平台 `auth` schema。照片只在本机。
    恢复演练只在隔离项目进行，按官方顺序用 `psql --single-transaction --variable ON_ERROR_STOP=1` 恢复 `schema.sql`、`data.sql` 和迁移历史；不要整库 `pg_restore --clean`。
    不要在正式项目直接验证恢复，除非负责人批准并记录维护窗口。完整命令见 [SUPABASE-BACKUP-RESTORE.md](./SUPABASE-BACKUP-RESTORE.md)。
-   本机隔离逻辑演练：`node scripts/backup-restore-drill.mjs`。该演练不能替代真实 Supabase CLI `db dump` / `psql`；真实恢复仍需 `SUPABASE_DB_URL`、Supabase CLI、Docker 和隔离项目。
+   真实备份与隔离恢复已完成：Auth 用户/密码摘要、业务数据、权限和 `auth.schema_migrations` 85 条指纹一致；源库无 `supabase_migrations` schema。详见 [SUPABASE-BACKUP-2026-12-09.md](./SUPABASE-BACKUP-2026-12-09.md)。
 4. 在 SQL Editor 或受控 CLI 按顺序应用：
    - `20261209001000_deny_direct_auth_email.sql`（若未应用）
    - `20261209002000_invited_auth_users.sql`（若未应用，先写入受邀邮箱）
@@ -150,8 +150,8 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 | 操作 | 需要的批准/凭据 | 说明 |
 | --- | --- | --- |
 | 部署 RC6.3 | 负责人批准 `40f5a7e` / `D8B119B2…` | 仅 Pages 部署；密码/Turnstile 仍关闭 |
-| Supabase 数据库备份 | `SUPABASE_DB_URL`（只读导出） | 先 `pg_dump`，记录 SHA-256 和时间点 |
-| 隔离恢复演练 | 隔离项目 `RESTORE_DB_URL` | 仅隔离项目；不清理正式库 |
+| Supabase 数据库备份 | 已完成 | EFS 加密备份 `20261209-211940`；工具 SHA-256 与官方校验一致 |
+| 隔离恢复演练 | 已完成 | 本地独立 PostgreSQL 恢复；Auth/业务/权限/迁移历史指纹一致 |
 | 应用迁移 | 负责人逐条批准 + 数据库连接串 | `002` 邀请、`004` UID、`005` RPC 白名单；`001/003` Hook |
 | Auth CAPTCHA/密码策略/限流 | Supabase Access Token 或 Dashboard | 记录修改前后值 |
 | Pages 密码/Turnstile 变量 | Pages:Edit、Turnstile:Edit | 先配置测试 Site/Secret，再切换 |

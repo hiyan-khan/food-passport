@@ -200,3 +200,16 @@ Auth 用户不随平台项目恢复流程覆盖。单独验证：
 - 依赖顺序、触发器暂停、UID 保留、逐行一致。
 
 该演练不能替代真实 Supabase CLI `db dump` / `psql` 恢复，也不验证平台管理 schema、扩展、角色、Docker/CLI 或网络权限。真实恢复仍需数据库连接串、Supabase CLI、Docker 和隔离项目。
+
+## 11. 2026-12-09 实际执行
+
+由于本机没有 Docker/WSL，经负责人批准使用 EnterpriseDB 官方 PostgreSQL 17.12 便携客户端执行等价备份：
+
+- ZIP SHA-256 与官方 `.sha256` 一致；
+- `pg_dump`/`psql` 等 Authenticode 签名有效；
+- 使用 `pg_dump --schema=public --schema=fp_account`，不导出平台 `auth`/`storage`/`realtime`；
+- Auth 仅单独导出 `auth.users`、`auth.identities`、`auth.schema_migrations`；
+- 源库不存在 `supabase_migrations` schema/table；
+- 隔离本地 PostgreSQL 恢复后，Auth 用户、密码摘要、业务数据、权限和迁移历史指纹一致。
+
+详细记录见 [SUPABASE-BACKUP-2026-12-09.md](./SUPABASE-BACKUP-2026-12-09.md)。

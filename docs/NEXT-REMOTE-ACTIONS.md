@@ -24,37 +24,25 @@
 
 ## 3. Supabase 真实数据库备份
 
-- **需要提供**：项目 `food-passport-auth` / `ntlovpzuiurbhfnxgbql` 的数据库连接串（直连或 Session pooler），以及执行窗口。
-- **获取入口**：Supabase Dashboard → Project Settings → Database → Connection string → URI；或 Supabase CLI 已登录的 `supabase link`。
-- **工具**：Supabase CLI + Docker Desktop（官方 `db dump` 在容器内运行 `pg_dump`），保持 Free 套餐。
-- **执行**：
-  ```bash
-  supabase db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only
-  supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql -s public,fp_account
-  supabase db dump --remote="$SUPABASE_DB_URL" -f data.sql --use-copy --data-only -s public,fp_account
-  supabase db dump --remote="$SUPABASE_DB_URL" -f history_schema.sql -s supabase_migrations
-  supabase db dump --remote="$SUPABASE_DB_URL" -f history_data.sql --use-copy --data-only -s supabase_migrations
-  ```
-- **边界**：不导出/覆盖平台管理的 `auth`、`storage`、`realtime` 结构；Auth 用户数据单独只读校验或加密导出，不恢复到平台 `auth` schema。
-- **记录**：备份时间、项目引用、文件 SHA-256；文件不入库、不提交 Git。
-- **本地预演**：`pnpm backup:drill` 已通过，但只覆盖逻辑导出/导入，不能替代真实 `supabase db dump` / `psql`。
+**已完成（2026-12-09）**：使用 EnterpriseDB 官方 PostgreSQL 17.12 便携客户端，ZIP SHA-256 与官方校验一致，二进制 Authenticode 有效。备份位于本机 EFS 加密目录，隔离恢复指纹（Auth 用户、密码摘要、业务数据、权限、Auth 迁移历史）全部一致。详见 [SUPABASE-BACKUP-2026-12-09.md](./SUPABASE-BACKUP-2026-12-09.md)。
+
+- **注意**：源库没有 `supabase_migrations` schema；已备份 `auth.schema_migrations` 85 条。
+- **下一步**：迁移方案见 [SUPABASE-MIGRATION-PLAN.md](./SUPABASE-MIGRATION-PLAN.md)，尚未执行。
 
 ## 4. 隔离恢复验收
 
-- **需要提供**：一个隔离 Supabase 项目或本地 PostgreSQL 的 `RESTORE_DB_URL`；不要在正式项目执行清理式恢复。
-- **入口**：新建免费隔离项目 `food-passport-restore-drill`，完成后删除。
-- **执行**：按官方顺序用 `psql --single-transaction --variable ON_ERROR_STOP=1` 恢复 `schema.sql`、`data.sql`、迁移历史；不使用整库 `pg_restore --clean`。
-- **验收**：`fp_account.profiles` 快照与 revision、UID 注册表、邀请邮箱、迁移记录、RLS/权限逐项一致；Auth 用户用源库只读摘要独立核对。
-- **回滚**：隔离项目直接销毁，不影响正式库。
+**已完成（2026-12-09）**：在本地独立 PostgreSQL 17.12 实例恢复 Auth 用户、业务数据和权限；Auth 用户/密码摘要、profiles、邀请邮箱、限流记录、`auth.schema_migrations` 85 条、RLS/策略/外键/RPC 权限指纹全部一致。源库无 `supabase_migrations` schema。详见 [SUPABASE-BACKUP-2026-12-09.md](./SUPABASE-BACKUP-2026-12-09.md)。
 
-完整命令见 [SUPABASE-BACKUP-RESTORE.md](./SUPABASE-BACKUP-RESTORE.md)。
+- **限制**：未运行 GoTrue 登录；密码哈希已验证可恢复，真实 Auth 登录需在隔离 Supabase 项目另行验证。
 
 ## 5. UID 数据库迁移
 
-- **需要提供**：负责人批准和数据库连接串；先完成第 3 步备份。
-- **入口**：Supabase Dashboard → SQL Editor，或 `supabase db push --db-url "$SUPABASE_DB_URL"`。
+**待批准**。完整步骤和验收 SQL 见 [SUPABASE-MIGRATION-PLAN.md](./SUPABASE-MIGRATION-PLAN.md)。
+
+- **前置**：备份和隔离恢复已通过；当前 `profiles` 1 行，`uid`/`uid_registry` 不存在。
+- **入口**：Supabase Dashboard → SQL Editor，或经批准使用 `psql --single-transaction`。
 - **迁移**：`supabase/migrations/20261209004000_public_uid.sql`。
-- **验收**：`fp_account.profiles.uid`、`fp_account.uid_registry`、RLS、删除保留 UID、显式 UID 被拒绝。
+- **验收**：`profiles.uid` 无空值、`uid_registry` 绑定一致、RLS/函数权限正确、验证码登录和同步正常。
 - **回滚**：恢复上一版函数定义；保留 UID 列和注册表，不逆向删除。
 
 ## 6. RPC 白名单
