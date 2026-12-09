@@ -1,7 +1,8 @@
 # RC6 最终远程操作清单
 
 日期：2026-12-09（日本时间）  
-状态：**RC6.3 已部署为受限生产 `69051053-a870-4fb6-8e81-ea8ebfc9a15d`；RC6.2 `b48c88e5` 为回滚基线；远程数据库/Auth 变更尚未执行**。  
+状态：**RC6.3 已部署为受限生产 `69051053-a870-4fb6-8e81-ea8ebfc9a15d`；RC6.4 `529d897` 已登记为候选、等待批准；RC6.2 `b48c88e5` 为回滚基线；远程数据库/Auth 变更尚未执行**。  
+下一步负责人操作入口见 [NEXT-REMOTE-ACTIONS.md](./NEXT-REMOTE-ACTIONS.md)；本文件保留完整迁移、安全验收和回滚细节。
 唯一 Supabase 项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
 唯一 Pages 项目：`food-passport` / `foodpassport.net`  
 RC6.3 候选：`food-passport-alpha01-rc6.3-40f5a7e.zip`，SHA-256 `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465`，源码 `40f5a7e`，构建 `536c2c72f46b128e9df9`。RC6.2 `b48c88e5` 为当前生产与回滚基线。

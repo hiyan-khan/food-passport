@@ -1,7 +1,7 @@
 # Alpha 0.1 构建包与回滚记录
 
 日期：2026-12-09（日本时间）  
-状态：**RC6.3 已通过 Wrangler CLI 部署为当前生产 `69051053`；RC6.2 `b48c88e5` 保留为回滚基线；RC6.1 `90c1ad75`、RC5 `e2008bce`、RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线；RC4 未单独部署**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
+状态：**RC6.3 已通过 Wrangler CLI 部署为当前生产 `69051053`；RC6.4 `529d897` 已构建为本地候选、未部署；RC6.2 `b48c88e5` 保留为回滚基线；RC6.1 `90c1ad75`、RC5 `e2008bce`、RC3 `3741a025` 与 RC2 `9a4d8126` 保留为回滚基线；RC4 未单独部署**。部署流程见 [Cloudflare 部署](./CLOUDFLARE-DEPLOYMENT.md)。
 
 ## 构建包
 
@@ -16,6 +16,7 @@
 | RC6.1 | `7047298` | `food-passport-alpha01-rc6.1-7047298.zip` | `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31` | 已部署为当前生产 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`；安全修订 |
 | RC6.2 | `b43eaa3` | `food-passport-alpha01-rc6.2-b43eaa3.zip` | `0F61EDE33FE9ABBC2F4A1A8625909CBD384E74DAC8D7DA8662F7E5B01597EA4A` | 已部署为受限生产 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50`；护照解锁/补发、手动盖章、账户设置精简 |
 | RC6.3 | `40f5a7e` | `food-passport-alpha01-rc6.3-40f5a7e.zip` | `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465` | 已部署为当前生产 `69051053-a870-4fb6-8e81-ea8ebfc9a15d`；首次解锁直达护照、底部盖章、双设备并发测试 |
+| RC6.4 | `529d897` | `food-passport-alpha01-rc6.4-529d897.zip` | `FA61D8CF2B04FC0B543AE0484B114AC8A93394543E7D6E94664A2BBD7E4F67F7` | 本地候选，未部署；四类印章分离、地方料理章暂停、纪念章独立接口 |
 
 七个 ZIP 当前保存在源码工作目录的上一级：
 
@@ -40,6 +41,7 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 | RC6.1 回滚基线 | `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6` | 2026-12-09（日本时间）；源码 `7047298`；构建 `49e790d3`；固定地址 `https://90c1ad75.food-passport-dyk.pages.dev/`；匿名 401/noindex 通过 |
 | RC6.2 回滚基线 | `b48c88e5-cfa4-4f15-843d-acd6f58f9f50` | 2026-12-09（日本时间）；源码 `b43eaa3`；构建 `89c984a4`；固定地址 `https://b48c88e5.food-passport-dyk.pages.dev/`；匿名 401/noindex 通过 |
 | RC6.3 当前生产 | `69051053-a870-4fb6-8e81-ea8ebfc9a15d` | 2026-12-09（日本时间）；源码 `40f5a7e`；构建 `536c2c72f46b128e9df9`；固定地址 `https://69051053.food-passport-dyk.pages.dev/`；匿名 401/noindex 通过 |
+| RC6.4 本地候选 | 未部署 | 源码 `529d897`；构建 `b17ccac0d57791264f29`；四类印章分离、地方料理章暂停、纪念章独立接口 |
 
 ## 回滚顺序
 

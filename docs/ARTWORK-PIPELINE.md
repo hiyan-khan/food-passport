@@ -40,5 +40,7 @@
 
 ## 5. 当前限制
 
-- `stampFramePath` 与 `commemorativeCenterPath` 已预留，但正式文件尚未接入。
+- `stampFramePath`、`geographicRegionCommemorativePath`、`continentCommemorativePath` 已预留，但正式文件尚未接入渲染。
+- 地理分区纪念章与大洲纪念章只建立接口，未设定发放门槛。
+- 地方特色料理章暂停收藏入口；已有印章和已盖位置继续保留。
 - 当前印章视觉使用 CSS 主题占位；不得把占位视觉声称为正式美术。

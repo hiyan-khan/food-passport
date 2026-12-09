@@ -17,6 +17,8 @@
 | RC6 历史候选 | `dac453c`；`food-passport-alpha01-rc6-dac453c.zip`；未部署 |
 | RC6.1 回滚基线 | `7047298`；`food-passport-alpha01-rc6.1-7047298.zip`；SHA-256 `565F61C454FF60149CC99A5ADFD8877DBF77FC83BC41BA7AE7FA1EEDEF20CD31`；构建 `49e790d3`；部署 `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6` |
 | RC6.2 回滚基线 | `b43eaa3`；`food-passport-alpha01-rc6.2-b43eaa3.zip`；SHA-256 `0F61EDE33FE9ABBC2F4A1A8625909CBD384E74DAC8D7DA8662F7E5B01597EA4A`；构建 `89c984a4`；部署 `b48c88e5-cfa4-4f15-843d-acd6f58f9f50` |
+| RC6.3 生产基线 | `40f5a7e`；`food-passport-alpha01-rc6.3-40f5a7e.zip`；SHA-256 `D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465`；构建 `536c2c72f46b128e9df9`；部署 `69051053-a870-4fb6-8e81-ea8ebfc9a15d` |
+| RC6.4 候选 | `529d897`；`food-passport-alpha01-rc6.4-529d897.zip`；SHA-256 `FA61D8CF2B04FC0B543AE0484B114AC8A93394543E7D6E94664A2BBD7E4F67F7`；构建 `b17ccac0d57791264f29`；未部署 |
 | 部署工具 | `scripts/deploy-cloudflare.mjs`；Wrangler 4.172.0；已配置本机受限 Token |
 | 网站访问保护 | 开启；匿名主域名/固定部署/API 返回 401 |
 | 数据库/邮件/Hook | 未由本轮修改 |
@@ -73,7 +75,7 @@
 
 | 测试层 | 结果 | 说明 |
 |---|---|---|
-| Node.js 回归 | 150 通过 / 0 失败 | 含账户、app_metadata 注册、密码/重置、UID、RPC 白名单、真实 PG 并发、迁移兼容、护照奖励映射/历史补发、手动盖章、离线缓存、法律草案与数据测试 |
+| Node.js 回归 | 157 通过 / 0 失败 | 含账户、app_metadata 注册、密码/重置、UID、RPC 白名单、真实 PG 并发、迁移兼容、护照奖励映射/历史补发、手动盖章、离线缓存、法律草案与数据测试 |
 | PGlite 数据库安全 | 9 项通过 | 受邀 token Hook 2 项、UID 4 项、RPC 白名单 2 项、RC2/RC3 迁移兼容 1 项 |
 | 真实 PostgreSQL 并发 | 1 项通过 | embedded-postgres 多连接：同用户单 UID、不同用户隔离、删除保留、显式 UID 拒绝 |
 | workerd 运行时 | 4 通过 / 0 失败 | `redirect` 行为、OTP 流程、脱敏日志 |
