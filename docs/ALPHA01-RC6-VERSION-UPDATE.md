@@ -91,6 +91,8 @@ RC3 Worker（源码 `62cbe14`）的实际行为：
 
 ## 五、正式域名验证工具
 
+RC6 候选：`food-passport-alpha01-rc6-da13604.zip`，构建 `5e9f6c26`，源码 `da13604`，SHA-256 `9EF5B8FB8F0CBAA0D80F6B0A538B07DB0E6DAC37704FA07E85EDD5A43F17B4DF`。
+
 新增：
 
 ```bash

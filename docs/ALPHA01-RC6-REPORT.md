@@ -108,11 +108,11 @@ Chromium 390×844                     页面、版本、密码/注册入口、�
 ## 九、RC6 候选包
 
 ```text
-文件: __RC6_ZIP__
-SHA-256: __RC6_SHA__
-源码: __RC6_COMMIT__
-构建号: __RC6_BUILD__
-_worker.js SHA-256: __RC6_WORKER_SHA__
+文件: food-passport-alpha01-rc6-da13604.zip
+SHA-256: 9EF5B8FB8F0CBAA0D80F6B0A538B07DB0E6DAC37704FA07E85EDD5A43F17B4DF
+源码: da13604
+构建号: 5e9f6c26
+_worker.js SHA-256: 280D1E72E35FD698184793688FE68736CB6AFA732B782E2210902E673A01D9C3
 ```
 
 未部署。RC5/RC3/RC2 保留回滚。
