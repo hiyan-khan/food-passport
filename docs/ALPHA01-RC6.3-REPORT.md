@@ -50,3 +50,16 @@ WebKit 390×844                  首次解锁直达护照、底部盖章、实�
 - 部署后重新核对正式域名、项目别名、固定地址的构建号与匿名 401/noindex。
 - 真实 iPhone/PWA、真实账户登录仍未验证。
 - Supabase 备份/隔离恢复、远程迁移、Auth/CAPTCHA/密码配置仍未执行，继续等待集中批准。
+
+## 四、候选包
+
+```text
+源码提交:      40f5a7e
+构建号:        536c2c72f46b128e9df9
+ZIP:           food-passport-alpha01-rc6.3-40f5a7e.zip
+ZIP SHA-256:   D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465
+文件数:        117
+_worker.js:    179B677B93F37085BA8101AC64382493CEFA7ADEAC8A11A672880D40BD83712E
+```
+
+`node scripts/deploy-cloudflare.mjs verify rc6.3` 已通过。尚未部署；RC6.2 `b48c88e5` 仍是当前生产。

@@ -140,6 +140,27 @@
                                                      "app/passport/themes.mjs":  "1dcbf1cea3a705d2cba48af02f06328d3c767f6d",
                                                      "app/passport/artwork.mjs":  "1e636b43218658c64acba05ba65a1a3a12b4c1d1"
                                                  }
+                             },
+                     "rc6.3":  {
+                                 "zip":  "..\\food-passport-alpha01-rc6.3-40f5a7e.zip",
+                                 "sha256":  "D8B119B27D1384003CC6F00784BE71DE51BE7F1D64CF1DDB45658E79F09E1465",
+                                 "commit":  "40f5a7e",
+                                 "fileCount":  117,
+                                 "manifest":  "rc6.3-files.json",
+                                 "deployment":  null,
+                                 "workerSha256":  "179B677B93F37085BA8101AC64382493CEFA7ADEAC8A11A672880D40BD83712E",
+                                 "sourceBlobs":  {
+                                                     "app/account/controller.mjs":  "4202f3e6eab057977790181c09f71b38d70ac137",
+                                                     "app/account/copy.mjs":  "432943b27e1a2dd7087985ee1666946308fd5b7f",
+                                                     "app/passport/store.mjs":  "cd758a72b65ad4d5e76a8046d86d0e7cebe88d2d",
+                                                     "app/shell.mjs":  "a679ce5c04f29cf12879ab89db02d228fb592993",
+                                                     "app/boot.mjs":  "2080f7fa73d32300551708f94a38a3be3acbbc71",
+                                                     "app/account/sync.mjs":  "d83a02feb15f0b32f2bdfdb4345c622e6d7024c5",
+                                                     "app/passport/model.mjs":  "cdae238652bfbef03e6d454dd4ec02c0412be7c0",
+                                                     "app/i18n.mjs":  "565488e6dadab5827ae1ccb0218eb766ee967998",
+                                                     "app/passport/themes.mjs":  "1dcbf1cea3a705d2cba48af02f06328d3c767f6d",
+                                                     "app/passport/artwork.mjs":  "1e636b43218658c64acba05ba65a1a3a12b4c1d1"
+                                                 }
                              }
                  }
 }
