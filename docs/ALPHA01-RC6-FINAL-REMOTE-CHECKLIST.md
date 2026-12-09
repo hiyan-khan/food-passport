@@ -56,6 +56,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
    pg_restore --clean --if-exists --no-owner --dbname="$RESTORE_DB_URL" food-passport-before-rc6.2.dump
    ```
    不要在正式项目直接验证恢复，除非负责人批准并记录维护窗口。
+   本机隔离逻辑演练：`node scripts/backup-restore-drill.mjs`。已在 PGlite 中验证 `auth.users`、`fp_account.profiles`（含 UID、快照、revision）、`fp_account.uid_registry`、`fp_account.invited_emails`、`fp_account.attempts`、`supabase_migrations.schema_migrations` 的导出→干净库按依赖顺序导入→逐行一致。该演练不能替代真实 Supabase `pg_dump`/`pg_restore`；真实恢复仍需 `SUPABASE_DB_URL`、隔离项目 `RESTORE_DB_URL` 和负责人批准。
 4. 在 SQL Editor 或受控 CLI 按顺序应用：
    - `20261209001000_deny_direct_auth_email.sql`（若未应用）
    - `20261209002000_invited_auth_users.sql`（若未应用，先写入受邀邮箱）

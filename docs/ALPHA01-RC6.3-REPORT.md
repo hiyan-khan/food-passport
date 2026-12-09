@@ -36,6 +36,7 @@ PGlite 数据库安全                9 通过
 pnpm run test:workers            4 通过
 pnpm run test:built              3 通过
 数据校验                        156 唯一稳定 ID；248 国家/地区；39 料理节点
+隔离逻辑恢复演练                通过：auth.users 2、profiles 2、uid_registry 2、invited_emails 2、attempts 1、migration 记录 6
 WebKit 390×844                  首次解锁直达护照、底部盖章、实际落印、无控制台错误
 ```
 
