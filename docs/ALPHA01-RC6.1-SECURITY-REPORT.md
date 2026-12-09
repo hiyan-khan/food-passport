@@ -75,7 +75,14 @@ WebKit 390×844                  旧 Worker→RC6、缓存/数据保留、UI/注
 Chromium 390×844                页面、版本、密码/注册入口
 ```
 
-## 八、RC6.1 候选包
+## 八、RC6.1 部署发现
+
+- 正式域名与固定地址均返回构建 `49e790d3`，`version.json` 为 `no-store`、`cf-cache-status=DYNAMIC`。
+- 正式域名 `/offline-worker.js` 仍被 zone 级缓存标为 `max-age=14400`，固定地址为 `no-cache`；现有 Token 无权读取/修改 zone 缓存规则。
+- 已通过 Worker 注册 URL 的构建号查询和 `updateViaCache:none` 缓解；最终应增加 Cache Rule bypass 或授权清缓存。
+- 受限模式不再预缓存 HTML；离线导航在授权失效/网络失败时返回 503，不返回受保护 HTML；IndexedDB 游客档案和照片不受影响。
+
+## 九、RC6.1 候选包
 
 ```text
 文件: food-passport-alpha01-rc6.1-7047298.zip
@@ -87,7 +94,7 @@ _worker.js SHA-256: DB1800E3D0116311289FFC38BA02FDA28ACA89A3ED3DB6450D77AA29562E
 
 未部署前记录已更新为：**Deployment `90c1ad75-b2cf-40d7-a8e2-6048ad1852d6`，固定地址 `https://90c1ad75.food-passport-dyk.pages.dev/`。** 保留 RC6 `dac453c`、RC5 `e2008bce`、RC3、RC2 记录。
 
-## 九、未执行
+## 十、未执行
 
 - 远程数据库迁移；
 - Supabase Auth/Hook/CAPTCHA/密码策略；

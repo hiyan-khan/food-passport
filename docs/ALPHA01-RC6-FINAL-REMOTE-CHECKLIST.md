@@ -44,6 +44,7 @@ RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-7047298.zip`，SHA-256 `
 Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本机自动化凭据，必须由负责人执行或提供受限凭据：
 
 1. 轮换聊天中暴露的 Cloudflare Token，并撤销旧 Token。
+2. 检查正式域名 `/offline-worker.js` 的缓存头。当前部署实测为 `max-age=14400`（固定地址为 `no-cache`），说明 zone 级缓存规则覆盖了 Worker 头；建议在 Cloudflare Cache Rules 对 `/offline-worker.js` 设置 bypass/no-store，或授权清理缓存。RC6.1 已用构建号查询参数和 `updateViaCache:none` 缓解，但仍应修正边缘缓存。
 2. 备份 Supabase 数据库，记录恢复点。
 3. 在 SQL Editor 按顺序应用：
    - `20261209001000_deny_direct_auth_email.sql`（若未应用）
