@@ -147,8 +147,10 @@ fp_account_write(bigint,jsonb)
 | 故障 | 立即动作 | 数据影响 | 注意 |
 | --- | --- | --- | --- |
 | RC6 页面/缓存异常 | 用 `deploy-cloudflare.mjs rollback rc5 --yes` 回到 RC5 | 无数据库变化 | 保留 UID 列/注册表 |
-| 密码登录异常 | `ACCOUNT_PASSWORD_ENABLED=false`，重新部署上一候选 | 已设密码保留但暂停使用 | 不删除 Auth 用户 |
-| Turnstile 配置错误 | 先关闭 Supabase CAPTCHA，再关闭 Pages `TURNSTILE_ENABLED` | 无 | OTP 应继续可用；密码登录暂停 |
+| 密码登录异常 | `ACCOUNT_PASSWORD_ENABLED=false`，重新部署上一候选 | 已设密码保留但暂停使用 | 环境变量变更需新部署；也可直接回滚 RC5 |
+| Turnstile 配置错误 | 先关闭 Supabase CAPTCHA，再设置 Pages `TURNSTILE_ENABLED=false` 并重新部署 | 无 | OTP 应继续可用；密码登录暂停；不要只关 Supabase 而保留 Pages 密码开关 |
+| Turnstile 返回 503 | 检查 Site/Secret 是否同源同 widget；修正后重新部署；必要时关闭 `TURNSTILE_ENABLED` | 无 | 账户 API 当前 fail closed；Basic Auth 不变 |
+| 只开 Supabase CAPTCHA、未开 Pages Turnstile | 暂停密码登录；补齐 Pages Turnstile 或关闭 Supabase CAPTCHA | 无 | 密码请求会因缺少 token 统一失败 |
 | Custom Access Token Hook 异常 | 保持 Basic Auth + `ACCOUNT_ENABLED=false`，恢复上一 Hook 定义 | 无 | 不直接关闭 Hook 放行非受邀用户 |
 | RPC 白名单函数异常 | 用 Git 中上一版函数定义 `create or replace`；保留列/注册表 | 无 | 不 `drop` UID 列或注册表 |
 | UID 分配/触发器异常 | 暂停新登录，恢复上一版函数；保留已分配 UID | 无 | 不重置 UID，不逆向删除 |
@@ -167,6 +169,8 @@ fp_account_write(bigint,jsonb)
 
 ```bash
 node scripts/remote-preflight.mjs
+# or
+pnpm remote:preflight
 ```
 
 它不会修改远程数据：
