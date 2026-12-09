@@ -1,7 +1,7 @@
 # Alpha 0.1 验证码 503 根因与修复候选
 
 日期：2026-12-09（日本时间）  
-状态：**RC1 的 Workers redirect 故障已由 RC2 修复；RC2 线上验证码仍返回 503，新增故障已定位到 Resend 域名归属**。
+状态：**RC1 的 Workers redirect 故障已由 RC2 修复；RC2 初次上线的 Resend 403 已通过正确团队的限定域名 Key 修复，首个受邀账户真实验证码登录通过**。
 
 RC1 故障发生时的生产部署：`5d86a0f7-d376-4f44-8bd8-5afcf16af8f7`。当前部署见文末补充。
 
@@ -157,3 +157,9 @@ SHA-256: FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13
 - Resend API 日志显示对应的 `POST /emails` 返回 403，错误为 `Domain not verified: Verify foodpassport.net or update your from domain.`。因此本次失败位于 `resend` 阶段；按 RC2 源码应产生 `category=upstream_rejected`、`exception=AccountFailure`、`upstreamStatus=403`，但该次 `account_failure` 控制台日志未被历史存储，不能把推断写作实测日志。
 - 当前 Resend 团队没有已验证域名。尝试添加 `foodpassport.net` 时，Resend 明示该域名由另一个团队使用；验证归属会转移域名并撤销原团队访问。只创建了未验证的待认领条目，**未添加验证 DNS 记录，未执行认领**。现有 Cloudflare DNS 有 Resend 发信记录及 Cloudflare 收件路由记录，均未修改。
 - 最小配置修复待确认原 Resend 团队归属：由负责人通过安全后台将生产 `RESEND_API_KEY` 对接到持有已验证域名的团队，并重新部署同一 RC2 包以使 Secret 生效；不在聊天中传递密钥。此配置修复不需要 RC3 代码包。修复后仍须真实发码、三语邮件及账户流程验收。
+
+### 配置修复与真实回归（11:30 日本时间）
+
+- 已确认原 `foodpassport.net` Resend 团队的域名为 Verified。负责人在该团队创建 Sending access、限定 `foodpassport.net` 的 Key，直接更新 Cloudflare Production Secret；未在聊天传递完整密钥。原 RC2 ZIP 重新部署为 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`。
+- 首个受邀账户真实发码并成功登录。Resend 新 Key 记录一次使用，`POST /emails` 返回 200，邮件状态 delivered。Cloudflare 记录对应的 OTP 和 verify 请求，没有 `account_failure`。
+- 这验证了原 503 阻断点已解除。三语邮件、第二账户、跨设备同步和删除仍按验收报告逐项进行；无需 RC3 代码包。

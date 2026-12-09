@@ -1,8 +1,15 @@
 # Alpha 0.1 账户上线验收记录
 
-日期：2026-12-09（日本时间）。状态：**RC2 受限候选版已手动部署；只读安全审计通过；真实验证码仍返回 503，已定位到 Resend 发件域名归属问题；真实账户流程与最终对外开放尚未验收**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
+日期：2026-12-09（日本时间）。状态：**RC2 已在正确 Resend 团队密钥配置后重新部署；首个受邀账户真实发码、到信和登录已通过；跨设备、第二账户、三语及删除尚未验收，最终对外开放尚未批准**。审计记录见 [Alpha 0.1 只读安全审计与登录方式检查](./ALPHA01-SECURITY-AUDIT.md)；故障与修复见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)；构建包与回滚见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
 
-> 2026-12-09 补充：RC1 的 Workers `redirect` 故障已由 RC2 修复；RC2 线上请求到达 Supabase 并成功生成链接，但 Resend 因 `foodpassport.net` 未在当前 API Key 所属团队验证而返回 403。当前 Production 部署 ID 为 `232a6dcd-fc15-4abc-8b76-456a79c97a73`。不得直接认领域名，以免撤销原 Resend 团队的访问。
+> 2026-12-09 补充：旧部署 `232a6dcd-fc15-4abc-8b76-456a79c97a73` 的发信被 Resend 拒绝。负责人在原 `foodpassport.net` 团队创建限定域名的 Sending access Key，更新 Production Secret；原 RC2 ZIP 重新部署为 `9a4d8126-a1ea-404b-bfd0-de75f07f3900`。首个受邀账户已完成真实验证码登录。未变更 DNS、Auth Hook 或数据库配置。
+
+## RC2 真实发码与首次登录（11:30 日本时间）
+
+- 负责人确认受邀邮箱收到验证码并成功登录；Cloudflare 当前部署实时日志记录 11:30:50 的 `POST /api/account/otp`、11:31:09 的 `POST /api/account/verify`，均无 Worker 异常或 `account_failure`。
+- 原 Resend 团队的新限定域名 Sending access Key 记录一次实际使用；其 API 日志 `/emails` 返回 200，邮件列表状态为 delivered。邮件主题显示英文登录码；邮件正文与其他两种语言仍待逐一验收。
+- 目标 Supabase 项目 API Gateway 显示 11:31 后的 `/auth/v1/user`、`fp_account_read`、`fp_account_write`、`fp_account_nickname` 请求均返回 200。记录仅确认接口执行，不代替跨设备数据一致性或双账户隔离验收。
+- 匿名访问主域名、Pages 别名及当前固定部署账户接口均返回 401、Basic challenge 和 `noindex`。网站访问保护仍保持开启。
 
 ## 版本与部署
 
