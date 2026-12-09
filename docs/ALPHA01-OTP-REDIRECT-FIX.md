@@ -1,7 +1,8 @@
 # Alpha 0.1 验证码 503 根因与修复候选
 
 日期：2026-12-09（日本时间）  
-状态：**根因已在 Cloudflare Workers 真实运行时复现；修复候选已构建，尚未部署**。  
+状态：**根因已在 Cloudflare Workers 真实运行时复现；RC2 修复候选已批准并推送到 release 分支，等待负责人手动部署**。
+
 生产部署：`5d86a0f7-d376-4f44-8bd8-5afcf16af8f7`（仍运行旧候选）。
 
 ## 现象
@@ -129,7 +130,13 @@ food-passport-alpha01-rc2-otpfix.zip
 SHA-256: FDD6A0B2E89BF87889AC0FE94BECDEC24FE0569F28322C39E6042D54053B0E13
 ```
 
-该 ZIP 尚未部署，等待负责人批准。
+源码提交：
+
+```text
+9d9bf9a55b1ca6cfa61b27842f0cc9913bae3fe8
+```
+
+已推送到 `origin/release/alpha01-account-email-security`，未合并 `main`。该 ZIP 已批准，等待负责人手动部署；RC1/RC2 与回滚记录见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。
 
 ## 部署与回滚
 

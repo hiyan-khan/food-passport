@@ -2,7 +2,7 @@
 
 日期：2026-12-09（日本时间）  
 目标项目：`food-passport-auth`，Reference ID `ntlovpzuiurbhfnxgbql`（Tokyo）  
-状态：**P0 只读审计通过；P1 白名单一致性通过；P2 已启用账户，验证码 503 修复候选待批准部署**。修复记录见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)。
+状态：**P0 只读审计通过；P1 白名单一致性通过；P2 已启用账户，验证码 503 的 RC2 修复已批准并推送，等待负责人部署**。修复记录见 [验证码 503 根因与修复候选](./ALPHA01-OTP-REDIRECT-FIX.md)。
 
 本记录只保存计数、权限和设计结论，不保存邮箱、密钥、会话令牌或验证码。审计 SQL 为 `docs/ALPHA01-READONLY-AUDIT.sql`，仅含只读查询。
 
