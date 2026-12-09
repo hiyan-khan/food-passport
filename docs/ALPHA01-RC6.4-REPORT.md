@@ -1,7 +1,7 @@
 # Alpha 0.1 RC6.4 印章分类纠正候选
 
 日期：2026-12-09（日本时间）  
-状态：**本地构建候选，未部署；RC6.3 `69051053` 继续为生产基线。远程配置和下一版部署等待批准**。
+状态：**已通过 Cloudflare CLI 部署为受限生产 `50e8e19a-9b21-4966-b3d1-c4b86d4791ad`；RC6.3 `69051053` 保留为回滚基线**。
 
 ## 一、四类收藏对象已分开
 
@@ -91,12 +91,14 @@ WebKit 390×844                  国家章、护照解锁、底部盖章、地�
 构建号:        b17ccac0d57791264f29
 ZIP:           food-passport-alpha01-rc6.4-529d897.zip
 ZIP SHA-256:   FA61D8CF2B04FC0B543AE0484B114AC8A93394543E7D6E94664A2BBD7E4F67F7
+部署 ID:       50e8e19a-9b21-4966-b3d1-c4b86d4791ad
+固定地址:      https://50e8e19a.food-passport-dyk.pages.dev/
 文件数:        118
 _worker.js:    1F643AE178D745154C0D7C50CDE0007A1AFBDDF416DB7D74F48ACAD5BB1B922B
 ```
 
-`node scripts/deploy-cloudflare.mjs verify rc6.4` 已通过。未部署。
+`node scripts/deploy-cloudflare.mjs verify rc6.4` 与正式部署均已通过。RC6.3 `69051053` 保留为回滚基线。
 
 ## 七、下一步
 
-远程授权、获取方式和操作入口已集中到 [NEXT-REMOTE-ACTIONS.md](./NEXT-REMOTE-ACTIONS.md)。RC6.4 部署、远程迁移和 Auth 配置仍需分别批准。
+远程授权、获取方式和操作入口已集中到 [NEXT-REMOTE-ACTIONS.md](./NEXT-REMOTE-ACTIONS.md)。RC6.4 已部署；远程迁移和 Auth 配置仍需分别批准。
