@@ -1,10 +1,10 @@
-# RC6 最终远程操作清单
+﻿# RC6 最终远程操作清单
 
 日期：2026-12-09（日本时间）  
 状态：**审计与本地修复完成；远程操作尚未执行**。  
 唯一 Supabase 项目：`food-passport-auth` / `ntlovpzuiurbhfnxgbql`  
 唯一 Pages 项目：`food-passport` / `foodpassport.net`  
-RC6 候选：`food-passport-alpha01-rc6-dac453c.zip`，SHA-256 `083D8741378AF98685BE409A76AFA38489C757F6EED103E943CBB6082FC65296`，源码 `dac453c`，构建 `a975f3b1`。
+RC6.1 安全修订候选：`food-passport-alpha01-rc6.1-9ff632b.zip`，SHA-256 `F8AD48EE3D0A77D754655C7C7AFB0C76086332D62BEA0BA0B767553A44853E18`，源码 `9ff632b`，构建 `ece7864d`。
 
 ## A. 可由现有工具自动执行的步骤
 
@@ -17,7 +17,7 @@ RC6 候选：`food-passport-alpha01-rc6-dac453c.zip`，SHA-256 `083D8741378AF986
    检查 Auth 配置、UID 列/注册表、RPC 签名、RLS、函数权限。
 2. **构建包校验**
    ```bash
-   node scripts/deploy-cloudflare.mjs verify rc6
+   node scripts/deploy-cloudflare.mjs verify rc6.1
    ```
 3. **Cloudflare 当前生产与部署元数据核对**
    ```bash
@@ -26,7 +26,7 @@ RC6 候选：`food-passport-alpha01-rc6-dac453c.zip`，SHA-256 `083D8741378AF986
    ```
 4. **RC6 生产部署（批准后）**
    ```bash
-   node scripts/deploy-cloudflare.mjs deploy rc6 --yes
+   node scripts/deploy-cloudflare.mjs deploy rc6.1 --yes
    ```
    工具会再次校验 ZIP、文件清单、`_worker.js`、固定地址和正式域名匿名 401。
 5. **部署后版本一致性**
@@ -68,7 +68,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
    - `TURNSTILE_SITE_KEY=<公开值>`
    - `TURNSTILE_SECRET_KEY=<Secret>`
    - `ACCOUNT_PASSWORD_ENABLED=true`
-8. 批准 RC6 生产部署；不解除 `RESTRICTED_SITE_PASSWORD`。
+8. 批准 RC6.1 生产部署；不解除 `RESTRICTED_SITE_PASSWORD`。
 9. 用真实受邀账户和 iPhone 完成验收。
 
 ## C. 分步验收门
@@ -115,7 +115,7 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 
 | 故障 | 动作 |
 | --- | --- |
-| RC6 页面/缓存 | `rollback rc5 --yes` |
+| RC6.1 页面/缓存 | `rollback rc5 --yes` |
 | 密码功能 | `ACCOUNT_PASSWORD_ENABLED=false` 并重新部署 |
 | Turnstile 配置 | 先关 Supabase CAPTCHA，再关 Pages `TURNSTILE_ENABLED` |
 | Hook/RPC/UID 函数 | 恢复上一版函数定义，保留列与注册表 |
@@ -131,4 +131,5 @@ Supabase Dashboard / Auth 配置、数据库迁移和密钥输入目前没有本
 - 未轮换 Cloudflare Token；
 - 未验证真实 iPhone/PWA 和真实账户。
 
-GitHub 已推送源码、迁移文件、截图和报告；RC6 ZIP 已上传到 GitHub Release `rc6-dac453c`。
+GitHub 已推送源码、迁移文件、截图和报告；RC6 ZIP 已上传到 GitHub Release `rc6-9ff632b`。
+

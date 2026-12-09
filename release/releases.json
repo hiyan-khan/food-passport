@@ -99,6 +99,26 @@
                                                      "app/i18n.mjs":  "b88f0c1434f3a464614e82e97f1ada60f6f6dd61",
                                                      "app/passport/themes.mjs":  "be493ab042531bdc70c2bc275157db3c211118a6"
                                                  }
+                             },
+                     "rc6.1":  {
+                                 "zip":  "..\\food-passport-alpha01-rc6.1-9ff632b.zip",
+                                 "sha256":  "F8AD48EE3D0A77D754655C7C7AFB0C76086332D62BEA0BA0B767553A44853E18",
+                                 "commit":  "9ff632b",
+                                 "fileCount":  116,
+                                 "manifest":  "rc6.1-files.json",
+                                 "deployment":  null,
+                                 "workerSha256":  "58D736D444A1CA064DB4F504492E4D58325DE6C38E26EF85F5081F741CB89AA4",
+                                 "sourceBlobs":  {
+                                                     "app/account/controller.mjs":  "c50216d6682ea1404a44c686466585fbbeb817d5",
+                                                     "app/account/copy.mjs":  "432943b27e1a2dd7087985ee1666946308fd5b7f",
+                                                     "app/passport/store.mjs":  "cd758a72b65ad4d5e76a8046d86d0e7cebe88d2d",
+                                                     "app/shell.mjs":  "29c09ce67f3d58f878bbfafb0b57cd4b59ff0e86",
+                                                     "app/boot.mjs":  "2080f7fa73d32300551708f94a38a3be3acbbc71",
+                                                     "app/account/sync.mjs":  "d83a02feb15f0b32f2bdfdb4345c622e6d7024c5",
+                                                     "app/passport/model.mjs":  "5b2eb517a6908f0dbfb34a2adfc43fdf334df84c",
+                                                     "app/i18n.mjs":  "b88f0c1434f3a464614e82e97f1ada60f6f6dd61",
+                                                     "app/passport/themes.mjs":  "be493ab042531bdc70c2bc275157db3c211118a6"
+                                                 }
                              }
                  }
 }
