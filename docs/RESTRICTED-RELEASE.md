@@ -41,6 +41,6 @@
 
 ## 更新与回滚
 
-部署记录、代码提交号和 ZIP 的 SHA-256 一起保存。Alpha 0.1 的 RC1/RC2 包、部署 ID 与回滚顺序见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。Service Worker 绑定每次构建产物，等已打开页面关闭后再激活更新。更新验收需要先打开旧构建，再发布新构建、关闭旧页并重开，确认目录和护照仍可用。用 Pages Deployments 回滚到已验证的受限构建，或回到仅含访问控制的空部署。回滚不执行逆向数据库迁移，不改官方收件 DNS。
+部署记录、代码提交号和 ZIP 的 SHA-256 一起保存。Alpha 0.1 的 RC1/RC2/RC3/RC4 包、部署 ID 与回滚顺序见 [构建包与回滚记录](./ALPHA01-RELEASE-ROLLBACK.md)。正式发布由 [Cloudflare CLI 部署流程](./CLOUDFLARE-DEPLOYMENT.md) 执行；Wrangler 不支持直接上传 ZIP，必须解压到独立临时目录、校验文件清单后使用 `--no-bundle` 部署。Service Worker 绑定每次构建产物，等已打开页面关闭后再激活更新。更新验收需要先打开旧构建，再发布新构建、关闭旧页并重开，确认目录和护照仍可用。用 Pages Deployments 回滚到已验证的受限构建，或回到仅含访问控制的空部署。回滚不执行逆向数据库迁移，不改官方收件 DNS。
 
 发布前必须通过 Node.js 回归、workerd 运行时测试和实际构建产物冒烟；仅通过 Node.js 模拟不能作为上线依据。

@@ -31,6 +31,7 @@
 - 先检查当前分支、已有提交和工作状态；不要覆盖 Codex 尚未合并的工作。以可回滚的小提交进行整理。
 - 提交实际的文件迁移/删除清单、依赖检查、构建和回归结果；npm test、npm run data:validate、npm run data:build 必须通过。同步 CI/部署路径，检查资源/模块无404，兼容正式入口和旧用户状态。
 - 发布验收必须同时包含三层测试，不能只依赖 Node.js 模拟：Node.js 回归（`node --test`）、Cloudflare Workers 真实运行时测试（`pnpm run test:workers`，workerd）、以及实际构建产物冒烟（在 workerd 中加载 `dist/_worker.js`，核对匿名 401、Basic Auth 后状态接口和关键账户路径）。测试结果、构建源提交、ZIP SHA-256 与回滚基线一并记录。
+- 正式发布通过 `scripts/deploy-cloudflare.mjs` 和 Cloudflare 官方 Wrangler CLI 执行，唯一目标为 Pages 项目 `food-passport`、域名 `foodpassport.net`；每次仍需负责人明确批准候选版本。部署前必须校验 ZIP/文件清单、从独立临时目录解压、使用 `--no-bundle`，禁止手动上传或从仓库根目录部署。授权、日志、回滚步骤见 `docs/CLOUDFLARE-DEPLOYMENT.md`。
 - 用独立预览验证手机和桌面：地图层级与缩放可逆、三语、护照右页自由盖章、列表/地图/搜索/随机一致、加载失败与缓存更新。真实手机未测如实说明。
 - 不直接合并 main、不覆盖正式站，等待产品负责人验收；不将待审核数量宣称为上线数量。
 
