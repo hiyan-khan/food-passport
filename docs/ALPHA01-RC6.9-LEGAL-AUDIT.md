@@ -1,7 +1,7 @@
 # Google OAuth 品牌验证公开页面核查
 
 日期：2026-12-09（日本时间）  
-状态：**RC6.8 生产只读核查；RC6.10 候选已生成公开草案页，未部署、待正式文案确认**。
+状态：**RC6.10 已部署；公开草案页可访问，正式文案仍待确认**。
 
 ## 1. 实际访问结果
 
@@ -9,9 +9,9 @@
 | --- | --- | --- |
 | RC6.8 正式站点首页 | `https://foodpassport.net/` | HTTP 401（RC6.8 仍为 Basic Auth） |
 | RC6.8 隐私/条款候选 | `/privacy`、`/terms` | HTTP 401（RC6.8） |
-| RC6.10 公开首页（候选） | `https://foodpassport.net/` | 构建后本地验证 200；待部署 |
-| RC6.10 隐私政策（候选） | `https://foodpassport.net/privacy.html` | 构建后本地验证 200；待部署 |
-| RC6.10 使用条款（候选） | `https://foodpassport.net/terms.html` | 构建后本地验证 200；待部署 |
+| RC6.10 公开首页 | `https://foodpassport.net/` | HTTP 200、noindex |
+| RC6.10 隐私政策 | `https://foodpassport.net/privacy` | HTTP 200、noindex |
+| RC6.10 使用条款 | `https://foodpassport.net/terms` | HTTP 200、noindex |
 | 公开源码/项目介绍 | `https://github.com/hiyan-khan/food-passport` | HTTP 200 |
 
 公开草案页由 `data/global/about.json` 现有草案生成，三语并列，保留
