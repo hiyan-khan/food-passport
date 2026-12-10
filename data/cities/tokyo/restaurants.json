@@ -1,8 +1,8 @@
 {
   "schemaVersion": "2.0.0",
-  "dataVersion": "tokyo-2026-12-08-dietary-r1",
+  "dataVersion": "tokyo-2026-12-10-r1",
   "cityId": "tokyo",
-  "publishedRecordCount": 156,
+  "publishedRecordCount": 238,
   "restaurants": [
     {
       "name": "Samarkand Terrace",
@@ -1167,7 +1167,9 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=PHO%20QUYET%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B41-17-18%20ST%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B4%E3%83%93%E3%83%AB%20B1F",
       "station_names": "高田马场站359米",
-      "legacy_favorite_key": "Pho Quyet|高田马场"
+      "legacy_favorite_key": "Pho Quyet|高田马场",
+      "brand_id": "pho-quyet",
+      "brand_name": "Pho Quyet"
     },
     {
       "name": "ベトナム シンチャオ",
@@ -8157,7 +8159,7 @@
       "id": "tokyo-tn-fc51f29ef9dad58c",
       "name": "ラ・メゾン・ド・クスクス",
       "area": "芝公园",
-      "address": "東京都港区芝公園2-10-4",
+      "address": "東京都港区芝公園2-10-4 1F",
       "city": "Tokyo",
       "prefecture_id": "jp-13",
       "country_id": "tn",
@@ -9519,6 +9521,3970 @@
       "halal_applicable_scope": "food_only",
       "halal_source_url": "https://www.yurtuz.com/menu/",
       "halal_checked_on": "2026-12-08"
+    },
+    {
+      "name": "掌櫃 河南料理 池袋店",
+      "area": "西池袋",
+      "min": null,
+      "max": null,
+      "dish": "河南家常菜",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1305/A130501/13317457/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-cn-35315056a675a906",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1305/A130501/13317457/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1305/A130501/13317457/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1305/A130501/13317457/"
+      ],
+      "release_status": "verified",
+      "address": "東京都豊島区西池袋1-35-7 TC第23一丁目ビル2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西池袋的河南料理店，河南家常菜是其代表菜品。",
+        "ja-JP": "西池袋にある河南料理の店。河南の家庭料理が看板。",
+        "en-US": "A Henan restaurant in Tokyo, known for home-style Henan dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E6%8E%8C%E6%AB%83%20%E6%B2%B3%E5%8D%97%E6%96%99%E7%90%86%20%E6%B1%A0%E8%A2%8B%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E8%A5%BF%E6%B1%A0%E8%A2%8B1-35-7%20TC%E7%AC%AC23%E4%B8%80%E4%B8%81%E7%9B%AE%E3%83%93%E3%83%AB2F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "cn"
+    },
+    {
+      "name": "PHO QUYET 池袋店",
+      "area": "南池袋",
+      "min": null,
+      "max": null,
+      "dish": "河粉",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1305/A130501/13329480/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-vn-06414cf0b7d2f950",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1305/A130501/13329480/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1305/A130501/13329480/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1305/A130501/13329480/"
+      ],
+      "release_status": "verified",
+      "address": "東京都豊島区南池袋2-17-11 後藤ビル105",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "南池袋的越南料理店，河粉是其代表菜品。",
+        "ja-JP": "南池袋にあるベトナム料理の店。フォーが看板。",
+        "en-US": "A Vietnamese restaurant in Tokyo, known for pho."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=PHO%20QUYET%20%E6%B1%A0%E8%A2%8B%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E5%8D%97%E6%B1%A0%E8%A2%8B2-17-11%20%E5%BE%8C%E8%97%A4%E3%83%93%E3%83%AB105",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "vn",
+      "brand_id": "pho-quyet",
+      "brand_name": "Pho Quyet"
+    },
+    {
+      "name": "PHO QUYET 大塚店",
+      "area": "南大塚",
+      "min": null,
+      "max": null,
+      "dish": "河粉",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1323/A132302/13314410/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-vn-fda4453645de7947",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1323/A132302/13314410/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1323/A132302/13314410/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1323/A132302/13314410/"
+      ],
+      "release_status": "verified",
+      "address": "東京都豊島区南大塚3-53-3 田島ビル2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "南大塚的越南料理店，河粉是其代表菜品。",
+        "ja-JP": "南大塚にあるベトナム料理の店。フォーが看板。",
+        "en-US": "A Vietnamese restaurant in Tokyo, known for pho."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=PHO%20QUYET%20%E5%A4%A7%E5%A1%9A%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E5%8D%97%E5%A4%A7%E5%A1%9A3-53-3%20%E7%94%B0%E5%B3%B6%E3%83%93%E3%83%AB2F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "vn",
+      "brand_id": "pho-quyet",
+      "brand_name": "Pho Quyet"
+    },
+    {
+      "name": "大豊収鉄鍋炖 池袋西口店",
+      "area": "西池袋",
+      "min": null,
+      "max": null,
+      "dish": "铁锅炖",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1305/A130501/13311167/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-cn-d31108ef201a1813",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1305/A130501/13311167/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1305/A130501/13311167/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1305/A130501/13311167/"
+      ],
+      "release_status": "verified",
+      "address": "東京都豊島区西池袋1-23-1 エルクルーゼビル5F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西池袋的东北料理店，铁锅炖是其代表菜品。",
+        "ja-JP": "西池袋にある中国東北料理の店。鉄鍋煮込みが看板。",
+        "en-US": "A Northeastern Chinese restaurant in Tokyo, known for iron-pot stew."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E8%B1%8A%E5%8F%8E%E9%89%84%E9%8D%8B%E7%82%96%20%E6%B1%A0%E8%A2%8B%E8%A5%BF%E5%8F%A3%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E8%A5%BF%E6%B1%A0%E8%A2%8B1-23-1%20%E3%82%A8%E3%83%AB%E3%82%AF%E3%83%AB%E3%83%BC%E3%82%BC%E3%83%93%E3%83%AB5F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "cn"
+    },
+    {
+      "name": "THAI STREET FOOD by KRUNG SIAM",
+      "area": "西池袋",
+      "min": null,
+      "max": null,
+      "dish": "泰式街头料理",
+      "rating": null,
+      "count": null,
+      "source": "https://www.sscy.co.jp/business_restaurant/thaistreetfood/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-th-cca06fd235557b6b",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.sscy.co.jp/business_restaurant/thaistreetfood/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.sscy.co.jp/business_restaurant/thaistreetfood/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.sscy.co.jp/business_restaurant/thaistreetfood/"
+      ],
+      "release_status": "verified",
+      "address": "東京都豊島区西池袋1-1-25 B1F 東武イケチカDining",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西池袋的泰国料理店，泰式街头料理是其代表菜品。",
+        "ja-JP": "西池袋にあるタイ料理の店。タイ屋台料理が看板。",
+        "en-US": "A Thai restaurant in Tokyo, known for Thai street food."
+      },
+      "official_source": "https://www.sscy.co.jp/business_restaurant/thaistreetfood/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=THAI%20STREET%20FOOD%20by%20KRUNG%20SIAM%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E8%A5%BF%E6%B1%A0%E8%A2%8B1-1-25%20B1F%20%E6%9D%B1%E6%AD%A6%E3%82%A4%E3%82%B1%E3%83%81%E3%82%ABDining",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "th"
+    },
+    {
+      "name": "PIRABKAO",
+      "area": "池袋",
+      "min": null,
+      "max": null,
+      "dish": "传统泰餐",
+      "rating": null,
+      "count": null,
+      "source": "https://pirabkao-tokyo.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-th-2c04b50099deed4c",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://pirabkao-tokyo.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://pirabkao-tokyo.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://pirabkao-tokyo.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都豊島区池袋2-62-3 明輝ビル1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "池袋的泰国料理店，传统泰餐是其代表菜品。",
+        "ja-JP": "池袋にあるタイ料理の店。タイの伝統料理が看板。",
+        "en-US": "A Thai restaurant in Tokyo, known for traditional Thai dishes."
+      },
+      "official_source": "https://pirabkao-tokyo.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=PIRABKAO%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E6%B1%A0%E8%A2%8B2-62-3%20%E6%98%8E%E8%BC%9D%E3%83%93%E3%83%AB1F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "th"
+    },
+    {
+      "name": "PHAT Q",
+      "area": "西池袋",
+      "min": null,
+      "max": null,
+      "dish": "德州BBQ",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1322/A132202/13313083/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-ca53fc2477916fa7",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1322/A132202/13313083/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1322/A132202/13313083/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1322/A132202/13313083/"
+      ],
+      "release_status": "verified",
+      "address": "東京都豊島区西池袋4-19-14",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西池袋的美国料理店，德州BBQ是其代表菜品。",
+        "ja-JP": "西池袋にあるアメリカ料理の店。テキサスBBQが看板。",
+        "en-US": "An American restaurant in Tokyo, known for Texas barbecue."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=PHAT%20Q%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B1%8A%E5%B3%B6%E5%8C%BA%E8%A5%BF%E6%B1%A0%E8%A2%8B4-19-14",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "Midtown BBQ Tokyo",
+      "area": "飯田橋",
+      "min": null,
+      "max": null,
+      "dish": "美国南部BBQ",
+      "rating": null,
+      "count": null,
+      "source": "https://www.midtown-bbq.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-1bdd2505eb1463ad",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.midtown-bbq.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.midtown-bbq.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.midtown-bbq.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都千代田区飯田橋3-10-9 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "飯田橋的美国料理店，美国南部BBQ是其代表菜品。",
+        "ja-JP": "飯田橋にあるアメリカ料理の店。アメリカ南部BBQが看板。",
+        "en-US": "An American restaurant in Tokyo, known for Southern barbecue."
+      },
+      "official_source": "https://www.midtown-bbq.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Midtown%20BBQ%20Tokyo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E9%A3%AF%E7%94%B0%E6%A9%8B3-10-9%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "SMOKEHOUSE",
+      "area": "神宮前",
+      "min": null,
+      "max": null,
+      "dish": "美式烟熏BBQ",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1303/A130301/13161143/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-058ee480001dc0ac",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1303/A130301/13161143/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1303/A130301/13161143/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1303/A130301/13161143/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区神宮前5-17-13 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "神宮前的美国料理店，美式烟熏BBQ是其代表菜品。",
+        "ja-JP": "神宮前にあるアメリカ料理の店。アメリカン・スモークBBQが看板。",
+        "en-US": "An American restaurant in Tokyo, known for smoked American barbecue."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=SMOKEHOUSE%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E7%A5%9E%E5%AE%AE%E5%89%8D5-17-13%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "Big Iowa BBQ",
+      "area": "六本木",
+      "min": null,
+      "max": null,
+      "dish": "美式烟熏BBQ",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1307/A130701/13260677/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-c6372586577f3087",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1307/A130701/13260677/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1307/A130701/13260677/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1307/A130701/13260677/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区六本木3-16-33 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "六本木的美国料理店，美式烟熏BBQ是其代表菜品。",
+        "ja-JP": "六本木にあるアメリカ料理の店。アメリカン・スモークBBQが看板。",
+        "en-US": "An American restaurant in Tokyo, known for smoked American barbecue."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Big%20Iowa%20BBQ%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%85%AD%E6%9C%AC%E6%9C%A83-16-33%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "Freeman Shokudo",
+      "area": "西原",
+      "min": null,
+      "max": null,
+      "dish": "纽约烟熏熟食",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1318/A131807/13252896/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-67189cb31a17c7e7",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1318/A131807/13252896/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1318/A131807/13252896/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1318/A131807/13252896/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区西原2-27-4 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西原的美国料理店，纽约烟熏熟食是其代表菜品。",
+        "ja-JP": "西原にあるアメリカ料理の店。NYスタイルのスモークデリが看板。",
+        "en-US": "An American restaurant in Tokyo, known for New York-style smoked deli."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Freeman%20Shokudo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E8%A5%BF%E5%8E%9F2-27-4%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "B-YARD Meating",
+      "area": "二俣尾",
+      "min": null,
+      "max": null,
+      "dish": "低温烟熏BBQ",
+      "rating": null,
+      "count": null,
+      "source": "https://meating-bbq.com/meating/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-53fd7c941ea93b9a",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://meating-bbq.com/meating/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://meating-bbq.com/meating/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://meating-bbq.com/meating/"
+      ],
+      "release_status": "verified",
+      "address": "東京都青梅市二俣尾1-249-3",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "二俣尾的美国料理店，低温烟熏BBQ是其代表菜品。",
+        "ja-JP": "二俣尾にあるアメリカ料理の店。低温スモークBBQが看板。",
+        "en-US": "An American restaurant in Tokyo, known for low-and-slow barbecue."
+      },
+      "official_source": "https://meating-bbq.com/meating/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=B-YARD%20Meating%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E9%9D%92%E6%A2%85%E5%B8%82%E4%BA%8C%E4%BF%A3%E5%B0%BE1-249-3",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "SHANGO",
+      "area": "中延",
+      "min": null,
+      "max": null,
+      "dish": "古巴及拉丁融合",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1317/A131712/13214112/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-cu-27e3a4fc890c9349",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1317/A131712/13214112/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1317/A131712/13214112/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1317/A131712/13214112/"
+      ],
+      "release_status": "verified",
+      "address": "東京都品川区中延5-13-16 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "中延的古巴料理店，古巴及拉丁融合是其代表菜品。",
+        "ja-JP": "中延にあるキューバ料理の店。キューバ・ラテン融合料理が看板。",
+        "en-US": "A Cuban restaurant in Tokyo, known for Cuban and Latin fusion dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=SHANGO%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%93%81%E5%B7%9D%E5%8C%BA%E4%B8%AD%E5%BB%B65-13-16%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "cu"
+    },
+    {
+      "name": "Mi Choripan",
+      "area": "上原",
+      "min": null,
+      "max": null,
+      "dish": "阿根廷香肠面包",
+      "rating": null,
+      "count": null,
+      "source": "https://michoripan.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ar-0280be5cfad5c597",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://michoripan.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://michoripan.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://michoripan.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区上原2-4-8",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "上原的阿根廷料理店，阿根廷香肠面包是其代表菜品。",
+        "ja-JP": "上原にあるアルゼンチン料理の店。チョリパンが看板。",
+        "en-US": "An Argentine restaurant in Tokyo, known for choripán."
+      },
+      "official_source": "https://michoripan.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Mi%20Choripan%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E4%B8%8A%E5%8E%9F2-4-8",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ar"
+    },
+    {
+      "name": "Zoogunzoo",
+      "area": "渋谷",
+      "min": null,
+      "max": null,
+      "dish": "澳新葡萄酒配餐",
+      "rating": null,
+      "count": null,
+      "source": "https://zoogunzoo.com/food/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-au-ce03a8335d66ea1a",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://zoogunzoo.com/food/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://zoogunzoo.com/food/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://zoogunzoo.com/food/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区渋谷2-9-11 B1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "渋谷的澳新料理店，澳新葡萄酒配餐是其代表菜品。以澳大利亚和新西兰葡萄酒配餐为特色。",
+        "ja-JP": "渋谷にあるオーストラリア・NZ料理の店。豪NZワインに合わせる料理が看板。オーストラリアとNZのワインに合わせる料理が中心。",
+        "en-US": "An Australian and New Zealand restaurant in Tokyo, known for dishes paired with Australian and New Zealand wine. Built around food paired with Australian and New Zealand wines."
+      },
+      "official_source": "https://zoogunzoo.com/food/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Zoogunzoo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E6%B8%8B%E8%B0%B72-9-11%20B1F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "au",
+      "cuisine_country_ids": [
+        "nz"
+      ]
+    },
+    {
+      "name": "Newzea Platform",
+      "area": "神山町",
+      "min": null,
+      "max": null,
+      "dish": "新西兰料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1318/A131810/13131244/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-nz-942e24d05f48976d",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1318/A131810/13131244/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1318/A131810/13131244/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1318/A131810/13131244/dtlmenu/",
+        "https://newzea-platform.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区神山町42-3 3F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "神山町的新西兰料理店，新西兰料理是其代表菜品。",
+        "ja-JP": "神山町にあるニュージーランド料理の店。ニュージーランド料理が看板。",
+        "en-US": "A New Zealand restaurant in Tokyo, known for New Zealand dishes."
+      },
+      "official_source": "https://newzea-platform.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Newzea%20Platform%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E7%A5%9E%E5%B1%B1%E7%94%BA42-3%203F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "nz"
+    },
+    {
+      "name": "Byron Bay Meat Pie 東京ドームシティ",
+      "area": "後楽",
+      "min": null,
+      "max": null,
+      "dish": "澳式肉派",
+      "rating": null,
+      "count": null,
+      "source": "https://pie-byronbay.jp/access/pie-byronbay-tokyo/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-au-f213726ff115cbe5",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://pie-byronbay.jp/access/pie-byronbay-tokyo/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://pie-byronbay.jp/access/pie-byronbay-tokyo/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://pie-byronbay.jp/access/pie-byronbay-tokyo/"
+      ],
+      "release_status": "verified",
+      "address": "東京都文京区後楽1-3-61",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "後楽的澳大利亚料理店，澳式肉派是其代表菜品。",
+        "ja-JP": "後楽にあるオーストラリア料理の店。オーストラリアのミートパイが看板。",
+        "en-US": "An Australian restaurant in Tokyo, known for Australian meat pies."
+      },
+      "official_source": "https://pie-byronbay.jp/access/pie-byronbay-tokyo/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Byron%20Bay%20Meat%20Pie%20%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%E3%82%B7%E3%83%86%E3%82%A3%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E5%BE%8C%E6%A5%BD1-3-61",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "au"
+    },
+    {
+      "name": "TOP DINER AFRICA",
+      "area": "日本橋箱崎町",
+      "min": null,
+      "max": null,
+      "dish": "西非料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1302/A130204/13315043/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-gn-020d221b191b5b7c",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1302/A130204/13315043/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1302/A130204/13315043/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1302/A130204/13315043/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区日本橋箱崎町32-3",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "日本橋箱崎町的几内亚料理店，西非料理是其代表菜品。",
+        "ja-JP": "日本橋箱崎町にあるギニア料理の店。西アフリカ料理が看板。",
+        "en-US": "A Guinean restaurant in Tokyo, known for West African dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=TOP%20DINER%20AFRICA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B%E7%AE%B1%E5%B4%8E%E7%94%BA32-3",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "gn"
+    },
+    {
+      "name": "Chop Life African Tokyo",
+      "area": "歌舞伎町",
+      "min": null,
+      "max": null,
+      "dish": "西非料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1304/A130401/13298342/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ng-5c2d1319af0b5ddd",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1304/A130401/13298342/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1304/A130401/13298342/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1304/A130401/13298342/"
+      ],
+      "release_status": "verified",
+      "address": "東京都新宿区歌舞伎町1-23-12 4F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "歌舞伎町的尼日利亚料理店，西非料理是其代表菜品。",
+        "ja-JP": "歌舞伎町にあるナイジェリア料理の店。西アフリカ料理が看板。",
+        "en-US": "A Nigerian restaurant in Tokyo, known for West African dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Chop%20Life%20African%20Tokyo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E6%AD%8C%E8%88%9E%E4%BC%8E%E7%94%BA1-23-12%204F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ng"
+    },
+    {
+      "name": "Food Hut Plus",
+      "area": "中央",
+      "min": null,
+      "max": null,
+      "dish": "西非料理",
+      "rating": null,
+      "count": null,
+      "source": "https://r.gnavi.co.jp/3umxg0hu0000/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ng-370d58b0eead09bf",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://r.gnavi.co.jp/3umxg0hu0000/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://r.gnavi.co.jp/3umxg0hu0000/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://r.gnavi.co.jp/3umxg0hu0000/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中野区中央3-33-4",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "中央的尼日利亚料理店，西非料理是其代表菜品。",
+        "ja-JP": "中央にあるナイジェリア料理の店。西アフリカ料理が看板。",
+        "en-US": "A Nigerian restaurant in Tokyo, known for West African dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Food%20Hut%20Plus%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E9%87%8E%E5%8C%BA%E4%B8%AD%E5%A4%AE3-33-4",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ng"
+    },
+    {
+      "name": "African Home Touch",
+      "area": "六本木",
+      "min": null,
+      "max": null,
+      "dish": "西非多国料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1307/A130701/13172713/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-gh-7497714cce5fb85f",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1307/A130701/13172713/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1307/A130701/13172713/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1307/A130701/13172713/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区六本木3-15-22 3F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "六本木的加纳料理店，西非多国料理是其代表菜品。菜单横跨西非多国。",
+        "ja-JP": "六本木にあるガーナ料理の店。西アフリカ各国料理が看板。西アフリカ各国の料理を扱う。",
+        "en-US": "A Ghanaian restaurant in Tokyo, known for dishes from several West African countries. The menu spans several West African countries."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=African%20Home%20Touch%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%85%AD%E6%9C%AC%E6%9C%A83-15-22%203F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "gh",
+      "cuisine_country_ids": [
+        "ng",
+        "sn",
+        "ci"
+      ]
+    },
+    {
+      "name": "Ani Mru Mru",
+      "area": "平河町",
+      "min": null,
+      "max": null,
+      "dish": "现代波兰料理",
+      "rating": null,
+      "count": null,
+      "source": "https://www.animrumru.tokyo/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-pl-197d5a9e9faf37d7",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.animrumru.tokyo/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.animrumru.tokyo/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.animrumru.tokyo/"
+      ],
+      "release_status": "verified",
+      "address": "東京都千代田区平河町2-5-3 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "平河町的波兰料理店，现代波兰料理是其代表菜品。",
+        "ja-JP": "平河町にあるポーランド料理の店。現代ポーランド料理が看板。",
+        "en-US": "A Polish restaurant in Tokyo, known for modern Polish dishes."
+      },
+      "official_source": "https://www.animrumru.tokyo/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Ani%20Mru%20Mru%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E5%B9%B3%E6%B2%B3%E7%94%BA2-5-3%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "pl"
+    },
+    {
+      "name": "Pilný Piják Tokyo",
+      "area": "高輪",
+      "min": null,
+      "max": null,
+      "dish": "捷克料理与啤酒",
+      "rating": null,
+      "count": null,
+      "source": "https://map.yahoo.co.jp/v3/place/76N2bfCB4uc",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-cz-4cd45576cc47dcac",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://map.yahoo.co.jp/v3/place/76N2bfCB4uc"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://map.yahoo.co.jp/v3/place/76N2bfCB4uc"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://map.yahoo.co.jp/v3/place/76N2bfCB4uc"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区高輪2-16-47 エスセナーリオ高輪 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "高輪的捷克料理店，捷克料理与啤酒是其代表菜品。",
+        "ja-JP": "高輪にあるチェコ料理の店。チェコ料理とチェコビールが看板。",
+        "en-US": "A Czech restaurant in Tokyo, known for Czech dishes and Czech beer."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Piln%C3%BD%20Pij%C3%A1k%20Tokyo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E9%AB%98%E8%BC%AA2-16-47%20%E3%82%A8%E3%82%B9%E3%82%BB%E3%83%8A%E3%83%BC%E3%83%AA%E3%82%AA%E9%AB%98%E8%BC%AA%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "cz"
+    },
+    {
+      "name": "Sedmikrásky",
+      "area": "西原",
+      "min": null,
+      "max": null,
+      "dish": "家庭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1318/A131811/13132280/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-cz-264bacbb6e8a81e8",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1318/A131811/13132280/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1318/A131811/13132280/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1318/A131811/13132280/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区西原3-16-7",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西原的捷克料理店，家庭料理是其代表菜品。",
+        "ja-JP": "西原にあるチェコ料理の店。チェコの家庭料理が看板。",
+        "en-US": "A Czech restaurant in Tokyo, known for home-style Czech dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Sedmikr%C3%A1sky%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E8%A5%BF%E5%8E%9F3-16-7",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "cz"
+    },
+    {
+      "name": "NOBORI Shinjuku",
+      "area": "余丁町",
+      "min": null,
+      "max": null,
+      "dish": "罗马尼亚懐石",
+      "rating": null,
+      "count": null,
+      "source": "https://www.noborikaiseki.jp/ja",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ro-47e83c777783fc59",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.noborikaiseki.jp/ja"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.noborikaiseki.jp/ja"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.noborikaiseki.jp/ja"
+      ],
+      "release_status": "verified",
+      "address": "東京都新宿区余丁町8-4",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "余丁町的罗马尼亚料理店，罗马尼亚懐石是其代表菜品。以罗马尼亚食材演绎怀石风格套餐。",
+        "ja-JP": "余丁町にあるルーマニア料理の店。ルーマニア懐石が看板。ルーマニアの食材を懐石風に仕立てる。",
+        "en-US": "A Romanian restaurant in Tokyo, known for Romanian kaiseki. Romanian ingredients presented in a kaiseki-style menu."
+      },
+      "official_source": "https://www.noborikaiseki.jp/ja",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=NOBORI%20Shinjuku%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E4%BD%99%E4%B8%81%E7%94%BA8-4",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ro"
+    },
+    {
+      "name": "Mikon Finland Shop & Cafe",
+      "area": "西新小岩",
+      "min": null,
+      "max": null,
+      "dish": "家庭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1312/A131204/13193474/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-fi-8fc36e9b25f62f86",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1312/A131204/13193474/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1312/A131204/13193474/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1312/A131204/13193474/"
+      ],
+      "release_status": "verified",
+      "address": "東京都葛飾区西新小岩4-14-16 102",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西新小岩的芬兰料理店，家庭料理是其代表菜品。",
+        "ja-JP": "西新小岩にあるフィンランド料理の店。フィンランドの家庭料理が看板。",
+        "en-US": "A Finnish restaurant in Tokyo, known for Finnish home cooking."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Mikon%20Finland%20Shop%20%26%20Cafe%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E8%A5%BF%E6%96%B0%E5%B0%8F%E5%B2%A94-14-16%20102",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "fi"
+    },
+    {
+      "name": "Nicolai Bergmann NOMU",
+      "area": "南青山",
+      "min": null,
+      "max": null,
+      "dish": "丹麦风轻食",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1306/A130602/13121811/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-dk-df5db72d86171754",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1306/A130602/13121811/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1306/A130602/13121811/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1306/A130602/13121811/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区南青山5-7-2",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "南青山的丹麦料理店，丹麦风轻食是其代表菜品。",
+        "ja-JP": "南青山にあるデンマーク料理の店。デンマーク風軽食が看板。",
+        "en-US": "A Danish restaurant in Tokyo, known for Danish-style light meals."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Nicolai%20Bergmann%20NOMU%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%9D%92%E5%B1%B15-7-2",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "dk"
+    },
+    {
+      "name": "Robson Fries よみうりランド",
+      "area": "矢野口",
+      "min": null,
+      "max": null,
+      "dish": "魁北克风小吃",
+      "rating": null,
+      "count": null,
+      "source": "https://www.yomiuriland.com/restaurant_shop/green_stage/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ca-2d6cdc708ab8bbf0",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.yomiuriland.com/restaurant_shop/green_stage/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.yomiuriland.com/restaurant_shop/green_stage/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.yomiuriland.com/restaurant_shop/green_stage/"
+      ],
+      "release_status": "verified",
+      "address": "東京都稲城市矢野口4015-1 よみうりランド内",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "矢野口的加拿大料理店，魁北克风小吃是其代表菜品。位于读卖乐园园内，入场需乐园门票。",
+        "ja-JP": "矢野口にあるカナダ料理の店。ケベック風スナックが看板。よみうりランド園内にあり、入園が必要。",
+        "en-US": "A Canadian restaurant in Tokyo, known for Quebec-style snacks. Located inside Yomiuriland; park admission is required."
+      },
+      "official_source": "https://www.yomiuriland.com/restaurant_shop/green_stage/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Robson%20Fries%20%E3%82%88%E3%81%BF%E3%81%86%E3%82%8A%E3%83%A9%E3%83%B3%E3%83%89%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E7%A8%B2%E5%9F%8E%E5%B8%82%E7%9F%A2%E9%87%8E%E5%8F%A34015-1%20%E3%82%88%E3%81%BF%E3%81%86%E3%82%8A%E3%83%A9%E3%83%B3%E3%83%89%E5%86%85",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ca"
+    },
+    {
+      "name": "HyLife Pork TABLE",
+      "area": "猿楽町",
+      "min": null,
+      "max": null,
+      "dish": "加拿大风融合",
+      "rating": null,
+      "count": null,
+      "source": "https://hylifepork.com/table/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ca-86d0718b11d10306",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://hylifepork.com/table/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://hylifepork.com/table/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://hylifepork.com/table/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区猿楽町10-1 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "猿楽町的加拿大料理店，加拿大风融合是其代表菜品。",
+        "ja-JP": "猿楽町にあるカナダ料理の店。カナダ風融合料理が看板。",
+        "en-US": "A Canadian restaurant in Tokyo, known for Canadian-inspired fusion."
+      },
+      "official_source": "https://hylifepork.com/table/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=HyLife%20Pork%20TABLE%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E7%8C%BF%E6%A5%BD%E7%94%BA10-1%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ca"
+    },
+    {
+      "name": "Pouletori",
+      "area": "下谷",
+      "min": null,
+      "max": null,
+      "dish": "街头料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1311/A131104/13308603/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-dz-727e303e2630ee8c",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1311/A131104/13308603/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1311/A131104/13308603/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1311/A131104/13308603/"
+      ],
+      "release_status": "verified",
+      "address": "東京都台東区下谷2-3-1",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "下谷的阿尔及利亚料理店，街头料理是其代表菜品。",
+        "ja-JP": "下谷にあるアルジェリア料理の店。アルジェリアのストリートフードが看板。",
+        "en-US": "An Algerian restaurant in Tokyo, known for Algerian street food."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Pouletori%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8F%B0%E6%9D%B1%E5%8C%BA%E4%B8%8B%E8%B0%B72-3-1",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "dz"
+    },
+    {
+      "name": "LAZUR",
+      "area": "銀座",
+      "min": null,
+      "max": null,
+      "dish": "地中海料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1301/A130101/13310790/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-tn-5a80a9bd970d04fc",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1301/A130101/13310790/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1301/A130101/13310790/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1301/A130101/13310790/dtlmenu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区銀座3-13-19 華立ビル1・2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "銀座的突尼斯料理店，地中海料理是其代表菜品。",
+        "ja-JP": "銀座にあるチュニジア料理の店。チュニジア・地中海料理が看板。",
+        "en-US": "A Tunisian restaurant in Tokyo, known for Tunisian and Mediterranean dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=LAZUR%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E9%8A%80%E5%BA%A73-13-19%20%E8%8F%AF%E7%AB%8B%E3%83%93%E3%83%AB1%E3%83%BB2F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "tn"
+    },
+    {
+      "name": "アフリカ大陸",
+      "area": "吉祥寺南町",
+      "min": null,
+      "max": null,
+      "dish": "西非多国料理",
+      "rating": null,
+      "count": null,
+      "source": "https://www.yashizake.net",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-sn-9b00075ce12010cf",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.yashizake.net"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.yashizake.net"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.yashizake.net"
+      ],
+      "release_status": "verified",
+      "address": "東京都武蔵野市吉祥寺南町2-13-4 オフィスワンB103",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "吉祥寺南町的塞内加尔料理店，西非多国料理是其代表菜品。以塞内加尔料理为中心，兼有西非各国菜式。",
+        "ja-JP": "吉祥寺南町にあるセネガル料理の店。西アフリカ各国料理が看板。セネガル料理を中心に西アフリカ各国の料理を扱う。",
+        "en-US": "A Senegalese restaurant in Tokyo, known for dishes from several West African countries. Centered on Senegalese cooking, with dishes from across West Africa."
+      },
+      "official_source": "https://www.yashizake.net",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E3%82%A2%E3%83%95%E3%83%AA%E3%82%AB%E5%A4%A7%E9%99%B8%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%AD%A6%E8%94%B5%E9%87%8E%E5%B8%82%E5%90%89%E7%A5%A5%E5%AF%BA%E5%8D%97%E7%94%BA2-13-4%20%E3%82%AA%E3%83%95%E3%82%A3%E3%82%B9%E3%83%AF%E3%83%B3B103",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "sn",
+      "cuisine_country_ids": [
+        "ng",
+        "gh",
+        "ml"
+      ]
+    },
+    {
+      "name": "BAOBAB 北千住",
+      "area": "千住",
+      "min": null,
+      "max": null,
+      "dish": "非洲融合",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1324/A132402/13036365/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-xx-4d5a9de387b6c746",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1324/A132402/13036365/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1324/A132402/13036365/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1324/A132402/13036365/"
+      ],
+      "release_status": "verified",
+      "address": "東京都足立区千住1-22-7",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "千住的西非料理店，非洲融合是其代表菜品。菜单不限定单一国家。",
+        "ja-JP": "千住にある西アフリカ料理の店。アフリカ融合料理が看板。特定の国に限らないメニュー。",
+        "en-US": "A West African restaurant in Tokyo, known for African fusion dishes. The menu is not tied to a single country."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=BAOBAB%20%E5%8C%97%E5%8D%83%E4%BD%8F%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E5%8D%83%E4%BD%8F1-22-7",
+      "verification_level": "店铺与菜系已核实",
+      "cuisine_area_id": "西非"
+    },
+    {
+      "name": "湯島天神横ラクレットグリル",
+      "area": "湯島",
+      "min": null,
+      "max": null,
+      "dish": "奶酪料理",
+      "rating": null,
+      "count": null,
+      "source": "https://www.yushimatenjin-raclette.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ch-bb5984f53f7934f9",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.yushimatenjin-raclette.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.yushimatenjin-raclette.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.yushimatenjin-raclette.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都文京区湯島3-28-16 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "湯島的瑞士料理店，奶酪料理是其代表菜品。",
+        "ja-JP": "湯島にあるスイス料理の店。チーズ料理が看板。",
+        "en-US": "A Swiss restaurant in Tokyo, known for cheese dishes."
+      },
+      "official_source": "https://www.yushimatenjin-raclette.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E6%B9%AF%E5%B3%B6%E5%A4%A9%E7%A5%9E%E6%A8%AA%E3%83%A9%E3%82%AF%E3%83%AC%E3%83%83%E3%83%88%E3%82%B0%E3%83%AA%E3%83%AB%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E6%B9%AF%E5%B3%B63-28-16%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ch"
+    },
+    {
+      "name": "Irish Pub An SÓLÁS",
+      "area": "千駄ヶ谷",
+      "min": null,
+      "max": null,
+      "dish": "酒馆料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1304/A130403/13173095/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-ie-98902e21ac12b628",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1304/A130403/13173095/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1304/A130403/13173095/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1304/A130403/13173095/dtlmenu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区千駄ヶ谷5-22-3 103",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "千駄ヶ谷的爱尔兰料理店，酒馆料理是其代表菜品。",
+        "ja-JP": "千駄ヶ谷にあるアイルランド料理の店。パブ料理が看板。",
+        "en-US": "An Irish restaurant in Tokyo, known for pub fare."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Irish%20Pub%20An%20S%C3%93L%C3%81S%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E5%8D%83%E9%A7%84%E3%83%B6%E8%B0%B75-22-3%20103",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "ie"
+    },
+    {
+      "name": "Soul Food House",
+      "area": "麻布十番",
+      "min": null,
+      "max": null,
+      "dish": "南部凯金及克里奥尔",
+      "rating": null,
+      "count": null,
+      "source": "https://soulfoodhouse.com/?lang=ja",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-a444833157fa0c48",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://soulfoodhouse.com/?lang=ja"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://soulfoodhouse.com/?lang=ja"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://soulfoodhouse.com/?lang=ja"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区麻布十番2-8-10 6F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "麻布十番的美国料理店，南部凯金及克里奥尔是其代表菜品。",
+        "ja-JP": "麻布十番にあるアメリカ料理の店。南部ケイジャン・クレオールが看板。",
+        "en-US": "An American restaurant in Tokyo, known for Southern Cajun and Creole."
+      },
+      "official_source": "https://soulfoodhouse.com/?lang=ja",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Soul%20Food%20House%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E9%BA%BB%E5%B8%83%E5%8D%81%E7%95%AA2-8-10%206F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "Gumbo Kitchen Shu",
+      "area": "上目黒",
+      "min": null,
+      "max": null,
+      "dish": "新奥尔良料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1317/A131701/13033575/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-63cecfc7c1b7017f",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1317/A131701/13033575/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1317/A131701/13033575/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1317/A131701/13033575/"
+      ],
+      "release_status": "verified",
+      "address": "東京都目黒区上目黒4-9-2 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "上目黒的美国料理店，新奥尔良料理是其代表菜品。",
+        "ja-JP": "上目黒にあるアメリカ料理の店。ニューオーリンズ料理が看板。",
+        "en-US": "An American restaurant in Tokyo, known for New Orleans dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Gumbo%20Kitchen%20Shu%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E7%9B%AE%E9%BB%92%E5%8C%BA%E4%B8%8A%E7%9B%AE%E9%BB%924-9-2%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "Casa de Eduardo",
+      "area": "中央",
+      "min": null,
+      "max": null,
+      "dish": "智利家庭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://casadeeduardo.foodre.jp/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-cl-917c0f01d9dda80c",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://casadeeduardo.foodre.jp/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://casadeeduardo.foodre.jp/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://casadeeduardo.foodre.jp/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中野区中央4-1-8 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "中央的智利料理店，智利家庭料理是其代表菜品。",
+        "ja-JP": "中央にあるチリ料理の店。チリの家庭料理が看板。",
+        "en-US": "A Chilean restaurant in Tokyo, known for Chilean home cooking."
+      },
+      "official_source": "https://casadeeduardo.foodre.jp/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Casa%20de%20Eduardo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E9%87%8E%E5%8C%BA%E4%B8%AD%E5%A4%AE4-1-8%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "cl"
+    },
+    {
+      "name": "Fire Chicken 上野入谷",
+      "area": "北上野",
+      "min": null,
+      "max": null,
+      "dish": "Peri-Peri烤鸡",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1311/A131104/13268713/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-za-8fa1b61805a8db99",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1311/A131104/13268713/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1311/A131104/13268713/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1311/A131104/13268713/"
+      ],
+      "release_status": "verified",
+      "address": "東京都台東区北上野2-8-7 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "北上野的南非料理店，Peri-Peri烤鸡是其代表菜品。",
+        "ja-JP": "北上野にある南アフリカ料理の店。ペリペリチキンが看板。",
+        "en-US": "A South African restaurant in Tokyo, known for peri-peri chicken."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Fire%20Chicken%20%E4%B8%8A%E9%87%8E%E5%85%A5%E8%B0%B7%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8F%B0%E6%9D%B1%E5%8C%BA%E5%8C%97%E4%B8%8A%E9%87%8E2-8-7%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "za"
+    },
+    {
+      "name": "マッシーナ メッシーナ",
+      "area": "高ヶ坂",
+      "min": null,
+      "max": null,
+      "dish": "几内亚及日式家庭菜",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1327/A132701/13284418/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-gn-bc6dff8fb61ddf2e",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1327/A132701/13284418/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1327/A132701/13284418/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1327/A132701/13284418/"
+      ],
+      "release_status": "verified",
+      "address": "東京都町田市高ヶ坂1-4-17",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "高ヶ坂的几内亚料理店，几内亚及日式家庭菜是其代表菜品。",
+        "ja-JP": "高ヶ坂にあるギニア料理の店。ギニアと日本の家庭料理が看板。",
+        "en-US": "A Guinean restaurant in Tokyo, known for Guinean and Japanese home dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E3%83%9E%E3%83%83%E3%82%B7%E3%83%BC%E3%83%8A%20%E3%83%A1%E3%83%83%E3%82%B7%E3%83%BC%E3%83%8A%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E7%94%BA%E7%94%B0%E5%B8%82%E9%AB%98%E3%83%B6%E5%9D%821-4-17",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "gn"
+    },
+    {
+      "name": "de Afrique",
+      "area": "奥沢",
+      "min": null,
+      "max": null,
+      "dish": "非洲多国料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1317/A131703/13143617/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-et-daada047741c1efb",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1317/A131703/13143617/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1317/A131703/13143617/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1317/A131703/13143617/"
+      ],
+      "release_status": "verified",
+      "address": "東京都世田谷区奥沢6-33-14 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "奥沢的埃塞俄比亚料理店，非洲多国料理是其代表菜品。菜单涵盖非洲多国。",
+        "ja-JP": "奥沢にあるエチオピア料理の店。アフリカ各国料理が看板。アフリカ各国の料理を扱う。",
+        "en-US": "An Ethiopian restaurant in Tokyo, known for dishes from across Africa. The menu covers dishes from several African countries."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=de%20Afrique%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%96%E7%94%B0%E8%B0%B7%E5%8C%BA%E5%A5%A5%E6%B2%A26-33-14%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "et"
+    },
+    {
+      "name": "Addis",
+      "area": "中根",
+      "min": null,
+      "max": null,
+      "dish": "地中海融合",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1317/A131702/13092170/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-et-0339a3a0a97af1f3",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1317/A131702/13092170/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1317/A131702/13092170/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1317/A131702/13092170/"
+      ],
+      "release_status": "verified",
+      "address": "東京都目黒区中根2-3-15 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "中根的埃塞俄比亚料理店，地中海融合是其代表菜品。",
+        "ja-JP": "中根にあるエチオピア料理の店。地中海風融合料理が看板。",
+        "en-US": "An Ethiopian restaurant in Tokyo, known for Mediterranean-influenced Ethiopian dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Addis%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E7%9B%AE%E9%BB%92%E5%8C%BA%E4%B8%AD%E6%A0%B92-3-15%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "et"
+    },
+    {
+      "name": "MASIA",
+      "area": "銀座",
+      "min": null,
+      "max": null,
+      "dish": "加泰罗尼亚现代料理",
+      "rating": null,
+      "count": null,
+      "source": "https://mitsui-shopping-park.com/urban/velviakan/store/1036463.html",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-es-1e8e7724d647e22a",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://mitsui-shopping-park.com/urban/velviakan/store/1036463.html"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://mitsui-shopping-park.com/urban/velviakan/store/1036463.html"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://mitsui-shopping-park.com/urban/velviakan/store/1036463.html"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区銀座2-4-6 銀座ベルビア館8F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "銀座的西班牙料理店，加泰罗尼亚现代料理是其代表菜品。",
+        "ja-JP": "銀座にあるスペイン料理の店。カタルーニャの現代料理が看板。",
+        "en-US": "A Spanish restaurant in Tokyo, known for modern Catalan dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=MASIA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E9%8A%80%E5%BA%A72-4-6%20%E9%8A%80%E5%BA%A7%E3%83%99%E3%83%AB%E3%83%93%E3%82%A2%E9%A4%A88F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "es"
+    },
+    {
+      "name": "Arrocería La Panza",
+      "area": "銀座",
+      "min": null,
+      "max": null,
+      "dish": "西班牙米饭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1301/A130101/13205229",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-es-e2f4a123badba5d3",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1301/A130101/13205229"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1301/A130101/13205229"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1301/A130101/13205229",
+        "https://la-panza.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区銀座1-15-8 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "銀座的西班牙料理店，西班牙米饭料理是其代表菜品。",
+        "ja-JP": "銀座にあるスペイン料理の店。スペインの米料理が看板。",
+        "en-US": "A Spanish restaurant in Tokyo, known for Spanish rice dishes."
+      },
+      "official_source": "https://la-panza.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Arrocer%C3%ADa%20La%20Panza%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E9%8A%80%E5%BA%A71-15-8%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "es"
+    },
+    {
+      "name": "Tharros",
+      "area": "道玄坂",
+      "min": null,
+      "max": null,
+      "dish": "撒丁岛料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1303/A130301/13046432/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-it-ca3fac9aac448e3d",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1303/A130301/13046432/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1303/A130301/13046432/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1303/A130301/13046432/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区道玄坂1-5-2 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "道玄坂的意大利料理店，撒丁岛料理是其代表菜品。",
+        "ja-JP": "道玄坂にあるイタリア料理の店。サルデーニャ料理が看板。",
+        "en-US": "An Italian restaurant in Tokyo, known for Sardinian dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Tharros%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E9%81%93%E7%8E%84%E5%9D%821-5-2%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "it"
+    },
+    {
+      "name": "Rozzo Sicilia",
+      "area": "白金",
+      "min": null,
+      "max": null,
+      "dish": "西西里料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1316/A131602/13131551",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-it-78bd0a3cc961a204",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1316/A131602/13131551"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1316/A131602/13131551"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1316/A131602/13131551"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区白金1-1-12 内野マンション1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "白金的意大利料理店，西西里料理是其代表菜品。",
+        "ja-JP": "白金にあるイタリア料理の店。シチリア料理が看板。",
+        "en-US": "An Italian restaurant in Tokyo, known for Sicilian dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Rozzo%20Sicilia%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E7%99%BD%E9%87%911-1-12%20%E5%86%85%E9%87%8E%E3%83%9E%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%B31F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "it"
+    },
+    {
+      "name": "DevilCraft 神田店",
+      "area": "日本橋室町",
+      "min": null,
+      "max": null,
+      "dish": "芝加哥及底特律披萨",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1310/A131002/13128217/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-ac508625fe8d16b0",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1310/A131002/13128217/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1310/A131002/13128217/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1310/A131002/13128217/",
+        "https://www.devilcraft.jp/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区日本橋室町4-2-3 石川ビル",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "日本橋室町的美国料理店，芝加哥及底特律披萨是其代表菜品。",
+        "ja-JP": "日本橋室町にあるアメリカ料理の店。シカゴ・デトロイト風ピザが看板。",
+        "en-US": "An American restaurant in Tokyo, known for Chicago and Detroit-style pizza."
+      },
+      "official_source": "https://www.devilcraft.jp/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=DevilCraft%20%E7%A5%9E%E7%94%B0%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B%E5%AE%A4%E7%94%BA4-2-3%20%E7%9F%B3%E5%B7%9D%E3%83%93%E3%83%AB",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us",
+      "brand_id": "devilcraft",
+      "brand_name": "DevilCraft"
+    },
+    {
+      "name": "OGO'S CAFE 菊坂",
+      "area": "本郷",
+      "min": null,
+      "max": null,
+      "dish": "夏威夷地方料理",
+      "rating": null,
+      "count": null,
+      "source": "https://ogohawaii.net/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-be0e92082c9fa552",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://ogohawaii.net/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://ogohawaii.net/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://ogohawaii.net/"
+      ],
+      "release_status": "verified",
+      "address": "東京都文京区本郷4-34-12",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "本郷的美国料理店，夏威夷地方料理是其代表菜品。",
+        "ja-JP": "本郷にあるアメリカ料理の店。ハワイ料理が看板。",
+        "en-US": "An American restaurant in Tokyo, known for Hawaiian dishes."
+      },
+      "official_source": "https://ogohawaii.net/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=OGO'S%20CAFE%20%E8%8F%8A%E5%9D%82%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E6%9C%AC%E9%83%B74-34-12",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "Peltre y Barro",
+      "area": "代田",
+      "min": null,
+      "max": null,
+      "dish": "传统墨西哥料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1318/A131812/13242881/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-mx-7202acbe5f91c9ca",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1318/A131812/13242881/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1318/A131812/13242881/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1318/A131812/13242881/"
+      ],
+      "release_status": "verified",
+      "address": "東京都世田谷区代田1-40-1",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "代田的墨西哥料理店，传统墨西哥料理是其代表菜品。",
+        "ja-JP": "代田にあるメキシコ料理の店。メキシコの伝統料理が看板。",
+        "en-US": "A Mexican restaurant in Tokyo, known for traditional Mexican dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Peltre%20y%20Barro%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%96%E7%94%B0%E8%B0%B7%E5%8C%BA%E4%BB%A3%E7%94%B01-40-1",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "mx"
+    },
+    {
+      "name": "Tortilla Club TORTILLERIA",
+      "area": "上原",
+      "min": null,
+      "max": null,
+      "dish": "传统玉米饼",
+      "rating": null,
+      "count": null,
+      "source": "https://www.new-classic.co.jp/pages/new-classic-tortilla-club",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-mx-458c723b9c51eb1b",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.new-classic.co.jp/pages/new-classic-tortilla-club"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.new-classic.co.jp/pages/new-classic-tortilla-club"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.new-classic.co.jp/pages/new-classic-tortilla-club"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区上原1-32-3 CABO104",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "上原的墨西哥料理店，传统玉米饼是其代表菜品。",
+        "ja-JP": "上原にあるメキシコ料理の店。トルティーヤが看板。",
+        "en-US": "A Mexican restaurant in Tokyo, known for tortillas."
+      },
+      "official_source": "https://www.new-classic.co.jp/pages/new-classic-tortilla-club",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Tortilla%20Club%20TORTILLERIA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E4%B8%8A%E5%8E%9F1-32-3%20CABO104",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "mx"
+    },
+    {
+      "name": "BARRO Tacocantina",
+      "area": "新富",
+      "min": null,
+      "max": null,
+      "dish": "瓦哈卡风料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1313/A131301/13327600/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-mx-b4ae305c0249adfe",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1313/A131301/13327600/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1313/A131301/13327600/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1313/A131301/13327600/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区新富1-10-7",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "新富的墨西哥料理店，瓦哈卡风料理是其代表菜品。",
+        "ja-JP": "新富にあるメキシコ料理の店。オアハカ風料理が看板。",
+        "en-US": "A Mexican restaurant in Tokyo, known for Oaxacan-style dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=BARRO%20Tacocantina%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E5%AF%8C1-10-7",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "mx"
+    },
+    {
+      "name": "Lima Grill",
+      "area": "赤坂",
+      "min": null,
+      "max": null,
+      "dish": "秘鲁炭烤鸡",
+      "rating": null,
+      "count": null,
+      "source": "https://lima-grill.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-pe-4446a66927e86ecc",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://lima-grill.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://lima-grill.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://lima-grill.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区赤坂3-21-12 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "赤坂的秘鲁料理店，秘鲁炭烤鸡是其代表菜品。",
+        "ja-JP": "赤坂にあるペルー料理の店。ペルーの炭火焼きチキンが看板。",
+        "en-US": "A Peruvian restaurant in Tokyo, known for Peruvian charcoal chicken."
+      },
+      "official_source": "https://lima-grill.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Lima%20Grill%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%823-21-12%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "pe"
+    },
+    {
+      "name": "AKOWA",
+      "area": "南麻布",
+      "min": null,
+      "max": null,
+      "dish": "现代秘鲁料理",
+      "rating": null,
+      "count": null,
+      "source": "https://www.akowa.jp/jp",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-pe-ae9dfe0b9109f955",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.akowa.jp/jp"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.akowa.jp/jp"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.akowa.jp/jp"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区南麻布2-13-13 102",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "南麻布的秘鲁料理店，现代秘鲁料理是其代表菜品。",
+        "ja-JP": "南麻布にあるペルー料理の店。現代ペルー料理が看板。",
+        "en-US": "A Peruvian restaurant in Tokyo, known for modern Peruvian dishes."
+      },
+      "official_source": "https://www.akowa.jp/jp",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=AKOWA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%BA%BB%E5%B8%832-13-13%20102",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "pe"
+    },
+    {
+      "name": "DESTINO51",
+      "area": "南青山",
+      "min": null,
+      "max": null,
+      "dish": "秘鲁料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1306/A130602/13248957/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-pe-fd849424cf706118",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1306/A130602/13248957/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1306/A130602/13248957/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1306/A130602/13248957/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区南青山5-4-30 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "南青山的秘鲁料理店，秘鲁料理是其代表菜品。",
+        "ja-JP": "南青山にあるペルー料理の店。ペルー料理が看板。",
+        "en-US": "A Peruvian restaurant in Tokyo, known for Peruvian dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=DESTINO51%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%9D%92%E5%B1%B15-4-30%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "pe"
+    },
+    {
+      "name": "WAKANUI",
+      "area": "芝公園",
+      "min": null,
+      "max": null,
+      "dish": "现代炭烤",
+      "rating": null,
+      "count": null,
+      "source": "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-nz-288b34183e6ce2ac",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区芝公園3-4-30 10F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "芝公園的新西兰料理店，现代炭烤是其代表菜品。",
+        "ja-JP": "芝公園にあるニュージーランド料理の店。現代グリルが看板。",
+        "en-US": "A New Zealand restaurant in Tokyo, known for modern grill dishes."
+      },
+      "official_source": "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=WAKANUI%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%8A%9D%E5%85%AC%E5%9C%923-4-30%2010F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "nz"
+    },
+    {
+      "name": "Arossa 銀座",
+      "area": "銀座",
+      "min": null,
+      "max": null,
+      "dish": "现代新西兰料理",
+      "rating": null,
+      "count": null,
+      "source": "https://arossa.jp/arossaginza/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-nz-57429c1970972daf",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://arossa.jp/arossaginza/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://arossa.jp/arossaginza/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://arossa.jp/arossaginza/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区銀座2-4-6 銀座ベルビア館8F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "銀座的新西兰料理店，现代新西兰料理是其代表菜品。",
+        "ja-JP": "銀座にあるニュージーランド料理の店。現代ニュージーランド料理が看板。",
+        "en-US": "A New Zealand restaurant in Tokyo, known for modern New Zealand dishes."
+      },
+      "official_source": "https://arossa.jp/arossaginza/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Arossa%20%E9%8A%80%E5%BA%A7%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E9%8A%80%E5%BA%A72-4-6%20%E9%8A%80%E5%BA%A7%E3%83%99%E3%83%AB%E3%83%93%E3%82%A2%E9%A4%A88F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "nz"
+    },
+    {
+      "name": "CIBI 東京店",
+      "area": "千駄木",
+      "min": null,
+      "max": null,
+      "dish": "墨尔本式早午餐",
+      "rating": null,
+      "count": null,
+      "source": "https://www.cibi.jp/en-jp/pages/menu",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-au-fadcf7578e66cfb3",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.cibi.jp/en-jp/pages/menu"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.cibi.jp/en-jp/pages/menu"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.cibi.jp/en-jp/pages/menu"
+      ],
+      "release_status": "verified",
+      "address": "東京都文京区千駄木3-37-11",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "千駄木的澳大利亚料理店，墨尔本式早午餐是其代表菜品。",
+        "ja-JP": "千駄木にあるオーストラリア料理の店。メルボルン式ブランチが看板。",
+        "en-US": "An Australian restaurant in Tokyo, known for Melbourne-style brunch."
+      },
+      "official_source": "https://www.cibi.jp/en-jp/pages/menu",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=CIBI%20%E6%9D%B1%E4%BA%AC%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E5%8D%83%E9%A7%84%E6%9C%A83-37-11",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "au"
+    },
+    {
+      "name": "Kiwi Kitchen",
+      "area": "白金",
+      "min": null,
+      "max": null,
+      "dish": "新西兰轻食",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1316/A131602/13130486/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-nz-6097ca27dfdd77ec",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1316/A131602/13130486/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1316/A131602/13130486/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1316/A131602/13130486/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区白金6-16-22 1F/3F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "白金的新西兰料理店，新西兰轻食是其代表菜品。",
+        "ja-JP": "白金にあるニュージーランド料理の店。ニュージーランドの軽食が看板。",
+        "en-US": "A New Zealand restaurant in Tokyo, known for New Zealand light meals."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Kiwi%20Kitchen%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E7%99%BD%E9%87%916-16-22%201F%2F3F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "nz"
+    },
+    {
+      "name": "NEW ZEALAND CAFE AKASAKA",
+      "area": "赤坂",
+      "min": null,
+      "max": null,
+      "dish": "新西兰特色轻食",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1308/A130801/13208421/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-nz-dc3e990e21dce175",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1308/A130801/13208421/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1308/A130801/13208421/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1308/A130801/13208421/dtlmenu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区赤坂6-3-15 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "赤坂的新西兰料理店，新西兰特色轻食是其代表菜品。",
+        "ja-JP": "赤坂にあるニュージーランド料理の店。ニュージーランドの軽食が看板。",
+        "en-US": "A New Zealand restaurant in Tokyo, known for New Zealand light meals."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=NEW%20ZEALAND%20CAFE%20AKASAKA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%826-3-15%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "nz"
+    },
+    {
+      "name": "AJITO .N",
+      "area": "入船",
+      "min": null,
+      "max": null,
+      "dish": "新西兰风融合",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1302/A130203/13237966/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-nz-ed45d32f63bcfca5",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1302/A130203/13237966/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1302/A130203/13237966/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1302/A130203/13237966/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区入船1-4-9",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "入船的新西兰料理店，新西兰风融合是其代表菜品。",
+        "ja-JP": "入船にあるニュージーランド料理の店。ニュージーランド風融合料理が看板。",
+        "en-US": "A New Zealand restaurant in Tokyo, known for New Zealand-inspired fusion dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=AJITO%20.N%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%85%A5%E8%88%B91-4-9",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "nz"
+    },
+    {
+      "name": "iki ESPRESSO",
+      "area": "常盤",
+      "min": null,
+      "max": null,
+      "dish": "现代早午餐",
+      "rating": null,
+      "count": null,
+      "source": "https://iki-espresso.com/pages/eateries",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-nz-7245bd4df60cdd0a",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://iki-espresso.com/pages/eateries"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://iki-espresso.com/pages/eateries"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://iki-espresso.com/pages/eateries"
+      ],
+      "release_status": "verified",
+      "address": "東京都江東区常盤2-2-12",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "常盤的新西兰料理店，现代早午餐是其代表菜品。",
+        "ja-JP": "常盤にあるニュージーランド料理の店。現代ブランチが看板。",
+        "en-US": "A New Zealand restaurant in Tokyo, known for modern brunch."
+      },
+      "official_source": "https://iki-espresso.com/pages/eateries",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=iki%20ESPRESSO%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%9D%B1%E5%8C%BA%E5%B8%B8%E7%9B%A42-2-12",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "nz"
+    },
+    {
+      "name": "Longfellows",
+      "area": "祐天寺",
+      "min": null,
+      "max": null,
+      "dish": "澳新及塔斯马尼亚轻食",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1317/A131701/13306014/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-au-00685c79768ad665",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1317/A131701/13306014/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1317/A131701/13306014/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1317/A131701/13306014/dtlmenu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都目黒区祐天寺2-15-8",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "祐天寺的澳新料理店，澳新及塔斯马尼亚轻食是其代表菜品。菜单兼取澳大利亚、新西兰与塔斯马尼亚风味。",
+        "ja-JP": "祐天寺にあるオーストラリア・NZ料理の店。豪NZ・タスマニア風軽食が看板。オーストラリア、NZ、タスマニアの要素を併せ持つ。",
+        "en-US": "An Australian and New Zealand restaurant in Tokyo, known for Australian, New Zealand and Tasmanian light meals. The menu draws on Australian, New Zealand and Tasmanian influences."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Longfellows%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E7%9B%AE%E9%BB%92%E5%8C%BA%E7%A5%90%E5%A4%A9%E5%AF%BA2-15-8",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "au",
+      "cuisine_country_ids": [
+        "nz"
+      ]
+    },
+    {
+      "name": "MIA MIA",
+      "area": "小島",
+      "min": null,
+      "max": null,
+      "dish": "传统糕点",
+      "rating": null,
+      "count": null,
+      "source": "https://www.mia-mia.tokyo/shoplocation",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-au-63c8f16b89cd5a02",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.mia-mia.tokyo/shoplocation"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.mia-mia.tokyo/shoplocation"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.mia-mia.tokyo/shoplocation"
+      ],
+      "release_status": "verified",
+      "address": "東京都台東区小島2-3-2",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "小島的澳大利亚料理店，传统糕点是其代表菜品。",
+        "ja-JP": "小島にあるオーストラリア料理の店。オーストラリアの焼き菓子が看板。",
+        "en-US": "An Australian restaurant in Tokyo, known for Australian baked goods."
+      },
+      "official_source": "https://www.mia-mia.tokyo/shoplocation",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=MIA%20MIA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8F%B0%E6%9D%B1%E5%8C%BA%E5%B0%8F%E5%B3%B62-3-2",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "au"
+    },
+    {
+      "name": "Bar Blen blen blen",
+      "area": "道玄坂",
+      "min": null,
+      "max": null,
+      "dish": "巴伊亚家庭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1303/A130301/13026218/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-br-c0419b9d3e2f477c",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1303/A130301/13026218/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1303/A130301/13026218/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1303/A130301/13026218/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区道玄坂1-17-12 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "道玄坂的巴西料理店，巴伊亚家庭料理是其代表菜品。",
+        "ja-JP": "道玄坂にあるブラジル料理の店。バイーアの家庭料理が看板。",
+        "en-US": "A Brazilian restaurant in Tokyo, known for Bahian home cooking."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Bar%20Blen%20blen%20blen%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E9%81%93%E7%8E%84%E5%9D%821-17-12%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "br"
+    },
+    {
+      "name": "Blauer Engel",
+      "area": "三番町",
+      "min": null,
+      "max": null,
+      "dish": "德奥现代传统料理",
+      "rating": null,
+      "count": null,
+      "source": "https://www.blauerengel-restaurant.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-de-fc19a35744c61a20",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://www.blauerengel-restaurant.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://www.blauerengel-restaurant.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://www.blauerengel-restaurant.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都千代田区三番町18-19 アルテビルB1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "三番町的德国料理店，德奥现代传统料理是其代表菜品。以德国与奥地利风味为基础。",
+        "ja-JP": "三番町にあるドイツ料理の店。ドイツ・オーストリアの現代郷土料理が看板。ドイツとオーストリアの料理を基盤とする。",
+        "en-US": "A German restaurant in Tokyo, known for modern German and Austrian dishes. Grounded in German and Austrian cooking."
+      },
+      "official_source": "https://www.blauerengel-restaurant.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Blauer%20Engel%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E4%B8%89%E7%95%AA%E7%94%BA18-19%20%E3%82%A2%E3%83%AB%E3%83%86%E3%83%93%E3%83%ABB1F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "de",
+      "cuisine_country_ids": [
+        "at"
+      ]
+    },
+    {
+      "name": "Padi's Tokyo",
+      "area": "六本木",
+      "min": null,
+      "max": null,
+      "dish": "西非料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1307/A130701/13205212/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-sl-4e5b653119f7ab04",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1307/A130701/13205212/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1307/A130701/13205212/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1307/A130701/13205212/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区六本木3-13-10 幸田ビル5F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "六本木的塞拉利昂料理店，西非料理是其代表菜品。",
+        "ja-JP": "六本木にあるシエラレオネ料理の店。西アフリカ料理が看板。",
+        "en-US": "A Sierra Leonean restaurant in Tokyo, known for West African dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Padi's%20Tokyo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%85%AD%E6%9C%AC%E6%9C%A83-13-10%20%E5%B9%B8%E7%94%B0%E3%83%93%E3%83%AB5F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "sl"
+    },
+    {
+      "name": "SAFARI AFRICAN RESTAURANT BAR",
+      "area": "赤坂",
+      "min": null,
+      "max": null,
+      "dish": "非洲料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1308/A130801/13050257/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-et-f74894d2b6136b5b",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1308/A130801/13050257/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1308/A130801/13050257/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1308/A130801/13050257/dtlmenu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区赤坂3-13-1 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "赤坂的埃塞俄比亚料理店，非洲料理是其代表菜品。",
+        "ja-JP": "赤坂にあるエチオピア料理の店。アフリカ料理が看板。",
+        "en-US": "An Ethiopian restaurant in Tokyo, known for African dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=SAFARI%20AFRICAN%20RESTAURANT%20BAR%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%823-13-1%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "et"
+    },
+    {
+      "name": "コシャリ屋コーピー 錦糸町",
+      "area": "江東橋",
+      "min": null,
+      "max": null,
+      "dish": "埃及街头料理",
+      "rating": null,
+      "count": null,
+      "source": "https://kushari-kohpea.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-eg-bca284c3fc1a8270",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://kushari-kohpea.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://kushari-kohpea.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://kushari-kohpea.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都墨田区江東橋4-20-13 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "江東橋的埃及料理店，埃及街头料理是其代表菜品。",
+        "ja-JP": "江東橋にあるエジプト料理の店。エジプトの街食コシャリが看板。",
+        "en-US": "An Egyptian restaurant in Tokyo, known for Egyptian koshari."
+      },
+      "official_source": "https://kushari-kohpea.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E3%82%B3%E3%82%B7%E3%83%A3%E3%83%AA%E5%B1%8B%E3%82%B3%E3%83%BC%E3%83%94%E3%83%BC%20%E9%8C%A6%E7%B3%B8%E7%94%BA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A2%A8%E7%94%B0%E5%8C%BA%E6%B1%9F%E6%9D%B1%E6%A9%8B4-20-13%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "eg"
+    },
+    {
+      "name": "Deli Shop うちむら",
+      "area": "北沢",
+      "min": null,
+      "max": null,
+      "dish": "埃及家庭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1318/A131811/13095642/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-eg-e7a13f07f7d0a44a",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1318/A131811/13095642/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1318/A131811/13095642/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1318/A131811/13095642/"
+      ],
+      "release_status": "verified",
+      "address": "東京都世田谷区北沢3-2-11",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "北沢的埃及料理店，埃及家庭料理是其代表菜品。",
+        "ja-JP": "北沢にあるエジプト料理の店。エジプトの家庭料理が看板。",
+        "en-US": "An Egyptian restaurant in Tokyo, known for Egyptian home cooking."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Deli%20Shop%20%E3%81%86%E3%81%A1%E3%82%80%E3%82%89%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%96%E7%94%B0%E8%B0%B7%E5%8C%BA%E5%8C%97%E6%B2%A23-2-11",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "eg"
+    },
+    {
+      "name": "LUGDUNUM Bouchon Lyonnais",
+      "area": "神楽坂",
+      "min": null,
+      "max": null,
+      "dish": "里昂地方料理",
+      "rating": null,
+      "count": null,
+      "source": "https://lyondelyon.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-fr-f21e970f882eaf47",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://lyondelyon.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://lyondelyon.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://lyondelyon.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都新宿区神楽坂4-3-7 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "神楽坂的法国料理店，里昂地方料理是其代表菜品。",
+        "ja-JP": "神楽坂にあるフランス料理の店。リヨン地方料理が看板。",
+        "en-US": "A French restaurant in Tokyo, known for Lyonnaise dishes."
+      },
+      "official_source": "https://lyondelyon.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=LUGDUNUM%20Bouchon%20Lyonnais%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E7%A5%9E%E6%A5%BD%E5%9D%824-3-7%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "fr"
+    },
+    {
+      "name": "LAUBURU",
+      "area": "南青山",
+      "min": null,
+      "max": null,
+      "dish": "巴斯克地方料理",
+      "rating": null,
+      "count": null,
+      "source": "http://lauburu.jp/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-fr-e4e69b57efe2ee74",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "http://lauburu.jp/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "http://lauburu.jp/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "http://lauburu.jp/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区南青山6-8-18",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "南青山的法国料理店，巴斯克地方料理是其代表菜品。",
+        "ja-JP": "南青山にあるフランス料理の店。バスク地方料理が看板。",
+        "en-US": "A French restaurant in Tokyo, known for Basque dishes."
+      },
+      "official_source": "http://lauburu.jp/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=LAUBURU%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%9D%92%E5%B1%B16-8-18",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "fr"
+    },
+    {
+      "name": "COMME À LA MAISON",
+      "area": "赤坂",
+      "min": null,
+      "max": null,
+      "dish": "朗德地方料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1308/A130801/13002186",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-fr-5951f5e09407f99c",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1308/A130801/13002186"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1308/A130801/13002186"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1308/A130801/13002186"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区赤坂6-4-15",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "赤坂的法国料理店，朗德地方料理是其代表菜品。",
+        "ja-JP": "赤坂にあるフランス料理の店。ランド地方料理が看板。",
+        "en-US": "A French restaurant in Tokyo, known for Landes dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=COMME%20%C3%80%20LA%20MAISON%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%826-4-15",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "fr"
+    },
+    {
+      "name": "Riesling",
+      "area": "西新宿",
+      "min": null,
+      "max": null,
+      "dish": "巴伐利亚及柏林料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1304/A130401/13085194/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-de-00411166d0198446",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1304/A130401/13085194/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1304/A130401/13085194/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1304/A130401/13085194/dtlmenu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都新宿区西新宿7-3-1 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西新宿的德国料理店，巴伐利亚及柏林料理是其代表菜品。",
+        "ja-JP": "西新宿にあるドイツ料理の店。バイエルン・ベルリン料理が看板。",
+        "en-US": "A German restaurant in Tokyo, known for Bavarian and Berlin dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Riesling%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E8%A5%BF%E6%96%B0%E5%AE%BF7-3-1%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "de"
+    },
+    {
+      "name": "Good Wood Terrace",
+      "area": "道玄坂",
+      "min": null,
+      "max": null,
+      "dish": "牙买加传统烤肉",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1303/A130301/13129902/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-jm-f8553a104e89cc66",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1303/A130301/13129902/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1303/A130301/13129902/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1303/A130301/13129902/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区道玄坂2-19-3 103",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "道玄坂的牙买加料理店，牙买加传统烤肉是其代表菜品。",
+        "ja-JP": "道玄坂にあるジャマイカ料理の店。ジャマイカの伝統BBQが看板。",
+        "en-US": "A Jamaican restaurant in Tokyo, known for Jamaican jerk dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Good%20Wood%20Terrace%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E9%81%93%E7%8E%84%E5%9D%822-19-3%20103",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "jm"
+    },
+    {
+      "name": "日本橋Philly Tokyo",
+      "area": "日本橋",
+      "min": null,
+      "max": null,
+      "dish": "费城地方料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1302/A130202/13128540/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-us-663ab1e86ea0dd11",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1302/A130202/13128540/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1302/A130202/13128540/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1302/A130202/13128540/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中央区日本橋3-2-13",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "日本橋的美国料理店，费城地方料理是其代表菜品。",
+        "ja-JP": "日本橋にあるアメリカ料理の店。フィラデルフィア料理が看板。",
+        "en-US": "An American restaurant in Tokyo, known for Philadelphia dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E6%A9%8BPhilly%20Tokyo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B3-2-13",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "us"
+    },
+    {
+      "name": "Saci Pererê",
+      "area": "本塩町",
+      "min": null,
+      "max": null,
+      "dish": "巴西家庭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1309/A130902/13000898/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-br-c6852c89ece4021d",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1309/A130902/13000898/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1309/A130902/13000898/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1309/A130902/13000898/"
+      ],
+      "release_status": "verified",
+      "address": "東京都新宿区本塩町4-40 B1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "本塩町的巴西料理店，巴西家庭料理是其代表菜品。",
+        "ja-JP": "本塩町にあるブラジル料理の店。ブラジルの家庭料理が看板。",
+        "en-US": "A Brazilian restaurant in Tokyo, known for Brazilian home cooking."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Saci%20Perer%C3%AA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E6%9C%AC%E5%A1%A9%E7%94%BA4-40%20B1F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "br"
+    },
+    {
+      "name": "Quebom! 浅草",
+      "area": "西浅草",
+      "min": null,
+      "max": null,
+      "dish": "巴西烤肉",
+      "rating": null,
+      "count": null,
+      "source": "https://asakusa-quebom.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-br-15eb94c553af002e",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://asakusa-quebom.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://asakusa-quebom.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://asakusa-quebom.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都台東区西浅草2-15-13 B1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "西浅草的巴西料理店，巴西烤肉是其代表菜品。",
+        "ja-JP": "西浅草にあるブラジル料理の店。シュラスコが看板。",
+        "en-US": "A Brazilian restaurant in Tokyo, known for Brazilian churrasco."
+      },
+      "official_source": "https://asakusa-quebom.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Quebom!%20%E6%B5%85%E8%8D%89%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8F%B0%E6%9D%B1%E5%8C%BA%E8%A5%BF%E6%B5%85%E8%8D%892-15-13%20B1F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "br"
+    },
+    {
+      "name": "MISKY 八王子",
+      "area": "明神町",
+      "min": null,
+      "max": null,
+      "dish": "秘鲁传统料理",
+      "rating": null,
+      "count": null,
+      "source": "https://misky-hachioji.owst.jp/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-pe-c207b8e80ad58d05",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://misky-hachioji.owst.jp/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://misky-hachioji.owst.jp/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://misky-hachioji.owst.jp/"
+      ],
+      "release_status": "verified",
+      "address": "東京都八王子市明神町3-11-13",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "明神町的秘鲁料理店，秘鲁传统料理是其代表菜品。",
+        "ja-JP": "明神町にあるペルー料理の店。ペルーの伝統料理が看板。",
+        "en-US": "A Peruvian restaurant in Tokyo, known for traditional Peruvian dishes."
+      },
+      "official_source": "https://misky-hachioji.owst.jp/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=MISKY%20%E5%85%AB%E7%8E%8B%E5%AD%90%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%85%AB%E7%8E%8B%E5%AD%90%E5%B8%82%E6%98%8E%E7%A5%9E%E7%94%BA3-11-13",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "pe"
+    },
+    {
+      "name": "Arco Iris 五反田",
+      "area": "東五反田",
+      "min": null,
+      "max": null,
+      "dish": "秘鲁家庭料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1316/A131603/13036319/dtlmenu/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-pe-42323ba25df058b7",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1316/A131603/13036319/dtlmenu/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1316/A131603/13036319/dtlmenu/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1316/A131603/13036319/dtlmenu/"
+      ],
+      "release_status": "verified",
+      "address": "東京都品川区東五反田1-15-5 2F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "東五反田的秘鲁料理店，秘鲁家庭料理是其代表菜品。",
+        "ja-JP": "東五反田にあるペルー料理の店。ペルーの家庭料理が看板。",
+        "en-US": "A Peruvian restaurant in Tokyo, known for Peruvian home cooking."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Arco%20Iris%20%E4%BA%94%E5%8F%8D%E7%94%B0%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%93%81%E5%B7%9D%E5%8C%BA%E6%9D%B1%E4%BA%94%E5%8F%8D%E7%94%B01-15-5%202F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "pe"
+    },
+    {
+      "name": "Miraflores 渋谷桜ヶ丘",
+      "area": "桜丘町",
+      "min": null,
+      "max": null,
+      "dish": "秘鲁传统及融合料理",
+      "rating": null,
+      "count": null,
+      "source": "https://mirafloresshibuya.com/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-pe-beed331a231ef7cb",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://mirafloresshibuya.com/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://mirafloresshibuya.com/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://mirafloresshibuya.com/"
+      ],
+      "release_status": "verified",
+      "address": "東京都渋谷区桜丘町28-3",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "桜丘町的秘鲁料理店，秘鲁传统及融合料理是其代表菜品。",
+        "ja-JP": "桜丘町にあるペルー料理の店。ペルーの伝統料理と融合料理が看板。",
+        "en-US": "A Peruvian restaurant in Tokyo, known for traditional Peruvian and fusion dishes."
+      },
+      "official_source": "https://mirafloresshibuya.com/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Miraflores%20%E6%B8%8B%E8%B0%B7%E6%A1%9C%E3%83%B6%E4%B8%98%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA%E6%A1%9C%E4%B8%98%E7%94%BA28-3",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "pe"
+    },
+    {
+      "name": "meatco",
+      "area": "中野",
+      "min": null,
+      "max": null,
+      "dish": "肉派及肉类料理",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1319/A131902/13158689/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-au-74c96694df6f8113",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1319/A131902/13158689/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1319/A131902/13158689/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1319/A131902/13158689/"
+      ],
+      "release_status": "verified",
+      "address": "東京都中野区中野5-54-8",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "中野的澳大利亚料理店，肉派及肉类料理是其代表菜品。",
+        "ja-JP": "中野にあるオーストラリア料理の店。ミートパイと肉料理が看板。",
+        "en-US": "An Australian restaurant in Tokyo, known for meat pies and meat dishes."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=meatco%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E9%87%8E%E5%8C%BA%E4%B8%AD%E9%87%8E5-54-8",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "au"
+    },
+    {
+      "name": "BONDI CAFE 広尾",
+      "area": "南麻布",
+      "min": null,
+      "max": null,
+      "dish": "悉尼海滩风早午餐",
+      "rating": null,
+      "count": null,
+      "source": "https://tabelog.com/tokyo/A1307/A130703/13108192/",
+      "checked": "2026-12-10",
+      "scoreSource": null,
+      "status": "店铺与菜系已核实",
+      "id": "tokyo-au-217eb02105e7715d",
+      "city": "Tokyo",
+      "operating_status": "confirmed_open",
+      "operating_status_sources": [
+        "https://tabelog.com/tokyo/A1307/A130703/13108192/"
+      ],
+      "operating_status_checked": "2026-12-10",
+      "operating_status_history": [
+        {
+          "status": "confirmed_open",
+          "checked_on": "2026-12-10",
+          "evidence": "本轮逐店核验：核对店家页面或食べログ等公开来源，名称、现址与营业信息相符，未见闭店或迁址公告。",
+          "sources": [
+            "https://tabelog.com/tokyo/A1307/A130703/13108192/"
+          ]
+        }
+      ],
+      "operating_status_evidence": "2026-12-10 核对店家页面或食べログ等公开来源，名称、现址与营业信息相符。",
+      "next_operating_review": "2027-03-10",
+      "source_links": [
+        "https://tabelog.com/tokyo/A1307/A130703/13108192/"
+      ],
+      "release_status": "verified",
+      "address": "東京都港区南麻布5-15-9 1F",
+      "prefecture_id": "jp-13",
+      "cuisine_region_ids": [],
+      "description_localized": {
+        "zh-CN": "南麻布的澳大利亚料理店，悉尼海滩风早午餐是其代表菜品。",
+        "ja-JP": "南麻布にあるオーストラリア料理の店。シドニー風ビーチカフェのブランチが看板。",
+        "en-US": "An Australian restaurant in Tokyo, known for Sydney beach-style brunch."
+      },
+      "official_source": null,
+      "map_url": "https://www.google.com/maps/search/?api=1&query=BONDI%20CAFE%20%E5%BA%83%E5%B0%BE%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%BA%BB%E5%B8%835-15-9%201F",
+      "verification_level": "店铺与菜系已核实",
+      "country_id": "au"
     }
   ]
 }

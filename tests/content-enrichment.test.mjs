@@ -10,16 +10,21 @@ import { data, manifest, taxonomy, tokyo } from "./fixtures/current-catalog.mjs"
 const restaurants = tokyo.restaurants.filter(isPublicRestaurant);
 
 test("the public Tokyo catalog has separate Maps, Tabelog and verified venue-link fields", () => {
-  assert.equal(restaurants.length, 150);
+  assert.equal(restaurants.length, 232);
   const branches = new Set();
   for (const row of restaurants) {
     const { primary } = restaurantLinks(row);
     const links = Object.fromEntries(primary);
     assert.equal(links.googleMaps, new URL(row.map_url).href, row.id);
-    assert.match(links.tabelog, /^https:\/\/tabelog\.com\/.+\/\d+\/$/, row.id);
-    assert.equal(branches.has(links.tabelog), false, row.id);
-    branches.add(links.tabelog);
-    assert.equal(links.officialSite, row.official_source ? new URL(row.official_source).href : undefined, row.id);
+    // Rows verified from an independent official site may have no Tabelog page;
+    // every row must still expose at least one venue link besides Maps.
+    assert.ok(links.tabelog || links.officialSite || row.source, row.id);
+    if (links.tabelog) {
+      assert.match(links.tabelog, /^https:\/\/tabelog\.com\/.+\/\d+\/$/, row.id);
+      assert.equal(branches.has(links.tabelog), false, row.id);
+      branches.add(links.tabelog);
+    }
+    assert.equal(links.officialSite, row.official_source && !/tabelog\.com/.test(row.official_source) ? new URL(row.official_source).href : undefined, row.id);
   }
   const result = restaurantLinks({ official_source: "https://tabelog.com/tokyo/A1301/A130101/12345678/" });
   assert.deepEqual(result.primary.map(([kind]) => kind), ["tabelog"]);

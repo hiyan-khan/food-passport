@@ -283,8 +283,8 @@ test("map labels depend on eligible city coverage at every level and rebuild for
   const asia = index.labels("world").find((item) => item.id === "亚洲");
   const east = index.labels("region").find((item) => item.id === "东亚");
   const country = index.labels("country");
-  for (const id of ["cn", "jp", "mn", "mm", "us", "mx"]) assert.ok(country.some((item) => item.id === id));
-  for (const id of ["kp", "tj", "kz", "ca"]) {
+  for (const id of ["cn", "jp", "mn", "mm", "us", "mx", "ca"]) assert.ok(country.some((item) => item.id === id));
+  for (const id of ["kp", "tj", "kz"]) {
     assert.ok(index.entities("country").some((item) => item.id === id), "retains geography");
     assert.ok(!country.some((item) => item.id === id), "hides zero restaurant labels");
   }
