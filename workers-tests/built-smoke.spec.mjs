@@ -17,6 +17,12 @@ it("built artifact serves the public site while protecting management paths", as
   const callback = await SELF.fetch("https://foodpassport.net/api/account/oauth-callback", { redirect: "manual" });
   expect(callback.status).toBe(302);
   expect(callback.headers.get("Location")).toContain("account_error=oauth");
+  for (const path of ["/privacy.html", "/terms.html"]) {
+    const legal = await SELF.fetch("https://foodpassport.net" + path);
+    expect(legal.status).toBe(200);
+    expect(legal.headers.get("X-Robots-Tag")).toContain("noindex");
+    expect(await legal.text()).toContain("Food Passport");
+  }
   for (const path of ["/api/admin/users", "/api/internal/status", "/_worker.js"]) {
     const response = await SELF.fetch("https://foodpassport.net" + path, { redirect: "manual" });
     expect(response.status).toBe(401);

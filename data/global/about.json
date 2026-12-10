@@ -5,6 +5,8 @@
     "repository": "https://github.com/hiyan-khan/food-passport",
     "issues": "https://github.com/hiyan-khan/food-passport/issues",
     "mapTerms": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "privacy": "https://foodpassport.net/privacy.html",
+    "terms": "https://foodpassport.net/terms.html",
     "githubPrivacy": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
     "codeLicense": "https://github.com/hiyan-khan/food-passport/blob/main/LICENSE"
   },
@@ -59,6 +61,8 @@
         "repository": "项目仓库",
         "issues": "公开问题跟踪",
         "mapTerms": "Natural Earth 地图许可",
+        "privacy": "Food Passport 隐私政策",
+        "terms": "Food Passport 使用条款",
         "githubPrivacy": "GitHub 隐私声明",
         "codeLicense": "MIT 代码许可"
       }
@@ -113,6 +117,8 @@
         "repository": "プロジェクトのリポジトリ",
         "issues": "公開の Issue トラッカー",
         "mapTerms": "Natural Earth の地図利用条件",
+        "privacy": "Food Passport プライバシーポリシー",
+        "terms": "Food Passport 利用規約",
         "githubPrivacy": "GitHub のプライバシー声明",
         "codeLicense": "MIT コードライセンス"
       }
@@ -167,6 +173,8 @@
         "repository": "Project repository",
         "issues": "Public issue tracker",
         "mapTerms": "Natural Earth map terms",
+        "privacy": "Food Passport privacy policy",
+        "terms": "Food Passport terms of use",
         "githubPrivacy": "GitHub Privacy Statement",
         "codeLicense": "MIT code license"
       }

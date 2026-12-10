@@ -138,7 +138,7 @@ function renderAbout() {
   const section = (item, extras = "") => `<section><h2>${esc(item.title)}</h2>${paragraphs(item)}${extras}</section>`;
   const [intro, terms, privacy, dining, credits] = copy.sections;
   q("#about-copy").innerHTML = `<p class="about-draft">${esc(t("version"))} ${esc(aboutCopy.version)} · ${esc(copy.draftNotice)}</p>
-    ${paragraphs(intro)}${section(terms)}${section(privacy, links(["githubPrivacy"]))}${section(dining)}
+    ${paragraphs(intro)}${section(terms)}${section(privacy, links(["privacy", "terms", "githubPrivacy"]))}${section(dining)}
     ${section(credits, links(["mapTerms", "codeLicense"]))}${section(copy.contact, links(["repository", "issues"]))}`;
 }
 

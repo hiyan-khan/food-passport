@@ -27,23 +27,35 @@
 - 账户写操作仍需会话；OAuth 仍需 PKCE/state 一次性消费；管理路由不在账户动作白名单。
 - 公开首页、状态接口的 200/noindex 与管理路径 401/503 已加入测试。
 
-## 3. 回归
+## 3. 数据库检查与迁移
+
+- 迁移前完整备份：`C:\Users\Administrator\.food-passport\backups\open-rc6.10-20261210-141454\database.dump`
+  （SHA-256 `F89EDA4E729C216F8F4B2441D807D6130954B6B9DF8DDF3CA98E8AD1AAE4FC8D`）。
+- 已应用 `20261210000000_public_id.sql` 与 `20261210001000_rpc_write_gate.sql`。
+- 迁移前后 profile 指纹一致（UID、昵称、snapshot 均未变）；auth users `1`、
+  invited `2`、profiles `1` 不变；现有用户已获得合法 public ID。
+- 直接 RPC 现由 `fp_account_can_write()` 拦截 `pending`、`password_set` 和
+  `password_required` 标记；读取仍允许以完成注册恢复。三个 Hook 函数及
+  `supabase_auth_admin` 权限复核通过。
+
+## 4. 回归
 
 ```text
-node --test                  181 通过 / 0 失败
+node --test                  183 通过 / 0 失败
 tests/account.test.mjs       63 通过 / 0 失败
 tests/security-public-id.test.mjs 3 通过 / 0 失败
+tests/security-rpc-write-gate.test.mjs 2 通过 / 0 失败
 workerd 运行时                 4 通过 / 0 失败
 构建产物 workerd 冒烟          2 通过 / 0 失败
 数据校验：156 稳定 ID；248 国家/地区；39 料理节点
-build: cda043a802208ef5e032
+build: 55d85c68ea212dad7688
 ```
 
-## 4. 部署前人工确认
+## 5. 部署前人工确认
 
-- 应用 `20261210000000_public_id.sql`（RC6.9 公开 ID 迁移）；
+- `20261210000000_public_id.sql` 与 `20261210001000_rpc_write_gate.sql` 已应用；
 - 保留 `RESTRICTED_SITE_PASSWORD` 仅用于管理/诊断路径；
 - 保留三个 Auth Hook、邀请名单、Turnstile 开关和 RC6.8 回滚部署；
 - 部署后真实检查匿名游客访问、邮件限流、管理路径 401 和账户/Google 登录。
-- 独立公开隐私政策/服务条款仍缺；如用于 Google 品牌验证需另行批准，不解除
-  管理路径 Basic Auth。
+- 已由现有三语草案生成公开 `/privacy.html`、`/terms.html`；正式运营主体、
+  联系方式、保留期限和生效日期仍待负责人确认，草案提示暂不删除。

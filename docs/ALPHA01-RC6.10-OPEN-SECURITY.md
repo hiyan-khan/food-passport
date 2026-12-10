@@ -42,16 +42,18 @@ Basic 凭据为 401，凭据正确也不提供管理内容（404）。
 ## 3. 验证
 
 ```text
-node --test                  181 通过 / 0 失败
+node --test                  183 通过 / 0 失败
 tests/account.test.mjs       63 通过 / 0 失败
 tests/security-public-id.test.mjs 3 通过 / 0 失败
+tests/security-rpc-write-gate.test.mjs 2 通过 / 0 失败
 workerd 运行时                 4 通过 / 0 失败
-构建产物 workerd 冒烟          3 通过 / 0 失败
+构建产物 workerd 冒烟          2 通过 / 0 失败
 ```
 
 新增开放边界测试：公开首页/状态接口无 Basic Auth 为 200 + noindex；
 `_worker.js`、`/api/admin`、`/api/internal`、`/private` 无凭据 fail closed；
-OAuth callback 仅 GET 公开；管理路径凭据正确仍不返回内容。
+OAuth callback 仅 GET 公开；管理路径凭据正确仍不返回内容；直接 RPC 对
+`pending`、`password_set`、`password_required` 写入 fail closed。
 
 ## 4. 部署前人工确认
 

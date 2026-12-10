@@ -28,6 +28,24 @@ const about = await read("data/" + manifest.global.aboutUrl);
 const validation = validateManifest(manifest);
 if (!validation.valid) throw new Error(validation.errors.join("; "));
 if (!validateAbout(about)) throw new Error("Incomplete trilingual About content");
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+function legalPage(kind) {
+  const index = kind === "privacy" ? 2 : 1;
+  const titles = { privacy: "隐私政策 · プライバシー · Privacy", terms: "使用条款 · 利用規約 · Terms" };
+  const blocks = ["zh-CN", "ja-JP", "en-US"].map((locale) => {
+    const copy = about.locales[locale], section = copy.sections[index];
+    return `<section lang="${locale}"><p class="draft">${escapeHtml(copy.draftNotice)}</p>
+      <h2>${escapeHtml(section.title)}</h2>
+      ${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("\n")}</section>`;
+  }).join("\n");
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>Food Passport · ${titles[kind]}</title>
+    <style>body{max-width:760px;margin:0 auto;padding:32px 20px;font:16px/1.7 system-ui,sans-serif;color:#1f2937;background:#faf8f2}section{margin:0 0 32px;padding:20px;background:#fff;border:1px solid #e5e0d5;border-radius:12px}h1,h2{line-height:1.3}.draft{color:#8a5a00;font-weight:600}a{color:#075985}</style>
+    </head><body><h1>Food Passport</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
+}
 
 const publishedFields = [
   "id", "name", "name_original", "name_localized", "branch_name", "brand_id", "brand_name", "brand_name_localized",
@@ -57,6 +75,8 @@ if (accountPilot) {
   await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
   await writeFile(fromBuild("robots.txt"), "User-agent: *\nDisallow: /\n");
 }
+await writeFile(fromBuild("privacy.html"), legalPage("privacy"));
+await writeFile(fromBuild("terms.html"), legalPage("terms"));
 await writeFile(fromBuild(".nojekyll"), "");
 await mkdir(fromBuild("data/global/"), { recursive: true });
 // Country outlines for camera framing use a small sample of the full vector
