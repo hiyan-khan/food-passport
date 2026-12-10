@@ -1,7 +1,8 @@
 # Alpha 0.1 RC6.8 账户系统候选报告
 
 日期：2026-12-09（日本时间）  
-状态：**本地候选，已构建与测试，未部署**。线上仍为 RC6.6 构建 `79ccb4355d055c001b1e`。
+状态：**已部署受限 RC6.8**。构建 `5546fe3b511dfebe4398`，部署
+`17762e9f-f0cf-4fee-9e10-14bdb604f12a`；RC6.6 `d8cfd6c8` 保留为回滚基线。
 
 ## 1. 新增 Google OAuth
 
@@ -50,6 +51,16 @@ build: 5546fe3b511dfebe4398
 4. 保持 Before User Created、Custom Access Token、Send Email 三个 Hook 与邀请名单。
 5. 确认 UID/账户 RPC 迁移已应用。
 
-## 5. 边界
+## 5. 部署
 
-未修改生产数据库、Hook、功能开关、服务器配置；未部署。Apple 与付费服务未接入。
+- 源码提交：`f26b313`
+- ZIP SHA-256：`8E861EFFFCB8D9032A7FF8E193C3B3B857CAFDD387B56EAC96EBAE81AE201A74`
+- 部署 ID：`17762e9f-f0cf-4fee-9e10-14bdb604f12a`
+- 固定入口：`https://17762e9f.food-passport-dyk.pages.dev/`
+- Pages 生产环境新增 `ACCOUNT_GOOGLE_ENABLED=true`；`ACCOUNT_PASSWORD_ENABLED`
+  与 `TURNSTILE_ENABLED` 未设置（关闭）。
+- 匿名 401、固定/正式域名、更新元数据与精确 OAuth callback 豁免已检查通过。
+
+## 6. 边界
+
+未修改生产数据库、三个 Auth Hook、邀请名单或 Basic Auth；Apple 与付费服务未接入。
