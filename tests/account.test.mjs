@@ -1410,6 +1410,90 @@ test("password-enabled email accounts without a password are forced to set one",
   assert.equal(nickname.status, 403);
 });
 
+test("email verification grants one password setup authorization without a second email", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  let appMetadata = { food_passport_registration: "legacy" };
+  let password = "", mails = 0;
+  const fetcher = async (target, options = {}) => {
+    const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
+    if (url.pathname.endsWith("/admin/generate_link")) {
+      mails++;
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    }
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "actor", refresh_token: "actor-refresh",
+      user: { id: memberId, email: member, app_metadata: appMetadata } });
+    if (url.pathname.endsWith("/user") && (options.method || "GET") === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+    if (url.pathname.endsWith("/user") && options.method === "PUT") {
+      if (typeof body.password === "string") password = body.password;
+      return Response.json({ id: memberId, email: member });
+    }
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (typeof body.password === "string") password = body.password;
+      if (body.app_metadata) appMetadata = { ...appMetadata, ...body.app_metadata };
+      return Response.json({ id: memberId, email: member });
+    }
+    if (url.pathname.endsWith("/fp_account_read"))
+      return Response.json({ nickname: "Alice", uid: "1234567890", snapshot: null, revision: 1 });
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const cookieFrom = (response, name) =>
+    response.headers.getSetCookie().find((value) => value.startsWith(`${name}=`))?.split(";")[0] || "";
+
+  assert.equal((await handleAccount(post("otp", { email: member }), feature, "otp", fetcher)).status, 202);
+  assert.equal(mails, 1);
+  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  assert.equal(verified.status, 200);
+  const access = cookieFrom(verified, "__Host-fp-access");
+  const setup = cookieFrom(verified, "__Host-fp-setup");
+  assert.ok(access);
+  assert.ok(setup, "verification issues a setup authorization");
+  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: { Cookie: `${access}; ${setup}` } }),
+    feature, "session", fetcher);
+  assert.equal((await session.json()).passwordSetup, true);
+  const weak = await handleAccount(post("password-set", { password: "1234567" }, `${access}; ${setup}`),
+    feature, "password-set", fetcher);
+  assert.equal(weak.status, 400);
+  assert.deepEqual(await weak.json(), { error: "weak_password" });
+  const set = await handleAccount(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
+    feature, "password-set", fetcher);
+  assert.equal(set.status, 200);
+  assert.equal(password, "12345678");
+  assert.equal(mails, 1, "setting the first password does not send another email");
+  const ready = await handleAccount(new Request(`${url}/api/account/session`, { headers: { Cookie: access } }),
+    feature, "session", fetcher);
+  assert.equal((await ready.json()).hasPassword, true);
+  const replay = await handleAccount(post("password-set", { password: "another eight chars" }, `${access}; ${setup}`),
+    feature, "password-set", fetcher);
+  assert.equal([400, 403].includes(replay.status), true);
+  assert.equal(password, "12345678");
+});
+
+test("Google verification never receives a password setup authorization", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const appMetadata = { provider: "google", food_passport_registration: "complete" };
+  const fetcher = async (target, options = {}) => {
+    const url = new URL(target);
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
+    if (url.pathname.endsWith("/admin/generate_link"))
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "actor", refresh_token: "actor-refresh",
+      user: { id: memberId, email: member, app_metadata: appMetadata, identities: [{ provider: "google" }] } });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return Response.json({ id: memberId, email: member });
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  assert.equal(verified.status, 200);
+  assert.equal(verified.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-setup=")), false);
+});
+
 test("password reset revokes existing sessions and clears cookies", async () => {
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
   const calls = [];
@@ -1827,7 +1911,8 @@ test("session restores from a refresh token and rotates both cookies", async () 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     authenticated: true, id: memberId, email: member, nickname: "Test", uid: null,
-    emailLocale: "ja-JP", registration: "legacy", hasPassword: false, google: false, passwordRequired: false
+    emailLocale: "ja-JP", registration: "legacy", hasPassword: false, google: false, passwordRequired: false,
+    passwordSetup: false
   });
   const cookies = response.headers.getSetCookie();
   assert.ok(cookies.some((cookie) => cookie.startsWith("__Host-fp-access=new-access")));

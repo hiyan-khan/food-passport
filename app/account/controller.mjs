@@ -24,7 +24,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   let captchaRequired = false, captchaSiteKey = "", captchaToken = "", captchaScript = null;
   let passwordEnabled = false, googleEnabled = false;
   let registrationStep = "legacy";
-  let passwordMode = "change";
+  let passwordMode = "change", resetEmail = "";
   let afterPasswordScreen = "active";
   let displayedLocale = locale();
   const dialog = document.createElement("dialog");
@@ -51,23 +51,32 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (!dialog.open) return;
     displayedLocale = locale();
     const t = accountCopy(displayedLocale);
-    const form = (name, field, button) => {
-      const id = `account-${screen}-${name}-field`;
-      return `<form data-account-form="${name}">
-      <label for="${id}">${esc(field.label)}</label><input id="${id}" name="value" required ${field.attributes}>
-      <button class="v02-primary" type="submit">${esc(button)}</button></form>`;
+    const eyeIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
+    const fieldMarkup = (field, formName) => {
+      const fieldId = `account-${screen}-${formName}-${field.name || "value"}`;
+      const inputName = field.name || "value";
+      const isPassword = /type="password"/.test(field.attributes || "");
+      const input = `<input id="${fieldId}" name="${inputName}"${isPassword ? ' maxlength="256"' : ""} ${field.optional ? "" : "required"} ${field.attributes}>`;
+      return `<div class="account-field"><label for="${fieldId}">${esc(field.label)}</label>${
+        isPassword ? `<div class="account-password-field">${input}<button type="button" class="account-eye" data-account-action="toggle-password" aria-label="${esc(t.showPassword)}">${eyeIcon}</button></div>` : input
+      }${field.after || ""}</div>`;
     };
+    const submitButton = (label) => `<button class="account-submit" type="submit">${esc(label)}</button>`;
+    const form = (name, field, button) =>
+      `<form data-account-form="${name}" class="account-auth-form">${fieldMarkup(field, name)}${submitButton(button)}</form>`;
+    const passwordForm = (formName, fields, submit) =>
+      `<form data-account-form="${formName}" class="account-auth-form">${fields.map((field) => fieldMarkup(field, formName)).join("")}${submitButton(submit)}</form>`;
+    const authHero = (title, body) => `<div class="account-auth-hero"><span class="account-auth-mark" aria-hidden="true">FP</span><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
+    const authTabs = (active) => `<div class="account-auth-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="${active === "password"}" class="account-auth-tab${active === "password" ? " is-active" : ""}" data-account-action="auth-password">${esc(t.authPasswordTab)}</button>
+      <button type="button" role="tab" aria-selected="${active === "code"}" class="account-auth-tab${active === "code" ? " is-active" : ""}" data-account-action="auth-code">${esc(t.authCodeTab)}</button></div>`;
+    const authDivider = () => `<div class="account-auth-divider"><span>${esc(t.or)}</span></div>`;
+    const legalLinks = () => `<div class="account-legal"><a href="./privacy.html" target="_blank" rel="noopener">${esc(t.privacyPolicy)}</a><span aria-hidden="true">·</span><a href="./terms.html" target="_blank" rel="noopener">${esc(t.termsOfService)}</a></div>`;
+    const authFooter = () => `<div class="account-auth-footer"><button type="button" class="account-auth-link" data-account-action="register">${esc(t.registerNow)}</button>${legalLinks()}</div>`;
+    const signInFooter = () => `<div class="account-auth-footer"><span>${esc(t.haveAccount)}</span><button type="button" class="account-auth-link" data-account-action="password-login">${esc(t.signInAction)}</button>${legalLinks()}</div>`;
+    const forgot = `<div class="account-field-after"><button type="button" class="account-auth-link" data-account-action="reset">${esc(t.forgotPasswordQuestion)}</button></div>`;
     const code = { label: t.code, attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
     const name = { label: t.nickname, attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname)}"` };
-    const passwordForm = (formName, fields, submit) => {
-      const prefix = `account-${screen}-${formName}`;
-      return `<form data-account-form="${formName}">${fields.map((field) => {
-        const fieldId = `${prefix}-${field.name}`;
-        return `<label for="${fieldId}">${esc(field.label)}</label><input id="${fieldId}" name="${field.name}" maxlength="256" ${field.optional ? "" : "required"} ${field.attributes}>`;
-      }).join("")}
-      ${fields.some((field) => field.attributes?.includes('type="password"')) ? `<button type="button" class="v02-quiet account-password-toggle" data-account-action="toggle-password">${esc(t.showPassword)}</button>` : ""}
-      <button class="v02-primary" type="submit">${esc(submit)}</button></form>`;
-    };
     const passwordInput = (key, label, autocomplete) => ({ name: key, label, attributes: `type="password" autocomplete="${autocomplete}"` });
     const emailInput = { name: "email", label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` };
     const currentPassword = { ...passwordInput("currentPassword", t.passwordCurrent, "current-password"), optional: true };
@@ -84,48 +93,61 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small>${profile.uid ?
       `<small class="account-uid"><span>${esc(t.uidLabel)}</span> <code>${esc(profile.uid)}</code> <button type="button" class="v02-quiet" data-account-action="copy-uid">${esc(t.copyUid)}</button></small>` : ""}</div></div>` : "";
     const captcha = () => captchaRequired ? `<div class="account-captcha" data-account-captcha></div>` : "";
-    const googleButton = () => googleEnabled ? `<div class="account-links">${button("google", t.googleLogin, "primary")}</div>` : "";
-    const passwordLinks = () => passwordEnabled ? `<div class="account-links">${button("password-login", t.passwordLogin)}${button("register", t.register)}${button("reset", t.passwordForgot)}</div>` : "";
-    const loginLinks = () => passwordEnabled ? `<div class="account-links">${button("register", t.register)}${button("use-code", t.useCode)}${button("reset", t.passwordForgot)}</div>` : "";
+    const googleButton = () => googleEnabled ? `<button type="button" class="account-google" data-account-action="google">
+      <svg class="account-google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+      <span>${esc(t.googleLogin)}</span></button>` : "";
     const screens = {
       disabled: () => `<p class="account-empty">${esc(t.unavailable)}</p>`,
-      welcome: () => hero(t.welcomeTitle, t.welcomeBody) +
-        form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send) +
-        captcha() + googleButton() + passwordLinks() +
-        `<p class="account-note">${esc(t.privacyNote)}</p><div class="account-links">${button("policy", t.policy)}</div>`,
-      password: () => hero(t.passwordLoginTitle, t.passwordLoginHelp) +
-        passwordForm("password-login", [emailInput, passwordInput("password", t.password, "current-password")], t.passwordLogin) +
-        captcha() + googleButton() + loginLinks(),
-      register: () => hero(t.registerTitle, t.registerHelp) +
+      welcome: () => authHero(t.welcomeBack, t.welcomeBackHelp) + authTabs("code") +
+        form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.sendCodeAction) +
+        captcha() + authDivider() + googleButton() + authFooter() +
+        `<p class="account-note">${esc(t.privacyNote)}</p>`,
+      password: () => authHero(t.welcomeBack, t.welcomeBackHelp) + authTabs("password") +
+        passwordForm("password-login", [emailInput, { ...passwordInput("password", t.password, "current-password"), after: forgot }], t.signInAction) +
+        captcha() + authDivider() + googleButton() + authFooter(),
+      register: () => authHero(t.registerTitle, t.registerHelp) +
         passwordForm("register", [emailInput], t.registerSend) +
+        captcha() + signInFooter(),
+      "register-verify": () => authHero(t.registerVerifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
         captcha() +
-        `<div class="account-inline-actions">${button("password-login", t.passwordLogin)}${button("use-code", t.useCode)}</div>`,
-      "register-verify": () => hero(t.registerVerifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
-        captcha() +
-        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
-      "register-complete": () => hero(t.registerCompleteTitle, registrationStep === "password_set" ? t.registerNicknameHelp : !passwordEnabled ? t.registerPasswordlessHelp : t.registerCompleteHelp) +
-        (registrationStep === "password_set" || !passwordEnabled ?
-          passwordForm("register-nickname", [nicknameInput], t.saveName) :
-          passwordForm("register-complete", [nicknameInput, passwordCode, newPassword, confirmPassword], t.registerComplete)) +
-        `<p class="account-note">${esc(t.passwordHint)}</p>` +
-        `${registrationStep !== "password_set" && passwordEnabled ?
-          `<div class="account-inline-actions">${button("password-code", t.send)}</div>${captcha()}` : ""}`,
-      reset: () => hero(t.passwordResetTitle, t.passwordResetHelp) +
+        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>` + legalLinks(),
+      "register-complete": () => {
+        if (registrationStep === "password_set" || !passwordEnabled) {
+          return authHero(t.registerCompleteTitle, registrationStep === "password_set" ? t.registerNicknameHelp : t.registerPasswordlessHelp) +
+            passwordForm("register-nickname", [nicknameInput], t.saveName) + legalLinks();
+        }
+        const fields = profile?.passwordSetup
+          ? [nicknameInput, newPassword, confirmPassword]
+          : [nicknameInput, passwordCode, newPassword, confirmPassword];
+        return authHero(t.registerCompleteTitle, profile?.passwordSetup ? t.passwordSetupHelp : t.registerCompleteHelp) +
+          passwordForm("register-complete", fields, t.registerComplete) +
+          `<p class="account-note">${esc(t.passwordHint)}</p>` +
+          `${profile?.passwordSetup ? "" : `<div class="account-inline-actions">${button("password-code", t.send)}</div>${captcha()}`}` + legalLinks();
+      },
+      "password-set": () => {
+        const firstSet = !profile?.hasPassword;
+        const fields = passwordMode === "reset" ? [newPassword, confirmPassword]
+          : profile?.hasPassword ? [{ ...currentPassword, optional: false }, newPassword, confirmPassword]
+          : profile?.passwordSetup ? [newPassword, confirmPassword]
+          : [passwordCode, newPassword, confirmPassword];
+        const help = passwordMode === "reset" ? t.passwordResetVerified
+          : firstSet && profile?.passwordSetup ? t.passwordSetupHelp : t.passwordHint;
+        return authHero(firstSet ? t.passwordSetTitle : t.passwordChange, help) +
+          passwordForm("password-set", fields, t.passwordSave) +
+          `<p class="account-note">${esc(t.passwordHint)}</p>` +
+          `${firstSet && passwordMode !== "reset" && !profile?.passwordSetup
+            ? `<div class="account-inline-actions">${button("password-code", t.send)}</div>${captcha()}` : ""}` +
+          legalLinks();
+      },
+      reset: () => authHero(t.passwordResetTitle, t.passwordResetHelp) +
         passwordForm("reset", [emailInput], t.passwordResetSend) +
+        captcha() + signInFooter(),
+      "reset-verify": () => authHero(t.passwordResetTitle, `${t.sentTo} ${email}`) + form("reset-verify", code, t.verify) +
         captcha() +
-        `<div class="account-inline-actions">${button("use-code", t.useCode)}${button("password-login", t.passwordLogin)}</div>`,
-      "reset-verify": () => hero(t.passwordResetTitle, `${t.sentTo} ${email}`) + form("reset-verify", code, t.verify) +
+        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>` + legalLinks(),
+      verify: () => authHero(t.verifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
         captcha() +
-        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
-      "password-set": () => section(t.passwordSetTitle, passwordForm("password-set",
-        [passwordMode === "reset" ? null : profile?.hasPassword ? { ...currentPassword, optional: false } : passwordCode,
-          newPassword, confirmPassword].filter(Boolean), t.passwordSave) +
-        `<p class="account-note">${esc(t.passwordHint)}</p>` +
-        `${passwordMode !== "reset" && !profile?.hasPassword ? `<div class="account-inline-actions">${button("password-code", t.send)}</div>${captcha()}` : ""}`, "account-security") +
-        `<div class="account-inline-actions">${button("back", t.back)}</div>`,
-      verify: () => hero(t.verifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
-        captcha() +
-        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
+        `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>` + legalLinks(),
       nickname: () => section(t.accountInfo, form("nickname", name, t.saveName), "account-profile"),
       merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}${button("merge", t.merge)}</div>`, "account-merge"),
       "merge-conflict": () => section(t.mergeConflictTitle, `<p>${esc(t.mergeConflictHelp)}</p><div class="account-actions">${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}</div>`, "account-merge"),
@@ -466,6 +488,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   }
 
   async function resetVerify(code) {
+    resetEmail = email;
     await action("reset-verify", { email, code });
     captchaToken = "";
     await enterSession(await session());
@@ -480,7 +503,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       feedback = accountCopy(displayedLocale).passwordMismatch;
       return;
     }
-    if ([...values.password].length < 12) {
+    if ([...values.password].length < 8) {
       feedback = accountCopy(displayedLocale).passwordTooShort;
       return;
     }
@@ -488,23 +511,53 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       feedback = accountCopy(displayedLocale).passwordCurrentRequired;
       return;
     }
-    if (passwordMode !== "reset" && !profile?.hasPassword && !values.code) {
+    if (passwordMode !== "reset" && !profile?.hasPassword && !profile?.passwordSetup && !values.code) {
       feedback = accountCopy(displayedLocale).reauthRequired;
       return;
     }
-    await action("password-set", { password: values.password,
-      ...(values.currentPassword ? { currentPassword: values.currentPassword } : {}),
-      ...(values.code ? { code: values.code } : {}),
-      ...(passwordMode === "reset" ? { reset: true } : {}) });
-    if (profile) profile.hasPassword = true;
+    try {
+      await action("password-set", { password: values.password,
+        ...(values.currentPassword ? { currentPassword: values.currentPassword } : {}),
+        ...(values.code ? { code: values.code } : {}),
+        ...(passwordMode === "reset" ? { reset: true } : {}) });
+    } catch (error) {
+      if (passwordMode !== "reset" && error?.message === "reauthentication_required") {
+        if (profile) profile.passwordSetup = false;
+        feedback = accountCopy(displayedLocale).reauthRequired;
+        return;
+      }
+      throw error;
+    }
     if (passwordMode === "reset") {
-      await leaveAccount(false);
-      feedback = accountCopy(displayedLocale).passwordResetDone;
-      screen = "password";
-      passwordMode = "change";
+      // The reset response signs out every session. Sign back in with the new
+      // password so the user lands in the account instead of the login screen.
+      const resetAddress = resetEmail || email;
+      try {
+        email = resetAddress;
+        await passwordLogin(values.password);
+        feedback = accountCopy(displayedLocale).passwordSetupSuccess;
+        return;
+      } catch {
+        await leaveAccount(false);
+        feedback = accountCopy(displayedLocale).passwordResetDone;
+        screen = "password";
+        passwordMode = "change";
+        return;
+      }
+    }
+    // Confirm the server actually persisted password + account metadata before
+    // reporting success or leaving the form.
+    const next = await session();
+    if (!next?.authenticated || !next.hasPassword || next.passwordRequired) {
+      feedback = accountCopy(displayedLocale).passwordSaveFailed;
       return;
     }
-    feedback = accountCopy(displayedLocale).passwordChanged;
+    profile = next;
+    feedback = accountCopy(displayedLocale).passwordSetupSuccess;
+    if (!store) {
+      await enterSession(next);
+      return;
+    }
     screen = afterPasswordScreen;
   }
 
@@ -519,16 +572,31 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         feedback = accountCopy(displayedLocale).passwordMismatch;
         return;
       }
-      if ([...values.password].length < 12) {
+      if ([...values.password].length < 8) {
         feedback = accountCopy(displayedLocale).passwordTooShort;
         return;
       }
-      if (!values.code) {
+      if (!profile?.passwordSetup && !values.code) {
         feedback = accountCopy(displayedLocale).reauthRequired;
         return;
       }
-      await action("password-set", { password: values.password, code: values.code });
-      if (profile) profile.hasPassword = true;
+      try {
+        await action("password-set", { password: values.password,
+          ...(values.code ? { code: values.code } : {}) });
+      } catch (error) {
+        if (error?.message === "reauthentication_required") {
+          if (profile) profile.passwordSetup = false;
+          feedback = accountCopy(displayedLocale).reauthRequired;
+          return;
+        }
+        throw error;
+      }
+      const next = await session();
+      if (!next?.authenticated || !next.hasPassword || next.passwordRequired) {
+        feedback = accountCopy(displayedLocale).passwordSaveFailed;
+        return;
+      }
+      profile = next;
     }
     await action("nickname", { nickname });
     registrationStep = "complete";
@@ -624,14 +692,13 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (key === "policy") { dialog.close(); document.querySelector("#global-about-open")?.click(); return; }
     if (key === "toggle-password") {
       event.preventDefault();
-      const form = event.target.closest("form");
-      const inputs = [...form.querySelectorAll('input[type="password"], input[data-revealed="true"]')];
-      const reveal = inputs[0]?.type === "password";
-      for (const input of inputs) {
-        input.type = reveal ? "text" : "password";
-        input.dataset.revealed = reveal ? "true" : "false";
-      }
-      event.target.textContent = accountCopy(displayedLocale)[reveal ? "hidePassword" : "showPassword"];
+      const wrapper = event.target.closest(".account-password-field");
+      const input = wrapper?.querySelector("input");
+      if (!input) return;
+      const reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      event.target.setAttribute("aria-label", accountCopy(displayedLocale)[reveal ? "hidePassword" : "showPassword"]);
+      event.target.classList.toggle("is-revealed", reveal);
       return;
     }
     void exclusive(async () => {
@@ -646,6 +713,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       if (key === "logout") { await action("logout", {}); await leaveAccount(false); }
       if (key === "delete-code") await requestOtp(true);
       if (key === "password-login") { screen = "password"; render(); }
+      if (key === "auth-password") { screen = "password"; render(); }
+      if (key === "auth-code") { screen = "welcome"; render(); }
       if (key === "google") {
         const result = await action("oauth-start", { locale: displayedLocale });
         window.location.assign(result.url);

@@ -100,23 +100,28 @@ describe("password account flows in the Cloudflare Workers runtime", () => {
     expect(state().appMetadata.food_passport_password_required).toBe(true);
     const access = cookieFrom(verified, "__Host-fp-access");
     expect(access).toContain("__Host-fp-access=actor");
+    const setupCookie = cookieFrom(verified, "__Host-fp-setup");
+    expect(setupCookie).toContain("__Host-fp-setup=");
 
-    const session = await handleAccount(get("session", access), env, "session", fetcher);
+    const session = await handleAccount(get("session", `${access}; ${setupCookie}`), env, "session", fetcher);
     const body = await session.json();
-    expect(body).toMatchObject({ authenticated: true, hasPassword: false, google: false, passwordRequired: true });
+    expect(body).toMatchObject({ authenticated: true, hasPassword: false, google: false,
+      passwordRequired: true, passwordSetup: true });
 
     expect((await handleAccount(get("state", access), env, "state", fetcher)).status).toBe(403);
     const blockedWrite = await handleAccount(post("state", { expectedRevision: 1, snapshot: {} }, access),
       env, "state", fetcher);
     expect(blockedWrite.status).toBe(403);
 
-    const code = await handleAccount(post("password-code", { locale: "en-US" }, access), env, "password-code", fetcher);
-    expect(code.status).toBe(202);
-    const passwordCookie = cookieFrom(code, "__Host-fp-password");
-    const firstSet = await handleAccount(post("password-set", { password: "first correct horse battery", code: "123456" },
-      `${access}; ${passwordCookie}`), env, "password-set", fetcher);
+    const linksBeforeSet = calls.filter((call) => call.path.endsWith("/admin/generate_link")).length;
+    const firstSet = await handleAccount(post("password-set", { password: "first correct horse battery" },
+      `${access}; ${setupCookie}`), env, "password-set", fetcher);
     expect(firstSet.status).toBe(200);
     expect(state().password).toBe("first correct horse battery");
+    expect(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length).toBe(linksBeforeSet);
+    const replay = await handleAccount(post("password-set", { password: "replay correct horse battery" },
+      `${access}; ${setupCookie}`), env, "password-set", fetcher);
+    expect([400, 403]).toContain(replay.status);
 
     const ready = await handleAccount(get("session", access), env, "session", fetcher);
     expect(await ready.json()).toMatchObject({ hasPassword: true, passwordRequired: false });

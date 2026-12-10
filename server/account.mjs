@@ -1,8 +1,8 @@
-﻿import { accountSnapshot } from "../app/account/sync.mjs";
+import { accountSnapshot } from "../app/account/sync.mjs";
 import { accountEmailLocale } from "./account-locale.mjs";
 import { accountEmail } from "./account-email.mjs";
 
-const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", reset: "__Host-fp-reset", oauth: "__Host-fp-oauth" };
+const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", setup: "__Host-fp-setup", reset: "__Host-fp-reset", oauth: "__Host-fp-oauth" };
 const DAY = 86400;
 const DELETE_CODE_AGE = 600;
 const OAUTH_AGE = 600;
@@ -146,12 +146,32 @@ async function validResetChallenge(secret, request, id, email, token) {
     resetMessage(id, email, match[2], issuedAt, await sessionBinding(token)));
   return ok ? match[2] : null;
 }
+function setupMessage(id, email, nonce, issuedAt, binding) {
+  return encoder.encode(`food-passport:setup:v1|${id}|${email}|${nonce}|${issuedAt}|${binding}`);
+}
+async function setupChallenge(secret, id, email, token) {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const signature = await crypto.subtle.sign("HMAC", await deletionKey(secret),
+    setupMessage(id, email, nonce, issuedAt, await sessionBinding(token)));
+  return `v1.${issuedAt}.${nonce}.${Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+async function validSetupChallenge(secret, request, id, email, token) {
+  const match = /^v1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(readCookie(request, COOKIE.setup));
+  if (!match) return null;
+  const issuedAt = Number(match[1]), age = Math.floor(Date.now() / 1000) - issuedAt;
+  if (age < 0 || age > DELETE_CODE_AGE) return null;
+  const signature = Uint8Array.from(match[3].match(/../g), (part) => parseInt(part, 16));
+  const ok = await crypto.subtle.verify("HMAC", await deletionKey(secret), signature,
+    setupMessage(id, email, match[2], issuedAt, await sessionBinding(token)));
+  return ok ? match[2] : null;
+}
 function allowedEmail(value) {
   if (typeof value !== "string") return "";
   const email = value.trim().toLowerCase();
   return email.length <= 255 ? email : "";
 }
-function validPassword(value) { return typeof value === "string" && value.length >= 12 && value.length <= 256; }
+function validPassword(value) { return typeof value === "string" && value.length >= 8 && value.length <= 256; }
 function signupPassword() {
   // GoTrue requires a password for admin/generate_link type=signup. This value
   // is never stored, returned or logged by the gateway; Supabase only keeps the
@@ -653,7 +673,14 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "verify_code";
       if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
       const session = await verifyOtp(email, input.code);
-      return session ? respond({ authenticated: true }, 200, sessionCookies(session)) : respond({ error: "invalid_code" }, 400);
+      if (!session) return respond({ error: "invalid_code" }, 400);
+      const cookies = sessionCookies(session);
+      if (config.passwordEnabled && !hasRealPassword(session.user) && !isGoogleUser(session.user)) {
+        cookies.push(cookie(COOKIE.setup,
+          await setupChallenge(env.ACCOUNT_RATE_SECRET, session.user.id, email, session.access_token),
+          DELETE_CODE_AGE));
+      }
+      return respond({ authenticated: true }, 200, cookies);
     }
     if (action === "register") {
       stage = "email_validate";
@@ -746,7 +773,9 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       if (resetNonce && !await take([["reset_consume", resetNonce]], 15, 1, "reset_consume"))
         return respond({ error: "reauthentication_required" }, 403, user.cookies);
       const firstSet = !user.hasPassword;
-      if (firstSet && !resetNonce) {
+      const setupNonce = firstSet && !resetNonce
+        ? await validSetupChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, user.token) : null;
+      if (firstSet && !resetNonce && !setupNonce) {
         // A pending placeholder must prove mailbox ownership too; registration
         // state alone is never sufficient to set the first real password.
         stage = "password_challenge";
@@ -762,6 +791,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "password_set_rate_limit";
       if (!await take([["password_set", user.id]], 10, 10, "password_set_rate_limit"))
         return respond({ error: "rate_limited" }, 429, user.cookies);
+      if (setupNonce && !await take([["setup_consume", setupNonce]], 15, 1, "setup_consume"))
+        return respond({ error: "reauthentication_required" }, 403, user.cookies);
       if (resetNonce) {
         stage = "password_revoke_others";
         const revoked = await upstream("/auth/v1/logout?scope=others",
@@ -801,7 +832,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         // failure, and require a fresh OTP; never retry the old challenge.
         reportFailure(new AccountFailure("password_metadata", "upstream_rejected", metadata.status), stage);
         return respond({ error: "account_unavailable" }, 503,
-          [...user.cookies, cookie(COOKIE.password, "", 0), cookie(COOKIE.reset, "", 0)]);
+          [...user.cookies, cookie(COOKIE.password, "", 0), cookie(COOKIE.setup, "", 0), cookie(COOKIE.reset, "", 0)]);
       }
       if (resetNonce) {
         stage = "password_revoke";
@@ -812,7 +843,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
           [...clearCookies(), cookie(COOKIE.password, "", 0), cookie(COOKIE.reset, "", 0)]);
       }
       return respond({ passwordSet: true, hasPassword: true }, 200,
-        [...user.cookies, cookie(COOKIE.password, "", 0)]);
+        [...user.cookies, cookie(COOKIE.password, "", 0), cookie(COOKIE.setup, "", 0)]);
     }
     if (action === "delete-code") {
       // This authenticated path can update metadata before requesting a deletion OTP.
@@ -857,7 +888,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return respond(action === "session" ? { authenticated: true, id: user.id, email: user.email,
         nickname: record.nickname || null, uid: record.uid || null,
         emailLocale: user.emailLocale, registration: user.registration, hasPassword: user.hasPassword,
-        google: user.google, passwordRequired: user.passwordRequired } : record, 200, user.cookies);
+        google: user.google, passwordRequired: user.passwordRequired,
+        passwordSetup: user.passwordRequired &&
+          Boolean(await validSetupChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, user.token)) } : record,
+      200, user.cookies);
     }
     if (action === "locale") {
       stage = "locale";
