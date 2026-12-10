@@ -91,8 +91,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       "register-complete": () => hero(t.registerCompleteTitle, registrationStep === "password_set" ? t.registerNicknameHelp : !passwordEnabled ? t.registerPasswordlessHelp : t.registerCompleteHelp) +
         (registrationStep === "password_set" || !passwordEnabled ?
           passwordForm("register-nickname", [nicknameInput], t.saveName) :
-          passwordForm("register-complete", [nicknameInput, newPassword, confirmPassword], t.registerComplete)) +
-        `<p class="account-note">${esc(t.passwordHint)}</p>`,
+          passwordForm("register-complete", [nicknameInput, passwordCode, newPassword, confirmPassword], t.registerComplete)) +
+        `<p class="account-note">${esc(t.passwordHint)}</p>` +
+        `${registrationStep !== "password_set" && passwordEnabled ?
+          `<div class="account-inline-actions">${button("password-code", t.send)}</div>${captcha()}` : ""}`,
       reset: () => hero(t.passwordResetTitle, t.passwordResetHelp) +
         passwordForm("reset", [emailInput], t.passwordResetSend) +
         captcha() +
@@ -104,7 +106,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         [passwordMode === "reset" ? null : profile?.hasPassword ? { ...currentPassword, optional: false } : passwordCode,
           newPassword, confirmPassword].filter(Boolean), t.passwordSave) +
         `<p class="account-note">${esc(t.passwordHint)}</p>` +
-        `${passwordMode !== "reset" && !profile?.hasPassword ? `<div class="account-inline-actions">${button("password-code", t.send)}</div>` : ""}`, "account-security") +
+        `${passwordMode !== "reset" && !profile?.hasPassword ? `<div class="account-inline-actions">${button("password-code", t.send)}</div>${captcha()}` : ""}`, "account-security") +
         `<div class="account-inline-actions">${button("back", t.back)}</div>`,
       verify: () => hero(t.verifyTitle, `${t.sentTo} ${email}`) + form("verify", code, t.verify) +
         captcha() +
@@ -359,6 +361,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       feedback = accountCopy(displayedLocale).passwordCurrentRequired;
       return;
     }
+    if (passwordMode !== "reset" && !profile?.hasPassword && !values.code) {
+      feedback = accountCopy(displayedLocale).reauthRequired;
+      return;
+    }
     await action("password-set", { password: values.password,
       ...(values.currentPassword ? { currentPassword: values.currentPassword } : {}),
       ...(values.code ? { code: values.code } : {}),
@@ -390,7 +396,11 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         feedback = accountCopy(displayedLocale).passwordTooShort;
         return;
       }
-      await action("password-set", { password: values.password });
+      if (!values.code) {
+        feedback = accountCopy(displayedLocale).reauthRequired;
+        return;
+      }
+      await action("password-set", { password: values.password, code: values.code });
       if (profile) profile.hasPassword = true;
     }
     await action("nickname", { nickname });
@@ -400,7 +410,13 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   }
 
   async function requestPasswordCode() {
-    await action("password-code", { locale: displayedLocale });
+    if (captchaRequired && !captchaToken) {
+      feedback = accountCopy(displayedLocale).captchaError;
+      return;
+    }
+    await action("password-code", { locale: displayedLocale,
+      captchaToken: captchaRequired ? captchaToken : undefined });
+    captchaToken = "";
     feedback = accountCopy(displayedLocale).passwordCodeSent;
   }
 
@@ -441,7 +457,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           await completeRegistration({
             nickname: String(data.get("nickname") || ""),
             password: String(data.get("password") || ""),
-            confirmPassword: String(data.get("confirmPassword") || "")
+            confirmPassword: String(data.get("confirmPassword") || ""),
+            code: String(data.get("code") || "")
           });
           break;
         case "password-login":

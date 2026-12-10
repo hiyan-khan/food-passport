@@ -600,6 +600,7 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
   const puts = calls.filter((call) => call.path.endsWith("/user") && call.method === "PUT");
   const put = puts.find((call) => call.body?.password) || puts.at(-1);
   assert.deepEqual(put.body, { password: "new correct horse battery", current_password: "correct horse battery" });
+  assert.equal(calls.some((call) => call.path.includes("/admin/users/") && call.body?.password), false);
   assert.equal(password, "new correct horse battery");
 
   const reset = await handleAccount(post("reset", { email: member, locale: "en-US" }), feature, "reset", fetcher);
@@ -761,6 +762,7 @@ test("a consumed reset challenge cannot be replayed concurrently", async () => {
       return Response.json({ id: memberId, email: member });
     }
     if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (body?.password) passwordWrites++;
       return Response.json({ id: memberId, email: member });
     }
     if (url.pathname.endsWith("/logout")) return new Response(null, { status: 204 });
@@ -770,7 +772,7 @@ test("a consumed reset challenge cannot be replayed concurrently", async () => {
     "reset-verify", fetcher);
   const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
   const request = () => handleAccount(post("password-set", { password: "new correct horse battery", reset: true },
-    `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set", fetcher);
+    `__Host-fp-access=a; ${resetCookie}`), feature, "password-set", fetcher);
   const first = await request();
   const replay = await request();
   assert.equal(first.status, 200);
@@ -787,7 +789,7 @@ test("password metadata failure can be retried without losing the password setup
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     if (url.pathname.endsWith("/user") && options.method === "GET")
       return Response.json({ id: memberId, email: member,
-        app_metadata: { food_passport_registration: "password_set" } });
+        app_metadata: { food_passport_registration: "password_set", food_passport_password_set: true } });
     if (url.pathname.endsWith("/user") && options.method === "PUT") {
       passwordWrites++;
       return Response.json({ id: memberId, email: member });
@@ -798,8 +800,8 @@ test("password metadata failure can be retried without losing the password setup
     }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const request = () => handleAccount(post("password-set", { password: "new correct horse battery" },
-    "__Host-fp-access=actor"), feature, "password-set", fetcher);
+  const request = () => handleAccount(post("password-set", { password: "new correct horse battery",
+    currentPassword: "old correct horse battery" }, "__Host-fp-access=actor"), feature, "password-set", fetcher);
   assert.equal((await request()).status, 503);
   metadataFails = false;
   const recovered = await request();
@@ -839,10 +841,12 @@ test("registration tracks pending, password-set and complete states without crea
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
     if (url.pathname.endsWith("/admin/generate_link")) {
-      assert.equal(body.type, "signup");
       assert.deepEqual(body.data, { email_locale: "ja-JP" });
-      return Response.json({ id: memberId, email: member, email_otp: "123456", verification_type: "signup",
-        app_metadata: appMetadata, user_metadata: userMetadata });
+      if (body.type === "signup") return Response.json({ id: memberId, email: member, email_otp: "123456",
+        verification_type: "signup", app_metadata: appMetadata, user_metadata: userMetadata });
+      assert.equal(body.type, "magiclink");
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink",
+        user_metadata: userMetadata });
     }
     if (url.host === "api.resend.com") return Response.json({ id: "mail" });
     if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "a", refresh_token: "r",
@@ -872,10 +876,19 @@ test("registration tracks pending, password-set and complete states without crea
   assert.equal(pendingWrite.status, 403);
   assert.deepEqual(await pendingWrite.json(), { error: "registration_incomplete" });
 
-  const passwordSet = await handleAccount(post("password-set", { password: "new correct horse battery" }, "__Host-fp-access=actor"),
-    feature, "password-set", fetcher);
+  const deniedFirstSet = await handleAccount(post("password-set", { password: "new correct horse battery" },
+    "__Host-fp-access=actor"), feature, "password-set", fetcher);
+  assert.equal(deniedFirstSet.status, 403);
+  const code = await handleAccount(post("password-code", { locale: "ja-JP" }, "__Host-fp-access=actor"),
+    feature, "password-code", fetcher);
+  assert.equal(code.status, 202);
+  const passwordCookie = code.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
+  assert.ok(passwordCookie);
+  const passwordSet = await handleAccount(post("password-set", { password: "new correct horse battery",
+    code: "123456" }, `__Host-fp-access=actor; ${passwordCookie}`), feature, "password-set", fetcher);
   assert.equal(passwordSet.status, 200);
-  assert.equal(calls.some((call) => call.path.includes("/admin/users/") && call.body?.password), false);
+  const passwordWrite = calls.find((call) => call.path.includes("/admin/users/") && call.body?.password);
+  assert.equal(passwordWrite.path, `/auth/v1/admin/users/${memberId}`);
   assert.equal(appMetadata.food_passport_registration, "password_set");
   assert.equal(appMetadata.food_passport_password_set, true);
   const halfFinishedWrite = await handleAccount(post("state", { expectedRevision: 0, snapshot: {} },
@@ -889,7 +902,7 @@ test("registration tracks pending, password-set and complete states without crea
   const finished = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   assert.equal((await finished.json()).registration, "complete");
-  assert.equal(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length, 1);
+  assert.equal(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length, 2);
 });
 
 test("registration for an existing Auth user falls back to a normal login without resetting metadata", async () => {
@@ -951,6 +964,169 @@ test("legacy accounts must reauthenticate by email before setting their first pa
   assert.deepEqual(await accepted.json(), { passwordSet: true, hasPassword: true });
 });
 
+test("first password challenge is bound to session, account and expiry", async () => {
+  const bob = "bob@example.invalid", bobId = "bbbb0000-0000-0000-0000-000000000002";
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true", ACCOUNT_PILOT_EMAILS: `${member},${bob}` };
+  let passwordWrites = 0;
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/user") && options.method === "GET") {
+      const auth = options.headers?.Authorization || "";
+      return auth.includes("bob-token") ?
+        Response.json({ id: bobId, email: bob, app_metadata: { food_passport_registration: "pending" } }) :
+        Response.json({ id: memberId, email: member, app_metadata: { food_passport_registration: "pending" } });
+    }
+    if (url.pathname.endsWith("/admin/generate_link"))
+      return Response.json({ email: body.email, email_otp: "123456", verification_type: "magiclink" });
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (body?.password) passwordWrites++;
+      return Response.json({ id: memberId, email: member });
+    }
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const code = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const passwordCookie = code.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
+  assert.ok(passwordCookie);
+  const wrongSession = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+    `__Host-fp-access=rotated; ${passwordCookie}`), feature, "password-set", fetcher);
+  assert.equal(wrongSession.status, 403);
+  const wrongAccount = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+    `__Host-fp-access=bob-token; ${passwordCookie}`), feature, "password-set", fetcher);
+  assert.equal(wrongAccount.status, 403);
+  const realNow = Date.now;
+  Date.now = () => realNow() + 601000;
+  try {
+    const expired = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+      `__Host-fp-access=actor; ${passwordCookie}`), feature, "password-set", fetcher);
+    assert.equal(expired.status, 403);
+  } finally {
+    Date.now = realNow;
+  }
+  assert.equal(passwordWrites, 0);
+});
+
+test("first password challenge consumption is atomic under concurrency", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const consumed = new Set();
+  let passwordWrites = 0, metadataWrites = 0;
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) {
+      const keys = body?.p_keys || [];
+      const nonce = keys.find((key) => key.startsWith("password_consume:"));
+      if (!nonce) return Response.json(true);
+      if (consumed.has(nonce)) return Response.json(false);
+      consumed.add(nonce);
+      return Response.json(true);
+    }
+    if (url.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: { food_passport_registration: "pending" } });
+    if (url.pathname.endsWith("/admin/generate_link"))
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (body?.password) passwordWrites++; else metadataWrites++;
+      return Response.json({ id: memberId, email: member });
+    }
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const code = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const passwordCookie = code.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
+  const request = () => handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+    `__Host-fp-access=actor; ${passwordCookie}`), feature, "password-set", fetcher);
+  const results = await Promise.all([request(), request()]);
+  assert.deepEqual(results.map((response) => response.status).sort(), [200, 403]);
+  assert.equal(passwordWrites, 1);
+  assert.equal(metadataWrites, 1);
+});
+
+test("first password metadata failure burns the challenge and accepts a fresh one", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  let metadataFails = true, passwordWrites = 0;
+  const consumed = new Set();
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) {
+      const keys = body?.p_keys || [];
+      const nonce = keys.find((key) => key.startsWith("password_consume:"));
+      if (!nonce) return Response.json(true);
+      if (consumed.has(nonce)) return Response.json(false);
+      consumed.add(nonce);
+      return Response.json(true);
+    }
+    if (url.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: { food_passport_registration: "pending" } });
+    if (url.pathname.endsWith("/admin/generate_link"))
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (body?.password) passwordWrites++;
+      if (body?.app_metadata && metadataFails) return Response.json({ error: "fail" }, { status: 500 });
+      return Response.json({ id: memberId, email: member });
+    }
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const firstCode = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const firstCookie = firstCode.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
+  const failed = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+    `__Host-fp-access=actor; ${firstCookie}`), feature, "password-set", fetcher);
+  assert.equal(failed.status, 503);
+  assert.ok(failed.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-password=") && value.includes("Max-Age=0")));
+  const stale = await handleAccount(post("password-set", { password: "another correct horse battery", code: "123456" },
+    `__Host-fp-access=actor; ${firstCookie}`), feature, "password-set", fetcher);
+  assert.equal(stale.status, 403);
+  assert.equal(passwordWrites, 1);
+  const secondCode = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const secondCookie = secondCode.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
+  assert.notEqual(secondCookie, firstCookie);
+  metadataFails = false;
+  const recovered = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+    `__Host-fp-access=actor; ${secondCookie}`), feature, "password-set", fetcher);
+  assert.equal(recovered.status, 200);
+  assert.equal(passwordWrites, 2);
+});
+
+test("password-code CAPTCHA tokens are consumed atomically and cannot be replayed", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true", TURNSTILE_ENABLED: "true",
+    TURNSTILE_SITE_KEY: "public-site-key", TURNSTILE_SECRET_KEY: "private-secret-key" };
+  const consumed = new Set();
+  let captchaCalls = 0, mails = 0;
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    if (url.host === "challenges.cloudflare.com") { captchaCalls++; return Response.json({ success: true }); }
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) {
+      const keys = body?.p_keys || [];
+      const nonce = keys.find((key) => key.startsWith("captcha_consume:"));
+      if (!nonce) return Response.json(true);
+      if (consumed.has(nonce)) return Response.json(false);
+      consumed.add(nonce);
+      return Response.json(true);
+    }
+    if (url.pathname.endsWith("/user") && options.method === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: { food_passport_registration: "pending" } });
+    if (url.pathname.endsWith("/admin/generate_link"))
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (url.host === "api.resend.com") { mails++; return Response.json({ id: "mail" }); }
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const token = "turnstile-password-code-token";
+  const first = await handleAccount(post("password-code", { captchaToken: token }, "__Host-fp-access=actor"),
+    feature, "password-code", fetcher);
+  assert.equal(first.status, 202);
+  const replay = await handleAccount(post("password-code", { captchaToken: token }, "__Host-fp-access=actor"),
+    feature, "password-code", fetcher);
+  assert.equal(replay.status, 403);
+  assert.deepEqual(await replay.json(), { error: "captcha_required" });
+  assert.equal(captchaCalls, 1);
+  assert.equal(mails, 1);
+});
+
 test("password reset revokes existing sessions and clears cookies", async () => {
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
   const calls = [];
@@ -987,14 +1163,14 @@ test("password reset revokes existing sessions and clears cookies", async () => 
   const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
   assert.ok(resetCookie);
   const response = await handleAccount(post("password-set", { password: "new correct horse battery",
-    reset: true }, `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set", fetcher);
+    reset: true }, `__Host-fp-access=reset-access; ${resetCookie}`), feature, "password-set", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { passwordSet: true, signedOut: true });
   assert.ok(calls.some((call) => call.path.endsWith("/logout") && call.search.includes("scope=others")));
   assert.ok(calls.some((call) => call.path.endsWith("/logout") && call.search.includes("global")));
   for (const cookie of response.headers.getSetCookie()) assert.match(cookie, /Max-Age=0/);
   const replay = await handleAccount(post("password-set", { password: "another correct horse battery",
-    reset: true }, `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set", fetcher);
+    reset: true }, `__Host-fp-access=reset-access; ${resetCookie}`), feature, "password-set", fetcher);
   assert.equal(replay.status, 403);
   assert.deepEqual(await replay.json(), { error: "reauthentication_required" });
 });
@@ -1126,7 +1302,7 @@ test("password metadata and global logout failures are not reported as success",
     (target, options) => base(target, options, "logout"));
   const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
   const logoutFailure = await handleAccount(post("password-set", { password: "new correct horse battery",
-    reset: true }, `__Host-fp-access=actor; ${resetCookie}`), feature, "password-set",
+    reset: true }, `__Host-fp-access=a; ${resetCookie}`), feature, "password-set",
     (target, options) => base(target, options, "logout"));
   assert.equal(logoutFailure.status, 503);
 });

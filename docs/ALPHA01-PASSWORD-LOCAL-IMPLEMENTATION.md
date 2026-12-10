@@ -34,9 +34,14 @@ RC5 已部署构建不包含本轮密码 UI/接口；需要下一次候选构建
 `POST /api/account/password-set`（需登录会话）
 
 - 密码 12–256 字符；允许密码管理器与长密码。
-- 调用 Supabase `PUT /auth/v1/user`；已有密码时传入 `current_password`，
-  由 Supabase 的“修改密码需当前密码”策略校验。注册占位密码启用后如需改用
-  管理员首次设置密码，必须先实现与身份绑定且一次性消费的验证挑战。
+- 首次设置密码（含 pending 注册账户）必须先请求并输入邮箱 OTP；
+  `__Host-fp-password` 挑战绑定 UID、邮箱、会话、用途、随机 nonce 和 10 分钟有效期，
+  服务端以 `password_consume` 原子消费，只能使用一次。
+- 仅首次设置密码使用服务端 `PUT /auth/v1/admin/users/{id}`；该请求由上述
+  一次性挑战严格授权。已有密码账户仍调用 `PUT /auth/v1/user` 并传入
+  `current_password`，不会走管理员改密。
+- 密码写入成功但 metadata 失败时返回 503 并清除挑战 Cookie；旧挑战已消费，
+  用户必须重新获取 OTP，不能用同一挑战重试。
 - 上游 422 的弱密码/策略错误映射为 `weak_password` 或 `password_rejected`。
 - 每账户 10 分钟最多 10 次。
 
@@ -61,7 +66,9 @@ RC5 已部署构建不包含本轮密码 UI/接口；需要下一次候选构建
 - 欢迎页：验证码登录 + “使用密码登录”“忘记密码”（仅 `passwordEnabled` 时显示）。
 - 密码登录页、重置邮箱页、重置验证码页、设置/修改密码页。
 - 账户中心：显示 UID、复制 UID、设置或修改密码。
-- Turnstile 组件仅在服务端声明启用时加载；密码登录与重置发送均带 token。
+- Turnstile 组件仅在服务端声明启用时加载；验证码登录、注册、重置、密码登录及
+  `password-code` 发信均带 token。服务端在调用 Turnstile 前原子消费 token，
+  同一 token 不能用于第二次请求。
 - 三语文案已补齐：中、日、英。
 
 ## 四、安全边界
@@ -77,13 +84,15 @@ RC5 已部署构建不包含本轮密码 UI/接口；需要下一次候选构建
 
 ```text
 node --test
-127 pass / 0 fail
+169 pass / 0 fail
 
 账户测试
-31 pass / 0 fail
+54 pass / 0 fail
   - 密码登录成功/失败/未启用/限流路径
-  - Turnstile token 转发
-  - 设置密码、当前密码、弱密码映射
+  - 首次密码 OTP 绑定、过期、跨账户/会话、并发与重放
+  - 首次密码 admin 写入、已有密码 current_password 路径
+  - metadata 失败后旧挑战失效、新挑战恢复
+  - password-code Turnstile 原子单次消费
   - recovery 发信与验证、一次性重置码
   - 日志脱敏、UID、CAPTCHA 与 OTP 兼容
 

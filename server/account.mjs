@@ -70,46 +70,55 @@ function readCookie(request, name) {
 async function deletionKey(secret) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
-function challengeMessage(purpose, id, email, code, issuedAt) {
-  return encoder.encode(`food-passport:${purpose}:v1|${id}|${email}|${code}|${issuedAt}`);
+function challengeMessage(purpose, id, email, code, nonce, issuedAt, binding) {
+  return encoder.encode(`food-passport:${purpose}:v2|${id}|${email}|${code}|${nonce}|${issuedAt}|${binding}`);
 }
-async function challenge(secret, purpose, id, email, code) {
+async function sessionBinding(token) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(`session|${token}`));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+async function challenge(secret, purpose, id, email, code, binding = "") {
   const issuedAt = Math.floor(Date.now() / 1000);
-  const signature = await crypto.subtle.sign("HMAC", await deletionKey(secret), challengeMessage(purpose, id, email, code, issuedAt));
-  return `v1.${issuedAt}.${Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const signature = await crypto.subtle.sign("HMAC", await deletionKey(secret),
+    challengeMessage(purpose, id, email, code, nonce, issuedAt, binding));
+  return `v1.${issuedAt}.${nonce}.${Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
-async function validChallenge(secret, request, cookieName, purpose, id, email, code) {
-  const match = /^v1\.(\d{10})\.([0-9a-f]{64})$/.exec(readCookie(request, cookieName));
+async function validChallenge(secret, request, cookieName, purpose, id, email, code, binding = "") {
+  const match = /^v1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(readCookie(request, cookieName));
   if (!match || !codePattern.test(code || "")) return false;
   const issuedAt = Number(match[1]), age = Math.floor(Date.now() / 1000) - issuedAt;
   if (age < 0 || age > DELETE_CODE_AGE) return false;
-  const signature = Uint8Array.from(match[2].match(/../g), (part) => parseInt(part, 16));
-  return crypto.subtle.verify("HMAC", await deletionKey(secret), signature,
-    challengeMessage(purpose, id, email, code, issuedAt));
+  const signature = Uint8Array.from(match[3].match(/../g), (part) => parseInt(part, 16));
+  const valid = await crypto.subtle.verify("HMAC", await deletionKey(secret), signature,
+    challengeMessage(purpose, id, email, code, match[2], issuedAt, binding));
+  return valid ? match[2] : false;
 }
 const deletionChallenge = (secret, id, email, code) => challenge(secret, "delete", id, email, code);
 const validDeletionChallenge = (secret, request, id, email, code) =>
   validChallenge(secret, request, COOKIE.delete, "delete", id, email, code);
-const passwordChallenge = (secret, id, email, code) => challenge(secret, "password", id, email, code);
-const validPasswordChallenge = (secret, request, id, email, code) =>
-  validChallenge(secret, request, COOKIE.password, "password", id, email, code);
-function resetMessage(id, email, nonce, issuedAt) {
-  return encoder.encode(`food-passport:reset:v1|${id}|${email}|${nonce}|${issuedAt}`);
+const passwordChallenge = async (secret, id, email, code, token) =>
+  challenge(secret, "password", id, email, code, await sessionBinding(token));
+const validPasswordChallenge = async (secret, request, id, email, code, token) =>
+  validChallenge(secret, request, COOKIE.password, "password", id, email, code, await sessionBinding(token));
+function resetMessage(id, email, nonce, issuedAt, binding) {
+  return encoder.encode(`food-passport:reset:v2|${id}|${email}|${nonce}|${issuedAt}|${binding}`);
 }
-async function resetChallenge(secret, id, email) {
+async function resetChallenge(secret, id, email, token) {
   const issuedAt = Math.floor(Date.now() / 1000);
   const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const signature = await crypto.subtle.sign("HMAC", await deletionKey(secret), resetMessage(id, email, nonce, issuedAt));
+  const signature = await crypto.subtle.sign("HMAC", await deletionKey(secret),
+    resetMessage(id, email, nonce, issuedAt, await sessionBinding(token)));
   return `v1.${issuedAt}.${nonce}.${Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
-async function validResetChallenge(secret, request, id, email) {
+async function validResetChallenge(secret, request, id, email, token) {
   const match = /^v1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(readCookie(request, COOKIE.reset));
   if (!match) return null;
   const issuedAt = Number(match[1]), age = Math.floor(Date.now() / 1000) - issuedAt;
   if (age < 0 || age > DELETE_CODE_AGE) return null;
   const signature = Uint8Array.from(match[3].match(/../g), (part) => parseInt(part, 16));
   const ok = await crypto.subtle.verify("HMAC", await deletionKey(secret), signature,
-    resetMessage(id, email, match[2], issuedAt));
+    resetMessage(id, email, match[2], issuedAt, await sessionBinding(token)));
   return ok ? match[2] : null;
 }
 function allowedEmail(value) {
@@ -250,6 +259,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   async function verifyCaptcha(token) {
     if (!config.captchaRequired) return true;
     if (typeof token !== "string" || token.length < 10 || token.length > 4096) return false;
+    // Reserve the token atomically before contacting Turnstile. This prevents
+    // two concurrent requests from both consuming the same one-time token.
+    stage = "captcha_consume";
+    if (!await take([["captcha_consume", token]], 10, 1, "captcha_consume")) return false;
     stage = "captcha";
     let result;
     try {
@@ -274,7 +287,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return null;
     }
   }
-  async function issueOtp(email, createUser, locale, purpose = "login", userId = "") {
+  async function issueOtp(email, createUser, locale, purpose = "login", userId = "", sessionToken = "") {
     // Always acknowledge a syntactically valid request using the same shape.
     // The pilot allowlist is kept on the server.
     stage = "rate_limit_ip";
@@ -362,7 +375,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     const cookies = purpose === "delete" ?
       [cookie(COOKIE.delete, await deletionChallenge(env.ACCOUNT_RATE_SECRET, userId, email, generated.email_otp), DELETE_CODE_AGE)] :
       purpose === "password" ?
-        [cookie(COOKIE.password, await passwordChallenge(env.ACCOUNT_RATE_SECRET, userId, email, generated.email_otp), DELETE_CODE_AGE)] : [];
+        [cookie(COOKIE.password, await passwordChallenge(env.ACCOUNT_RATE_SECRET, userId, email,
+          generated.email_otp, sessionToken), DELETE_CODE_AGE)] : [];
     return respond({ accepted: true, retryAfter: 60 }, 202, cookies);
   }
   async function verifyOtp(email, code, type = "email") {
@@ -464,7 +478,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
         const session = await verifyOtp(email, input.code, "recovery");
         if (!session) return respond({ error: "invalid_code" }, 400);
-        const reset = await resetChallenge(env.ACCOUNT_RATE_SECRET, session.user.id, email);
+        const reset = await resetChallenge(env.ACCOUNT_RATE_SECRET, session.user.id, email, session.access_token);
         return respond({ authenticated: true, reset: true }, 200,
           [...sessionCookies(session), cookie(COOKIE.reset, reset, DELETE_CODE_AGE)]);
       }
@@ -506,9 +520,12 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return respond({ error: "registration_incomplete" }, 403, user.cookies);
     if (action === "password-code") {
       if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
+      const captcha = await verifyCaptcha(input.captchaToken);
+      if (captcha === null) return respond({ error: "captcha_unavailable" }, 503, user.cookies);
+      if (!captcha) return respond({ error: "captcha_required" }, 403, user.cookies);
       stage = "password_code";
       const preferred = accountEmailLocale(input.locale);
-      const response = await issueOtp(user.email, false, preferred, "password", user.id);
+      const response = await issueOtp(user.email, false, preferred, "password", user.id, user.token);
       for (const value of user.cookies) response.headers.append("Set-Cookie", value);
       return response;
     }
@@ -520,17 +537,24 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
           (typeof input.currentPassword !== "string" || input.currentPassword.length > 256))
         return respond({ error: "invalid_credentials" }, 400, user.cookies);
       const resetNonce = input.reset === true
-        ? await validResetChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email) : null;
+        ? await validResetChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, user.token) : null;
       if (input.reset === true && !resetNonce)
         return respond({ error: "reauthentication_required" }, 403, user.cookies);
-      if (resetNonce && !await take([["reset_consume", resetNonce]], 10, 1, "reset_consume"))
+      if (resetNonce && !await take([["reset_consume", resetNonce]], 15, 1, "reset_consume"))
         return respond({ error: "reauthentication_required" }, 403, user.cookies);
-      const recoveryOrRegistration = Boolean(resetNonce) ||
-        user.registration === "pending" || user.registration === "password_set";
-      if (user.hasPassword && !input.currentPassword && !recoveryOrRegistration)
-        return respond({ error: "reauthentication_required" }, 403, user.cookies);
-      if (!user.hasPassword && !recoveryOrRegistration &&
-          !await validPasswordChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, input.code || ""))
+      const firstSet = !user.hasPassword;
+      if (firstSet && !resetNonce) {
+        // A pending placeholder must prove mailbox ownership too; registration
+        // state alone is never sufficient to set the first real password.
+        stage = "password_challenge";
+        const passwordNonce = await validPasswordChallenge(env.ACCOUNT_RATE_SECRET, request,
+          user.id, user.email, input.code || "", user.token);
+        // The 15-minute fixed window outlives the 10-minute challenge TTL, so a
+        // window reset cannot make the same challenge valid again.
+        if (!passwordNonce || !await take([["password_consume", passwordNonce]], 15, 1, "password_consume"))
+          return respond({ error: "reauthentication_required" }, 403, user.cookies);
+      }
+      if (!firstSet && !resetNonce && !input.currentPassword)
         return respond({ error: "reauthentication_required" }, 403, user.cookies);
       stage = "password_set_rate_limit";
       if (!await take([["password_set", user.id]], 10, 10, "password_set_rate_limit"))
@@ -542,10 +566,16 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         if (!revoked.ok) throw new AccountFailure("password_revoke_others", "upstream_rejected", revoked.status);
       }
       stage = "password_set";
-      const result = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
-        password: input.password,
-        ...(input.currentPassword ? { current_password: input.currentPassword } : {})
-      } });
+      // Supabase stores an unknown placeholder password for passwordless
+      // signups. Only that first real password may use the admin API; accounts
+      // that already have a password must prove it through the normal endpoint.
+      const result = firstSet
+        ? await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,
+          requestStage: "password_set", body: { password: input.password } })
+        : await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "password_set", body: {
+          password: input.password,
+          ...(input.currentPassword ? { current_password: input.currentPassword } : {})
+        } });
       if ([400, 401, 403].includes(result.status))
         return respond({ error: "invalid_credentials" }, 400, user.cookies);
       if (result.status === 422) {
@@ -562,7 +592,13 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
             ...(user.registration === "pending" ? { food_passport_registration: "password_set" } : {}) }
         }
       });
-      if (!metadata.ok) throw new AccountFailure("password_metadata", "upstream_rejected", metadata.status);
+      if (!metadata.ok) {
+        // The password may already be active. Burn the challenge, report
+        // failure, and require a fresh OTP; never retry the old challenge.
+        reportFailure(new AccountFailure("password_metadata", "upstream_rejected", metadata.status), stage);
+        return respond({ error: "account_unavailable" }, 503,
+          [...user.cookies, cookie(COOKIE.password, "", 0), cookie(COOKIE.reset, "", 0)]);
+      }
       if (resetNonce) {
         stage = "password_revoke";
         const revoked = await upstream("/auth/v1/logout?scope=global",
