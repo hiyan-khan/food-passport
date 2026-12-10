@@ -54,7 +54,7 @@ test("real PostgreSQL concurrent UID allocation and retired-UID rebinding", { ti
         ('${bob}', 'bob@example.invalid');
     `);
     for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
-      "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql"]) {
+      "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql", "20261212000000_uid_numeric.sql"]) {
       await setup.query(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
     }
     await setup.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid'), ('bob@example.invalid')");
@@ -67,7 +67,7 @@ test("real PostgreSQL concurrent UID allocation and retired-UID rebinding", { ti
       first.query("select public.fp_account_read() result"),
       second.query("select public.fp_account_read() result")
     ]);
-    assert.match(a.rows[0].result.uid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
+    assert.match(a.rows[0].result.uid, /^[1-9][0-9]{9}$/);
     assert.equal(a.rows[0].result.uid, b.rows[0].result.uid);
     await owner(setup);
     assert.equal((await setup.query("select count(*)::int count from fp_account.uid_registry where user_id = $1", [alice])).rows[0].count, 1);

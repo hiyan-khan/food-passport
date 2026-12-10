@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import test from "node:test";
 import { accountSnapshot, attachLocalPhotos, mergeGuestIntoAccount, reconcileAccount, sameAccountSnapshot, syncAccount } from "../app/account/sync.mjs";
 
@@ -228,7 +228,6 @@ test("account dialog copy is complete in all three locales", () => {
     "passwordResetTitle", "passwordResetHelp", "passwordResetSend", "passwordResetSent", "passwordResetVerified",
     "passwordChanged", "passwordMismatch", "passwordTooShort", "passwordRejected", "passwordUnavailable", "passwordResetDone", "passwordSet",
     "reauthRequired", "passwordCodeSent", "passwordCurrentRequired",
-    "publicIdTitle", "publicIdLabel", "publicIdSave", "publicIdHint", "publicIdSaved", "publicIdTaken", "publicIdInvalid",
     "useCode", "uidLabel", "copyUid", "uidCopied", "copyFailed", "register", "registerTitle", "registerHelp",
     "registerSend", "registerVerifyTitle", "registerSent", "registerCompleteTitle", "registerCompleteHelp",
     "registerNicknameHelp", "registerPasswordlessHelp", "registerComplete", "registerCompleteDone", "emailLanguage", "emailLanguageSaved",
@@ -332,7 +331,7 @@ test("deleted invited email can re-register through the normal OTP entry and fin
       user: { id: memberId, email: member, app_metadata: appMetadata, user_metadata: userMetadata } });
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: appMetadata, user_metadata: userMetadata });
-    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, snapshot: null, revision: 0, uid: "FP-ABCDEFGH" });
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, snapshot: null, revision: 0, uid: "1234567890" });
     if (url.pathname.endsWith("/fp_account_nickname")) return Response.json("New Name");
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
@@ -598,7 +597,7 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
     if (url.pathname.includes("/admin/users/") && options.method === "PUT")
       return Response.json({ id: memberId, email: member });
     if (url.pathname.endsWith("/fp_account_read")) return Response.json({ revision: 1, nickname: "Alice",
-      uid: "FP-ABCDEFGH", snapshot: null });
+      uid: "1234567890", snapshot: null });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
 
@@ -642,7 +641,7 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
   const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   const sessionBody = await session.json();
-  assert.equal(sessionBody.uid, "FP-ABCDEFGH");
+  assert.equal(sessionBody.uid, "1234567890");
   assert.equal(sessionBody.nickname, "Alice");
 });
 
@@ -886,7 +885,7 @@ test("registration tracks pending, password-set and complete states without crea
       return Response.json({ id: memberId, email: member, app_metadata: appMetadata, user_metadata: userMetadata });
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: appMetadata, user_metadata: userMetadata });
-    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "FP-ABCDEFGH", snapshot: null, revision: 0 });
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "1234567890", snapshot: null, revision: 0 });
     if (url.pathname.endsWith("/fp_account_nickname")) return Response.json("Alice");
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
@@ -1154,54 +1153,21 @@ test("password-code CAPTCHA tokens are consumed atomically and cannot be replaye
   assert.equal(mails, 1);
 });
 
-test("session exposes a mutable public ID separately from the permanent UID", async () => {
+test("session exposes only the permanent numeric UID, not an editable public ID", async () => {
   const fetcher = async (target) => {
     const path = new URL(target).pathname;
     if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: { food_passport_registration: "complete", food_passport_password_set: true },
       identities: [{ provider: "email" }] });
     if (path.endsWith("/fp_account_read")) return Response.json({ nickname: "Alice",
-      public_id: "alice_01", uid: "FP-ABCDEFGH", snapshot: null, revision: 1 });
+      uid: "1234567890", snapshot: null, revision: 1 });
     throw new Error(`unexpected upstream ${path}`);
   };
   const response = await handleAccount(new Request(`${url}/api/account/session`, {
     headers: { Cookie: "__Host-fp-access=actor" } }), env, "session", fetcher);
   const body = await response.json();
-  assert.equal(body.uid, "FP-ABCDEFGH");
-  assert.equal(body.publicId, "alice_01");
-});
-
-test("public ID updates are validated server-side and duplicates are rejected", async () => {
-  let mode = "ok", calls = 0;
-  const fetcher = async (target, options) => {
-    const targetUrl = new URL(target);
-    if (targetUrl.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
-      app_metadata: { food_passport_registration: "complete", food_passport_password_set: true } });
-    if (targetUrl.pathname.endsWith("/fp_account_public_id")) {
-      calls++;
-      const body = JSON.parse(options.body);
-      assert.equal(body.p_public_id, "alice_01");
-      if (mode === "duplicate") return Response.json({ message: "public_id_taken" }, { status: 409 });
-      return Response.json("alice_01");
-    }
-    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
-  };
-  const invalid = await handleAccount(post("public-id", { publicId: "a" }, "__Host-fp-access=actor"),
-    env, "public-id", fetcher);
-  assert.equal(invalid.status, 400);
-  const reserved = await handleAccount(post("public-id", { publicId: "admin" }, "__Host-fp-access=actor"),
-    env, "public-id", fetcher);
-  assert.equal(reserved.status, 400);
-  const updated = await handleAccount(post("public-id", { publicId: "Alice_01" }, "__Host-fp-access=actor"),
-    env, "public-id", fetcher);
-  assert.equal(updated.status, 200);
-  assert.deepEqual(await updated.json(), { publicId: "alice_01" });
-  mode = "duplicate";
-  const duplicate = await handleAccount(post("public-id", { publicId: "alice_01" }, "__Host-fp-access=actor"),
-    env, "public-id", fetcher);
-  assert.equal(duplicate.status, 409);
-  assert.deepEqual(await duplicate.json(), { error: "public_id_taken" });
-  assert.equal(calls, 2);
+  assert.equal(body.uid, "1234567890");
+  assert.equal(Object.hasOwn(body, "publicId"), false);
 });
 
 test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", async () => {
@@ -1232,8 +1198,7 @@ test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", a
 test("Google OAuth callback validates state, links the same user, sets nickname and is one-time", async () => {
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true", ACCOUNT_PASSWORD_ENABLED: "true" };
   let appMetadata = { provider: "google" };
-  let nickname = null, publicId = "fp_generated", nicknameWrites = 0, publicIdWrites = 0;
-  let adminWrites = 0, exchanges = 0;
+  let nickname = null, nicknameWrites = 0, adminWrites = 0, exchanges = 0;
   const consumed = new Set();
   const fetcher = async (target, options) => {
     const targetUrl = new URL(target);
@@ -1261,13 +1226,7 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
       return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
     }
     if (targetUrl.pathname.endsWith("/fp_account_read"))
-      return Response.json({ nickname, public_id: publicId, is_new: true,
-        uid: "FP-GOOGLE", snapshot: null, revision: 0 });
-    if (targetUrl.pathname.endsWith("/fp_account_public_id")) {
-      publicIdWrites++;
-      publicId = body.p_public_id;
-      return Response.json(publicId);
-    }
+      return Response.json({ nickname, uid: "1234567890", snapshot: null, revision: 0 });
     if (targetUrl.pathname.endsWith("/fp_account_nickname")) {
       nicknameWrites++;
       nickname = body.p_name;
@@ -1294,8 +1253,6 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   assert.equal(appMetadata.food_passport_passwordless, true);
   assert.equal(nicknameWrites, 1);
   assert.equal(nickname, "Alice Google");
-  assert.equal(publicIdWrites, 1);
-  assert.equal(publicId, "alice_google");
   assert.equal(adminWrites, 1);
 
   const session = await handleAccount(new Request(`${url}/api/account/session`, {
@@ -1305,7 +1262,7 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   assert.equal(sessionBody.hasPassword, false);
   assert.equal(sessionBody.passwordRequired, false);
   assert.equal(sessionBody.nickname, "Alice Google");
-  assert.equal(sessionBody.publicId, "alice_google");
+  assert.equal(sessionBody.uid, "1234567890");
 
   const replay = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
     feature, fetcher);
@@ -1326,7 +1283,7 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
 
 test("Google OAuth linking preserves existing nickname, UID and data", async () => {
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
-  let nicknameWrites = 0, publicIdWrites = 0, adminWrites = 0;
+  let nicknameWrites = 0, adminWrites = 0;
   const consumed = new Set();
   const user = { id: memberId, email: member, email_confirmed_at: "2026-12-09T00:00:00Z",
     app_metadata: { provider: "email", food_passport_registration: "complete",
@@ -1349,9 +1306,8 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
     if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json(user);
     if (targetUrl.pathname.includes("/admin/users/")) { adminWrites++; return Response.json({}); }
     if (targetUrl.pathname.endsWith("/fp_account_read"))
-      return Response.json({ nickname: "Existing Alice", public_id: "existing_alice", is_new: false,
-        uid: "FP-EXISTING", snapshot: { visits: [{}] }, revision: 4 });
-    if (targetUrl.pathname.endsWith("/fp_account_public_id")) { publicIdWrites++; return Response.json("wrong"); }
+      return Response.json({ nickname: "Existing Alice",
+        uid: "1234567890", snapshot: { visits: [{}] }, revision: 4 });
     if (targetUrl.pathname.endsWith("/fp_account_nickname")) { nicknameWrites++; return Response.json("wrong"); }
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
@@ -1362,7 +1318,6 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
   assert.equal(callback.status, 302);
   assert.ok(callback.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=existing-access")));
   assert.equal(nicknameWrites, 0);
-  assert.equal(publicIdWrites, 0);
   assert.equal(adminWrites, 0);
 });
 
@@ -1423,7 +1378,7 @@ test("password-enabled email accounts without a password are forced to set one",
     if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: { food_passport_registration: "legacy" } });
     if (path.endsWith("/fp_account_read"))
-      return Response.json({ nickname: "Alice", uid: "FP-ABCDEFGH", snapshot: null, revision: 1 });
+      return Response.json({ nickname: "Alice", uid: "1234567890", snapshot: null, revision: 1 });
     if (path.endsWith("/fp_account_write")) return Response.json({ conflict: false, revision: 2 });
     throw new Error(`unexpected upstream ${path}`);
   };
@@ -1495,7 +1450,7 @@ test("user-editable metadata cannot mark registration complete or bypass passwor
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       user_metadata: { food_passport_registration: "complete", food_passport_password_set: true },
       app_metadata: { food_passport_registration: "pending" } });
-    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "FP-ABCDEFGH", snapshot: null, revision: 0 });
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "1234567890", snapshot: null, revision: 0 });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
   const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
@@ -1556,7 +1511,7 @@ test("pending registration resumes through email-code login without creating a n
       return Response.json({ id: memberId, email: member });
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: { food_passport_registration: "pending" } });
-    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "FP-ABCDEFGH", snapshot: null, revision: 0 });
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "1234567890", snapshot: null, revision: 0 });
     throw new Error("unexpected upstream");
   };
   const sent = await handleAccount(post("otp", { email: member }), feature, "otp", fetcher);
@@ -1578,7 +1533,7 @@ test("clients cannot advance registration state or complete it without a server-
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: { food_passport_registration: "pending" } });
     if (url.pathname.endsWith("/fp_account_nickname")) return Response.json("Alice");
-    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: "Alice", uid: "FP-ABCDEFGH", snapshot: null, revision: 1 });
+    if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: "Alice", uid: "1234567890", snapshot: null, revision: 1 });
     throw new Error("unexpected upstream");
   };
   const step = await handleAccount(post("registration-step", { step: "complete" }, "__Host-fp-access=actor"),
@@ -1850,7 +1805,7 @@ test("session restores from a refresh token and rotates both cookies", async () 
   const response = await handleAccount(request, env, "session", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    authenticated: true, id: memberId, email: member, nickname: "Test", uid: null, publicId: null,
+    authenticated: true, id: memberId, email: member, nickname: "Test", uid: null,
     emailLocale: "ja-JP", registration: "legacy", hasPassword: false, google: false, passwordRequired: false
   });
   const cookies = response.headers.getSetCookie();

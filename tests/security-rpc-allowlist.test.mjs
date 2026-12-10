@@ -23,7 +23,7 @@ async function database() {
     insert into auth.users values ('${alice}', 'alice@example.invalid');
   `);
   for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
-    "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql"]) {
+    "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql", "20261212000000_uid_numeric.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await db.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
@@ -39,7 +39,7 @@ test("an existing JWT loses direct account RPC access after removal from the all
   const db = await database();
   try {
     const before = await asUser(db, alice, "select public.fp_account_read() result");
-    assert.match(before.rows[0].result.uid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
+    assert.match(before.rows[0].result.uid, /^[1-9][0-9]{9}$/);
     await asUser(db, alice, "select public.fp_account_nickname($1)", ["Alice"]);
     await assert.rejects(
       asUser(db, alice, "select public.fp_account_nickname($1)", ["Alice\u0001"]),

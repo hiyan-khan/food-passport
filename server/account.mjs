@@ -174,24 +174,7 @@ export function validNickname(value) {
   const name = value.trim();
   return Boolean(name) && [...name].length <= 32 && !unsafeNickname.test(name);
 }
-const reservedPublicIds = new Set(["admin", "administrator", "support", "help", "foodpassport",
-  "food_passport", "official", "system", "root", "api", "account", "accounts", "privacy",
-  "terms", "security", "null", "undefined"]);
-export function validPublicId(value) {
-  if (typeof value !== "string") return false;
-  const id = value.trim().toLowerCase();
-  return /^[a-z][a-z0-9_]{2,23}$/.test(id) && !reservedPublicIds.has(id);
-}
-function publicIdBase(value) {
-  const base = String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "_")
-    .replace(/^[^a-z]+/, "").replace(/_+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20);
-  return base.length >= 3 && validPublicId(base) ? base : "foodie";
-}
-function publicIdCandidate(base, attempt) {
-  if (attempt === 0) return base;
-  const suffix = `_${randomHex(3)}`;
-  return `${base.slice(0, 24 - suffix.length)}${suffix}`;
-}
+
 function registrationState(value) {
   return ["pending", "password_set", "complete"].includes(value) ? value : "legacy";
 }
@@ -340,29 +323,6 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
     if (!read.ok) return fail();
     let profile;
     try { profile = await read.json(); } catch { return fail(); }
-    if (profile?.is_new) {
-      const name = [user.user_metadata?.full_name, user.user_metadata?.name,
-        user.user_metadata?.preferred_username, email.split("@")[0]]
-        .find((value) => typeof value === "string" && value.trim()) || "foodie";
-      const base = publicIdBase(name);
-      let saved = null;
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        const candidate = publicIdCandidate(base, attempt);
-        const result = await upstreamRequest(fetcher,
-          `${config.origin}/rest/v1/rpc/fp_account_public_id`, {
-            method: "POST", redirect: "manual",
-            headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY,
-              Authorization: `Bearer ${session.access_token}`,
-              "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ p_public_id: candidate })
-          }, "oauth_public_id");
-        if (result.ok) { saved = candidate; break; }
-        let message = "";
-        try { message = String((await result.json())?.message || ""); } catch { /* opaque */ }
-        if (result.status !== 409 && !/public_id_taken|duplicate key/i.test(message)) return fail();
-      }
-      if (!saved) return fail();
-    }
     if (!profile?.nickname) {
       const raw = [user.user_metadata?.full_name, user.user_metadata?.name,
         user.user_metadata?.preferred_username, email.split("@")[0]]
@@ -397,7 +357,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     return respond({ error: "account_unavailable" }, 503);
   }
   const mutations = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login", "password-code", "password-set",
-    "oauth-start", "nickname", "public-id", "locale", "state", "logout", "delete-code", "delete"]);
+    "oauth-start", "nickname", "locale", "state", "logout", "delete-code", "delete"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
   if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
   if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
@@ -887,7 +847,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         throw new AccountFailure("state_read", "invalid_json", response.status);
       }
       return respond(action === "session" ? { authenticated: true, id: user.id, email: user.email,
-        nickname: record.nickname || null, uid: record.uid || null, publicId: record.public_id || null,
+        nickname: record.nickname || null, uid: record.uid || null,
         emailLocale: user.emailLocale, registration: user.registration, hasPassword: user.hasPassword,
         google: user.google, passwordRequired: user.passwordRequired } : record, 200, user.cookies);
     }
@@ -898,28 +858,6 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         body: { data: { ...user.userMetadata, email_locale: preferred } } });
       if (!response.ok) throw new AccountFailure("locale", "upstream_rejected", response.status);
       return respond({ emailLocale: preferred }, 200, user.cookies);
-    }
-    if (action === "public-id") {
-      if (user.passwordRequired || ["pending", "password_set"].includes(user.registration))
-        return respond({ error: "registration_incomplete" }, 403, user.cookies);
-      stage = "public_id";
-      const value = typeof input.publicId === "string" ? input.publicId.trim().toLowerCase() : "";
-      if (!validPublicId(value)) return respond({ error: "invalid_public_id" }, 400, user.cookies);
-      const result = await rpc("fp_account_public_id", { p_public_id: value },
-        { token: user.token, requestStage: "public_id" });
-      let message = "", body = null;
-      try { body = await result.json(); } catch { /* opaque provider error */ }
-      if (result.status === 409) return respond({ error: "public_id_taken" }, 409, user.cookies);
-      if (!result.ok) {
-        message = String(body?.message || body?.msg || "");
-        if (/public_id_taken|duplicate key/i.test(message))
-          return respond({ error: "public_id_taken" }, 409, user.cookies);
-        if (/invalid_public_id/i.test(message))
-          return respond({ error: "invalid_public_id" }, 400, user.cookies);
-        throw new AccountFailure("public_id", "upstream_rejected", result.status);
-      }
-      const publicId = typeof body === "string" ? body : value;
-      return respond({ publicId }, 200, user.cookies);
     }
     if (action === "nickname") {
       if (user.passwordRequired) return respond({ error: "registration_incomplete" }, 403, user.cookies);

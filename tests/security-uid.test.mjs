@@ -26,9 +26,11 @@ async function database() {
       ('${bob}', 'bob@example.invalid');
   `);
   for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
-    "20261209004000_public_uid.sql"]) {
+    "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql",
+    "20261212000000_uid_numeric.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
+  await db.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid'), ('bob@example.invalid')");
   return db;
 }
 async function asUser(db, id, sql, params = []) {
@@ -46,7 +48,7 @@ test("first authenticated read creates the permanent UID before nickname or sync
   try {
     const firstRead = await asUser(db, alice, "select public.fp_account_read() result");
     const aliceUid = firstRead.rows[0].result.uid;
-    assert.match(aliceUid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
+    assert.match(aliceUid, /^[1-9][0-9]{9}$/);
     assert.equal(await registryCount(db, alice), 1);
 
     const write = await asUser(db, alice, "select public.fp_account_write(0, $1::jsonb) result", [JSON.stringify(snapshot)]);
@@ -103,6 +105,41 @@ test("UID is immutable and unique, and account deletion retires it without reuse
     );
     const stillRetired = await db.query("select user_id from fp_account.uid_registry where uid = $1", [aliceUid]);
     assert.equal(stillRetired.rows[0].user_id, null);
+  } finally {
+    await db.close();
+  }
+});
+
+test("numeric UID migration rekeys an existing profile without changing its data", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role; create role supabase_auth_admin;
+      create schema auth;
+      create table auth.users (id uuid primary key, email text);
+      create function auth.uid() returns uuid language sql stable
+        as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+      insert into auth.users values ('${alice}', 'alice@example.invalid');
+    `);
+    for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
+      "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql"]) {
+      await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
+    }
+    await db.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
+    const before = await asUser(db, alice, "select public.fp_account_read() result");
+    const oldUid = before.rows[0].result.uid;
+    await asUser(db, alice, "select public.fp_account_nickname($1)", ["Alice"]);
+    await asUser(db, alice, "select public.fp_account_write(0,$1::jsonb) result", [JSON.stringify(snapshot)]);
+    await db.exec("reset role;");
+    await db.exec(await readFile(new URL("../supabase/migrations/20261212000000_uid_numeric.sql", import.meta.url), "utf8"));
+    const after = await asUser(db, alice, "select public.fp_account_read() result");
+    assert.match(after.rows[0].result.uid, /^[1-9][0-9]{9}$/);
+    assert.notEqual(after.rows[0].result.uid, oldUid);
+    assert.equal(after.rows[0].result.nickname, "Alice");
+    assert.deepEqual(after.rows[0].result.snapshot, snapshot);
+    await db.exec("reset role;");
+    const registry = await db.query("select uid,user_id from fp_account.uid_registry where uid=$1", [oldUid]);
+    assert.equal(registry.rows[0].user_id, null);
   } finally {
     await db.close();
   }

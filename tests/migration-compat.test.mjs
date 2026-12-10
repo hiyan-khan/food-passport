@@ -9,7 +9,7 @@ const snapshot = {
   placements: [], favorites: [], settings: { reminders: false, dietaryPreferences: { halal: false, vegetarian: false } }
 };
 const later = ["20261209001000_deny_direct_auth_email.sql", "20261209002000_invited_auth_users.sql"];
-const rc5 = ["20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql"];
+const rc5 = ["20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql", "20261212000000_uid_numeric.sql"];
 
 async function apply(db, file) {
   await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
@@ -54,7 +54,7 @@ test("RC5 migrations are additive and keep the RC2/RC3 account RPC contract", as
     assert.equal(read.rows[0].result.revision, 1);
     assert.equal(read.rows[0].result.nickname, "RC3 Alice");
     assert.deepEqual(read.rows[0].result.snapshot, snapshot);
-    assert.match(read.rows[0].result.uid, /^FP-[A-HJ-NP-Z2-9]{8}$/);
+    assert.match(read.rows[0].result.uid, /^[1-9][0-9]{9}$/);
     const next = { ...snapshot, locale: "ja-JP" };
     const updated = await asUser(db, "select public.fp_account_write(1, $1::jsonb) result", [JSON.stringify(next)]);
     assert.equal(updated.rows[0].result.revision, 2);
