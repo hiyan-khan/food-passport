@@ -133,3 +133,17 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   优先在 Dashboard 手动设置。当前环境无 Management API 令牌，未执行脚本。
 - 回滚基线：RC6.16 `6e8f1c4f-701a-421f-bc0e-1ecef54f8d6b`；
   RC6.15 `b3bd932d`；RC6.14 `7f20331c`。Turnstile 保持关闭。
+## 2026-12-11 RC6.18 账户注册与数据合并修复部署
+
+- 当前生产：`72df4112-308f-426a-8663-312ad75cded4`，源码 `8d6a3b4`，
+  构建 `a405dff55945d4df3d18`；正式域名 https://foodpassport.net/。
+- ZIP：`food-passport-alpha01-rc6.18-8d6a3b4.zip`，SHA-256
+  `6B9725DCA6F72E91D08BFD9ABD50DA7022D232E79F62458CA295AA776F915031`，
+  120 个文件；`_worker.js` SHA-256
+  `12A9B1462EEB46835BD92CE148D34303FAE9ED340F998C93C44F31575C836049`。
+- 修复注册恢复、密码实时校验、云端/本地/合并三模式、删除墓碑保护、特殊奖励
+  优先、跨护照印章映射及已重印冲突只保留云端。
+- 回滚基线：RC6.17 `c88b977a-3b75-4c5a-a9f1-6af2081df896`；
+  RC6.16 `6e8f1c4f`；RC6.15 `b3bd932d`。Turnstile 保持关闭。
+- 线上验证：游客 200、管理路径 401、no-store/noindex、账户状态
+  passwordEnabled=true、目录 233 条；UID 10 位、profiles/auth.users 数量未变。

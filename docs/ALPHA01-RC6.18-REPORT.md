@@ -1,7 +1,7 @@
 # Alpha 0.1 RC6.18 · 真实账户测试问题修复候选
 
 日期：2026-12-11（日本时间）
-状态：**候选，未部署**。生产仍为 RC6.17 `c88b977a`。
+状态：**已部署**为 `72df4112-308f-426a-8663-312ad75cded4`。RC6.17 `c88b977a` 保留为回滚基线。
 构建：`a405dff55945d4df3d18`；manifest
 `2026-12-11-alpha-0.1-rc6.18`；`_worker.js` SHA-256
 `12A9B1462EEB46835BD92CE148D34303FAE9ED340F998C93C44F31575C836049`。
@@ -83,7 +83,19 @@ Playwright 1.56.1：桌面 Edge + iPhone 13 WebKit，覆盖登录、注册、找
 `Database error querying schema`，属于绕过 GoTrue 正常建户路径，探针已清理，
 现有账户数据未改动。
 
-## 5. 边界
+## 5. 线上验证
+
+- `version.json` 返回构建 `a405dff55945d4df3d18`、manifest
+  `2026-12-11-alpha-0.1-rc6.18`；`/api/account/status` 为
+  `passwordEnabled=true`、`captchaRequired=false`、`googleEnabled=true`。
+- 正式域名与固定地址 no-store/noindex；游客首页 200；管理诊断 401；公开目录
+  233 条（232 可搜索、1 纪念）。账户 UID 仍为 10 位数字，profiles/auth.users
+  数量未变。
+- RC6.17 `c88b977a`、RC6.16 `6e8f1c4f` 均在 Cloudflare 历史中；Turnstile 关闭。
+- 真实邮箱注册、首次设密、昵称与三种合并操作按批准由负责人在正式域名手动
+  验收；本次未使用受限预览，未新增管理令牌，未直接操作认证表。
+
+## 6. 边界
 
 未部署；保留 RC6.17、RC6.16 回滚基线、邀请制、UID、账户数据和安全机制；
 Turnstile 仍关闭；未修改餐厅目录或美术素材。
