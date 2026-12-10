@@ -118,3 +118,18 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 - 回滚基线保留：RC6.15 `b3bd932d-0e4a-41da-b632-00fd002d31ec`；
   RC6.14 `7f20331c-803d-48b3-a8dc-57f2b3301d5f`。
 - 未执行数据库迁移，未修改餐厅目录、美术素材、账户数据或密码开关。
+## 2026-12-11 RC6.17 账户登录与 8 位密码部署
+
+- 当前生产：`c88b977a-3b75-4c5a-a9f1-6af2081df896`，源码 `b1f790e`，
+  构建 `96fd261f0a37b3764de8`；正式域名 https://foodpassport.net/。
+- ZIP：`food-passport-alpha01-rc6.17-b1f790e.zip`，SHA-256
+  `E6C23DA53937511B7A4A628902718E7A30519073659C6B95E42A178F1DA0270B`，
+  120 个文件；`_worker.js` SHA-256
+  `9E084DE68DCE1DB8BEB8926BDC152706F966D09538F93711319CBAA9E0D58A00`。
+- 首次设密改为一次邮箱验证授权（10 分钟、单次、原子消费）；新增登录注册界面
+  与 8 位最小密码。密码登录限流和防暴力破解保持不变。
+- Supabase Auth 目标策略：`password_min_length=8`、
+  `password_required_characters=""`、`password_hibp_enabled=false`；
+  优先在 Dashboard 手动设置。当前环境无 Management API 令牌，未执行脚本。
+- 回滚基线：RC6.16 `6e8f1c4f-701a-421f-bc0e-1ecef54f8d6b`；
+  RC6.15 `b3bd932d`；RC6.14 `7f20331c`。Turnstile 保持关闭。

@@ -1,7 +1,7 @@
 # Alpha 0.1 RC6.17 · 账户登录体验与 8 位密码候选
 
 日期：2026-12-11（日本时间）
-状态：**候选，未部署**。生产仍为 RC6.16 `6e8f1c4f`。
+状态：**已部署**为 `c88b977a-3b75-4c5a-a9f1-6af2081df896`。RC6.16 `6e8f1c4f` 保留为回滚基线。
 构建：`96fd261f0a37b3764de8`；manifest
 `2026-12-11-alpha-0.1-rc6.17`；`_worker.js` SHA-256
 `9E084DE68DCE1DB8BEB8926BDC152706F966D09538F93711319CBAA9E0D58A00`。
@@ -61,7 +61,17 @@ Playwright 1.56.1：桌面 Microsoft Edge + iPhone 13 WebKit 26.0，覆盖登录
 成功与保存未确认。逐项检查 ID/label、眼睛按钮、Google 按钮、法律链接、关闭
 按钮及控制台异常，全部 0 条 `pageerror`/`console.error`。
 
-## 6. 边界
+## 6. 线上验证
+
+- 正式域名与固定部署返回构建 `96fd261f0a37b3764de8`，manifest
+  `2026-12-11-alpha-0.1-rc6.17`；`passwordEnabled=true`、
+  `captchaRequired=false`、`googleEnabled=true`。
+- 正式站桌面 Edge 与 iPhone 13 WebKit 重新执行登录/注册/找回密码渲染与
+  关闭检查，控制台 0 异常；公开目录仍为 233 条，管理诊断 401。
+- 账户 UID 仍为 10 位数字；RC6.16、RC6.15、RC6.14 部署仍在 Cloudflare
+  历史中。未执行数据库迁移，未修改餐厅目录或美术素材。
+
+## 7. 边界
 
 未部署；未修改数据库、餐厅目录或美术素材；10 位数字 UID、游客访问、邀请制、
 密码登录限流、防暴力破解、RC6.16 回滚基线均保留。Turnstile 仍关闭。
