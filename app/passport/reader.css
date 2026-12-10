@@ -248,3 +248,11 @@
   .account-auth-hero { padding-top: 12px; }
   .account-auth-hero h3 { font-size: 23px; }
 }
+.account-password-status { min-height: 1.2em; margin: 2px 0 0; font-size: 12px; line-height: 1.4; }
+.account-password-status[data-state="error"] { color: #ff9b8b; }
+.account-password-status[data-state="ok"] { color: #8fe0a8; }
+.account-conflict-list { display: grid; gap: 10px; padding: 0; margin: 12px 0; list-style: none; }
+.account-conflict-list li { padding: 10px; border: 1px solid rgba(217,184,109,.18); border-radius: 10px; background: rgba(8,20,32,.55); }
+.account-conflict-list strong { display: block; color: #e8cc86; font-size: 12px; }
+.account-conflict-list small { display: block; margin: 3px 0 8px; color: #9fb0c1; font-size: 11px; overflow-wrap: anywhere; }
+.account-conflict-list .is-active { border-color: rgba(217,184,109,.7) !important; color: #f3dfad !important; }

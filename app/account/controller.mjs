@@ -1,14 +1,14 @@
 import { accountCopy } from "./copy.mjs";
-import { accountSnapshot, attachLocalPhotos, reconcileAccount, sameAccountSnapshot, syncAccount } from "./sync.mjs";
+import { accountSnapshot, attachLocalPhotos, guestMergeConflicts, hasAccountData, mergeGuestIntoAccount, reconcileAccount, replaceAccountWithGuest, resolveGuestMerge, sameAccountSnapshot, syncAccount } from "./sync.mjs";
 import { createUserState } from "../passport/model.mjs";
 import { createUserStore } from "../passport/store.mjs";
 
 const blank = () => accountSnapshot(createUserState());
 export function hasGuestData(state) {
-  return Boolean(state?.passport || state?.volumes?.length || state?.visits?.length ||
-    state?.awards?.length || state?.placements?.length || state?.favorites?.length ||
-    state?.settings?.reminders || state?.settings?.dietaryPreferences?.halal ||
-    state?.settings?.dietaryPreferences?.vegetarian);
+  const awards = (state?.awards || []).filter((award) =>
+    award.type !== "journey" || award.subjectId !== "journey-begins" || award.status === "placed");
+  return Boolean(state?.visits?.length || state?.favorites?.length ||
+    state?.placements?.length || awards.length);
 }
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -25,6 +25,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   let passwordEnabled = false, googleEnabled = false;
   let registrationStep = "legacy";
   let passwordMode = "change", resetEmail = "";
+  let mergeConflicts = [], mergeChoices = {};
   let afterPasswordScreen = "active";
   let displayedLocale = locale();
   const dialog = document.createElement("dialog");
@@ -43,9 +44,48 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     return value;
   };
   const session = () => action("session");
+  async function confirmedSession() {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const next = await session();
+      if (next?.authenticated && next.hasPassword && !next.passwordRequired) return next;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    return null;
+  }
   const read = () => action("state");
   const write = (snapshot) => action("state", snapshot);
   const renderHeader = () => onHeaderChange(profile?.nickname || null);
+
+  function updatePasswordForm(form) {
+    const status = form.querySelector("[data-password-status]");
+    const submit = form.querySelector(".account-submit");
+    if (!submit) return;
+    if (!status) { submit.disabled = false; return; }
+    const t = accountCopy(displayedLocale);
+    const password = form.querySelector('input[name="password"]');
+    const confirm = form.querySelector('input[name="confirmPassword"]');
+    const current = form.querySelector('input[name="currentPassword"]');
+    const code = form.querySelector('input[name="code"]');
+    const nickname = form.querySelector('input[name="nickname"]');
+    if (form.dataset.accountForm === "password-login") {
+      const email = form.querySelector('input[name="email"]');
+      const valid = Boolean(email?.value.trim() && password?.value);
+      status.textContent = "";
+      status.dataset.state = "";
+      submit.disabled = !valid || busy;
+      return;
+    }
+    const lengthOk = [...(password?.value || "")].length >= 8;
+    const matchOk = !confirm || password?.value === confirm.value;
+    const currentOk = !current || current.value.length > 0;
+    const codeOk = !code || /^\d{6}$/.test(code.value);
+    const nicknameOk = !nickname || nickname.value.trim().length > 0;
+    const valid = lengthOk && matchOk && currentOk && codeOk && nicknameOk;
+    status.textContent = !lengthOk ? t.passwordTooShort : !matchOk ? t.passwordMismatch
+      : !currentOk ? t.passwordCurrentRequired : !codeOk ? t.codeError : valid ? t.passwordReady : "";
+    status.dataset.state = valid ? "ok" : "error";
+    submit.disabled = !valid || busy;
+  }
 
   function render() {
     if (!dialog.open) return;
@@ -64,8 +104,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const submitButton = (label) => `<button class="account-submit" type="submit">${esc(label)}</button>`;
     const form = (name, field, button) =>
       `<form data-account-form="${name}" class="account-auth-form">${fieldMarkup(field, name)}${submitButton(button)}</form>`;
-    const passwordForm = (formName, fields, submit) =>
-      `<form data-account-form="${formName}" class="account-auth-form">${fields.map((field) => fieldMarkup(field, formName)).join("")}${submitButton(submit)}</form>`;
+    const passwordForm = (formName, fields, submit) => {
+      const hasPassword = fields.some((field) => /type="password"/.test(field.attributes || ""));
+      return `<form data-account-form="${formName}" class="account-auth-form">${fields.map((field) => fieldMarkup(field, formName)).join("")}${hasPassword ? `<p class="account-password-status" data-password-status role="status"></p>` : ""}${submitButton(submit)}</form>`;
+    };
     const authHero = (title, body) => `<div class="account-auth-hero"><span class="account-auth-mark" aria-hidden="true">FP</span><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
     const authTabs = (active) => `<div class="account-auth-tabs" role="tablist">
       <button type="button" role="tab" aria-selected="${active === "password"}" class="account-auth-tab${active === "password" ? " is-active" : ""}" data-account-action="auth-password">${esc(t.authPasswordTab)}</button>
@@ -112,8 +154,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         captcha() +
         `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>` + legalLinks(),
       "register-complete": () => {
-        if (registrationStep === "password_set" || !passwordEnabled) {
-          return authHero(t.registerCompleteTitle, registrationStep === "password_set" ? t.registerNicknameHelp : t.registerPasswordlessHelp) +
+        if (registrationStep === "password_set" || !passwordEnabled || profile?.hasPassword) {
+          return authHero(t.registerCompleteTitle, profile?.hasPassword || registrationStep === "password_set"
+            ? t.registerNicknameHelp : t.registerPasswordlessHelp) +
             passwordForm("register-nickname", [nicknameInput], t.saveName) + legalLinks();
         }
         const fields = profile?.passwordSetup
@@ -150,7 +193,18 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>` + legalLinks(),
       nickname: () => section(t.accountInfo, form("nickname", name, t.saveName), "account-profile"),
       merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}${button("merge", t.merge)}</div>`, "account-merge"),
-      "merge-conflict": () => section(t.mergeConflictTitle, `<p>${esc(t.mergeConflictHelp)}</p><div class="account-actions">${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}</div>`, "account-merge"),
+      "merge-conflict": () => section(t.mergeConflictTitle, `<p>${esc(t.mergeConflictHelp)}</p>${
+        mergeConflicts.length ? `<ul class="account-conflict-list">${mergeConflicts.map((conflict) => {
+          const label = conflict.kind === "visit" ? t.mergeVisitConflict
+            : conflict.kind === "placement" ? t.mergePlacementConflict : t.mergeFavoriteConflict;
+          const choice = mergeChoices[conflict.key] || "cloud";
+          return `<li><strong>${esc(label)}</strong><small>${esc(conflict.label)}</small>
+            <div class="account-actions">
+              <button type="button" class="v02-quiet${choice === "cloud" ? " is-active" : ""}" data-account-action="merge-choice" data-merge-key="${esc(conflict.key)}" data-merge-choice="cloud">${esc(t.mergeKeepCloud)}</button>
+              <button type="button" class="v02-quiet${choice === "local" ? " is-active" : ""}" data-account-action="merge-choice" data-merge-key="${esc(conflict.key)}" data-merge-choice="local">${esc(t.mergeUseLocal)}</button>
+            </div></li>`;
+        }).join("")}</ul>` : ""
+      }<div class="account-actions">${button("merge-resolve", t.mergeContinue, "primary")}${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}</div>`, "account-merge"),
       active: () => identity +
         section(t.accountInfo, form("nickname", name, t.saveName) +
           `<p class="account-sync-status" data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>`, "account-profile") +
@@ -161,6 +215,12 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       delete: () => hero(t.deleteStart, t.deleteHelp) + form("delete", code, t.deleteConfirm) +
         `<div class="account-inline-actions">${resend()}${button("export", t.export)}${button("back", t.back)}</div>`
     };
+    const previousValues = new Map();
+    for (const input of dialog.querySelectorAll("form[data-account-form] input")) {
+      if (input.type !== "password" && input.name && input.form?.dataset.accountForm) {
+        previousValues.set(`${input.form.dataset.accountForm}:${input.name}`, input.value);
+      }
+    }
     let markup;
     try {
       markup = `<header class="about-header"><h2 id="account-title">${esc(profile ? t.account : t.signIn)}</h2>
@@ -183,6 +243,11 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       <div class="account-inline-actions"><button class="v02-secondary" type="button" data-account-action="close">${esc(closeLabel)}</button></div></div>`;
     }
     dialog.innerHTML = markup;
+    for (const input of dialog.querySelectorAll("form[data-account-form] input")) {
+      const key = `${input.form?.dataset.accountForm}:${input.name}`;
+      if (input.type !== "password" && previousValues.has(key)) input.value = previousValues.get(key);
+    }
+    for (const formNode of dialog.querySelectorAll("form[data-account-form]")) updatePasswordForm(formNode);
     try {
       updateCountdown();
       mountCaptcha();
@@ -308,7 +373,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
 
   async function useCloudData() {
     if (!globalThis.confirm || !globalThis.confirm(accountCopy(displayedLocale).confirmUseCloud)) return;
-    const { remote } = await loadMergeSides();
+    const { remote, guest } = await loadMergeSides();
+    await saveMergeBackup(remote, guest);
     const candidate = accountStoreFor(store, guestStore, profile);
     const local = await candidate.getState();
     const snapshot = remote.snapshot || blank();
@@ -325,7 +391,15 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   async function useLocalData() {
     if (!globalThis.confirm || !globalThis.confirm(accountCopy(displayedLocale).confirmUseLocal)) return;
     const { remote, guest } = await loadMergeSides();
-    const snapshot = accountSnapshot(guest);
+    await saveMergeBackup(remote, guest);
+    let snapshot;
+    try {
+      snapshot = replaceAccountWithGuest(remote.snapshot || blank(), accountSnapshot(guest));
+    } catch {
+      feedback = accountCopy(displayedLocale).mergeConflictHelp;
+      screen = "merge";
+      return;
+    }
     let result;
     try {
       result = await write({ expectedRevision: remote.revision, snapshot });
@@ -353,16 +427,54 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   async function mergeBoth() {
     if (mergeInFlight) return mergeInFlight;
     mergeInFlight = (async () => {
-      const { guest } = await loadMergeSides();
-      try {
-        await joinAccount(true);
-      } catch (error) {
-        if (error?.message !== "guest_merge_conflict") throw error;
+      const { remote, guest } = await loadMergeSides();
+      const conflicts = guestMergeConflicts(accountSnapshot(guest), remote.snapshot || blank());
+      if (conflicts.length) {
+        mergeConflicts = conflicts;
+        mergeChoices = Object.fromEntries(conflicts.map((conflict) => [conflict.key, "cloud"]));
         screen = "merge-conflict";
         feedback = accountCopy(displayedLocale).mergeConflictHelp;
+        return;
       }
+      await joinAccount(true);
     })().finally(() => { mergeInFlight = null; });
     return mergeInFlight;
+  }
+
+  async function resolveMergeConflicts() {
+    const { remote, guest } = await loadMergeSides();
+    let snapshot;
+    try {
+      snapshot = resolveGuestMerge(accountSnapshot(guest), remote.snapshot || blank(), mergeChoices);
+    } catch {
+      feedback = accountCopy(displayedLocale).mergeConflictHelp;
+      screen = "merge-conflict";
+      return;
+    }
+    let result;
+    try {
+      result = await write({ expectedRevision: remote.revision, snapshot });
+    } catch {
+      feedback = accountCopy(displayedLocale).mergeWriteFailed;
+      screen = "merge-conflict";
+      return;
+    }
+    if (result.conflict) {
+      feedback = accountCopy(displayedLocale).mergeRemoteChanged;
+      screen = "merge";
+      return;
+    }
+    const candidate = accountStoreFor(store, guestStore, profile);
+    const saved = await candidate.saveAccountState(() => ({
+      ...attachLocalPhotos(snapshot, guest), accountBaseline: snapshot, accountGuestMerged: true
+    }));
+    mergeConflicts = [];
+    mergeChoices = {};
+    canMerge = false;
+    store = candidate;
+    useAccount(candidate, saved);
+    screen = "active";
+    feedback = accountCopy(displayedLocale).mergeComplete;
   }
 
   async function joinAccount(includeGuest) {
@@ -402,10 +514,44 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       return;
     }
     if (!profile.nickname) { screen = "nickname"; return; }
-    const local = await createUserStore({ namespace: `food-passport-account-${profile.id}` }).getState();
+    const localStore = createUserStore({ namespace: `food-passport-account-${profile.id}` });
+    const local = await localStore.getState();
     const guest = await guestStore.getState();
-    if (local.accountBaseline || local.accountGuestMerged || !hasGuestData(guest)) await joinAccount(false);
-    else screen = "merge";
+    if (local.accountBaseline || local.accountGuestMerged) { await joinAccount(false); return; }
+    const guestHasData = hasGuestData(guest);
+    const remote = await read();
+    const cloud = remote.snapshot || blank();
+    if (!guestHasData) { await joinAccount(false); return; }
+    if (!hasAccountData(cloud)) {
+      // Only the guest has meaningful data: migrate it automatically, keeping
+      // both sides backed up before the write.
+      await saveMergeBackup(remote, guest);
+      await joinAccount(true);
+      return;
+    }
+    let merged;
+    try {
+      merged = mergeGuestIntoAccount(accountSnapshot(guest), cloud);
+    } catch {
+      screen = "merge";
+      feedback = accountCopy(displayedLocale).mergeHelp;
+      return;
+    }
+    if (sameAccountSnapshot(merged, cloud)) {
+      // The guest copy is already contained in the cloud (or both sides are
+      // identical). Deduplicate silently instead of asking the user.
+      const candidate = accountStoreFor(store, guestStore, profile);
+      const saved = await candidate.saveAccountState(() => ({
+        ...attachLocalPhotos(cloud, guest, local), accountBaseline: cloud, accountGuestMerged: true
+      }));
+      canMerge = false;
+      store = candidate;
+      useAccount(candidate, saved);
+      screen = "active";
+      await runSync();
+      return;
+    }
+    screen = "merge";
   }
 
   async function leaveAccount(remove) {
@@ -547,8 +693,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     }
     // Confirm the server actually persisted password + account metadata before
     // reporting success or leaving the form.
-    const next = await session();
-    if (!next?.authenticated || !next.hasPassword || next.passwordRequired) {
+    const next = await confirmedSession();
+    if (!next) {
       feedback = accountCopy(displayedLocale).passwordSaveFailed;
       return;
     }
@@ -567,7 +713,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       feedback = accountCopy(displayedLocale).nicknameError;
       return;
     }
-    if (registrationStep === "pending" && passwordEnabled) {
+    if (registrationStep === "pending" && passwordEnabled && !profile?.hasPassword) {
       if (values.password !== values.confirmPassword) {
         feedback = accountCopy(displayedLocale).passwordMismatch;
         return;
@@ -591,8 +737,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         }
         throw error;
       }
-      const next = await session();
-      if (!next?.authenticated || !next.hasPassword || next.passwordRequired) {
+      const next = await confirmedSession();
+      if (!next) {
         feedback = accountCopy(displayedLocale).passwordSaveFailed;
         return;
       }
@@ -685,6 +831,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       }
     });
   });
+  dialog.addEventListener("input", (event) => {
+    const form = event.target.closest("form[data-account-form]");
+    if (form) updatePasswordForm(form);
+  });
   dialog.addEventListener("click", (event) => {
     const key = event.target.closest("[data-account-action]")?.dataset.accountAction;
     if (!key) return;
@@ -707,6 +857,12 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           requestOtp(screen === "delete", screen === "register-verify" ? "register" : "login"));
       }
       if (key === "merge") await mergeBoth();
+      if (key === "merge-choice") {
+        mergeChoices[event.target.dataset.mergeKey] = event.target.dataset.mergeChoice;
+        render();
+        return;
+      }
+      if (key === "merge-resolve") await resolveMergeConflicts();
       if (key === "use-cloud" || key === "separate") await useCloudData();
       if (key === "use-local") await useLocalData();
       if (key === "sync") await runSync();
@@ -782,7 +938,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     open() { dialog.showModal(); render(); void resume(); },
     openSettings() {
       if (!dialog.open) dialog.showModal();
-      screen = profile ? "active" : "welcome";
+      if (screen !== "merge" && screen !== "merge-conflict") screen = profile ? "active" : "welcome";
       render();
       void resume();
     }

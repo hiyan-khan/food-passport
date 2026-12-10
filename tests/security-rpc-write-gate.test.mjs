@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { guestMergeConflicts, mergeGuestIntoAccount, replaceAccountWithGuest, resolveGuestMerge } from "../app/account/sync.mjs";
 
 const alice = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const snapshot = {
@@ -112,6 +113,171 @@ test("write gate helper is not executable by API roles", async () => {
         "select has_function_privilege($1, 'public.fp_account_can_write()', 'EXECUTE') allowed", [role]);
       assert.equal(result.rows[0].allowed, false, role);
     }
+  } finally {
+    await db.close();
+  }
+});
+test("local replacement preserves special awards and produces database-safe tombstones", async () => {
+  const db = await database();
+  const remote = {
+    ...snapshot,
+    visits: [{ id: "visit-jp", restaurantId: "jp-1", visitedOn: "2026-01-01", createdAt: "2026-01-01T00:00:00Z" }],
+    awards: [
+      { id: "country:jp", type: "country", subjectId: "jp", continentId: "asia",
+        sourceVisitId: "visit-jp", title: "Japan", status: "placed", placementId: "placement-jp",
+        awardedAt: "2026-01-01T00:00:00Z" },
+      { id: "journey:begins", type: "journey", subjectId: "journey-begins", continentId: "asia",
+        titleKey: "journeyBegins", status: "placed", placementId: "placement-journey",
+        awardedAt: "2026-01-01T00:00:00Z" }
+    ],
+    placements: [
+      { id: "placement-jp", awardId: "country:jp", volumeId: "volume-jp", pageId: "page-jp",
+        pageIndex: 0, x: .2, y: .3, placedAt: "2026-01-01T00:00:00Z" },
+      { id: "placement-journey", awardId: "journey:begins", volumeId: "volume-jp", pageId: "page-jp",
+        pageIndex: 0, x: .5, y: .5, placedAt: "2026-01-01T00:00:00Z" }
+    ],
+    volumes: [{ id: "volume-jp", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
+      pageIds: ["page-jp"], activePage: 0, createdAt: "2026-01-01T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-01T00:00:00Z", activeVolumeId: "volume-jp", starterContinentId: "asia" },
+    favorites: [{ restaurantId: "jp-1", addedAt: "2026-01-01T00:00:00Z" }]
+  };
+  const guest = {
+    ...snapshot,
+    visits: [{ id: "visit-fr", restaurantId: "fr-1", visitedOn: "2026-01-02", createdAt: "2026-01-02T00:00:00Z" }],
+    awards: [{ id: "country:fr", type: "country", subjectId: "fr", continentId: "europe",
+      sourceVisitId: "visit-fr", title: "France", status: "placed", placementId: "placement-fr",
+      awardedAt: "2026-01-02T00:00:00Z" }],
+    placements: [{ id: "placement-fr", awardId: "country:fr", volumeId: "volume-fr", pageId: "page-fr",
+      pageIndex: 0, x: .1, y: .1, placedAt: "2026-01-02T00:00:00Z" }],
+    volumes: [{ id: "volume-fr", number: 1, continentId: "europe", themeId: "europe", pageCount: 1,
+      pageIds: ["page-fr"], activePage: 0, createdAt: "2026-01-02T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-02T00:00:00Z", activeVolumeId: "volume-fr", starterContinentId: "europe" },
+    favorites: [{ restaurantId: "fr-1", addedAt: "2026-01-02T00:00:00Z" }]
+  };
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    await asUser(db, "select public.fp_account_write(0,$1::jsonb) result", [JSON.stringify(remote)]);
+    const replacement = replaceAccountWithGuest(remote, guest);
+    assert.equal(replacement.visitTombstones.includes("visit-jp"), true);
+    assert.equal(replacement.visits.some((visit) => visit.id === "visit-jp"), false);
+    assert.equal(replacement.awards.some((award) => award.id === "country:jp"), false);
+    assert.equal(replacement.awards.some((award) => award.id === "journey:begins"), true);
+    assert.equal(replacement.placements.some((placement) => placement.id === "placement-journey"), true);
+    const saved = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify(replacement)]);
+    assert.equal(saved.rows[0].result.conflict, false);
+    const stored = await asUser(db, "select public.fp_account_read() result");
+    assert.equal(stored.rows[0].result.snapshot.visits.some((visit) => visit.id === "visit-fr"), true);
+    assert.equal(stored.rows[0].result.snapshot.awards.some((award) => award.id === "journey:begins"), true);
+  } finally {
+    await db.close();
+  }
+});
+test("guest merge keeps both sides and passes the production write gate", async () => {
+  const db = await database();
+  const remote = {
+    ...snapshot,
+    visits: [{ id: "visit-jp", restaurantId: "jp-1", visitedOn: "2026-01-01", createdAt: "2026-01-01T00:00:00Z" }],
+    awards: [
+      { id: "country:jp", type: "country", subjectId: "jp", continentId: "asia", sourceVisitId: "visit-jp",
+        title: "Japan", status: "placed", placementId: "placement-jp", awardedAt: "2026-01-01T00:00:00Z" },
+      { id: "journey:begins", type: "journey", subjectId: "journey-begins", continentId: "asia",
+        titleKey: "journeyBegins", status: "placed", placementId: "placement-journey", awardedAt: "2026-01-01T00:00:00Z" }
+    ],
+    placements: [
+      { id: "placement-jp", awardId: "country:jp", volumeId: "volume-jp", pageId: "page-jp",
+        pageIndex: 0, x: .2, y: .3, placedAt: "2026-01-01T00:00:00Z" },
+      { id: "placement-journey", awardId: "journey:begins", volumeId: "volume-jp", pageId: "page-jp",
+        pageIndex: 0, x: .5, y: .5, placedAt: "2026-01-01T00:00:00Z" }
+    ],
+    volumes: [{ id: "volume-jp", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
+      pageIds: ["page-jp"], activePage: 0, createdAt: "2026-01-01T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-01T00:00:00Z", activeVolumeId: "volume-jp", starterContinentId: "asia" },
+    favorites: [{ restaurantId: "jp-1", addedAt: "2026-01-01T00:00:00Z" }]
+  };
+  const guest = {
+    ...snapshot,
+    visits: [{ id: "visit-fr", restaurantId: "fr-1", visitedOn: "2026-01-02", createdAt: "2026-01-02T00:00:00Z" }],
+    awards: [{ id: "country:fr", type: "country", subjectId: "fr", continentId: "europe",
+      sourceVisitId: "visit-fr", title: "France", status: "placed", placementId: "placement-fr",
+      awardedAt: "2026-01-02T00:00:00Z" }],
+    placements: [{ id: "placement-fr", awardId: "country:fr", volumeId: "volume-fr", pageId: "page-fr",
+      pageIndex: 0, x: .1, y: .1, placedAt: "2026-01-02T00:00:00Z" }],
+    volumes: [{ id: "volume-fr", number: 1, continentId: "europe", themeId: "europe", pageCount: 1,
+      pageIds: ["page-fr"], activePage: 0, createdAt: "2026-01-02T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-02T00:00:00Z", activeVolumeId: "volume-fr", starterContinentId: "europe" },
+    favorites: [{ restaurantId: "fr-1", addedAt: "2026-01-02T00:00:00Z" }]
+  };
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    await asUser(db, "select public.fp_account_write(0,$1::jsonb) result", [JSON.stringify(remote)]);
+    const merged = mergeGuestIntoAccount(guest, remote);
+    const saved = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify(merged)]);
+    assert.equal(saved.rows[0].result.conflict, false);
+    assert.equal(merged.visits.some((visit) => visit.id === "visit-jp"), true);
+    assert.equal(merged.visits.some((visit) => visit.id === "visit-fr"), true);
+    assert.equal(merged.awards.some((award) => award.id === "journey:begins"), true);
+    assert.equal(merged.awards.some((award) => award.id === "country:fr"), true);
+  } finally {
+    await db.close();
+  }
+});
+test("per-item conflict choices produce a database-safe merge", async () => {
+  const db = await database();
+  const remote = {
+    ...snapshot,
+    visits: [{ id: "visit-1", restaurantId: "jp-1", visitedOn: "2026-01-01", note: "cloud", createdAt: "2026-01-01T00:00:00Z" }],
+    awards: [
+      { id: "country:jp", type: "country", subjectId: "jp", continentId: "asia", sourceVisitId: "visit-1",
+        title: "Japan", status: "placed", placementId: "placement-jp", awardedAt: "2026-01-01T00:00:00Z" },
+      { id: "journey:begins", type: "journey", subjectId: "journey-begins", continentId: "asia",
+        titleKey: "journeyBegins", status: "placed", placementId: "placement-journey", awardedAt: "2026-01-01T00:00:00Z" }
+    ],
+    placements: [
+      { id: "placement-jp", awardId: "country:jp", volumeId: "volume", pageId: "page", pageIndex: 0,
+        x: .2, y: .3, placedAt: "2026-01-01T00:00:00Z" },
+      { id: "placement-journey", awardId: "journey:begins", volumeId: "volume", pageId: "page", pageIndex: 0,
+        x: .5, y: .5, placedAt: "2026-01-01T00:00:00Z" }
+    ],
+    volumes: [{ id: "volume", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
+      pageIds: ["page"], activePage: 0, createdAt: "2026-01-01T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-01T00:00:00Z", activeVolumeId: "volume", starterContinentId: "asia" },
+    favorites: [], favoriteTombstones: ["jp-1"]
+  };
+  const guest = {
+    ...snapshot,
+    visits: [{ id: "visit-1", restaurantId: "jp-1", visitedOn: "2026-01-01", note: "local", createdAt: "2026-01-01T00:00:00Z" }],
+    awards: [
+      { id: "country:jp", type: "country", subjectId: "jp", continentId: "asia", sourceVisitId: "visit-1",
+        title: "Japan", status: "placed", placementId: "placement-jp", awardedAt: "2026-01-01T00:00:00Z" },
+      { id: "journey:begins", type: "journey", subjectId: "journey-begins", continentId: "asia",
+        titleKey: "journeyBegins", status: "placed", placementId: "placement-journey", awardedAt: "2026-01-01T00:00:00Z" }
+    ],
+    placements: [
+      { id: "placement-jp", awardId: "country:jp", volumeId: "volume", pageId: "page", pageIndex: 0,
+        x: .2, y: .3, placedAt: "2026-01-01T00:00:00Z" },
+      { id: "placement-journey", awardId: "journey:begins", volumeId: "volume", pageId: "page", pageIndex: 0,
+        x: .7, y: .7, placedAt: "2026-01-01T00:00:00Z" }
+    ],
+    volumes: [{ id: "volume", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
+      pageIds: ["page"], activePage: 0, createdAt: "2026-01-01T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-01T00:00:00Z", activeVolumeId: "volume", starterContinentId: "asia" },
+    favorites: [{ restaurantId: "jp-1", addedAt: "2026-01-02T00:00:00Z" }]
+  };
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    await asUser(db, "select public.fp_account_write(0,$1::jsonb) result", [JSON.stringify(remote)]);
+    const conflicts = guestMergeConflicts(guest, remote);
+    assert.deepEqual(conflicts.map((conflict) => conflict.kind).sort(), ["favorite", "placement", "visit"]);
+    const resolved = resolveGuestMerge(guest, remote, {
+      "visit:visit-1": "local",
+      "placement:journey:begins": "cloud",
+      "favorite:jp-1": "local"
+    });
+    assert.equal(resolved.visits.find((visit) => visit.id === "visit-1").note, "local");
+    assert.equal(resolved.placements.find((placement) => placement.awardId === "journey:begins").x, .5);
+    assert.equal(resolved.favorites.some((favorite) => favorite.restaurantId === "jp-1"), true);
+    const saved = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify(resolved)]);
+    assert.equal(saved.rows[0].result.conflict, false);
   } finally {
     await db.close();
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountSnapshot, attachLocalPhotos, mergeGuestIntoAccount, reconcileAccount, sameAccountSnapshot, syncAccount } from "../app/account/sync.mjs";
+import { accountSnapshot, attachLocalPhotos, hasAccountData, mergeGuestIntoAccount, reconcileAccount, sameAccountSnapshot, syncAccount } from "../app/account/sync.mjs";
 
 test("sync compares PostgreSQL JSONB snapshots independently of object key order", () => {
   const snapshot = accountSnapshot(createUserState());
@@ -2020,5 +2020,23 @@ test("failure diagnostics record stage and exception type without identifiers", 
   assert.equal(joined.includes("192.0.2.8"), false);
   assert.equal(joined.includes("123456"), false);
 });
+test("effective guest data ignores blank passports, defaults and starter journey awards", () => {
+  const base = createUserState();
+  assert.equal(hasGuestData(base), false);
+  assert.equal(hasGuestData({ ...base, passport: { id: "p", claimedAt: "2026-01-01", activeVolumeId: null, starterContinentId: null },
+    volumes: [{ id: "v", number: 1, continentId: "asia", themeId: "asia", pageCount: 1, pageIds: ["v-page"], activePage: 0 }],
+    awards: [{ id: "journey:begins", type: "journey", subjectId: "journey-begins", status: "pending" }] }), false);
+  assert.equal(hasGuestData({ ...base, settings: { reminders: true, dietaryPreferences: { halal: true, vegetarian: false } } }), false);
+  assert.equal(hasGuestData({ ...base, visits: [{ id: "visit", restaurantId: "jp-1" }] }), true);
+  assert.equal(hasGuestData({ ...base, favorites: [{ restaurantId: "jp-1" }] }), true);
+  assert.equal(hasGuestData({ ...base, placements: [{ id: "p", awardId: "award" }] }), true);
+});
 
-
+test("cloud tombstones count as account data", () => {
+  const base = accountSnapshot(createUserState());
+  assert.equal(hasAccountData(base), false);
+  assert.equal(hasAccountData({ ...base, visitTombstones: ["visit-1"] }), true);
+  assert.equal(hasAccountData({ ...base, favoriteTombstones: ["jp-1"] }), true);
+  assert.equal(hasAccountData({ ...base, awards: [{ id: "journey:begins", type: "journey",
+    subjectId: "journey-begins", status: "pending" }] }), false);
+});

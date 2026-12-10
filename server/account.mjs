@@ -909,7 +909,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       // The DB gate intentionally rejects pending/password_set writes. Finish
       // registration before the nickname RPC, using this authenticated,
       // server-validated path only; ordinary writes remain gated.
-      if ((user.registration === "password_set" && user.hasPassword) ||
+      if ((user.hasPassword && user.registration !== "complete") ||
           (user.registration === "pending" && user.appMetadata?.food_passport_passwordless === true)) {
         stage = "registration_complete";
         const saved = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,

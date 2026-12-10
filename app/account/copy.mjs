@@ -50,7 +50,9 @@ const locales = {
     signInAction: "登录", sendCodeAction: "发送验证码", forgotPasswordQuestion: "忘记密码？",
     registerNow: "立即注册", haveAccount: "已有账户？", privacyPolicy: "隐私政策", termsOfService: "服务条款",
     passwordSetupSuccess: "密码设置成功。", passwordSetupHelp: "邮箱已验证，请直接设置密码。",
-    passwordSaveFailed: "未能确认密码已保存，请重试或重新登录。"
+    passwordSaveFailed: "未能确认密码已保存，请重试或重新登录。", passwordReady: "密码符合要求",
+    mergeVisitConflict: "打卡记录冲突", mergePlacementConflict: "印章位置冲突", mergeFavoriteConflict: "收藏删除冲突",
+    mergeKeepCloud: "保留云端", mergeUseLocal: "使用本地", mergeContinue: "继续合并"
   },
   "ja-JP": {
     mergeConflict: "ゲスト記録とアカウントの記録が競合したため、統合を中止しました。両方の元の記録は保持されています。",
@@ -103,7 +105,9 @@ const locales = {
     signInAction: "ログイン", sendCodeAction: "コードを送信", forgotPasswordQuestion: "パスワードをお忘れですか？",
     registerNow: "今すぐ登録", haveAccount: "アカウントをお持ちですか？", privacyPolicy: "プライバシーポリシー", termsOfService: "利用規約",
     passwordSetupSuccess: "パスワードを設定しました。", passwordSetupHelp: "メール確認済みです。パスワードを設定してください。",
-    passwordSaveFailed: "パスワードの保存を確認できませんでした。再試行するか、もう一度ログインしてください。"
+    passwordSaveFailed: "パスワードの保存を確認できませんでした。再試行するか、もう一度ログインしてください。", passwordReady: "パスワードは使用できます",
+    mergeVisitConflict: "訪問記録の競合", mergePlacementConflict: "スタンプ位置の競合", mergeFavoriteConflict: "お気に入り削除の競合",
+    mergeKeepCloud: "クラウドを残す", mergeUseLocal: "ローカルを使う", mergeContinue: "統合を続ける"
   },
   "en-US": {
     mergeConflict: "The guest and account records conflict. The merge stopped and both originals were kept. You can export backups or continue with the account.",
@@ -156,7 +160,9 @@ const locales = {
     signInAction: "Sign in", sendCodeAction: "Send code", forgotPasswordQuestion: "Forgot password?",
     registerNow: "Create account", haveAccount: "Already have an account?", privacyPolicy: "Privacy", termsOfService: "Terms",
     passwordSetupSuccess: "Password set successfully.", passwordSetupHelp: "Email verified. Set your password.",
-    passwordSaveFailed: "We could not confirm the password was saved. Try again or sign in again."
+    passwordSaveFailed: "We could not confirm the password was saved. Try again or sign in again.", passwordReady: "Password looks good",
+    mergeVisitConflict: "Visit conflict", mergePlacementConflict: "Stamp position conflict", mergeFavoriteConflict: "Deleted favorite conflict",
+    mergeKeepCloud: "Keep cloud", mergeUseLocal: "Use local", mergeContinue: "Continue merge"
   }
 };
 

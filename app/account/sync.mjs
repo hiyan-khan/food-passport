@@ -36,6 +36,15 @@ export function sameAccountSnapshot(a, b) {
 
 const equal = sameAccountSnapshot;
 
+export function hasAccountData(snapshot) {
+  if (!snapshot) return false;
+  const awards = (snapshot.awards || []).filter((award) =>
+    award.type !== "journey" || award.subjectId !== "journey-begins" || award.status === "placed");
+  return Boolean(snapshot.visits?.length || snapshot.favorites?.length ||
+    snapshot.placements?.length || awards.length ||
+    snapshot.visitTombstones?.length || snapshot.favoriteTombstones?.length);
+}
+
 export function accountSnapshot(state) {
   const projection = createUserState();
   projection.locale = state.locale;
@@ -165,4 +174,137 @@ export async function syncAccount(read, write, local, baseline, { attempts = 4, 
     if (!result.conflict) return { state: attachLocalPhotos(snapshot, local, ...(guest ? [guest] : [])), baseline: snapshot };
   }
   throw new Error("sync_retry");
+}
+// Replace the cloud's ordinary visits/favorites with the guest copy while
+// preserving account-level data that must never be overwritten: special awards,
+// their placements, and any remote country/cuisine award the database cannot
+// revoke without a matching visit tombstone.
+export function replaceAccountWithGuest(remote, guest) {
+  const remoteVisits = rowMap(remote.visits, "id");
+  const guestVisits = rowMap(guest.visits, "id");
+  const visitTombstones = new Set([...(remote.visitTombstones || []), ...(guest.visitTombstones || [])]);
+  for (const id of remoteVisits.keys()) if (!guestVisits.has(id)) visitTombstones.add(id);
+  for (const id of guestVisits.keys()) visitTombstones.delete(id);
+  const visits = [...guestVisits.values()];
+
+  const remoteFavorites = rowMap(remote.favorites, "restaurantId");
+  const guestFavorites = rowMap(guest.favorites, "restaurantId");
+  const favoriteTombstones = new Set([...(remote.favoriteTombstones || []), ...(guest.favoriteTombstones || [])]);
+  for (const id of remoteFavorites.keys()) if (!guestFavorites.has(id)) favoriteTombstones.add(id);
+  for (const id of guestFavorites.keys()) favoriteTombstones.delete(id);
+  const favorites = [...guestFavorites.values()];
+
+  const volumes = new Map(remote.volumes.map((volume) => [volume.id, volume]));
+  for (const volume of guest.volumes) if (!volumes.has(volume.id)) volumes.set(volume.id, volume);
+  const passport = guest.passport && volumes.has(guest.passport.activeVolumeId) ? guest.passport : remote.passport;
+
+  const ordinary = new Set(["country", "cuisine-region"]);
+  const awards = new Map();
+  for (const award of remote.awards) if (!ordinary.has(award.type)) awards.set(award.id, award);
+  for (const award of guest.awards) awards.set(award.id, award);
+  for (const award of remote.awards) {
+    if (!ordinary.has(award.type) || awards.has(award.id)) continue;
+    // Keep an old ordinary award only when its source visit is not being
+    // revoked; the database rejects deleting awards without a tombstone.
+    if (!award.sourceVisitId || !visitTombstones.has(award.sourceVisitId)) awards.set(award.id, award);
+  }
+
+  const remotePlacements = rowMap(remote.placements, "awardId");
+  const guestPlacements = rowMap(guest.placements, "awardId");
+  const placements = [];
+  for (const award of awards.values()) {
+    const placement = remotePlacements.get(award.id) || guestPlacements.get(award.id);
+    if (placement) placements.push(placement);
+  }
+  const byPlacement = rowMap(placements, "awardId");
+  const syncedAwards = [...awards.values()].map((award) => {
+    const placement = byPlacement.get(award.id);
+    return placement ? { ...award, status: "placed", placementId: placement.id } : award;
+  });
+  const result = {
+    ...remote, passport, volumes: [...volumes.values()], visits, favorites,
+    awards: syncedAwards, placements,
+    visitTombstones: [...visitTombstones].sort(),
+    favoriteTombstones: [...favoriteTombstones].sort(),
+    settings: guest.settings || remote.settings, locale: guest.locale || remote.locale
+  };
+  if (!validateUserState(result).valid) throw new Error("invalid_merge");
+  return result;
+}
+export function guestMergeConflicts(guest, account) {
+  const conflicts = [];
+  const visits = rowMap(account.visits, "id");
+  for (const visit of guest.visits) {
+    const existing = visits.get(visit.id);
+    if (existing && !equal(visit, existing)) conflicts.push({ kind: "visit", key: `visit:${visit.id}`, id: visit.id,
+      label: visit.restaurantId || visit.id });
+  }
+  const placements = rowMap(account.placements, "awardId");
+  for (const placement of guest.placements) {
+    const existing = placements.get(placement.awardId);
+    if (existing && ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
+      .some((field) => (existing[field] ?? null) !== (placement[field] ?? null))) {
+      conflicts.push({ kind: "placement", key: `placement:${placement.awardId}`, id: placement.awardId,
+        label: placement.awardId });
+    }
+  }
+  const removed = new Set(account.favoriteTombstones || []);
+  for (const favorite of guest.favorites) {
+    if (removed.has(favorite.restaurantId)) conflicts.push({ kind: "favorite", key: `favorite:${favorite.restaurantId}`,
+      id: favorite.restaurantId, label: favorite.restaurantId });
+  }
+  return conflicts;
+}
+
+export function resolveGuestMerge(guest, account, choices = {}) {
+  const nextGuest = JSON.parse(JSON.stringify(guest));
+  const nextAccount = JSON.parse(JSON.stringify(account));
+  const visitMap = rowMap(nextAccount.visits, "id");
+  const guestVisits = rowMap(nextGuest.visits, "id");
+  for (const visit of [...nextGuest.visits]) {
+    const existing = visitMap.get(visit.id);
+    if (!existing || equal(visit, existing)) continue;
+    if (choices[`visit:${visit.id}`] === "local") {
+      visitMap.set(visit.id, visit);
+    } else {
+      guestVisits.delete(visit.id);
+    }
+  }
+  nextAccount.visits = [...visitMap.values()];
+  nextGuest.visits = [...guestVisits.values()];
+  const removedVisits = new Set(guest.visits.map((visit) => visit.id).filter((id) => !guestVisits.has(id)));
+  const removedAwards = new Set(nextGuest.awards.filter((award) => removedVisits.has(award.sourceVisitId)).map((award) => award.id));
+  nextGuest.awards = nextGuest.awards.filter((award) => !removedAwards.has(award.id));
+  nextGuest.placements = nextGuest.placements.filter((placement) => !removedAwards.has(placement.awardId));
+
+  const favoriteTombstones = new Set(nextAccount.favoriteTombstones || []);
+  const guestFavorites = rowMap(nextGuest.favorites, "restaurantId");
+  for (const favorite of nextGuest.favorites) {
+    if (!favoriteTombstones.has(favorite.restaurantId)) continue;
+    if (choices[`favorite:${favorite.restaurantId}`] === "local") favoriteTombstones.delete(favorite.restaurantId);
+    else guestFavorites.delete(favorite.restaurantId);
+  }
+  nextAccount.favoriteTombstones = [...favoriteTombstones].sort();
+  nextGuest.favorites = [...guestFavorites.values()];
+
+  const accountPlacements = rowMap(nextAccount.placements, "awardId");
+  const guestPlacements = rowMap(nextGuest.placements, "awardId");
+  for (const placement of [...nextGuest.placements]) {
+    const existing = accountPlacements.get(placement.awardId);
+    if (!existing) continue;
+    const differs = ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
+      .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
+    if (!differs) { guestPlacements.delete(placement.awardId); continue; }
+    if (choices[`placement:${placement.awardId}`] === "local" && existing.volumeId === placement.volumeId) {
+      const replacement = { ...placement, id: existing.id, volumeId: existing.volumeId, placedAt: existing.placedAt,
+        reprintId: placement.reprintId || `resolve-${placement.awardId}`, reprintedAt: placement.reprintedAt || new Date().toISOString() };
+      accountPlacements.set(placement.awardId, replacement);
+      guestPlacements.delete(placement.awardId);
+    } else {
+      guestPlacements.delete(placement.awardId);
+    }
+  }
+  nextAccount.placements = [...accountPlacements.values()];
+  nextGuest.placements = [...guestPlacements.values()];
+  return mergeGuestIntoAccount(nextGuest, nextAccount);
 }
