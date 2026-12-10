@@ -40,8 +40,9 @@ export function hasAccountData(snapshot) {
   if (!snapshot) return false;
   const awards = (snapshot.awards || []).filter((award) =>
     award.type !== "journey" || award.subjectId !== "journey-begins" || award.status === "placed");
+  const volumes = (snapshot.volumes || []).filter((volume) => volume.sourceVisitId || (volume.unlockReason && volume.unlockReason !== "starter"));
   return Boolean(snapshot.visits?.length || snapshot.favorites?.length ||
-    snapshot.placements?.length || awards.length ||
+    snapshot.placements?.length || awards.length || volumes.length ||
     snapshot.visitTombstones?.length || snapshot.favoriteTombstones?.length);
 }
 
@@ -150,10 +151,14 @@ export function attachLocalPhotos(snapshot, ...localStates) {
 export function mergeGuestIntoAccount(guest, account) {
   const existingVisits = rowMap(account.visits, "id");
   const existingPlacements = rowMap(account.placements, "awardId");
+  const specialAwards = new Set(account.awards
+    .filter((award) => award.type !== "country" && award.type !== "cuisine-region")
+    .map((award) => award.id));
   const removed = new Set(account.favoriteTombstones || []);
   if (guest.visits.some((visit) => existingVisits.has(visit.id) && !equal(visit, existingVisits.get(visit.id))) ||
       guest.favorites.some((favorite) => removed.has(favorite.restaurantId)) ||
       guest.placements.some((placement) => {
+        if (specialAwards.has(placement.awardId)) return false;
         const existing = existingPlacements.get(placement.awardId);
         return existing && ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
           .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
@@ -184,15 +189,13 @@ export function replaceAccountWithGuest(remote, guest) {
   const guestVisits = rowMap(guest.visits, "id");
   const visitTombstones = new Set([...(remote.visitTombstones || []), ...(guest.visitTombstones || [])]);
   for (const id of remoteVisits.keys()) if (!guestVisits.has(id)) visitTombstones.add(id);
-  for (const id of guestVisits.keys()) visitTombstones.delete(id);
-  const visits = [...guestVisits.values()];
+  const visits = [...guestVisits.values()].filter((visit) => !visitTombstones.has(visit.id));
 
   const remoteFavorites = rowMap(remote.favorites, "restaurantId");
   const guestFavorites = rowMap(guest.favorites, "restaurantId");
   const favoriteTombstones = new Set([...(remote.favoriteTombstones || []), ...(guest.favoriteTombstones || [])]);
   for (const id of remoteFavorites.keys()) if (!guestFavorites.has(id)) favoriteTombstones.add(id);
-  for (const id of guestFavorites.keys()) favoriteTombstones.delete(id);
-  const favorites = [...guestFavorites.values()];
+  const favorites = [...guestFavorites.values()].filter((favorite) => !favoriteTombstones.has(favorite.restaurantId));
 
   const volumes = new Map(remote.volumes.map((volume) => [volume.id, volume]));
   for (const volume of guest.volumes) if (!volumes.has(volume.id)) volumes.set(volume.id, volume);
@@ -200,8 +203,13 @@ export function replaceAccountWithGuest(remote, guest) {
 
   const ordinary = new Set(["country", "cuisine-region"]);
   const awards = new Map();
-  for (const award of remote.awards) if (!ordinary.has(award.type)) awards.set(award.id, award);
-  for (const award of guest.awards) awards.set(award.id, award);
+  const specialIds = new Set();
+  for (const award of remote.awards) if (!ordinary.has(award.type)) { awards.set(award.id, award); specialIds.add(award.id); }
+  for (const award of guest.awards) {
+    if (specialIds.has(award.id)) continue;
+    if (award.sourceVisitId && visitTombstones.has(award.sourceVisitId)) continue;
+    awards.set(award.id, award);
+  }
   for (const award of remote.awards) {
     if (!ordinary.has(award.type) || awards.has(award.id)) continue;
     // Keep an old ordinary award only when its source visit is not being
@@ -289,15 +297,31 @@ export function resolveGuestMerge(guest, account, choices = {}) {
 
   const accountPlacements = rowMap(nextAccount.placements, "awardId");
   const guestPlacements = rowMap(nextGuest.placements, "awardId");
+  const guestVolumes = rowMap(nextGuest.volumes, "id");
+  const accountVolumes = rowMap(nextAccount.volumes, "id");
+  const mappedVolume = (volumeId) => {
+    const volume = guestVolumes.get(volumeId);
+    if (!volume) return null;
+    return [...accountVolumes.values()].find((candidate) => candidate.continentId === volume.continentId &&
+      candidate.number === volume.number && candidate.pageCount === volume.pageCount) || null;
+  };
+  const specialAwards = new Set(nextAccount.awards
+    .filter((award) => award.type !== "country" && award.type !== "cuisine-region")
+    .map((award) => award.id));
   for (const placement of [...nextGuest.placements]) {
     const existing = accountPlacements.get(placement.awardId);
     if (!existing) continue;
     const differs = ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
       .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
-    if (!differs) { guestPlacements.delete(placement.awardId); continue; }
-    if (choices[`placement:${placement.awardId}`] === "local" && existing.volumeId === placement.volumeId) {
-      const replacement = { ...placement, id: existing.id, volumeId: existing.volumeId, placedAt: existing.placedAt,
-        reprintId: placement.reprintId || `resolve-${placement.awardId}`, reprintedAt: placement.reprintedAt || new Date().toISOString() };
+    if (!differs || specialAwards.has(placement.awardId)) { guestPlacements.delete(placement.awardId); continue; }
+    const target = mappedVolume(placement.volumeId) || accountVolumes.get(existing.volumeId);
+    if (choices[`placement:${placement.awardId}`] === "local" && target &&
+        Number.isInteger(placement.pageIndex) && placement.pageIndex >= 0 &&
+        placement.pageIndex < target.pageCount) {
+      const replacement = { ...placement, id: existing.id, volumeId: existing.volumeId,
+        pageId: target.pageIds[placement.pageIndex], placedAt: existing.placedAt,
+        reprintId: placement.reprintId || `resolve-${placement.awardId}`,
+        reprintedAt: placement.reprintedAt || new Date().toISOString() };
       accountPlacements.set(placement.awardId, replacement);
       guestPlacements.delete(placement.awardId);
     } else {

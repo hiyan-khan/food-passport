@@ -2,9 +2,9 @@
 
 日期：2026-12-11（日本时间）
 状态：**候选，未部署**。生产仍为 RC6.17 `c88b977a`。
-构建：`3e28b3b8becedb784cde`；manifest
+构建：`ed8acbb7a100949a17bb`；manifest
 `2026-12-11-alpha-0.1-rc6.18`；`_worker.js` SHA-256
-`B25A85FC80724F078353BB1D0B5CFFF8E3DEFA5C76485A378EE260B6014EBD33`。
+`0727644A0270FF63A1D5E13CD057DA1CDF9871D84EC498AEC7F54CD6932A10EE`。
 
 ## 1. 注册流程根因
 
@@ -54,12 +54,17 @@ UID、昵称、初始化字段及待定 journey 奖励不计。登录后按五�
   撤销的旧普通奖励，满足 `fp_account_write` 的奖励/印章校验。
 - 合并双方：稳定 ID 去重，保留双方有效记录；冲突逐项选择“保留云端/使用本地”。
   印章位置选择本地时，以同 id/volume/placedAt 的补发记录满足数据库校验。
+- 本地覆盖保留云端 visit/favorite 墓碑，旧设备的同名记录不会复活；特殊奖励
+  及其印章始终以云端为准，同 ID 游客奖励不会覆盖。
+- 不同护照 ID 下的印章位置冲突按 continent/number/pageCount 映射到云端护照；
+  用户选择本地时写入同 id/volume/placedAt 的补发记录，位置真正生效。
+- 五类自动判定已抽为 `accountMergePlan` 并逐项测试。
 - 所有操作先保存双方备份；写入使用 revision 并发控制；失败不修改本地档案。
 
 ## 4. 测试
 
 ```text
-node --test              198 passed / 0 failed
+node --test              200 passed / 0 failed
 workerd runtime          6 passed / 0 failed
 built-artifact smoke     2 passed / 0 failed
 Playwright               10 scenarios passed
@@ -71,9 +76,11 @@ Playwright 1.56.1：桌面 Edge + iPhone 13 WebKit，覆盖登录、注册、找
 0 条 `pageerror`/`console.error`。PGlite 加载真实迁移验证了本地替换、普通合并
 和逐项冲突合并的写入；数据库校验未取消。
 
-真实 Auth 端到端尝试：直接插入独立测试账户后 GoTrue 返回 500
-`Database error querying schema`，无法在不修改真实账户的前提下完成真实
-Supabase 注册；测试探针已清理，现有账户数据未改动。此限制如实记录。
+真实 Auth 端到端测试需要官方 Admin service key 或可收件邀请邮箱，当前环境
+不具备，未执行正常注册流程。GoTrue `/auth/v1/settings` 返回 200、错误密码
+`/auth/v1/token` 返回 400，确认生产认证服务正常；此前的直接插入探针返回 500
+`Database error querying schema`，属于绕过 GoTrue 正常建户路径，探针已清理，
+现有账户数据未改动。
 
 ## 5. 边界
 

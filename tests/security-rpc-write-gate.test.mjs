@@ -253,14 +253,14 @@ test("per-item conflict choices produce a database-safe merge", async () => {
         titleKey: "journeyBegins", status: "placed", placementId: "placement-journey", awardedAt: "2026-01-01T00:00:00Z" }
     ],
     placements: [
-      { id: "placement-jp", awardId: "country:jp", volumeId: "volume", pageId: "page", pageIndex: 0,
-        x: .2, y: .3, placedAt: "2026-01-01T00:00:00Z" },
+      { id: "placement-jp", awardId: "country:jp", volumeId: "guest-volume", pageId: "guest-page", pageIndex: 0,
+        x: .7, y: .7, placedAt: "2026-01-02T00:00:00Z" },
       { id: "placement-journey", awardId: "journey:begins", volumeId: "volume", pageId: "page", pageIndex: 0,
-        x: .7, y: .7, placedAt: "2026-01-01T00:00:00Z" }
+        x: .5, y: .5, placedAt: "2026-01-01T00:00:00Z" }
     ],
-    volumes: [{ id: "volume", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
-      pageIds: ["page"], activePage: 0, createdAt: "2026-01-01T00:00:00Z" }],
-    passport: { id: "passport", claimedAt: "2026-01-01T00:00:00Z", activeVolumeId: "volume", starterContinentId: "asia" },
+    volumes: [{ id: "guest-volume", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
+      pageIds: ["guest-page"], activePage: 0, createdAt: "2026-01-02T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-02T00:00:00Z", activeVolumeId: "guest-volume", starterContinentId: "asia" },
     favorites: [{ restaurantId: "jp-1", addedAt: "2026-01-02T00:00:00Z" }]
   };
   try {
@@ -270,10 +270,12 @@ test("per-item conflict choices produce a database-safe merge", async () => {
     assert.deepEqual(conflicts.map((conflict) => conflict.kind).sort(), ["favorite", "placement", "visit"]);
     const resolved = resolveGuestMerge(guest, remote, {
       "visit:visit-1": "local",
-      "placement:journey:begins": "cloud",
+      "placement:country:jp": "local",
       "favorite:jp-1": "local"
     });
     assert.equal(resolved.visits.find((visit) => visit.id === "visit-1").note, "local");
+    assert.equal(resolved.placements.find((placement) => placement.awardId === "country:jp").x, .7);
+    assert.equal(resolved.placements.find((placement) => placement.awardId === "country:jp").volumeId, "volume");
     assert.equal(resolved.placements.find((placement) => placement.awardId === "journey:begins").x, .5);
     assert.equal(resolved.favorites.some((favorite) => favorite.restaurantId === "jp-1"), true);
     const saved = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify(resolved)]);

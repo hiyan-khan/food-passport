@@ -7,8 +7,21 @@ const blank = () => accountSnapshot(createUserState());
 export function hasGuestData(state) {
   const awards = (state?.awards || []).filter((award) =>
     award.type !== "journey" || award.subjectId !== "journey-begins" || award.status === "placed");
+  const volumes = (state?.volumes || []).filter((volume) =>
+    volume.sourceVisitId || (volume.unlockReason && volume.unlockReason !== "starter"));
   return Boolean(state?.visits?.length || state?.favorites?.length ||
-    state?.placements?.length || awards.length);
+    state?.placements?.length || awards.length || volumes.length);
+}
+
+export function accountMergePlan(guest, cloud) {
+  if (!hasGuestData(guest)) return "cloud";
+  if (!hasAccountData(cloud)) return "migrate";
+  try {
+    const merged = mergeGuestIntoAccount(accountSnapshot(guest), cloud);
+    return sameAccountSnapshot(merged, cloud) ? "dedupe" : "choose";
+  } catch {
+    return "choose";
+  }
 }
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -518,26 +531,23 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const local = await localStore.getState();
     const guest = await guestStore.getState();
     if (local.accountBaseline || local.accountGuestMerged) { await joinAccount(false); return; }
-    const guestHasData = hasGuestData(guest);
     const remote = await read();
     const cloud = remote.snapshot || blank();
-    if (!guestHasData) { await joinAccount(false); return; }
-    if (!hasAccountData(cloud)) {
+    const plan = accountMergePlan(guest, cloud);
+    if (plan === "cloud") { await joinAccount(false); return; }
+    if (plan === "migrate") {
       // Only the guest has meaningful data: migrate it automatically, keeping
       // both sides backed up before the write.
       await saveMergeBackup(remote, guest);
       await joinAccount(true);
       return;
     }
-    let merged;
-    try {
-      merged = mergeGuestIntoAccount(accountSnapshot(guest), cloud);
-    } catch {
+    if (plan === "choose") {
       screen = "merge";
       feedback = accountCopy(displayedLocale).mergeHelp;
       return;
     }
-    if (sameAccountSnapshot(merged, cloud)) {
+    if (plan === "dedupe") {
       // The guest copy is already contained in the cloud (or both sides are
       // identical). Deduplicate silently instead of asking the user.
       const candidate = accountStoreFor(store, guestStore, profile);

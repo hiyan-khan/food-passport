@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountSnapshot, attachLocalPhotos, hasAccountData, mergeGuestIntoAccount, reconcileAccount, sameAccountSnapshot, syncAccount } from "../app/account/sync.mjs";
+import { accountSnapshot, attachLocalPhotos, hasAccountData, mergeGuestIntoAccount, reconcileAccount, replaceAccountWithGuest, sameAccountSnapshot, syncAccount } from "../app/account/sync.mjs";
 
 test("sync compares PostgreSQL JSONB snapshots independently of object key order", () => {
   const snapshot = accountSnapshot(createUserState());
@@ -13,7 +13,7 @@ test("sync compares PostgreSQL JSONB snapshots independently of object key order
 });
 import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorite } from "../app/passport/model.mjs";
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
-import { accountStoreFor, hasGuestData } from "../app/account/controller.mjs";
+import { accountMergePlan, accountStoreFor, hasGuestData } from "../app/account/controller.mjs";
 import { accountCopy } from "../app/account/copy.mjs";
 import { handleAccount, handleOAuthCallback, validNickname } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
@@ -88,14 +88,15 @@ test("guest merge prompt is skipped for an empty guest profile", () => {
   assert.equal(hasGuestData(favorite), true);
 });
 
-test("guest migration rejects conflicting stamp positions and preserves both originals", async () => {
+test("guest migration keeps the cloud position for a special stamp and preserves both originals", async () => {
   const guest = accountSnapshot(stamped("guest"));
   const remote = accountSnapshot(stamped("cloud"));
   remote.placements[0].x = .8;
-  assert.throws(() => mergeGuestIntoAccount(guest, remote), /guest_merge_conflict/);
+  const merged = mergeGuestIntoAccount(guest, remote);
+  assert.equal(merged.placements[0].x, .8);
   let written = false;
-  await assert.rejects(syncAccount(async () => ({ snapshot: remote, revision: 1 }),
-    async () => { written = true; }, createUserState(), accountSnapshot(createUserState()), { guest }), /guest_merge_conflict/);
+  await syncAccount(async () => ({ snapshot: remote, revision: 1 }),
+    async () => { written = true; }, createUserState(), accountSnapshot(createUserState()), { guest });
   assert.equal(written, false);
   assert.equal(guest.placements[0].x, .2);
   assert.equal(remote.placements[0].x, .8);
@@ -2039,4 +2040,34 @@ test("cloud tombstones count as account data", () => {
   assert.equal(hasAccountData({ ...base, favoriteTombstones: ["jp-1"] }), true);
   assert.equal(hasAccountData({ ...base, awards: [{ id: "journey:begins", type: "journey",
     subjectId: "journey-begins", status: "pending" }] }), false);
+});
+test("five automatic merge plans follow the cloud/guest data rules", () => {
+  const empty = createUserState();
+  const guestVisit = { ...empty, visits: [{ id: "v1", restaurantId: "r1", visitedOn: "2026-01-01" }] };
+  const cloudVisit = accountSnapshot({ ...empty, visits: [{ id: "v2", restaurantId: "r2", visitedOn: "2026-01-02" }] });
+  const sameCloud = accountSnapshot(guestVisit);
+  assert.equal(accountMergePlan(empty, accountSnapshot(empty)), "cloud");
+  assert.equal(accountMergePlan(empty, cloudVisit), "cloud");
+  assert.equal(accountMergePlan(guestVisit, accountSnapshot(empty)), "migrate");
+  assert.equal(accountMergePlan(guestVisit, sameCloud), "dedupe");
+  assert.equal(accountMergePlan(guestVisit, cloudVisit), "choose");
+});
+test("local replacement cannot revive tombstoned visits or overwrite a special award", () => {
+  const base = accountSnapshot(createUserState());
+  const remote = {
+    ...base,
+    visitTombstones: ["visit-deleted"],
+    awards: [{ id: "journey:begins", type: "journey", subjectId: "journey-begins",
+      status: "pending", titleKey: "journeyBegins", awardedAt: "2026-01-01T00:00:00Z" }]
+  };
+  const guest = {
+    ...base,
+    visits: [{ id: "visit-deleted", restaurantId: "jp-1", visitedOn: "2026-01-01" }],
+    awards: [{ id: "journey:begins", type: "journey", subjectId: "journey-begins",
+      status: "placed", titleKey: "guest", awardedAt: "2026-01-02T00:00:00Z" }]
+  };
+  const replacement = replaceAccountWithGuest(remote, guest);
+  assert.equal(replacement.visits.some((visit) => visit.id === "visit-deleted"), false);
+  assert.equal(replacement.visitTombstones.includes("visit-deleted"), true);
+  assert.equal(replacement.awards.find((award) => award.id === "journey:begins").titleKey, "journeyBegins");
 });
