@@ -48,6 +48,7 @@ tests/security-public-id.test.mjs 3 通过 / 0 失败
 tests/security-rpc-write-gate.test.mjs 2 通过 / 0 失败
 workerd 运行时                 4 通过 / 0 失败
 构建产物 workerd 冒烟          2 通过 / 0 失败
+真实数据库集成（事务回滚）     4 用户场景通过
 ```
 
 新增开放边界测试：公开首页/状态接口无 Basic Auth 为 200 + noindex；

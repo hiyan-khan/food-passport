@@ -37,6 +37,9 @@
 - 直接 RPC 现由 `fp_account_can_write()` 拦截 `pending`、`password_set` 和
   `password_required` 标记；读取仍允许以完成注册恢复。三个 Hook 函数及
   `supabase_auth_admin` 权限复核通过。
+- 真实数据库事务回滚测试 `scripts/live-db-integration.mjs` 覆盖 pending 新账户、
+  首次设密完成、Google 免密、昵称写入及旧客户端四个 RPC 签名兼容；全部通过，
+  未留下测试用户或数据。
 
 ## 4. 回归
 
@@ -47,6 +50,7 @@ tests/security-public-id.test.mjs 3 通过 / 0 失败
 tests/security-rpc-write-gate.test.mjs 2 通过 / 0 失败
 workerd 运行时                 4 通过 / 0 失败
 构建产物 workerd 冒烟          2 通过 / 0 失败
+真实数据库集成（事务回滚）     4 用户场景通过
 数据校验：156 稳定 ID；248 国家/地区；39 料理节点
 build: 55d85c68ea212dad7688
 ```

@@ -753,6 +753,8 @@ test("reset codes can be used once and unknown invited addresses get the same ac
       if (verifyCalls > 1) return Response.json({ error: "otp_expired" }, { status: 403 });
       return Response.json({ access_token: "a", refresh_token: "r", user: { id: memberId, email: member } });
     }
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return Response.json({ id: memberId, email: member });
     throw new Error("unexpected upstream");
   };
   const first = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
@@ -1548,6 +1550,8 @@ test("pending registration resumes through email-code login without creating a n
     if (url.host === "api.resend.com") return Response.json({ id: "mail" });
     if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "a", refresh_token: "r",
       user: { id: memberId, email: member, app_metadata: { food_passport_registration: "pending" } } });
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT")
+      return Response.json({ id: memberId, email: member });
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       app_metadata: { food_passport_registration: "pending" } });
     if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "FP-ABCDEFGH", snapshot: null, revision: 0 });

@@ -307,7 +307,8 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
     }
 
     const metadata = user.app_metadata || {};
-    if (metadata.food_passport_registration !== "complete") {
+    if (metadata.food_passport_registration !== "complete" ||
+        metadata.food_passport_password_required === true) {
       stage = "oauth_registration";
       const saved = await upstreamRequest(fetcher, `${config.origin}/auth/v1/admin/users/${user.id}`, {
         method: "PUT", redirect: "manual",
@@ -316,6 +317,7 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
           ...(env.SUPABASE_SERVICE_ROLE_KEY.startsWith("eyJ") ?
             { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } : {}) },
         body: JSON.stringify({ app_metadata: { ...metadata, food_passport_registration: "complete",
+          food_passport_password_required: false,
           ...(metadata.food_passport_password_set === true ? {} : { food_passport_passwordless: true }) } })
       }, "oauth_registration");
       if (!saved.ok) {
@@ -413,6 +415,26 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       body: body === undefined ? undefined : JSON.stringify(body) }, requestStage);
   };
   const rpc = (name, body, options) => upstream(`/rest/v1/rpc/${name}`, { ...options, body });
+  const isGoogleUser = (user) => user.app_metadata?.provider === "google" ||
+    (Array.isArray(user.identities) && user.identities.some((identity) => identity?.provider === "google")) ||
+    (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google"));
+  const hasRealPassword = (user) => user.app_metadata?.food_passport_password_set === true ||
+    (user.app_metadata?.food_passport_registration === "complete" &&
+      user.app_metadata?.food_passport_passwordless !== true);
+  async function syncPasswordGate(user) {
+    const required = config.passwordEnabled && !hasRealPassword(user) && !isGoogleUser(user);
+    const current = user.app_metadata?.food_passport_password_required;
+    if (required === current) return required;
+    if (!required && current !== true) return required;
+    stage = "password_gate";
+    const saved = await upstream(`/auth/v1/admin/users/${user.id}`, {
+      method: "PUT", admin: true, requestStage: "password_gate", body: {
+        app_metadata: { ...(user.app_metadata || {}), food_passport_password_required: required }
+      }
+    });
+    if (!saved.ok) throw new AccountFailure("password_gate", "upstream_rejected", saved.status);
+    return required;
+  }
   async function findAuthUser(email) {
     // GoTrue's admin filter is a substring match. Re-check exact email locally
     // so a similar address cannot satisfy the existence check.
@@ -586,7 +608,9 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     } catch {
       throw new AccountFailure("verify", "invalid_json", response.status);
     }
-    return session.access_token && session.refresh_token && uuidPattern.test(session.user?.id || "") ? session : null;
+    if (!session.access_token || !session.refresh_token || !uuidPattern.test(session.user?.id || "")) return null;
+    await syncPasswordGate(session.user);
+    return session;
   }
   async function actor() {
     stage = "session";
@@ -620,16 +644,13 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       throw new AccountFailure("session", "invalid_json", result.status);
     }
     const email = allowedEmail(user.email);
-    const google = user.app_metadata?.provider === "google" ||
-      (Array.isArray(user.identities) && user.identities.some((identity) => identity?.provider === "google"));
-    const hasPassword = user.app_metadata?.food_passport_password_set === true ||
-      (user.app_metadata?.food_passport_registration === "complete" &&
-        user.app_metadata?.food_passport_passwordless !== true);
-    return uuidPattern.test(user.id || "") && config.users.has(email) ?
-      { id: user.id, email, token, cookies, google, emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
-        registration: registrationState(user.app_metadata?.food_passport_registration),
-        hasPassword, passwordRequired: config.passwordEnabled && !hasPassword && !google,
-        appMetadata: user.app_metadata || {}, userMetadata: user.user_metadata || {} } : null;
+    if (!uuidPattern.test(user.id || "") || !config.users.has(email)) return null;
+    const google = isGoogleUser(user);
+    const hasPassword = hasRealPassword(user);
+    return { id: user.id, email, token, cookies, google, emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
+      registration: registrationState(user.app_metadata?.food_passport_registration),
+      hasPassword, passwordRequired: config.passwordEnabled && !hasPassword && !google,
+      appMetadata: user.app_metadata || {}, userMetadata: user.user_metadata || {} };
   }
   try {
     stage = "body";
@@ -803,6 +824,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       const metadata = await upstream(`/auth/v1/admin/users/${user.id}`, {
         method: "PUT", admin: true, requestStage: "password_metadata", body: {
           app_metadata: { ...user.appMetadata, food_passport_password_set: true,
+            food_passport_password_required: false,
             ...(user.registration === "pending" ? { food_passport_registration: "password_set" } : {}) }
         }
       });
@@ -904,6 +926,19 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "nickname";
       const name = typeof input.nickname === "string" ? input.nickname.trim() : "";
       if (!validNickname(name)) return respond({ error: "invalid_nickname" }, 400, user.cookies);
+      // The DB gate intentionally rejects pending/password_set writes. Finish
+      // registration before the nickname RPC, using this authenticated,
+      // server-validated path only; ordinary writes remain gated.
+      if ((user.registration === "password_set" && user.hasPassword) ||
+          (user.registration === "pending" && user.appMetadata?.food_passport_passwordless === true)) {
+        stage = "registration_complete";
+        const saved = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,
+          requestStage: "registration_complete", body: { app_metadata: {
+            ...user.appMetadata, food_passport_registration: "complete",
+            food_passport_password_required: false
+          } } });
+        if (!saved.ok) throw new AccountFailure("registration_complete", "upstream_rejected", saved.status);
+      }
       const result = await rpc("fp_account_nickname", { p_name: name }, { token: user.token, requestStage: "nickname" });
       if (!result.ok) throw new AccountFailure("nickname", "upstream_rejected", result.status);
       let nickname;
@@ -911,15 +946,6 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         nickname = await result.json();
       } catch {
         throw new AccountFailure("nickname", "invalid_json", result.status);
-      }
-      if ((user.registration === "password_set" && user.hasPassword) ||
-          (user.registration === "pending" && user.appMetadata?.food_passport_passwordless === true)) {
-        stage = "registration_complete";
-        const saved = await upstream(`/auth/v1/admin/users/${user.id}`, { method: "PUT", admin: true,
-          requestStage: "registration_complete", body: { app_metadata: {
-            ...user.appMetadata, food_passport_registration: "complete"
-          } } });
-        if (!saved.ok) throw new AccountFailure("registration_complete", "upstream_rejected", saved.status);
       }
       return respond({ nickname }, 200, user.cookies);
     }
