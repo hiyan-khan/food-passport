@@ -1,8 +1,8 @@
 # Alpha 0.1 RC6.11 本地候选报告
 
 日期：2026-12-09（日本时间）  
-状态：**本地候选，未部署**。线上 RC6.10 部署 `360791b1-5e21-4583-95dc-cc1e1a479cfa`
-保留为回滚基线。
+状态：**已部署 RC6.11**（构建 `664592b0d8513797c281`，部署
+`1dce3207-9c79-4e62-83cc-a5073f6dcd33`）。RC6.10 `360791b1` 保留为回滚基线。
 
 ## 1. 云端/本地数据选择
 
@@ -48,9 +48,13 @@ build: 664592b0d8513797c281
 Edge 实测：公开 ID 按钮文字/保存/刷新后保持；云端/本地/合并按钮与覆盖确认；
 390×844 触摸视口无横向溢出。真实 iPhone 尚未执行。
 
-## 5. 部署前
+## 5. 数据库与部署
 
-- 先备份并应用 `20261211000000_visit_revocation.sql`；
+- 已完整备份：`C:\Users\Administrator\.food-passport\backups\rc6.11-final-20261210-150858\database.dump`
+  （SHA-256 `9926E603A0F02C133525F485358AF08D36A913C91FFBE6FDF63FE434341F3813`）。
+- 已应用 `20261211000000_visit_revocation.sql`；迁移前后 profile 指纹一致，
+  UID、昵称、护照、收藏和 public ID 未变；现有 RC6.10 用户 `can_write=true`。
+- 已部署构建 `664592b0d8513797c281` / 部署 `1dce3207-9c79-4e62-83cc-a5073f6dcd33`；
+  匿名首页/status/privacy/terms 200+noindex，管理路径与 `_worker.js` 401。
 - 保留公开访问、邀请名单、三个 Auth Hook、管理路径 Basic Auth、noindex、
-  邮件限流；密码与 Turnstile 仍关闭；
-- 保留 RC6.10 回滚基线。
+  邮件限流；密码与 Turnstile 仍关闭；RC6.10 回滚基线保留。
