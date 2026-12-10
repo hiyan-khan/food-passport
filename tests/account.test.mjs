@@ -13,7 +13,7 @@ test("sync compares PostgreSQL JSONB snapshots independently of object key order
 });
 import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorite } from "../app/passport/model.mjs";
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
-import { accountStoreFor } from "../app/account/controller.mjs";
+import { accountStoreFor, hasGuestData } from "../app/account/controller.mjs";
 import { accountCopy } from "../app/account/copy.mjs";
 import { handleAccount, handleOAuthCallback, validNickname } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
@@ -77,6 +77,13 @@ function stamped(device) {
   const state = book(device);
   return placeAward(state, { awardId: stamp, pageIndex: 0, x: .2, y: .4 }, { now: at, idFactory: () => `p-${device}` }).state;
 }
+
+test("guest merge prompt is skipped for an empty guest profile", () => {
+  assert.equal(hasGuestData(createUserState()), false);
+  assert.equal(hasGuestData(stamped("guest")), true);
+  const favorite = toggleFavorite(createUserState(), { restaurantId: "venue", addedAt: at });
+  assert.equal(hasGuestData(favorite), true);
+});
 
 test("guest migration rejects conflicting stamp positions and preserves both originals", async () => {
   const guest = accountSnapshot(stamped("guest"));
@@ -216,6 +223,7 @@ test("account dialog copy is complete in all three locales", () => {
     "passwordResetTitle", "passwordResetHelp", "passwordResetSend", "passwordResetSent", "passwordResetVerified",
     "passwordChanged", "passwordMismatch", "passwordTooShort", "passwordRejected", "passwordUnavailable", "passwordResetDone", "passwordSet",
     "reauthRequired", "passwordCodeSent", "passwordCurrentRequired",
+    "publicIdTitle", "publicIdLabel", "publicIdHint", "publicIdSaved", "publicIdTaken", "publicIdInvalid",
     "useCode", "uidLabel", "copyUid", "uidCopied", "copyFailed", "register", "registerTitle", "registerHelp",
     "registerSend", "registerVerifyTitle", "registerSent", "registerCompleteTitle", "registerCompleteHelp",
     "registerNicknameHelp", "registerPasswordlessHelp", "registerComplete", "registerCompleteDone", "emailLanguage", "emailLanguageSaved",
@@ -1139,6 +1147,56 @@ test("password-code CAPTCHA tokens are consumed atomically and cannot be replaye
   assert.equal(mails, 1);
 });
 
+test("session exposes a mutable public ID separately from the permanent UID", async () => {
+  const fetcher = async (target) => {
+    const path = new URL(target).pathname;
+    if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      app_metadata: { food_passport_registration: "complete", food_passport_password_set: true },
+      identities: [{ provider: "email" }] });
+    if (path.endsWith("/fp_account_read")) return Response.json({ nickname: "Alice",
+      public_id: "alice_01", uid: "FP-ABCDEFGH", snapshot: null, revision: 1 });
+    throw new Error(`unexpected upstream ${path}`);
+  };
+  const response = await handleAccount(new Request(`${url}/api/account/session`, {
+    headers: { Cookie: "__Host-fp-access=actor" } }), env, "session", fetcher);
+  const body = await response.json();
+  assert.equal(body.uid, "FP-ABCDEFGH");
+  assert.equal(body.publicId, "alice_01");
+});
+
+test("public ID updates are validated server-side and duplicates are rejected", async () => {
+  let mode = "ok", calls = 0;
+  const fetcher = async (target, options) => {
+    const targetUrl = new URL(target);
+    if (targetUrl.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      app_metadata: { food_passport_registration: "complete", food_passport_password_set: true } });
+    if (targetUrl.pathname.endsWith("/fp_account_public_id")) {
+      calls++;
+      const body = JSON.parse(options.body);
+      assert.equal(body.p_public_id, "alice_01");
+      if (mode === "duplicate") return Response.json({ message: "public_id_taken" }, { status: 409 });
+      return Response.json("alice_01");
+    }
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  const invalid = await handleAccount(post("public-id", { publicId: "a" }, "__Host-fp-access=actor"),
+    env, "public-id", fetcher);
+  assert.equal(invalid.status, 400);
+  const reserved = await handleAccount(post("public-id", { publicId: "admin" }, "__Host-fp-access=actor"),
+    env, "public-id", fetcher);
+  assert.equal(reserved.status, 400);
+  const updated = await handleAccount(post("public-id", { publicId: "Alice_01" }, "__Host-fp-access=actor"),
+    env, "public-id", fetcher);
+  assert.equal(updated.status, 200);
+  assert.deepEqual(await updated.json(), { publicId: "alice_01" });
+  mode = "duplicate";
+  const duplicate = await handleAccount(post("public-id", { publicId: "alice_01" }, "__Host-fp-access=actor"),
+    env, "public-id", fetcher);
+  assert.equal(duplicate.status, 409);
+  assert.deepEqual(await duplicate.json(), { error: "public_id_taken" });
+  assert.equal(calls, 2);
+});
+
 test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", async () => {
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
   const fetcher = async (target) => {
@@ -1167,7 +1225,8 @@ test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", a
 test("Google OAuth callback validates state, links the same user, sets nickname and is one-time", async () => {
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true", ACCOUNT_PASSWORD_ENABLED: "true" };
   let appMetadata = { provider: "google" };
-  let nickname = null, nicknameWrites = 0, adminWrites = 0, exchanges = 0;
+  let nickname = null, publicId = "fp_generated", nicknameWrites = 0, publicIdWrites = 0;
+  let adminWrites = 0, exchanges = 0;
   const consumed = new Set();
   const fetcher = async (target, options) => {
     const targetUrl = new URL(target);
@@ -1195,7 +1254,13 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
       return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
     }
     if (targetUrl.pathname.endsWith("/fp_account_read"))
-      return Response.json({ nickname, uid: "FP-GOOGLE", snapshot: null, revision: 0 });
+      return Response.json({ nickname, public_id: publicId, is_new: true,
+        uid: "FP-GOOGLE", snapshot: null, revision: 0 });
+    if (targetUrl.pathname.endsWith("/fp_account_public_id")) {
+      publicIdWrites++;
+      publicId = body.p_public_id;
+      return Response.json(publicId);
+    }
     if (targetUrl.pathname.endsWith("/fp_account_nickname")) {
       nicknameWrites++;
       nickname = body.p_name;
@@ -1213,7 +1278,7 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   const callback = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
     feature, fetcher);
   assert.equal(callback.status, 302);
-  assert.equal(callback.headers.get("Location"), "/");
+  assert.equal(callback.headers.get("Location"), "/?account=oauth");
   const cookies = callback.headers.getSetCookie();
   assert.ok(cookies.some((value) => value.startsWith("__Host-fp-access=google-access")));
   assert.ok(cookies.some((value) => value.startsWith("__Host-fp-refresh=google-refresh")));
@@ -1222,6 +1287,8 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   assert.equal(appMetadata.food_passport_passwordless, true);
   assert.equal(nicknameWrites, 1);
   assert.equal(nickname, "Alice Google");
+  assert.equal(publicIdWrites, 1);
+  assert.equal(publicId, "alice_google");
   assert.equal(adminWrites, 1);
 
   const session = await handleAccount(new Request(`${url}/api/account/session`, {
@@ -1231,6 +1298,7 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   assert.equal(sessionBody.hasPassword, false);
   assert.equal(sessionBody.passwordRequired, false);
   assert.equal(sessionBody.nickname, "Alice Google");
+  assert.equal(sessionBody.publicId, "alice_google");
 
   const replay = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
     feature, fetcher);
@@ -1251,7 +1319,7 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
 
 test("Google OAuth linking preserves existing nickname, UID and data", async () => {
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
-  let nicknameWrites = 0, adminWrites = 0;
+  let nicknameWrites = 0, publicIdWrites = 0, adminWrites = 0;
   const consumed = new Set();
   const user = { id: memberId, email: member, email_confirmed_at: "2026-12-09T00:00:00Z",
     app_metadata: { provider: "email", food_passport_registration: "complete",
@@ -1274,7 +1342,9 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
     if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json(user);
     if (targetUrl.pathname.includes("/admin/users/")) { adminWrites++; return Response.json({}); }
     if (targetUrl.pathname.endsWith("/fp_account_read"))
-      return Response.json({ nickname: "Existing Alice", uid: "FP-EXISTING", snapshot: { visits: [{}] }, revision: 4 });
+      return Response.json({ nickname: "Existing Alice", public_id: "existing_alice", is_new: false,
+        uid: "FP-EXISTING", snapshot: { visits: [{}] }, revision: 4 });
+    if (targetUrl.pathname.endsWith("/fp_account_public_id")) { publicIdWrites++; return Response.json("wrong"); }
     if (targetUrl.pathname.endsWith("/fp_account_nickname")) { nicknameWrites++; return Response.json("wrong"); }
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
@@ -1285,6 +1355,7 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
   assert.equal(callback.status, 302);
   assert.ok(callback.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=existing-access")));
   assert.equal(nicknameWrites, 0);
+  assert.equal(publicIdWrites, 0);
   assert.equal(adminWrites, 0);
 });
 
@@ -1771,8 +1842,8 @@ test("session restores from a refresh token and rotates both cookies", async () 
   const response = await handleAccount(request, env, "session", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    authenticated: true, id: memberId, email: member, nickname: "Test", uid: null, emailLocale: "ja-JP",
-    registration: "legacy", hasPassword: false, google: false, passwordRequired: false
+    authenticated: true, id: memberId, email: member, nickname: "Test", uid: null, publicId: null,
+    emailLocale: "ja-JP", registration: "legacy", hasPassword: false, google: false, passwordRequired: false
   });
   const cookies = response.headers.getSetCookie();
   assert.ok(cookies.some((cookie) => cookie.startsWith("__Host-fp-access=new-access")));

@@ -736,7 +736,8 @@ function renderMine(reopenVisits = false) {
   const identity = store !== guestStore ? accountController?.identity?.() : null;
   const copy = accountCopy(user.locale);
   const displayName = identity ? (identity.nickname || copy.account) : t("mine");
-  const subline = identity ? (identity.uid ? `${copy.uidLabel} ${identity.uid}` : t("accountProfile")) : "";
+  const subline = identity ? ([identity.publicId ? `@${identity.publicId}` : null,
+    identity.uid ? `${copy.uidLabel} ${identity.uid}` : null].filter(Boolean).join(" · ") || t("accountProfile")) : "";
   const avatar = identity ? esc((identity.nickname || identity.email || "FP").slice(0, 1).toUpperCase()) :
     `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>`;
   const accountAction = identity ?
@@ -875,7 +876,13 @@ applyShellLanguage();
 await migrateSavedPassports().catch(console.error);
 window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
 window.foodPassportExplore?.setExplorationAwards(user.awards || []);
-void accountController.resume();
+const oauthReturn = new URLSearchParams(location.search).get("account") === "oauth";
+if (oauthReturn) {
+  history.replaceState(null, "", location.pathname + location.hash);
+  accountController.open();
+} else {
+  void accountController.resume();
+}
 
 window.addEventListener("food-passport:ui-ready", async () => {
   applyShellLanguage();

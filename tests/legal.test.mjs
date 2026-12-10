@@ -8,7 +8,7 @@ const terms = await readFile(new URL("../docs/legal/TERMS-OF-USE-DRAFT.md", impo
 
 test("the in-app legal draft covers password, UID, Turnstile and the four stamp categories in all three languages", () => {
   assert.equal(about.status, "draft");
-  assert.match(about.version, /RC6\.4/);
+  assert.match(about.version, /^Alpha 0\.1 RC\d+(?:\.\d+)?$/);
   const expectations = {
     "zh-CN": [/密码/, /UID/, /Turnstile/, /uid_registry/, /地方特色料理章/],
     "ja-JP": [/パスワード/, /UID/, /Turnstile/, /uid_registry/, /地方料理スタンプ/],

@@ -4,6 +4,12 @@ import { createUserState } from "../passport/model.mjs";
 import { createUserStore } from "../passport/store.mjs";
 
 const blank = () => accountSnapshot(createUserState());
+export function hasGuestData(state) {
+  return Boolean(state?.passport || state?.volumes?.length || state?.visits?.length ||
+    state?.awards?.length || state?.placements?.length || state?.favorites?.length ||
+    state?.settings?.reminders || state?.settings?.dietaryPreferences?.halal ||
+    state?.settings?.dietaryPreferences?.vegetarian);
+}
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
@@ -63,11 +69,14 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
     const nicknameInput = { name: "nickname", label: t.nickname,
       attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname || "")}"` };
+    const publicIdInput = { label: t.publicIdLabel,
+      attributes: `type="text" maxlength="24" autocomplete="username" value="${esc(profile?.publicId || "")}"` };
     const button = (key, label, kind = "secondary") => `<button class="v02-${kind}${key.startsWith("delete") ? " account-danger-button" : ""}" type="button" data-account-action="${key}">${esc(label)}</button>`;
     const resend = () => `<button type="button" class="v02-quiet" data-account-action="resend" ${cooldown > Date.now() ? "disabled" : ""}>${esc(t.resend)}</button>`;
     const section = (title, body, className = "") => `<section class="account-section ${className}"><h3>${esc(title)}</h3>${body}</section>`;
     const hero = (title, body) => `<div class="account-hero"><span class="account-mark" aria-hidden="true">FP</span><div><h3>${esc(title)}</h3><p>${esc(body)}</p></div></div>`;
-    const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small>${profile.uid ?
+    const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small>${profile.publicId ?
+      `<small class="account-public-id"><span>@</span><code>${esc(profile.publicId)}</code></small>` : ""}${profile.uid ?
       `<small class="account-uid"><span>${esc(t.uidLabel)}</span> <code>${esc(profile.uid)}</code> <button type="button" class="v02-quiet" data-account-action="copy-uid">${esc(t.copyUid)}</button></small>` : ""}</div></div>` : "";
     const captcha = () => captchaRequired ? `<div class="account-captcha" data-account-captcha></div>` : "";
     const googleButton = () => googleEnabled ? `<div class="account-links">${button("google", t.googleLogin, "primary")}</div>` : "";
@@ -117,6 +126,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       active: () => identity +
         section(t.accountInfo, form("nickname", name, t.saveName) +
           `<p class="account-sync-status" data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>`, "account-profile") +
+        section(t.publicIdTitle, form("public-id", publicIdInput, t.save) +
+          `<p class="account-note">${esc(t.publicIdHint)}</p>`, "account-profile") +
         section(t.dataBackup, `<div class="account-actions">${button("sync", t.sync)}${button("export", t.export)}${canMerge ? button("merge", t.merge) : ""}</div>`, "account-data") +
         section(t.security, `<div class="account-actions">${passwordEnabled ? button("password-set", profile?.hasPassword ? t.passwordChange : t.passwordSet) : ""}${button("logout", t.logout)}</div>`, "account-security") +
         section(t.dangerZone, `<div class="account-actions">${button("delete-code", t.deleteStart)}</div>`, "account-danger") +
@@ -264,7 +275,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     }
     if (!profile.nickname) { screen = "nickname"; return; }
     const local = await createUserStore({ namespace: `food-passport-account-${profile.id}` }).getState();
-    if (local.accountBaseline || local.accountGuestMerged) await joinAccount(false);
+    const guest = await guestStore.getState();
+    if (local.accountBaseline || local.accountGuestMerged || !hasGuestData(guest)) await joinAccount(false);
     else screen = "merge";
   }
 
@@ -302,7 +314,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         weak_password: "passwordTooShort", password_rejected: "passwordRejected", password_unavailable: "passwordUnavailable",
         oauth_unavailable: "googleUnavailable", registration_incomplete: "reauthRequired",
         reauthentication_required: "reauthRequired",
-        invalid_email: "emailError", invalid_nickname: "nicknameError"
+        invalid_email: "emailError", invalid_nickname: "nicknameError",
+        invalid_public_id: "publicIdInvalid", public_id_taken: "publicIdTaken"
       }[error?.message] || "genericError");
       console.warn("account_ui_error", error?.message || "unknown");
       feedback = accountCopy(displayedLocale)[key];
@@ -493,6 +506,17 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           renderHeader();
           break;
         }
+        case "public-id": {
+          const id = String(value || "").trim().toLowerCase();
+          if (!/^[a-z][a-z0-9_]{2,23}$/.test(id)) {
+            feedback = accountCopy(displayedLocale).publicIdInvalid;
+            return;
+          }
+          const result = await action("public-id", { publicId: id });
+          profile.publicId = result.publicId;
+          feedback = accountCopy(displayedLocale).publicIdSaved;
+          break;
+        }
         case "delete": await action("delete", { code: value }); await leaveAccount(true); break;
       }
     });
@@ -578,7 +602,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   dialog.addEventListener("close", () => document.querySelector("#mine-account")?.focus({ preventScroll: true }));
   return {
     resume, localChanged: scheduleSync, nickname: () => profile?.nickname || null,
-    identity: () => profile ? { nickname: profile.nickname || "", uid: profile.uid || null, email: profile.email || "" } : null,
+    identity: () => profile ? { nickname: profile.nickname || "", uid: profile.uid || null,
+      publicId: profile.publicId || null, email: profile.email || "" } : null,
     async languageChanged() {
       if (dialog.open) {
         const fieldValue = dialog.querySelector('input[name="value"]')?.value;
