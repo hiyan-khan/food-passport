@@ -710,7 +710,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!user && action === "logout") return respond({ signedOut: true, sessionRevoked: false }, 200, clearCookies());
     if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
       respond({ error: "authentication_required" }, 401, clearCookies());
-    if (action === "state" && !read &&
+    if (action === "state" &&
         (["pending", "password_set"].includes(user.registration) || user.passwordRequired))
       return respond({ error: "registration_incomplete" }, 403, user.cookies);
     if (action === "password-code") {

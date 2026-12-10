@@ -626,6 +626,7 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
   assert.deepEqual(put.body, { password: "new correct horse battery", current_password: "correct horse battery" });
   assert.equal(calls.some((call) => call.path.includes("/admin/users/") && call.body?.password), false);
   assert.equal(password, "new correct horse battery");
+  assert.equal(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length, 0);
 
   const reset = await handleAccount(post("reset", { email: member, locale: "en-US" }), feature, "reset", fetcher);
   assert.equal(reset.status, 202);
@@ -1390,6 +1391,10 @@ test("password-enabled email accounts without a password are forced to set one",
   const state = await handleAccount(post("state", { expectedRevision: 1, snapshot: {} },
     "__Host-fp-access=actor"), feature, "state", fetcher);
   assert.equal(state.status, 403);
+  const readState = await handleAccount(new Request(`${url}/api/account/state`, {
+    headers: { Cookie: "__Host-fp-access=actor" } }), feature, "state", fetcher);
+  assert.equal(readState.status, 403);
+  assert.deepEqual(await readState.json(), { error: "registration_incomplete" });
   const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
   assert.equal(nickname.status, 403);
