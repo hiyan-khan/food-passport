@@ -37,7 +37,9 @@ declare
   v_profile record;
   v_new text;
 begin
-  for v_profile in select user_id, uid from fp_account.profiles loop
+  -- Idempotent: already-numeric UIDs are never reallocated.
+  for v_profile in select user_id, uid from fp_account.profiles
+    where uid !~ '^[1-9][0-9]{9}$' loop
     v_new := public.fp_account_new_uid();
     update fp_account.uid_registry set user_id = v_profile.user_id where uid = v_new;
     update fp_account.profiles set uid = v_new where user_id = v_profile.user_id;

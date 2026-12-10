@@ -137,9 +137,18 @@ test("numeric UID migration rekeys an existing profile without changing its data
     assert.notEqual(after.rows[0].result.uid, oldUid);
     assert.equal(after.rows[0].result.nickname, "Alice");
     assert.deepEqual(after.rows[0].result.snapshot, snapshot);
+    assert.equal(Object.hasOwn(after.rows[0].result, "public_id"), false);
+    assert.equal(Object.hasOwn(after.rows[0].result, "is_new"), false);
     await db.exec("reset role;");
+    const removed = await db.query("select to_regprocedure('public.fp_account_public_id(text)') fn");
+    assert.equal(removed.rows[0].fn, null);
     const registry = await db.query("select uid,user_id from fp_account.uid_registry where uid=$1", [oldUid]);
     assert.equal(registry.rows[0].user_id, null);
+    const migratedUid = after.rows[0].result.uid;
+    await db.exec(await readFile(new URL("../supabase/migrations/20261212000000_uid_numeric.sql", import.meta.url), "utf8"));
+    const rerun = await asUser(db, alice, "select public.fp_account_read() result");
+    assert.equal(rerun.rows[0].result.uid, migratedUid);
+    assert.deepEqual(rerun.rows[0].result.snapshot, snapshot);
   } finally {
     await db.close();
   }
