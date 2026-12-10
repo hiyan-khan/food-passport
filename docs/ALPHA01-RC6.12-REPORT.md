@@ -1,8 +1,8 @@
 # Alpha 0.1 RC6.12 UID 最终调整候选报告
 
 日期：2026-12-09（日本时间）  
-状态：**本地候选，未部署**。线上 RC6.11 部署 `1dce3207-9c79-4e62-83cc-a5073f6dcd33`
-保留为回滚基线。
+状态：**已部署 RC6.12**（构建 `f151877c2ff415dda5bd`，部署
+`8eaa71a0-51a6-4fe5-9e4a-f1a6fbd3bea0`）。RC6.11 `1dce3207` 保留为回滚基线。
 
 ## 1. 账户 ID
 
@@ -38,8 +38,14 @@ build: f151877c2ff415dda5bd
 FP UID 迁移后数据指纹保持；Edge 及 390×844 触摸验证 UID 数字显示、复制按钮、
 公开 ID 表单不存在、无横向溢出。真实 iPhone 未测。
 
-## 4. 部署前
+## 4. 数据库与部署
 
-- 备份后应用 `20261212000000_uid_numeric.sql`；迁移会改变现有 UID 显示值，
-  但保留 `auth.users.id` 和全部账户数据。
-- 保留 RC6.11 回滚基线与现有安全配置；暂不部署。
+- 完整备份：`C:\Users\Administrator\.food-passport\backups\rc6.12-final-20261210-155034\database.dump`
+  （SHA-256 `60AAF20643FF0C51A856FE8FDD94E09C5F4D521C281FF4D93048ADDEF7679442`）。
+- 已应用 `20261212000000_uid_numeric.sql`；旧 UID 一次性转为 10 位数字，重复执行
+  不重新分配。迁移前 profile 数据指纹 `6d7a34e1…` 与迁移后一致：昵称、护照、
+  印章、收藏、打卡 snapshot 未变；auth users `1`、invited `2` 不变。
+- 已部署 `8eaa71a0-51a6-4fe5-9e4a-f1a6fbd3bea0`；正式域名/固定地址 200+noindex，
+  管理路径 401；Google=true，密码/Turnstile=false；public ID UI/API 不存在。
+- RC6.11 回滚基线保留；RC6.11 Google 回调在 `is_new` 缺失时不再调用已移除的
+  public ID RPC，契约测试通过。
