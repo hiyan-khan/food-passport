@@ -820,13 +820,17 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       }
       if (!result.ok) throw new AccountFailure("password_set", "upstream_rejected", result.status);
       stage = "password_metadata";
-      const metadata = await upstream(`/auth/v1/admin/users/${user.id}`, {
-        method: "PUT", admin: true, requestStage: "password_metadata", body: {
-          app_metadata: { ...user.appMetadata, food_passport_password_set: true,
-            food_passport_password_required: false,
-            ...(user.registration === "pending" ? { food_passport_registration: "password_set" } : {}) }
-        }
-      });
+      let metadata;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        metadata = await upstream(`/auth/v1/admin/users/${user.id}`, {
+          method: "PUT", admin: true, requestStage: "password_metadata", body: {
+            app_metadata: { ...user.appMetadata, food_passport_password_set: true,
+              food_passport_password_required: false,
+              ...(user.registration === "pending" ? { food_passport_registration: "password_set" } : {}) }
+          }
+        });
+        if (metadata.ok) break;
+      }
       if (!metadata.ok) {
         // The password may already be active. Burn the challenge, report
         // failure, and require a fresh OTP; never retry the old challenge.

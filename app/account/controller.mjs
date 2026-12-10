@@ -57,14 +57,38 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     return value;
   };
   const session = () => action("session");
+  function diagnose(stage, detail = {}) {
+    try { console.warn("account_flow", JSON.stringify({ stage, ...detail })); } catch { /* diagnostics are optional */ }
+  }
+
   async function confirmedSession() {
     for (let attempt = 0; attempt < 3; attempt++) {
       const next = await session();
+      diagnose("password_confirm", { attempt, authenticated: Boolean(next?.authenticated),
+        hasPassword: Boolean(next?.hasPassword), passwordRequired: Boolean(next?.passwordRequired) });
       if (next?.authenticated && next.hasPassword && !next.passwordRequired) return next;
       if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 150));
     }
     return null;
   }
+  async function confirmOrReauthenticate(password) {
+    const confirmed = await confirmedSession();
+    if (confirmed) return confirmed;
+    const address = profile?.email || email;
+    if (!address) return null;
+    diagnose("password_session_lost", { hasAddress: true });
+    let next;
+    try {
+      next = await passwordLoginSession(address, password);
+    } catch (error) {
+      diagnose("password_reauth_failed", { code: error?.message || "unknown" });
+      return null;
+    }
+    diagnose("password_reauth", { authenticated: Boolean(next?.authenticated),
+      hasPassword: Boolean(next?.hasPassword), passwordRequired: Boolean(next?.passwordRequired) });
+    return next?.authenticated && next.hasPassword && !next.passwordRequired ? next : null;
+  }
+
   const read = () => action("state");
   const write = (snapshot) => action("state", snapshot);
   const renderHeader = () => onHeaderChange(profile?.nickname || null);
@@ -633,14 +657,21 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     feedback = accountCopy(displayedLocale).passwordResetSent;
   }
 
+  async function passwordLoginSession(address, password) {
+    if (captchaRequired && !captchaToken) throw new Error("captcha_required");
+    await action("password-login", { email: address, password,
+      captchaToken: captchaRequired ? captchaToken : undefined });
+    captchaToken = "";
+    return await session();
+  }
+
   async function passwordLogin(password) {
     if (captchaRequired && !captchaToken) {
       feedback = accountCopy(displayedLocale).captchaError;
       return;
     }
-    await action("password-login", { email, password, captchaToken: captchaRequired ? captchaToken : undefined });
-    captchaToken = "";
-    await enterSession(await session());
+    const next = await passwordLoginSession(email, password);
+    await enterSession(next);
   }
 
   async function resetVerify(code) {
@@ -703,7 +734,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     }
     // Confirm the server actually persisted password + account metadata before
     // reporting success or leaving the form.
-    const next = await confirmedSession();
+    const next = await confirmOrReauthenticate(values.password);
     if (!next) {
       feedback = accountCopy(displayedLocale).passwordSaveFailed;
       return;
@@ -747,7 +778,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         }
         throw error;
       }
-      const next = await confirmedSession();
+      const next = await confirmOrReauthenticate(values.password);
       if (!next) {
         feedback = accountCopy(displayedLocale).passwordSaveFailed;
         return;
@@ -948,7 +979,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     open() { dialog.showModal(); render(); void resume(); },
     openSettings() {
       if (!dialog.open) dialog.showModal();
-      if (screen !== "merge" && screen !== "merge-conflict") screen = profile ? "active" : "welcome";
+      if (screen !== "merge" && screen !== "merge-conflict" &&
+          screen !== "register-complete" && screen !== "password-set" && screen !== "nickname") {
+        screen = profile ? "active" : "welcome";
+      }
       render();
       void resume();
     }
