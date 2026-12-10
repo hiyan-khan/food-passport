@@ -53,7 +53,7 @@ if (!token) {
       `external_email_enabled=${config.external_email_enabled}`);
     expect("auth.confirm_email", config.mailer_autoconfirm, config.mailer_autoconfirm === false,
       `mailer_autoconfirm=${config.mailer_autoconfirm}`);
-    expect("auth.password_min_length", config.password_min_length, Number(config.password_min_length) >= 12,
+    expect("auth.password_min_length", config.password_min_length, Number(config.password_min_length) >= 8,
       `password_min_length=${config.password_min_length}`);
     expect("auth.captcha", config.security_captcha_enabled, config.security_captcha_enabled === true,
       `enabled=${config.security_captcha_enabled}`);

@@ -1455,6 +1455,13 @@ test("email verification grants one password setup authorization without a secon
   const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: { Cookie: `${access}; ${setup}` } }),
     feature, "session", fetcher);
   assert.equal((await session.json()).passwordSetup, true);
+  const expiredClock = Date.now;
+  Date.now = () => expiredClock() + 601000;
+  const expired = await handleAccount(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
+    feature, "password-set", fetcher);
+  Date.now = expiredClock;
+  assert.equal(expired.status, 403);
+  assert.deepEqual(await expired.json(), { error: "reauthentication_required" });
   const weak = await handleAccount(post("password-set", { password: "1234567" }, `${access}; ${setup}`),
     feature, "password-set", fetcher);
   assert.equal(weak.status, 400);
@@ -1492,6 +1499,50 @@ test("Google verification never receives a password setup authorization", async 
   const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
   assert.equal(verified.status, 200);
   assert.equal(verified.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-setup=")), false);
+});
+
+test("one password setup grant cannot be consumed twice concurrently", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  let appMetadata = { food_passport_registration: "legacy" };
+  let consumedSetup = false, passwordWrites = 0;
+  const fetcher = async (target, options = {}) => {
+    const url = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (url.pathname.endsWith("fp_account_take_limit")) {
+      const keys = body?.p_keys || [];
+      const setup = keys.find((key) => key.startsWith("setup_consume:"));
+      if (!setup) return Response.json(true);
+      if (consumedSetup) return Response.json(false);
+      consumedSetup = true;
+      return Response.json(true);
+    }
+    if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [{ id: memberId, email: member }] });
+    if (url.pathname.endsWith("/admin/generate_link"))
+      return Response.json({ email: member, email_otp: "123456", verification_type: "magiclink" });
+    if (url.host === "api.resend.com") return Response.json({ id: "mail" });
+    if (url.pathname.endsWith("/verify")) return Response.json({ access_token: "actor", refresh_token: "actor-refresh",
+      user: { id: memberId, email: member, app_metadata: appMetadata } });
+    if (url.pathname.endsWith("/user") && (options.method || "GET") === "GET")
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+    if (url.pathname.endsWith("/user") && options.method === "PUT") {
+      passwordWrites++;
+      return Response.json({ id: memberId, email: member });
+    }
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      if (body?.password) passwordWrites++;
+      if (body?.app_metadata) appMetadata = { ...appMetadata, ...body.app_metadata };
+      return Response.json({ id: memberId, email: member });
+    }
+    throw new Error(`unexpected upstream ${url.pathname}`);
+  };
+  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  const access = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-access="))?.split(";")[0];
+  const setup = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-setup="))?.split(";")[0];
+  const request = () => handleAccount(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
+    feature, "password-set", fetcher);
+  const results = await Promise.all([request(), request()]);
+  assert.deepEqual(results.map((response) => response.status).sort(), [200, 403]);
+  assert.equal(passwordWrites, 1);
 });
 
 test("password reset revokes existing sessions and clears cookies", async () => {
@@ -1884,7 +1935,8 @@ test("logout revokes the local session and clears all account cookies", async ()
   assert.equal(calls.find((call) => call.path.endsWith("/auth/v1/logout")).options.headers.Authorization,
     "Bearer access-token");
   const cookies = response.headers.getSetCookie();
-  for (const name of ["__Host-fp-access", "__Host-fp-refresh", "__Host-fp-delete"]) {
+  for (const name of ["__Host-fp-access", "__Host-fp-refresh", "__Host-fp-delete",
+    "__Host-fp-password", "__Host-fp-setup", "__Host-fp-reset"]) {
     assert.ok(cookies.some((cookie) => cookie.startsWith(`${name}=`) && /Max-Age=0/.test(cookie)));
   }
 });

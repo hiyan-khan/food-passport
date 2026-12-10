@@ -33,7 +33,7 @@ if (!response.ok) {
   process.exit(1);
 }
 const before = await response.json();
-const policy = { password_min_length: 8, password_required_characters: "none", password_hibp_enabled: false };
+const policy = { password_min_length: 8, password_required_characters: "", password_hibp_enabled: false };
 console.log(JSON.stringify({ before: {
   password_min_length: before.password_min_length,
   password_required_characters: before.password_required_characters,

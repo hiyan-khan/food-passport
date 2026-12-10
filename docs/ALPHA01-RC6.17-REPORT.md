@@ -17,6 +17,8 @@
   限额保持不变。只有“已有会话但缺少有效授权”时，才回退到 `password-code`
   重新验证邮箱。
 - Google 账户和已有密码的账户不会获得该授权。新注册也只需一次验证码。
+- 回归覆盖：10 分钟过期后拒绝、授权 nonce 重放拒绝、两个并发请求只允许一个写入、
+  登出/删除/重置清除 `__Host-fp-setup`、弱密码失败后授权未被消耗可重试。
 
 ## 2. 保存后确认与自动登录
 
@@ -38,16 +40,16 @@
 
 - 前端和服务端最小长度从 12 改为 8，最长 256；不要求大小写、数字或符号
   组合。已有密码哈希和登录不受影响。
-- 新增 `scripts/apply-supabase-auth-policy.mjs`：将 Supabase Auth 设置为
-  `password_min_length=8`、`password_required_characters=none`、
-  `password_hibp_enabled=false`。需要 `SUPABASE_ACCESS_TOKEN`（Management
-  API，auth:write）与项目 ref，默认 dry-run，`--apply` 才写入。当前环境没有
-  该令牌，部署前需执行或由负责人在 Dashboard 同步。
+- 优先在 Supabase Dashboard → Authentication → Password Security 手动设置
+  Minimum password length = 8、Required characters = 空（不允许组合要求），
+  Leaked Password Protection 关闭。可选脚本
+  `scripts/apply-supabase-auth-policy.mjs` 已改为使用空字符串，需
+  `SUPABASE_ACCESS_TOKEN` 才能执行；当前环境没有管理令牌，未运行脚本。
 
 ## 5. 测试
 
 ```text
-node --test              192 passed / 0 failed
+node --test              193 passed / 0 failed
 workerd runtime          6 passed / 0 failed
 built-artifact smoke     2 passed / 0 failed
 Playwright               8 scenarios passed
