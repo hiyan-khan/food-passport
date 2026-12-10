@@ -6,7 +6,7 @@ import { continents, starterContinents } from "./themes.mjs";
 export const USER_SCHEMA_VERSION = 3;
 
 export function createUserState() {
-  return { schemaVersion: USER_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], settings: { reminders: false } };
+  return { schemaVersion: USER_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], visitTombstones: [], settings: { reminders: false } };
 }
 
 function defaultId(prefix) {
@@ -162,6 +162,47 @@ export function recordVisit(state, row, details = {}, { now = new Date().toISOSt
   return { state: next, visit, newAwards: next.awards.filter((award) => award.sourceVisitId === visitId), unlocked: next.volumes.slice(before) };
 }
 
+export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy } = {}) {
+  const current = state || createUserState();
+  const visit = (current.visits || []).find((item) => item?.id === visitId);
+  if (!visit) return { state: current, removed: false, removedAwards: [], removedVolumes: [] };
+  const next = clone(current);
+  next.visits = next.visits.filter((item) => item.id !== visitId);
+  next.visitTombstones = [...new Set([...(next.visitTombstones || []), visitId])].sort();
+  const rowsById = new Map((rows || []).filter((row) => row?.id).map((row) => [row.id, row]));
+  const resolve = continentResolver(taxonomy);
+  const supported = new Set(), neededContinents = new Set();
+  for (const remaining of next.visits) {
+    const row = rowsById.get(remaining.restaurantId);
+    if (!row) continue;
+    for (const item of awardCandidatesForRestaurant(row)) {
+      supported.add(awardId(item.type, item.subjectId));
+      const continentId = resolve(item);
+      if (continentId) neededContinents.add(continentId);
+    }
+  }
+  // Only awards created by this visit may be revoked. Initial, memorial,
+  // migrated and otherwise sourced awards stay untouched.
+  const removedAwards = next.awards.filter((award) =>
+    ["country", "cuisine-region"].includes(award.type) &&
+    award.sourceVisitId === visitId && !supported.has(award.id));
+  const removedAwardIds = new Set(removedAwards.map((award) => award.id));
+  next.awards = next.awards.filter((award) => !removedAwardIds.has(award.id));
+  next.placements = next.placements.filter((placement) => !removedAwardIds.has(placement.awardId));
+  for (const award of next.awards) if (award.continentId) neededContinents.add(award.continentId);
+  const removableReasons = new Set(["visit", "legacy", "backfill", "commemorative"]);
+  const removedVolumes = next.volumes.filter((volume) =>
+    volume.unlockReason !== "starter" && removableReasons.has(volume.unlockReason) &&
+    !neededContinents.has(volume.continentId));
+  const keptVolumes = next.volumes.filter((volume) => !removedVolumes.includes(volume));
+  const keptVolumeIds = new Set(keptVolumes.map((volume) => volume.id));
+  next.volumes = keptVolumes;
+  next.placements = next.placements.filter((placement) => keptVolumeIds.has(placement.volumeId));
+  if (next.passport && !keptVolumeIds.has(next.passport.activeVolumeId))
+    next.passport = { ...next.passport, activeVolumeId: keptVolumes[0]?.id || null };
+  return { state: next, removed: true, removedAwards, removedVolumes };
+}
+
 export function pendingAwards(state, volume) {
   return (state?.awards || []).filter((award) => award.status === "pending" &&
     (!volume || (volume.continentId && award.continentId === volume.continentId)));
@@ -248,6 +289,8 @@ export function validateUserState(value) {
   const errors = [];
   if (value.schemaVersion !== USER_SCHEMA_VERSION) errors.push("unsupported_schema_version");
   for (const key of ["volumes", "visits", "awards", "placements", "favorites"]) if (!Array.isArray(value[key])) errors.push(`invalid_${key}`);
+  if (value.visitTombstones !== undefined && (!Array.isArray(value.visitTombstones) ||
+      value.visitTombstones.some((id) => typeof id !== "string" || !id || id.length > 140))) errors.push("invalid_visit_tombstones");
   if (errors.length) return { valid: false, errors };
   const volumes = new Map(value.volumes.map((item) => [item?.id, item]));
   if (volumes.size !== value.volumes.length || volumes.has(undefined)) errors.push("invalid_volume_ids");

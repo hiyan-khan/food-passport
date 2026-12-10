@@ -219,6 +219,8 @@ test("disabled and cross-origin pilot paths never reach a mail or account provid
 test("account dialog copy is complete in all three locales", () => {
   const keys = ["accountInfo", "dataBackup", "security", "dangerZone", "welcomeTitle", "welcomeBody",
     "privacyNote", "verifyTitle", "sentTo", "changeEmail", "back", "emailLabel", "merge", "separate",
+    "useCloud", "useLocal", "mergeHelp", "mergeConflictTitle", "mergeConflictHelp", "confirmUseCloud", "confirmUseLocal",
+    "mergeRemoteChanged", "mergeWriteFailed", "mergeBackupFailed", "mergeComplete",
     "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
     "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "captchaUnavailable", "credentialsError",
     "passwordLogin", "googleLogin", "googleUnavailable", "passwordLoginTitle", "passwordLoginHelp", "passwordForgot", "password", "passwordCurrent",
@@ -226,7 +228,7 @@ test("account dialog copy is complete in all three locales", () => {
     "passwordResetTitle", "passwordResetHelp", "passwordResetSend", "passwordResetSent", "passwordResetVerified",
     "passwordChanged", "passwordMismatch", "passwordTooShort", "passwordRejected", "passwordUnavailable", "passwordResetDone", "passwordSet",
     "reauthRequired", "passwordCodeSent", "passwordCurrentRequired",
-    "publicIdTitle", "publicIdLabel", "publicIdHint", "publicIdSaved", "publicIdTaken", "publicIdInvalid",
+    "publicIdTitle", "publicIdLabel", "publicIdSave", "publicIdHint", "publicIdSaved", "publicIdTaken", "publicIdInvalid",
     "useCode", "uidLabel", "copyUid", "uidCopied", "copyFailed", "register", "registerTitle", "registerHelp",
     "registerSend", "registerVerifyTitle", "registerSent", "registerCompleteTitle", "registerCompleteHelp",
     "registerNicknameHelp", "registerPasswordlessHelp", "registerComplete", "registerCompleteDone", "emailLanguage", "emailLanguageSaved",

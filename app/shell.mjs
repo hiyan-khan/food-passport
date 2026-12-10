@@ -4,7 +4,7 @@ import { flattenRestaurants } from "./catalog/queries.mjs";
 import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
-import { claimPassport, completePassportMigration, recordVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
+import { claimPassport, completePassportMigration, recordVisit, removeVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
 import { COLLECTION_TYPES, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
@@ -727,7 +727,7 @@ function renderFavorites() {
   return items.length ? `<ul class="v02-record-list">${items.map((row) => `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row.name))}</strong><small>${esc([row.cuisine, row.area].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 function renderVisits() {
-  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); return `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small>${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}</li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
+  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); return `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small>${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}<button type="button" class="v02-quiet" data-delete-visit="${esc(visit.id)}">${esc(t("deleteVisit"))}</button></li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 
 function renderMine(reopenVisits = false) {
@@ -766,6 +766,25 @@ function renderMine(reopenVisits = false) {
     q("#backup-import-button").hidden = store !== guestStore;
     q("#backup-import-button").addEventListener("click", () => { if (store === guestStore) q("#backup-import-file").click(); });
     q("#backup-import-file").addEventListener("change", importBackupFile);
+  }
+  for (const button of q("#placeholder-view").querySelectorAll("[data-delete-visit]")) {
+    button.onclick = async () => {
+      const result = removeVisit(user, button.dataset.deleteVisit,
+        { rows: restaurantRows, config, taxonomy: window.__FOOD_TAXONOMY });
+      if (!result.removed) return;
+      const impact = [...result.removedAwards.map(stampTitle), ...result.removedVolumes.map(bookName)]
+        .filter(Boolean).join(" · ");
+      const message = t("deleteVisitConfirm", { stamps: result.removedAwards.length,
+        passports: result.removedVolumes.length }) + (impact ? `\n${impact}` : "");
+      if (!window.confirm(message)) return;
+      button.disabled = true;
+      try {
+        await persist(result.state);
+        renderMine(true);
+        toast(t("visitDeleted"));
+      } catch { toast(t("deleteVisitFailed")); }
+      finally { button.disabled = false; }
+    };
   }
   if (acceptance) {
     for (const button of q("#placeholder-view").querySelectorAll("[data-undo-visit]")) {

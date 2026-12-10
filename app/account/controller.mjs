@@ -19,7 +19,7 @@ export function accountStoreFor(current, guest, profile, create = createUserStor
 }
 
 export function createAccountController({ enabled, guestStore, locale, useAccount, useGuest, onHeaderChange }) {
-  let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false;
+  let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false, mergeInFlight = null;
   let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
   let captchaRequired = false, captchaSiteKey = "", captchaToken = "", captchaScript = null;
   let passwordEnabled = false, googleEnabled = false;
@@ -50,10 +50,13 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   function render() {
     if (!dialog.open) return;
     displayedLocale = locale();
-    const t = accountCopy(displayedLocale), id = `account-${screen}-field`;
-    const form = (name, field, button) => `<form data-account-form="${name}">
+    const t = accountCopy(displayedLocale);
+    const form = (name, field, button) => {
+      const id = `account-${screen}-${name}-field`;
+      return `<form data-account-form="${name}">
       <label for="${id}">${esc(field.label)}</label><input id="${id}" name="value" required ${field.attributes}>
       <button class="v02-primary" type="submit">${esc(button)}</button></form>`;
+    };
     const code = { label: t.code, attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
     const name = { label: t.nickname, attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname)}"` };
     const passwordForm = (name, fields, submit) => `<form data-account-form="${name}">${fields.map((field) =>
@@ -122,11 +125,12 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         captcha() +
         `<div class="account-inline-actions">${resend()}${button("change-email", t.changeEmail)}</div>`,
       nickname: () => section(t.accountInfo, form("nickname", name, t.saveName), "account-profile"),
-      merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("merge", t.merge)}${button("separate", t.separate)}</div>`, "account-merge"),
+      merge: () => section(t.accountInfo, `<p>${esc(t.mergeHelp)}</p><div class="account-actions">${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}${button("merge", t.merge)}</div>`, "account-merge"),
+      "merge-conflict": () => section(t.mergeConflictTitle, `<p>${esc(t.mergeConflictHelp)}</p><div class="account-actions">${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}</div>`, "account-merge"),
       active: () => identity +
         section(t.accountInfo, form("nickname", name, t.saveName) +
           `<p class="account-sync-status" data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>`, "account-profile") +
-        section(t.publicIdTitle, form("public-id", publicIdInput, t.save) +
+        section(t.publicIdTitle, form("public-id", publicIdInput, t.publicIdSave) +
           `<p class="account-note">${esc(t.publicIdHint)}</p>`, "account-profile") +
         section(t.dataBackup, `<div class="account-actions">${button("sync", t.sync)}${button("export", t.export)}${canMerge ? button("merge", t.merge) : ""}</div>`, "account-data") +
         section(t.security, `<div class="account-actions">${passwordEnabled ? button("password-set", profile?.hasPassword ? t.passwordChange : t.passwordSet) : ""}${button("logout", t.logout)}</div>`, "account-security") +
@@ -237,6 +241,85 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     return job;
   }
 
+  async function saveMergeBackup(remote, guest) {
+    const id = `${profile.id}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      localStorage.setItem(`food-passport-merge-backup:${id}`, JSON.stringify({
+        format: "food-passport-merge-backup", version: 1, createdAt: new Date().toISOString(),
+        profileId: profile.id, cloud: remote, local: guest
+      }));
+    } catch {
+      throw new Error("merge_backup_failed");
+    }
+    return id;
+  }
+
+  async function loadMergeSides() {
+    const remote = await read();
+    const guest = await guestStore.getState();
+    await saveMergeBackup(remote, guest);
+    return { remote, guest };
+  }
+
+  async function useCloudData() {
+    if (!globalThis.confirm || !globalThis.confirm(accountCopy(displayedLocale).confirmUseCloud)) return;
+    const { remote } = await loadMergeSides();
+    const candidate = accountStoreFor(store, guestStore, profile);
+    const local = await candidate.getState();
+    const snapshot = remote.snapshot || blank();
+    const saved = await candidate.saveAccountState(() => ({
+      ...attachLocalPhotos(snapshot, local), accountBaseline: snapshot, accountGuestMerged: true
+    }));
+    canMerge = false;
+    store = candidate;
+    useAccount(candidate, saved);
+    screen = "active";
+    feedback = accountCopy(displayedLocale).mergeComplete;
+  }
+
+  async function useLocalData() {
+    if (!globalThis.confirm || !globalThis.confirm(accountCopy(displayedLocale).confirmUseLocal)) return;
+    const { remote, guest } = await loadMergeSides();
+    const snapshot = accountSnapshot(guest);
+    let result;
+    try {
+      result = await write({ expectedRevision: remote.revision, snapshot });
+    } catch {
+      feedback = accountCopy(displayedLocale).mergeWriteFailed;
+      screen = "merge";
+      return;
+    }
+    if (result.conflict) {
+      feedback = accountCopy(displayedLocale).mergeRemoteChanged;
+      screen = "merge";
+      return;
+    }
+    const candidate = accountStoreFor(store, guestStore, profile);
+    const saved = await candidate.saveAccountState(() => ({
+      ...attachLocalPhotos(snapshot, guest), accountBaseline: snapshot, accountGuestMerged: true
+    }));
+    canMerge = false;
+    store = candidate;
+    useAccount(candidate, saved);
+    screen = "active";
+    feedback = accountCopy(displayedLocale).mergeComplete;
+  }
+
+  async function mergeBoth() {
+    if (mergeInFlight) return mergeInFlight;
+    mergeInFlight = (async () => {
+      const { guest } = await loadMergeSides();
+      try {
+        await joinAccount(true);
+      } catch (error) {
+        if (error?.message !== "guest_merge_conflict") throw error;
+        screen = "merge-conflict";
+        feedback = accountCopy(displayedLocale).mergeConflictHelp;
+      }
+    })().finally(() => { mergeInFlight = null; });
+    return mergeInFlight;
+  }
+
   async function joinAccount(includeGuest) {
     if (job) await job.catch(() => {});
     const candidate = accountStoreFor(store, guestStore, profile);
@@ -315,6 +398,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         oauth_unavailable: "googleUnavailable", registration_incomplete: "reauthRequired",
         reauthentication_required: "reauthRequired",
         invalid_email: "emailError", invalid_nickname: "nicknameError",
+        merge_backup_failed: "mergeBackupFailed", merge_write_failed: "mergeWriteFailed",
         invalid_public_id: "publicIdInvalid", public_id_taken: "publicIdTaken"
       }[error?.message] || "genericError");
       console.warn("account_ui_error", error?.message || "unknown");
@@ -515,6 +599,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           const result = await action("public-id", { publicId: id });
           profile.publicId = result.publicId;
           feedback = accountCopy(displayedLocale).publicIdSaved;
+          renderHeader();
           break;
         }
         case "delete": await action("delete", { code: value }); await leaveAccount(true); break;
@@ -543,7 +628,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         if (Date.now() >= cooldown) await (screen === "reset-verify" ? requestReset() :
           requestOtp(screen === "delete", screen === "register-verify" ? "register" : "login"));
       }
-      if (key === "merge" || key === "separate") await joinAccount(key === "merge");
+      if (key === "merge") await mergeBoth();
+      if (key === "use-cloud" || key === "separate") await useCloudData();
+      if (key === "use-local") await useLocalData();
       if (key === "sync") await runSync();
       if (key === "logout") { await action("logout", {}); await leaveAccount(false); }
       if (key === "delete-code") await requestOtp(true);

@@ -27,6 +27,7 @@ export function migrateUserState(input, fromVersion = Number(input?.schemaVersio
     });
   }
   state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
+  state.visitTombstones = Array.isArray(state.visitTombstones) ? state.visitTombstones : [];
   state.locale = ["zh-CN", "ja-JP", "en-US"].includes(state.locale) ? state.locale : "zh-CN";
   state.passport = state.passport && typeof state.passport === "object" ? state.passport : null;
   state.settings = { ...(state.settings || {}), reminders: state.settings?.reminders === true, dietaryPreferences: { halal: state.settings?.dietaryPreferences?.halal === true, vegetarian: state.settings?.dietaryPreferences?.vegetarian === true } };

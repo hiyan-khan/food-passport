@@ -52,6 +52,8 @@ export function accountSnapshot(state) {
   };
   projection.favoriteTombstones = [...new Set((state.favoriteTombstones || [])
     .filter((id) => typeof id === "string" && id.length > 0 && id.length <= 140))].sort();
+  projection.visitTombstones = [...new Set((state.visitTombstones || [])
+    .filter((id) => typeof id === "string" && id.length > 0 && id.length <= 140))].sort();
   if (!validateUserState(projection).valid) throw new Error("invalid_snapshot");
   return projection;
 }
@@ -85,7 +87,9 @@ export function reconcileAccount(base, local, remote) {
   const localPassport = local.passport && volumeMapping.has(local.passport.activeVolumeId)
     ? { ...local.passport, activeVolumeId: volumeMapping.get(local.passport.activeVolumeId).id } : local.passport;
   const volumes = combineRows(base.volumes, remappedVolumes, remote.volumes, "id");
-  const visits = combineRows(base.visits, local.visits, remote.visits, "id");
+  const visitTombstones = new Set([...(remote.visitTombstones || []), ...(local.visitTombstones || [])]);
+  const visits = combineRows(base.visits, local.visits, remote.visits, "id", { allowDeletion: true })
+    .filter((visit) => !visitTombstones.has(visit.id));
   const favoriteTombstones = new Set([...(remote.favoriteTombstones || []), ...(local.favoriteTombstones || [])]);
   const proposedFavorites = rowMap(local.favorites, "restaurantId");
   for (const favorite of base.favorites) {
@@ -120,7 +124,7 @@ export function reconcileAccount(base, local, remote) {
     ? localPassport || remote.passport : remote.passport;
   const locale = base.locale === local.locale ? remote.locale : local.locale;
   const result = { ...remote, passport, volumes, visits, favorites, favoriteTombstones: [...favoriteTombstones].sort(),
-    awards: syncedAwards, placements, settings, locale };
+    visitTombstones: [...visitTombstones].sort(), awards: syncedAwards, placements, settings, locale };
   if (!validateUserState(result).valid) throw new Error("invalid_merge");
   return result;
 }

@@ -24,7 +24,8 @@ async function database() {
   `);
   for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
     "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql",
-    "20261210000000_public_id.sql", "20261210001000_rpc_write_gate.sql"]) {
+    "20261210000000_public_id.sql", "20261210001000_rpc_write_gate.sql",
+    "20261211000000_visit_revocation.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await db.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
@@ -66,6 +67,29 @@ test("direct RPC writes cannot bypass pending or password-required gating", asyn
     assert.equal(named.rows[0].fp_account_nickname, "Alice");
     const publicId = await asUser(db, "select public.fp_account_public_id($1)", ["alice_public"]);
     assert.equal(publicId.rows[0].fp_account_public_id, "alice_public");
+  } finally {
+    await db.close();
+  }
+});
+
+test("a revoked award may remove its restored stamp, but an existing award may not lose it", async () => {
+  const db = await database();
+  const award = { id: "country:jp", type: "country", subjectId: "jp", continentId: "asia",
+    title: "Japan", status: "placed", placementId: "placement-1", awardedAt: "2026-01-01T00:00:00Z" };
+  const placement = { id: "placement-1", awardId: "country:jp", volumeId: "volume-1",
+    pageId: "page-1", pageIndex: 0, x: .2, y: .3, placedAt: "2026-01-01T00:00:00Z",
+    reprintId: "reprint-1", reprintedAt: "2026-01-02T00:00:00Z" };
+  const withStamp = { ...snapshot, awards: [award], placements: [placement] };
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    await asUser(db, "select public.fp_account_write(0,$1::jsonb) result", [JSON.stringify(withStamp)]);
+    await assert.rejects(
+      asUser(db, "select public.fp_account_write(1,$1::jsonb) result",
+        [JSON.stringify({ ...withStamp, placements: [] })]),
+      /invalid stamp reconciliation/);
+    const revoked = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result",
+      [JSON.stringify({ ...withStamp, awards: [], placements: [] })]);
+    assert.equal(revoked.rows[0].result.conflict, false);
   } finally {
     await db.close();
   }
