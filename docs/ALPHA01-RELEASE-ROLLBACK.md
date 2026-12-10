@@ -91,3 +91,17 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 - 后续任务：Champ de Soleil 于 2026-12-19 最后营业，之后复核并把现有记录改为
   `permanently_closed`（不改稳定 ID 与用户历史）。
 
+## 2026-12-10 RC6.15 密码功能部署
+
+- 当前生产：`b3bd932d-0e4a-41da-b632-00fd002d31ec`，源码 `445b503`，
+  构建 `1d8965d467d92431bce7`；正式域名 https://foodpassport.net/。
+- ZIP：`food-passport-alpha01-rc6.15-445b503.zip`，SHA-256
+  `5734A28A3AE277E2C71DD8BBD04FA6B72CB2B7DCC95A8FB4E31482781AC3F5DF`，
+  120 个文件；`_worker.js` SHA-256
+  `48C80353E7FC38CCDE91D0D641AF1C5F72C2A0E59DECB03F88B50C012EF457AB`。
+- 生产开启 `ACCOUNT_PASSWORD_ENABLED=true`，Turnstile 保持关闭；其他环境
+  变量未改。RC6.14 `7f20331c-803d-48b3-a8dc-57f2b3301d5f` 保留回滚。
+- 已运行 `scripts/backfill-password-gate.mjs --apply`：现有账户为 Google
+  身份，回填 `food_passport_password_required=false`；邮箱账户首次登录
+  通过 session/verify 写入 required=true，直接 RPC 写操作由
+  `fp_account_can_write` 拒绝。

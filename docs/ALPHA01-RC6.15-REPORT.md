@@ -1,13 +1,18 @@
 # Alpha 0.1 RC6.15 · 账户安全收尾候选
 
 日期：2026-12-10（日本时间）
-状态：**RC6.14 基础上的候选，未部署**。生产仍为 RC6.14
-`7f20331c-803d-48b3-a8dc-57f2b3301d5f`。本候选不修改餐厅数据、美术素材或
-生产环境变量，不开启 `ACCOUNT_PASSWORD_ENABLED` / `TURNSTILE_ENABLED`。
+状态：**已部署**为 `b3bd932d-0e4a-41da-b632-00fd002d31ec`，源码 `445b503`，
+构建 `1d8965d467d92431bce7`。固定地址
+`https://b3bd932d.food-passport-dyk.pages.dev/`。生产已开启
+`ACCOUNT_PASSWORD_ENABLED=true`，Turnstile 保持关闭。RC6.14
+`7f20331c-803d-48b3-a8dc-57f2b3301d5f` 保留为回滚基线。
 
 构建：`1d8965d467d92431bce7`，manifest
 `2026-12-10-alpha-0.1-rc6.15`，`_worker.js` SHA-256
 `48C80353E7FC38CCDE91D0D641AF1C5F72C2A0E59DECB03F88B50C012EF457AB`。
+发布 ZIP：`food-passport-alpha01-rc6.15-445b503.zip`，SHA-256
+`5734A28A3AE277E2C71DD8BBD04FA6B72CB2B7DCC95A8FB4E31482781AC3F5DF`，
+120 个文件。
 
 ## 1. 密码系统验收
 
@@ -115,11 +120,29 @@ Google 账户免密。Node 回归继续覆盖注册、邀请制、OTP 重放、T
 跨设备同步、旧设备复活防护、打卡删除与奖励撤销。
 
 说明：以上使用受控的 Supabase/Resend 替身验证协议、Cookie、状态机与错误
-路径；未开启生产开关、未部署，也未发送真实邮件或写入生产账户数据。
+路径；生产验证另见下一节。
 
-## 5. 边界
+## 5. 生产验证与测试入口
 
-- 未部署，生产仍为 RC6.14；未修改 Cloudflare/Supabase/Resend 配置。
-- 未新增目录数据库，未执行迁移。
+- `version.json` 返回构建 `1d8965d467d92431bce7`；`/api/account/status`
+  返回 `passwordEnabled: true`、`captchaRequired: false`、
+  `googleEnabled: true`，游客访问保持开放。
+- 公开目录仍为 233 条（232 可搜索、1 纪念），餐厅与美术素材未变。
+- 管理/诊断路径仍为 401 Basic Auth；匿名直接调用
+  `fp_account_read` / `fp_account_write` 均返回 401（42501）。
+- 现有账户保持 10 位数字 UID；其 Google 身份被识别为免密，回填后
+  `food_passport_password_required=false`。邀请名单 2 个邮箱保持不变。
+- 回填脚本已执行：1 个账户，Google 免密，无邮箱账户需要强制设密。
+- 测试入口：`https://foodpassport.net/` → 「我的」→「登录/注册」，使用
+  邀请邮箱走邮箱验证码；设置 12 位以上密码后，可验证登录、改密、找回密码、
+  退出与账户删除。
+- Cloudflare 历史中 RC6.14 `7f20331c` 仍在，可回滚。
+
+## 6. 边界
+
+- 仅开启 `ACCOUNT_PASSWORD_ENABLED=true`；`TURNSTILE_*` 未配置，Turnstile
+  保持关闭。其他 Cloudflare/Supabase/Resend 变量未改。
+- 未新增目录数据库，未执行 schema 迁移；仅对 app_metadata 做密码门禁回填。
 - 未修改 `data/cities/**` 餐厅目录或 `assets/**` 美术素材。
 - 10 位数字 UID、游客公开访问、邀请制、三个 Auth Hook 与现有安全机制保持。
+
