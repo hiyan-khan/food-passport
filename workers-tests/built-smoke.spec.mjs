@@ -4,25 +4,24 @@ import { expect, it } from "vitest";
 const password = "a".repeat(36);
 const authorization = "Basic " + btoa(`foodpassport:${password}`);
 
-it("built artifact keeps anonymous access protected", async () => {
-  const response = await SELF.fetch("https://foodpassport.net/api/account/status");
-  expect(response.status).toBe(401);
-  expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
-  expect(response.headers.get("X-Food-Passport-Build")).toMatch(/^[0-9a-f]{20}$/);
+it("built artifact serves the public site while protecting management paths", async () => {
+  const page = await SELF.fetch("https://foodpassport.net/");
+  expect(page.status).toBe(200);
+  expect(page.headers.get("X-Robots-Tag")).toContain("noindex");
+  expect(page.headers.get("X-Food-Passport-Build")).toMatch(/^[0-9a-f]{20}$/);
+  const status = await SELF.fetch("https://foodpassport.net/api/account/status");
+  expect(status.status).toBe(200);
+  expect(status.headers.get("X-Robots-Tag")).toContain("noindex");
+  expect(await status.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "",
+    passwordEnabled: false, googleEnabled: false });
   const callback = await SELF.fetch("https://foodpassport.net/api/account/oauth-callback", { redirect: "manual" });
   expect(callback.status).toBe(302);
   expect(callback.headers.get("Location")).toContain("account_error=oauth");
-  const sibling = await SELF.fetch("https://foodpassport.net/api/account/oauth-callbackx");
-  expect(sibling.status).toBe(401);
-});
-
-it("built artifact reports available account status after Basic Auth", async () => {
-  const response = await SELF.fetch("https://foodpassport.net/api/account/status", {
-    headers: { Authorization: authorization }
-  });
-  expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "",
-    passwordEnabled: false, googleEnabled: false });
+  for (const path of ["/api/admin/users", "/api/internal/status", "/_worker.js"]) {
+    const response = await SELF.fetch("https://foodpassport.net" + path, { redirect: "manual" });
+    expect(response.status).toBe(401);
+    expect(response.headers.get("WWW-Authenticate")).toContain("Basic");
+  }
 });
 
 it("built artifact exposes only update metadata without Basic Auth and never caches HTML", async () => {

@@ -72,7 +72,7 @@ node scripts/deploy-cloudflare.mjs deploy rc3
 # 实际部署到 Production
 node scripts/deploy-cloudflare.mjs deploy rc3 --yes
 
-# 检查正式域名和固定部署地址的匿名 401/noindex
+# 检查正式域名和固定部署地址的公开 200/noindex，以及管理路径 401
 node scripts/deploy-cloudflare.mjs check <deployment-id>
 
 # 查看部署日志
@@ -94,7 +94,8 @@ node scripts/deploy-cloudflare.mjs rollback rc2 --yes
 6. 校验 `_worker.js` 和关键源码 blob 对应登记提交。
 7. 通过 Cloudflare API 核对账户、项目 `food-passport`、域名 `foodpassport.net` 和 Production 分支。
 8. 使用 Wrangler `--no-bundle` 上传预构建 `_worker.js`，不重新构建。
-9. 部署后自动检查正式域名、项目别名和固定部署地址的匿名 401、Basic challenge、`noindex` 与 `no-store`。
+9. 部署后自动检查正式域名、项目别名和固定部署地址的公开 200、`noindex` 与
+   `no-store`；管理/诊断路径仍保留 Basic Auth。
 10. 记录 Deployment ID 和固定地址。
 
 ## 禁止事项
@@ -102,7 +103,7 @@ node scripts/deploy-cloudflare.mjs rollback rc2 --yes
 - 不修改 Cloudflare 环境变量、DNS、Resend、Supabase、Auth Hook 或访问密码。
 - 不部署未登记的 ZIP，不部署仓库根目录，不使用 `wrangler deploy` 部署 Worker。
 - 不在聊天、代码、Git、日志或截图保存 Token 明文。
-- 不解除 `RESTRICTED_SITE_PASSWORD`，不关闭安全 Hook。
+- 不解除管理/诊断路径的 `RESTRICTED_SITE_PASSWORD`，不关闭安全 Hook。
 - 不执行远程数据库迁移或真实账户删除。
 
 ## 回滚
@@ -112,11 +113,13 @@ node scripts/deploy-cloudflare.mjs rollback rc2 --yes
 - RC1/RC2/RC3/RC4 ZIP 与 SHA-256 见 `docs/ALPHA01-RELEASE-ROLLBACK.md` 和 `release/releases.json`。
 - RC3 已获原则批准，等待 Cloudflare 授权后部署；RC4 是 UI 候选，需另行批准。
 - 回滚使用同一部署脚本的 `rollback <release> --yes`，仍然解压、校验、从临时目录部署同一 ZIP。
-- 如访问层异常，先保持 Basic Auth，必要时将 `ACCOUNT_ENABLED=false` 并重新部署受限包。
+- 如公开站点异常，保持管理/诊断路径 Basic Auth，必要时将 `ACCOUNT_ENABLED=false`
+  并重新部署上一候选包。
 - 不要单独关闭 Send Email Hook，不执行逆向数据库迁移。
 
 ## 限制
 
-- 匿名 401/noindex 可自动验证；Basic Auth 后的 `available:true` 需要负责人浏览器验收，脚本不读取或保存访问密码。
+- 公开首页/状态接口的 200/noindex 可自动验证；管理/诊断路径的 401 需要保留
+  Basic Auth，脚本不读取或保存访问密码。
 - Wrangler 不支持直接上传 ZIP；本流程始终解压到独立临时目录后部署。
 - Wrangler 输出中的 Deployment ID 用于日志和固定地址；Cloudflare Dashboard 仍是最终审计记录。

@@ -31,40 +31,43 @@ test("nickname validation blocks bidi and invisible format controls", () => {
   assert.equal(validNickname("x".repeat(33)), false);
 });
 
-test("restricted edge protects pages, static files, API and source when no password is set", async () => {
+test("public site is open while management paths retain Basic Auth", async () => {
   let assets = 0;
   const ASSETS = { fetch: async (request) => {
     assets++;
     assert.equal(request.headers.has("Authorization"), false);
     assert.equal(request.headers.has("Cookie"), false);
-    return new Response("private application");
+    return new Response("public application");
   } };
   const password = "a".repeat(36);
-  for (const pathname of ["/", "/app/boot.mjs", "/api/account/status", "/_worker.js"]) {
-    const request = new Request("https://foodpassport.net" + pathname);
-    assert.equal((await restrictedPages.fetch(request, { ASSETS })).status, 503);
-    const denied = await restrictedPages.fetch(request, { ASSETS, RESTRICTED_SITE_PASSWORD: password });
-    assert.equal(denied.status, 401);
-    assert.match(denied.headers.get("X-Robots-Tag"), /noindex/);
-  }
-  const version = await restrictedPages.fetch(new Request("https://foodpassport.net/version.json"),
-    { ASSETS, RESTRICTED_SITE_PASSWORD: password });
-  const worker = await restrictedPages.fetch(new Request("https://foodpassport.net/offline-worker.js"),
-    { ASSETS, RESTRICTED_SITE_PASSWORD: password });
+  const page = await restrictedPages.fetch(new Request("https://foodpassport.net/"), { ASSETS, ...env });
+  assert.equal(page.status, 200);
+  assert.equal(await page.text(), "public application");
+  assert.equal(page.headers.get("X-Robots-Tag"), "noindex, nofollow, noarchive");
+  assert.equal(page.headers.get("Cache-Control"), "no-store");
+  const status = await restrictedPages.fetch(new Request("https://foodpassport.net/api/account/status"),
+    { ASSETS, ...env });
+  assert.equal(status.status, 200);
+  const version = await restrictedPages.fetch(new Request("https://foodpassport.net/version.json"), { ASSETS, ...env });
+  const offline = await restrictedPages.fetch(new Request("https://foodpassport.net/offline-worker.js"), { ASSETS, ...env });
   assert.equal(version.status, 200);
   assert.equal(version.headers.get("Cache-Control"), "no-store");
-  assert.equal(worker.status, 200);
-  assert.equal(worker.headers.get("Cache-Control"), "no-cache");
-  assert.equal((await restrictedPages.fetch(new Request("https://foodpassport.net/version.json"),
-    { ASSETS })).status, 503);
-  assert.equal(assets, 2);
-  const correct = new Request("https://foodpassport.net/", { headers: {
-    Authorization: "Basic " + btoa("foodpassport:" + password), Cookie: "private=value"
-  } });
-  const accepted = await restrictedPages.fetch(correct, { ASSETS, RESTRICTED_SITE_PASSWORD: password });
-  assert.equal(await accepted.text(), "private application");
-  assert.equal(accepted.headers.get("X-Robots-Tag"), "noindex, nofollow, noarchive");
-  assert.equal(accepted.headers.get("Cache-Control"), "no-store");
+  assert.equal(offline.status, 200);
+  assert.equal(offline.headers.get("Cache-Control"), "no-cache");
+  for (const pathname of ["/_worker.js", "/api/admin/users", "/api/internal/status", "/private/export"]) {
+    const request = new Request("https://foodpassport.net" + pathname);
+    assert.equal((await restrictedPages.fetch(request, { ASSETS, ...env })).status, 503);
+    const denied = await restrictedPages.fetch(request, { ASSETS, ...env, RESTRICTED_SITE_PASSWORD: password });
+    assert.equal(denied.status, 401);
+    assert.match(denied.headers.get("X-Robots-Tag"), /noindex/);
+    const accepted = await restrictedPages.fetch(new Request("https://foodpassport.net" + pathname, {
+      headers: { Authorization: "Basic " + btoa("foodpassport:" + password) }
+    }), { ASSETS, ...env, RESTRICTED_SITE_PASSWORD: password });
+    assert.equal(accepted.status, 404);
+  }
+  const callback = await restrictedPages.fetch(new Request("https://foodpassport.net/api/account/oauth-callback"),
+    { ASSETS, ...env });
+  assert.equal(callback.status, 302);
   assert.equal(assets, 3);
 });
 
@@ -1394,16 +1397,15 @@ test("Google OAuth rejects non-Google identities and uninvited emails", async ()
   assert.equal(logouts, 2);
 });
 
-test("only the exact OAuth callback GET bypasses Basic Auth", async () => {
-  const password = "a".repeat(36);
-  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true", RESTRICTED_SITE_PASSWORD: password };
+test("OAuth callback is public and only GET is handled", async () => {
+  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
   let assets = 0;
   const ASSETS = { fetch: async () => { assets++; return new Response("private"); } };
   const callback = await restrictedPages.fetch(new Request(`${url}/api/account/oauth-callback`), { ...feature, ASSETS });
   assert.equal(callback.status, 302);
   assert.match(callback.headers.get("Location"), /account_error=oauth/);
   const sibling = await restrictedPages.fetch(new Request(`${url}/api/account/oauth-callbackx`), { ...feature, ASSETS });
-  assert.equal(sibling.status, 401);
+  assert.equal(sibling.status, 405);
   const postCallback = await restrictedPages.fetch(new Request(`${url}/api/account/oauth-callback`, { method: "POST" }),
     { ...feature, ASSETS });
   assert.equal(postCallback.status, 405);

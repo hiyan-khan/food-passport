@@ -4,6 +4,9 @@ const BUILD = "worker-build-placeholder";
 const noIndex = "noindex, nofollow, noarchive";
 const encoder = new TextEncoder();
 const digest = async (value) => new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
+const managementPath = (pathname) => pathname === "/_worker.js" ||
+  /^\/api\/(?:admin|internal|diagnostic|debug)(?:\/|$)/i.test(pathname) ||
+  /^\/(?:admin|internal|diagnostic|debug|private|backups|staging)(?:\/|$)/i.test(pathname);
 
 async function permitted(header, password) {
   if (!header?.startsWith("Basic ") || header.length > 256) return false;
@@ -25,22 +28,26 @@ function blocked(message, status) {
 export default {
   async fetch(request, env) {
     const password = env.RESTRICTED_SITE_PASSWORD;
-    if (typeof password !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(password)) {
-      return blocked("Food Passport private acceptance is not configured.", 503);
-    }
     const url = new URL(request.url);
     // The OAuth provider returns the browser here without Basic Auth. Only this
-    // exact GET path is exempt; PKCE, state and the one-time check protect it.
+    // exact GET path is handled separately; PKCE and the one-time state protect it.
     if (url.pathname === "/api/account/oauth-callback") {
       if (request.method !== "GET") return blocked("Method not allowed.", 405);
       return handleOAuthCallback(request, env);
     }
-    // Update metadata must be reachable without Basic Auth so an installed PWA
-    // can discover a new worker and build. It contains no account data.
-    const updateMetadata = url.pathname === "/version.json" || url.pathname === "/offline-worker.js";
-    if (!updateMetadata && !await permitted(request.headers.get("Authorization"), password)) {
-      return blocked("Food Passport private acceptance requires sign-in.", 401);
+    // Public visitors can use the site and account APIs. Management and
+    // diagnostic paths keep the separate Basic Auth boundary.
+    if (managementPath(url.pathname)) {
+      if (typeof password !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(password)) {
+        return blocked("Food Passport management interface is not configured.", 503);
+      }
+      if (!await permitted(request.headers.get("Authorization"), password)) {
+        return blocked("Food Passport management interface requires sign-in.", 401);
+      }
+      return blocked("Not found.", 404);
     }
+    // Update metadata is public so an installed PWA can discover a new worker.
+    const updateMetadata = url.pathname === "/version.json" || url.pathname === "/offline-worker.js";
     const path = url.pathname.match(/^\/api\/account\/([a-z-]+)$/);
     if (path) return handleAccount(request, env, path[1]);
     if (url.pathname.startsWith("/api/") || url.pathname === "/_worker.js") return blocked("Not found.", 404);

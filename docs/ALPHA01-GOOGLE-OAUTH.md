@@ -9,7 +9,7 @@
   将 `state.verifier` 放入 HttpOnly、Secure、SameSite=Lax、10 分钟有效的
   `__Host-fp-oauth` Cookie；`state` 放入 `redirect_to` 查询参数。
   Supabase 自己占用 OAuth `state`，因此不再向 `/auth/v1/authorize` 传 state。
-- `GET /api/account/oauth-callback` 仅此精确路径绕过 Basic Auth；先校验 state 与
+- `GET /api/account/oauth-callback` 为公开账户回调路径；先校验 state 与
   PKCE Cookie，再用 `fp_account_take_limit` 的 `oauth_state` 原子消费 state。
 - 用 `grant_type=pkce` 交换 `auth_code` + `code_verifier`；随后以新 token 调用
   `/auth/v1/user`，只接受 Supabase 返回的已验证邮箱、Google identity 和
@@ -55,5 +55,5 @@
 - 已有同邮箱用户：沿用原 user id/UID/昵称/护照/收藏，不产生第二个 UID。
 - 非 Google identity、非受邀邮箱、未确认邮箱、数据库不可用均失败且无会话。
 - 普通邮箱无密码用户登录后被服务端强制设密；Google 用户不被强制。
-- 回调路径外仍要求 Basic Auth；正式域名与预览域名分别验证。
+- 管理/诊断路径仍要求 Basic Auth；正式域名与预览域名分别验证。
 - 中/日/英按钮和 390×844 移动端可点击；无控制台错误。

@@ -1,0 +1,49 @@
+# Alpha 0.1 RC6.10 开放访问候选报告
+
+日期：2026-12-09（日本时间）  
+状态：**本地候选，已构建与测试，未部署**。线上仍为 RC6.8 部署
+`17762e9f-f0cf-4fee-9e10-14bdb604f12a`，保留为回滚基线。
+
+## 1. 开放策略
+
+- 取消正式网站面向普通访客的全站 Basic Auth；首页、公开静态资源、目录、
+  `/version.json`、`/offline-worker.js` 和 `/api/account/*` 可匿名访问。
+- 账户 API 仍使用各动作自己的会话、Origin、一次性挑战、邀请名单、Turnstile
+  开关、限流和 Supabase Auth Hook。
+- `/_worker.js`、`/api/admin`、`/api/internal`、`/api/diagnostic`、`/api/debug`、
+  `/admin`、`/private`、`/backups`、`/staging` 继续要求管理 Basic Auth；
+  未配置密码时 fail closed 503。
+- 游客本地数据、同步、护照、收藏、印章均保留；没有新增公开数据接口。
+- 所有响应继续 `X-Robots-Tag: noindex, nofollow, noarchive`，`robots.txt`
+  继续 `Disallow: /`；暂不解除 noindex。
+
+## 2. 安全核查
+
+见 [开放访问安全评估](./ALPHA01-RC6.10-OPEN-SECURITY.md)：
+
+- `dist/` 未发现 `server/`、`supabase/`、`docs/`、`release/`、`tests/`、`.env`
+  或服务端密钥；`_worker.js` 受管理路径保护。
+- 非受邀邮箱仍不进入 `generate_link`/Resend；邮件冷却、IP/邮箱/全局预算保留。
+- 账户写操作仍需会话；OAuth 仍需 PKCE/state 一次性消费；管理路由不在账户动作白名单。
+- 公开首页、状态接口的 200/noindex 与管理路径 401/503 已加入测试。
+
+## 3. 回归
+
+```text
+node --test                  181 通过 / 0 失败
+tests/account.test.mjs       63 通过 / 0 失败
+tests/security-public-id.test.mjs 3 通过 / 0 失败
+workerd 运行时                 4 通过 / 0 失败
+构建产物 workerd 冒烟          2 通过 / 0 失败
+数据校验：156 稳定 ID；248 国家/地区；39 料理节点
+build: cda043a802208ef5e032
+```
+
+## 4. 部署前人工确认
+
+- 应用 `20261210000000_public_id.sql`（RC6.9 公开 ID 迁移）；
+- 保留 `RESTRICTED_SITE_PASSWORD` 仅用于管理/诊断路径；
+- 保留三个 Auth Hook、邀请名单、Turnstile 开关和 RC6.8 回滚部署；
+- 部署后真实检查匿名游客访问、邮件限流、管理路径 401 和账户/Google 登录。
+- 独立公开隐私政策/服务条款仍缺；如用于 Google 品牌验证需另行批准，不解除
+  管理路径 Basic Auth。

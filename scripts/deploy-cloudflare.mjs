@@ -193,13 +193,11 @@ async function checkUrls(id) {
     try {
       const response = await fetch(url, { redirect: "manual" });
       const robots = response.headers.get("x-robots-tag") || "";
-      const challenge = response.headers.get("www-authenticate") || "";
       const cache = response.headers.get("cache-control") || "";
-      const pass = response.status === 401 && /noindex/i.test(robots) &&
-        /basic/i.test(challenge) && /no-store/i.test(cache);
+      const pass = response.status === 200 && /noindex/i.test(robots) && /no-store/i.test(cache);
       if (!pass) ok = false;
       console.log(`${pass ? "PASS" : "FAIL"} ${response.status} ${url}`);
-      console.log(`     robots=${robots || "-"} cache=${cache || "-"} challenge=${challenge ? "present" : "-"}`);
+      console.log(`     robots=${robots || "-"} cache=${cache || "-"}`);
     } catch (error) {
       ok = false;
       console.log(`FAIL network ${url}: ${error.message}`);
