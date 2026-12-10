@@ -105,3 +105,16 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   身份，回填 `food_passport_password_required=false`；邮箱账户首次登录
   通过 session/verify 写入 required=true，直接 RPC 写操作由
   `fp_account_can_write` 拒绝。
+## 2026-12-11 RC6.16 iPhone 黑屏紧急修复
+
+- 当前生产：`6e8f1c4f-701a-421f-bc0e-1ecef54f8d6b`，源码 `c2afdbb`，
+  构建 `ee8106376a5efe768bec`；正式域名 https://foodpassport.net/。
+- ZIP：`food-passport-alpha01-rc6.16-c2afdbb.zip`，SHA-256
+  `7719B24F9E55F8CD439AEBD53147BBBA5C5B15FC8E0247C64564ED1593850016`，
+  120 个文件；`_worker.js` SHA-256
+  `81373BFE049BB549E63C9550700E3E3A96E6CB33EB4A70BC37DF50A525BA610D`。
+- 修复 `passwordForm()` 未定义 `id` 导致的账户弹窗渲染中断，并增加
+  渲染异常兜底。桌面 Edge 与 iPhone 13 WebKit 实机渲染通过，控制台 0 异常。
+- 回滚基线保留：RC6.15 `b3bd932d-0e4a-41da-b632-00fd002d31ec`；
+  RC6.14 `7f20331c-803d-48b3-a8dc-57f2b3301d5f`。
+- 未执行数据库迁移，未修改餐厅目录、美术素材、账户数据或密码开关。

@@ -1,7 +1,10 @@
 # Alpha 0.1 RC6.16 · iPhone 账户弹窗黑屏紧急修复
 
 日期：2026-12-11（日本时间）
-状态：候选，待部署。基于线上 RC6.15 `b3bd932d`。
+状态：**已部署**为 `6e8f1c4f-701a-421f-bc0e-1ecef54f8d6b`，源码 `c2afdbb`，
+构建 `ee8106376a5efe768bec`。固定地址
+`https://6e8f1c4f.food-passport-dyk.pages.dev/`。RC6.15 `b3bd932d` 与
+RC6.14 `7f20331c` 保留为回滚基线。
 
 ## 1. 根因
 
@@ -52,7 +55,17 @@ Playwright               4/4 scenarios passed（Edge + iPhone WebKit）
 `2026-12-11-alpha-0.1-rc6.16`，`_worker.js` SHA-256
 `81373BFE049BB549E63C9550700E3E3A96E6CB33EB4A70BC37DF50A525BA610D`。
 
-## 5. 边界
+## 5. 线上验证
+
+- 正式域名和固定部署均返回构建 `ee8106376a5efe768bec`，manifest
+  `2026-12-11-alpha-0.1-rc6.16`；`/api/account/status` 为
+  `passwordEnabled: true`、`captchaRequired: false`、`googleEnabled: true`。
+- 在正式站用桌面 Edge 与 iPhone 13 WebKit 重新执行登录、注册、找回密码
+  渲染与关闭检查，控制台 `pageerror` / `console.error` 均为 0。
+- 公开目录仍为 233 条（232 可搜索、1 纪念）；管理诊断路径 401；餐厅数据、
+  账户数据和 10 位数字 UID 未变。
+
+## 6. 边界
 
 保留 RC6.15 `b3bd932d` 与 RC6.14 `7f20331c` 回滚基线；账户数据、密码功能、
 10 位数字 UID、游客访问、邀请制、安全配置均不变。未执行数据库迁移，未修改
