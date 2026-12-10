@@ -59,10 +59,15 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     };
     const code = { label: t.code, attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
     const name = { label: t.nickname, attributes: `type="text" maxlength="32" autocomplete="nickname" value="${esc(profile?.nickname)}"` };
-    const passwordForm = (name, fields, submit) => `<form data-account-form="${name}">${fields.map((field) =>
-      `<label for="${id}-${field.name}">${esc(field.label)}</label><input id="${id}-${field.name}" name="${field.name}" maxlength="256" ${field.optional ? "" : "required"} ${field.attributes}>`).join("")}
+    const passwordForm = (formName, fields, submit) => {
+      const prefix = `account-${screen}-${formName}`;
+      return `<form data-account-form="${formName}">${fields.map((field) => {
+        const fieldId = `${prefix}-${field.name}`;
+        return `<label for="${fieldId}">${esc(field.label)}</label><input id="${fieldId}" name="${field.name}" maxlength="256" ${field.optional ? "" : "required"} ${field.attributes}>`;
+      }).join("")}
       ${fields.some((field) => field.attributes?.includes('type="password"')) ? `<button type="button" class="v02-quiet account-password-toggle" data-account-action="toggle-password">${esc(t.showPassword)}</button>` : ""}
       <button class="v02-primary" type="submit">${esc(submit)}</button></form>`;
+    };
     const passwordInput = (key, label, autocomplete) => ({ name: key, label, attributes: `type="password" autocomplete="${autocomplete}"` });
     const emailInput = { name: "email", label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` };
     const currentPassword = { ...passwordInput("currentPassword", t.passwordCurrent, "current-password"), optional: true };
@@ -134,11 +139,34 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       delete: () => hero(t.deleteStart, t.deleteHelp) + form("delete", code, t.deleteConfirm) +
         `<div class="account-inline-actions">${resend()}${button("export", t.export)}${button("back", t.back)}</div>`
     };
-    dialog.innerHTML = `<header class="about-header"><h2 id="account-title">${esc(profile ? t.account : t.signIn)}</h2>
+    let markup;
+    try {
+      markup = `<header class="about-header"><h2 id="account-title">${esc(profile ? t.account : t.signIn)}</h2>
       <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(t.close)}">×</button></header>
       <div class="about-body account-body">${screens[screen]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
-    updateCountdown();
-    mountCaptcha();
+    } catch (error) {
+      // Never leave a modal open with no controls when a screen fails to render.
+      console.error("account_render_error", error?.name || "Error");
+      feedback = "账户暂时无法显示，请关闭后重试。";
+      let title = "Food Passport", closeLabel = "关闭", message = feedback;
+      try {
+        title = t.signIn || title;
+        closeLabel = t.close || closeLabel;
+        message = t.genericError || message;
+        feedback = message;
+      } catch { /* keep literal fallback labels */ }
+      markup = `<header class="about-header"><h2 id="account-title">${esc(title)}</h2>
+      <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(closeLabel)}">×</button></header>
+      <div class="about-body account-body"><p class="account-empty">${esc(message)}</p>
+      <div class="account-inline-actions"><button class="v02-secondary" type="button" data-account-action="close">${esc(closeLabel)}</button></div></div>`;
+    }
+    dialog.innerHTML = markup;
+    try {
+      updateCountdown();
+      mountCaptcha();
+    } catch (error) {
+      console.error("account_render_error", error?.name || "Error");
+    }
   }
 
   // Load Turnstile only when the server reports that it is enabled, so the
