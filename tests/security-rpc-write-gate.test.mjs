@@ -284,3 +284,43 @@ test("per-item conflict choices produce a database-safe merge", async () => {
     await db.close();
   }
 });
+test("an already reprinted cloud stamp conflict keeps the cloud position and never fails the write", async () => {
+  const db = await database();
+  const base = {
+    ...snapshot,
+    volumes: [{ id: "volume", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
+      pageIds: ["page"], activePage: 0, createdAt: "2026-01-01T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-01T00:00:00Z", activeVolumeId: "volume", starterContinentId: "asia" }
+  };
+  const remote = {
+    ...base,
+    visits: [{ id: "visit-1", restaurantId: "jp-1", visitedOn: "2026-01-01", createdAt: "2026-01-01T00:00:00Z" }],
+    awards: [{ id: "country:jp", type: "country", subjectId: "jp", continentId: "asia", sourceVisitId: "visit-1",
+      title: "Japan", status: "placed", placementId: "placement", awardedAt: "2026-01-01T00:00:00Z" }],
+    placements: [{ id: "placement", awardId: "country:jp", volumeId: "volume", pageId: "page", pageIndex: 0,
+      x: .2, y: .2, placedAt: "2026-01-01T00:00:00Z", reprintId: "old-reprint", reprintedAt: "2026-02-01T00:00:00Z" }]
+  };
+  const guest = {
+    ...base,
+    visits: [{ id: "visit-1", restaurantId: "jp-1", visitedOn: "2026-01-01", createdAt: "2026-01-01T00:00:00Z" }],
+    awards: [{ id: "country:jp", type: "country", subjectId: "jp", continentId: "asia", sourceVisitId: "visit-1",
+      title: "Japan", status: "placed", placementId: "guest-placement", awardedAt: "2026-01-01T00:00:00Z" }],
+    placements: [{ id: "guest-placement", awardId: "country:jp", volumeId: "guest-volume", pageId: "guest-page", pageIndex: 0,
+      x: .9, y: .9, placedAt: "2026-01-02T00:00:00Z" }],
+    volumes: [{ id: "guest-volume", number: 1, continentId: "asia", themeId: "asia", pageCount: 1,
+      pageIds: ["guest-page"], activePage: 0, createdAt: "2026-01-02T00:00:00Z" }],
+    passport: { id: "passport", claimedAt: "2026-01-02T00:00:00Z", activeVolumeId: "guest-volume", starterContinentId: "asia" }
+  };
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    await asUser(db, "select public.fp_account_write(0,$1::jsonb) result", [JSON.stringify(remote)]);
+    const conflicts = guestMergeConflicts(guest, remote);
+    assert.equal(conflicts.find((conflict) => conflict.kind === "placement").locked, true);
+    const resolved = resolveGuestMerge(guest, remote, { "placement:country:jp": "local" });
+    assert.equal(resolved.placements.find((placement) => placement.awardId === "country:jp").x, .2);
+    const saved = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify(resolved)]);
+    assert.equal(saved.rows[0].result.conflict, false);
+  } finally {
+    await db.close();
+  }
+});

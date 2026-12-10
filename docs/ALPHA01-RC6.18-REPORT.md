@@ -2,9 +2,9 @@
 
 日期：2026-12-11（日本时间）
 状态：**候选，未部署**。生产仍为 RC6.17 `c88b977a`。
-构建：`ed8acbb7a100949a17bb`；manifest
+构建：`a405dff55945d4df3d18`；manifest
 `2026-12-11-alpha-0.1-rc6.18`；`_worker.js` SHA-256
-`0727644A0270FF63A1D5E13CD057DA1CDF9871D84EC498AEC7F54CD6932A10EE`。
+`12A9B1462EEB46835BD92CE148D34303FAE9ED340F998C93C44F31575C836049`。
 
 ## 1. 注册流程根因
 
@@ -58,13 +58,14 @@ UID、昵称、初始化字段及待定 journey 奖励不计。登录后按五�
   及其印章始终以云端为准，同 ID 游客奖励不会覆盖。
 - 不同护照 ID 下的印章位置冲突按 continent/number/pageCount 映射到云端护照；
   用户选择本地时写入同 id/volume/placedAt 的补发记录，位置真正生效。
+- 已重印印章的冲突锁定为保留云端，绝不因本地选择造成 `invalid stamp reconciliation`。
 - 五类自动判定已抽为 `accountMergePlan` 并逐项测试。
 - 所有操作先保存双方备份；写入使用 revision 并发控制；失败不修改本地档案。
 
 ## 4. 测试
 
 ```text
-node --test              200 passed / 0 failed
+node --test              201 passed / 0 failed
 workerd runtime          6 passed / 0 failed
 built-artifact smoke     2 passed / 0 failed
 Playwright               10 scenarios passed
@@ -86,3 +87,6 @@ Playwright 1.56.1：桌面 Edge + iPhone 13 WebKit，覆盖登录、注册、找
 
 未部署；保留 RC6.17、RC6.16 回滚基线、邀请制、UID、账户数据和安全机制；
 Turnstile 仍关闭；未修改餐厅目录或美术素材。
+受限预览：Cloudflare Pages 的 preview 环境变量为空，没有账户服务密钥；为避免
+新增管理令牌或改动生产配置，本次未部署受限预览，生产仍为 RC6.17。真实邮箱
+注册还需要可收件的邀请邮箱，当前环境不具备，故未宣称真实验收通过。

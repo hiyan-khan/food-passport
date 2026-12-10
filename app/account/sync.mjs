@@ -253,7 +253,7 @@ export function guestMergeConflicts(guest, account) {
     if (existing && ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
       .some((field) => (existing[field] ?? null) !== (placement[field] ?? null))) {
       conflicts.push({ kind: "placement", key: `placement:${placement.awardId}`, id: placement.awardId,
-        label: placement.awardId });
+        label: placement.awardId, locked: Boolean(existing.reprintId) });
     }
   }
   const removed = new Set(account.favoriteTombstones || []);
@@ -313,7 +313,7 @@ export function resolveGuestMerge(guest, account, choices = {}) {
     if (!existing) continue;
     const differs = ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
       .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
-    if (!differs || specialAwards.has(placement.awardId)) { guestPlacements.delete(placement.awardId); continue; }
+    if (!differs || specialAwards.has(placement.awardId) || existing.reprintId) { guestPlacements.delete(placement.awardId); continue; }
     const target = mappedVolume(placement.volumeId) || accountVolumes.get(existing.volumeId);
     if (choices[`placement:${placement.awardId}`] === "local" && target &&
         Number.isInteger(placement.pageIndex) && placement.pageIndex >= 0 &&

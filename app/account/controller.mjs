@@ -214,7 +214,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           return `<li><strong>${esc(label)}</strong><small>${esc(conflict.label)}</small>
             <div class="account-actions">
               <button type="button" class="v02-quiet${choice === "cloud" ? " is-active" : ""}" data-account-action="merge-choice" data-merge-key="${esc(conflict.key)}" data-merge-choice="cloud">${esc(t.mergeKeepCloud)}</button>
-              <button type="button" class="v02-quiet${choice === "local" ? " is-active" : ""}" data-account-action="merge-choice" data-merge-key="${esc(conflict.key)}" data-merge-choice="local">${esc(t.mergeUseLocal)}</button>
+              <button type="button" class="v02-quiet${choice === "local" ? " is-active" : ""}" data-account-action="merge-choice" data-merge-key="${esc(conflict.key)}" data-merge-choice="local" ${conflict.locked ? "disabled" : ""}>${esc(t.mergeUseLocal)}</button>
             </div></li>`;
         }).join("")}</ul>` : ""
       }<div class="account-actions">${button("merge-resolve", t.mergeContinue, "primary")}${button("use-cloud", t.useCloud)}${button("use-local", t.useLocal)}</div>`, "account-merge"),
