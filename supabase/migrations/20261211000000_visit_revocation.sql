@@ -31,6 +31,35 @@ begin
   if v_data.revision <> p_expected then
     return jsonb_build_object('conflict', true, 'revision', v_data.revision);
   end if;
+  if jsonb_typeof(coalesce(p_snapshot->'visitTombstones', '[]'::jsonb)) is distinct from 'array'
+      or exists (
+        select 1 from jsonb_array_elements_text(coalesce(p_snapshot->'visitTombstones', '[]'::jsonb)) tomb
+        where not exists (
+          select 1 from jsonb_array_elements(coalesce(v_data.snapshot->'visits', '[]'::jsonb)) old
+          where old->>'id' = tomb
+        ) or exists (
+          select 1 from jsonb_array_elements(p_snapshot->'visits') current
+          where current->>'id' = tomb
+        )
+      ) then
+    raise exception using errcode = '22023', message = 'invalid visit tombstone';
+  end if;
+  if exists (
+    select 1 from jsonb_array_elements(coalesce(v_data.snapshot->'awards', '[]'::jsonb)) old
+    where not exists (
+      select 1 from jsonb_array_elements(p_snapshot->'awards') current
+      where current->>'id' = old->>'id'
+    ) and (
+      coalesce(old->>'type', '') not in ('country', 'cuisine-region')
+      or coalesce(old->>'sourceVisitId', '') = ''
+      or not exists (
+        select 1 from jsonb_array_elements_text(coalesce(p_snapshot->'visitTombstones', '[]'::jsonb)) tomb
+        where tomb = old->>'sourceVisitId'
+      )
+    )
+  ) then
+    raise exception using errcode = '22023', message = 'invalid award revocation';
+  end if;
   if exists (
     select 1 from jsonb_array_elements(p_snapshot->'placements') p
     group by p->>'awardId' having p->>'awardId' is null or count(*) > 1
