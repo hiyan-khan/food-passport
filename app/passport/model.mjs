@@ -181,11 +181,13 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
       if (continentId) neededContinents.add(continentId);
     }
   }
-  // Only awards created by this visit may be revoked. Initial, memorial,
-  // migrated and otherwise sourced awards stay untouched.
+  // Revoke unsupported country/region awards. If a remaining visit has no
+  // catalog row, only awards explicitly sourced by the deleted visit are safe
+  // to revoke; initial, memorial and otherwise sourced awards stay untouched.
+  const unresolvedVisit = next.visits.some((remaining) => !rowsById.has(remaining.restaurantId));
   const removedAwards = next.awards.filter((award) =>
-    ["country", "cuisine-region"].includes(award.type) &&
-    award.sourceVisitId === visitId && !supported.has(award.id));
+    ["country", "cuisine-region"].includes(award.type) && !supported.has(award.id) &&
+    (award.sourceVisitId === visitId || !unresolvedVisit));
   const removedAwardIds = new Set(removedAwards.map((award) => award.id));
   next.awards = next.awards.filter((award) => !removedAwardIds.has(award.id));
   next.placements = next.placements.filter((placement) => !removedAwardIds.has(placement.awardId));

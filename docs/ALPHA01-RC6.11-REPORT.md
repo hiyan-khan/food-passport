@@ -42,7 +42,7 @@ tests/visit-removal.test.mjs 2 通过 / 0 失败
 tests/security-rpc-write-gate.test.mjs 3 通过 / 0 失败
 workerd 运行时                 4 通过 / 0 失败
 构建产物 workerd 冒烟          2 通过 / 0 失败
-build: 3a0c15223ae7bf4d2f9a
+build: 664592b0d8513797c281
 ```
 
 Edge 实测：公开 ID 按钮文字/保存/刷新后保持；云端/本地/合并按钮与覆盖确认；
