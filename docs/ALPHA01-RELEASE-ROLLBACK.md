@@ -71,3 +71,23 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 - Resend 原 `foodpassport.net` 团队的域名为 Verified。负责人创建了仅有 Sending access、限定该域名的新 Key，并通过后台配置 Production `RESEND_API_KEY`；密钥明文未进入聊天或日志记录。部署后的真实发信仍待验证。
 - 当前 Production 部署显示 success，环境变量数量为 10。匿名访问主域名根路径、Pages 别名及当前固定部署的账户状态接口均返回 401，带 Basic challenge、`Cache-Control: no-store` 及 `X-Robots-Tag: noindex, nofollow, noarchive`。
 - 当前部署的首个受邀账户真实发码、到信、登录及跨设备同步已通过，第二账户隔离已通过；Resend `/emails` 为 200，邮件状态 delivered。三语、删除及其余实机流程仍待验收；不要将本次部署记为完整功能通过。
+
+## 2026-12-10 RC6.14 目录入库部署
+
+- 当前生产：`7f20331c-803d-48b3-a8dc-57f2b3301d5f`，源码 `66179a6`，
+  构建 `9178753bf7c72d97bcca`，正式域名 `https://foodpassport.net/`，
+  固定地址 `https://7f20331c.food-passport-dyk.pages.dev/`。
+- ZIP：`food-passport-alpha01-rc6.14-66179a6.zip`，SHA-256
+  `5C9037C6A524644A1E737DEDCFE0157406F9700C75A4713EFA561A0FBD3C859D`，
+  120 个文件；`_worker.js` SHA-256
+  `B33F59B59458F6D9CD2978995350054D12D8B34FD2ABDE8ABBBDF377C25E1884`。
+- 回滚基线保留：RC6.12 `8eaa71a0-51a6-4fe5-9e4a-f1a6fbd3bea0`（实际已部署）；
+  RC6.13 为未部署候选 `7fb0cdd` / 构建 `79dccbcd00ba5a895cc6`。
+- 公开包 233 条：232 条可搜索、1 条纪念记录；新增 82 家门店、更新 2 条旧记录、
+  保留 12 家暂缓品牌的私有审核资料。旧稳定 ID 和 56 个旧收藏键未变。
+- 校验通过：正式域名与状态接口 200/noindex/no-store；`/api/diagnostic` 401 Basic；
+  `passwordEnabled: false`、`captchaRequired: false`。未执行数据库迁移，
+  未新建目录数据库；关联账户保持 10 位数字 UID。
+- 后续任务：Champ de Soleil 于 2026-12-19 最后营业，之后复核并把现有记录改为
+  `permanently_closed`（不改稳定 ID 与用户历史）。
+
