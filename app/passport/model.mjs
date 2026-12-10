@@ -271,19 +271,28 @@ export function toggleFavorite(state, restaurantId, { now = new Date().toISOStri
   return next;
 }
 
-export function explorationSummary(state, { rows = [] } = {}) {
+export function explorationSummary(state, { rows = [], taxonomy } = {}) {
   const unique = (type) => new Set((state?.awards || []).filter((award) => award.type === type).map((award) => award.subjectId));
   const countries = unique("country"), cuisineRegions = unique("cuisine-region");
   const rowsById = new Map((rows || []).filter((row) => row?.id).map((row) => [row.id, row]));
+  const countriesById = new Map((taxonomy?.countries || []).filter((country) => country?.id).map((country) => [country.id, country]));
+  const exploredCountries = new Set(), geographicRegions = new Set();
   for (const visit of state?.visits || []) {
     const row = rowsById.get(visit.restaurantId);
     if (!row) continue;
     const countryId = row.passport_award_country_id || row.country_id;
-    if (countryId) countries.add(countryId);
+    if (countryId) {
+      countries.add(countryId);
+      exploredCountries.add(countryId);
+    }
+    const regionId = countriesById.get(countryId)?.regionId || countriesById.get(countryId)?.primaryRegionId;
+    if (regionId) geographicRegions.add(regionId);
     const regionIds = [...new Set(row.passport_award_cuisine_region_ids || row.cuisine_region_ids || [])].filter(Boolean);
     if (regionIds.length === 1 && row.cuisine_region_status !== "unverified") cuisineRegions.add(regionIds[0]);
   }
-  return { countries: countries.size, cuisineRegions: cuisineRegions.size, visits: state?.visits?.length || 0, stamps: state?.awards?.length || 0 };
+  return { countries: countries.size, exploredCountries: exploredCountries.size,
+    geographicRegions: geographicRegions.size, cuisineRegions: cuisineRegions.size,
+    visits: state?.visits?.length || 0, stamps: state?.awards?.length || 0 };
 }
 
 export function validateUserState(value) {
