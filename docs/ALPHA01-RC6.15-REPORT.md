@@ -7,7 +7,7 @@
 
 构建：`1d8965d467d92431bce7`，manifest
 `2026-12-10-alpha-0.1-rc6.15`，`_worker.js` SHA-256
-`25930D08560557CE4CE6265CCF7EE33800EA4C7BA121055962EAFF5107C1937A`。
+`48C80353E7FC38CCDE91D0D641AF1C5F72C2A0E59DECB03F88B50C012EF457AB`。
 
 ## 1. 密码系统验收
 
@@ -19,6 +19,15 @@
   `GET state` 仍可读取。现在注册未完成或 `passwordRequired` 时，读/写
   `state` 和 `nickname` 都返回 `403 registration_incomplete`；`session`
   仍可读，用于显示设密界面。
+- 已登录的旧会话不经过 OTP 验证：`session` 读取现在会调用
+  `syncPasswordGate`，把缺失的 `food_passport_password_required` 写入
+  app_metadata。`scripts/backfill-password-gate.mjs` 提供一次性 dry-run /
+  `--apply` 回填，开启密码功能后对全部非 Google、未设真实密码的账户写入
+  required=true，确保直接调用 Supabase RPC 也受同一标记约束。
+- Supabase RPC：`fp_account_can_write` 在 `password_required=true` 或注册未
+  完成时拒绝 `fp_account_write`、`fp_account_nickname`、
+  `fp_account_public_id`；`fp_account_read` 保留为账户初始化读取。
+  `fp_account_can_write` 本身不对 API 角色开放。
 - 首次设密必须提供邮箱验证码（`password-code`）或一次性恢复凭据；仅凭会话
   无法设置密码。首个真实密码才允许使用 Supabase admin API，已有密码的账户
   只能走普通用户接口。
@@ -35,7 +44,26 @@
   HIBP、Pwned Passwords 或其他付费泄露密码检测，也没有相关环境变量或外部
   请求。
 
-## 2. Turnstile 代码核对与手动配置
+## 2. Supabase 原密码验证与安全配置
+
+- 密码哈希：核对生产 `auth.users`，现有账户的 `encrypted_password` 为
+  bcrypt（`$2…`），没有明文或可逆存储；本次不读取、不记录哈希值。
+- 原密码校验：修改密码调用 GoTrue `/auth/v1/user` 并提交
+  `current_password`；错误原密码返回 401，Pages 统一转成
+  `invalid_credentials`。首次设密才使用 admin 接口，且必须先通过邮箱验证码
+  或 recovery challenge。
+- 应用密码策略：12–256 字符；GoTrue 侧最小长度应同步设为 12（Dashboard →
+  Authentication → Password Security），避免绕过 Pages 直接调用 Auth 时设置
+  过短密码。本次没有 Management API Token，无法代改该后台设置。
+- 泄露密码检测：代码、依赖和环境变量中均无 HIBP / Pwned Passwords 调用；
+  Supabase 后台的 Leaked Password Protection 应保持关闭，符合“不接入付费
+  泄露密码检测”。
+- 邮件确认：`/auth/v1/settings` 显示 `mailer_autoconfirm=false`；邀请制由
+  Pages 白名单、Auth Hook 与数据库 `fp_account_is_invited` 共同约束。
+- 现有账户同时具有 email 与 Google 身份时，按 Google 免密处理；本次回填
+  脚本也以 identities 中的 Google 身份为准，不清除密码或用户数据。
+
+## 3. Turnstile 代码核对与手动配置
 
 代码现状：
 
@@ -70,7 +98,7 @@
    本候选不修改这些配置。
 6. 不接入付费泄露密码检测，不新增 HIBP/Pwned Passwords 依赖或密钥。
 
-## 3. 测试结果
+## 4. 测试结果
 
 ```text
 node --test                 190 passed / 0 failed
@@ -89,7 +117,7 @@ Google 账户免密。Node 回归继续覆盖注册、邀请制、OTP 重放、T
 说明：以上使用受控的 Supabase/Resend 替身验证协议、Cookie、状态机与错误
 路径；未开启生产开关、未部署，也未发送真实邮件或写入生产账户数据。
 
-## 4. 边界
+## 5. 边界
 
 - 未部署，生产仍为 RC6.14；未修改 Cloudflare/Supabase/Resend 配置。
 - 未新增目录数据库，未执行迁移。

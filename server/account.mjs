@@ -607,9 +607,17 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!uuidPattern.test(user.id || "") || !config.users.has(email)) return null;
     const google = isGoogleUser(user);
     const hasPassword = hasRealPassword(user);
+    let passwordRequired = config.passwordEnabled && !hasPassword && !google;
+    // Existing signed-in sessions never pass through OTP verification, so the
+    // session read repairs the durable gate before the client can continue.
+    if (action === "session" &&
+        passwordRequired !== (user.app_metadata?.food_passport_password_required ?? false)) {
+      passwordRequired = await syncPasswordGate(user);
+      if (user.app_metadata) user.app_metadata.food_passport_password_required = passwordRequired;
+    }
     return { id: user.id, email, token, cookies, google, emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
       registration: registrationState(user.app_metadata?.food_passport_registration),
-      hasPassword, passwordRequired: config.passwordEnabled && !hasPassword && !google,
+      hasPassword, passwordRequired,
       appMetadata: user.app_metadata || {}, userMetadata: user.user_metadata || {} };
   }
   try {

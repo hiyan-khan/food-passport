@@ -1374,10 +1374,18 @@ test("OAuth callback is public and only GET is handled", async () => {
 
 test("password-enabled email accounts without a password are forced to set one", async () => {
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
-  const fetcher = async (target) => {
+  let appMetadata = { food_passport_registration: "legacy" };
+  let gateWrites = 0;
+  const fetcher = async (target, options = {}) => {
     const path = new URL(target).pathname;
+    const body = options.body && JSON.parse(options.body);
+    if (path.includes("/admin/users/") && options.method === "PUT") {
+      gateWrites++;
+      appMetadata = { ...appMetadata, ...body.app_metadata };
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+    }
     if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
-      app_metadata: { food_passport_registration: "legacy" } });
+      app_metadata: appMetadata });
     if (path.endsWith("/fp_account_read"))
       return Response.json({ nickname: "Alice", uid: "1234567890", snapshot: null, revision: 1 });
     if (path.endsWith("/fp_account_write")) return Response.json({ conflict: false, revision: 2 });
@@ -1388,6 +1396,8 @@ test("password-enabled email accounts without a password are forced to set one",
   const body = await session.json();
   assert.equal(body.passwordRequired, true);
   assert.equal(body.google, false);
+  assert.equal(gateWrites, 1);
+  assert.equal(appMetadata.food_passport_password_required, true);
   const state = await handleAccount(post("state", { expectedRevision: 1, snapshot: {} },
     "__Host-fp-access=actor"), feature, "state", fetcher);
   assert.equal(state.status, 403);
@@ -1450,11 +1460,17 @@ test("password reset revokes existing sessions and clears cookies", async () => 
 
 test("user-editable metadata cannot mark registration complete or bypass password setup", async () => {
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
-  const fetcher = async (target) => {
+  let appMetadata = { food_passport_registration: "pending" };
+  const fetcher = async (target, options = {}) => {
     const url = new URL(target);
+    const body = options.body && JSON.parse(options.body);
+    if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+      appMetadata = { ...appMetadata, ...body.app_metadata };
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+    }
     if (url.pathname.endsWith("/user")) return Response.json({ id: memberId, email: member,
       user_metadata: { food_passport_registration: "complete", food_passport_password_set: true },
-      app_metadata: { food_passport_registration: "pending" } });
+      app_metadata: appMetadata });
     if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "1234567890", snapshot: null, revision: 0 });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };

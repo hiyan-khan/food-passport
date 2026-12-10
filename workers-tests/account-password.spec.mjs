@@ -184,6 +184,11 @@ describe("password account flows in the Cloudflare Workers runtime", () => {
     };
     const fetcher = async (target, options = {}) => {
       const url = new URL(target);
+      const body = options.body && typeof options.body === "string" ? JSON.parse(options.body) : null;
+      if (url.pathname.includes("/admin/users/") && options.method === "PUT") {
+        Object.assign(appMetadata, body.app_metadata || {});
+        return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+      }
       if (url.pathname.endsWith("/user")) return Response.json({
         id: memberId, email: member, app_metadata: appMetadata, user_metadata: {},
         identities: [{ provider: "google" }]
