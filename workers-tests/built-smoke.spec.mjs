@@ -9,6 +9,11 @@ it("built artifact keeps anonymous access protected", async () => {
   expect(response.status).toBe(401);
   expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
   expect(response.headers.get("X-Food-Passport-Build")).toMatch(/^[0-9a-f]{20}$/);
+  const callback = await SELF.fetch("https://foodpassport.net/api/account/oauth-callback", { redirect: "manual" });
+  expect(callback.status).toBe(302);
+  expect(callback.headers.get("Location")).toContain("account_error=oauth");
+  const sibling = await SELF.fetch("https://foodpassport.net/api/account/oauth-callbackx");
+  expect(sibling.status).toBe(401);
 });
 
 it("built artifact reports available account status after Basic Auth", async () => {
@@ -16,7 +21,8 @@ it("built artifact reports available account status after Basic Auth", async () 
     headers: { Authorization: authorization }
   });
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "", passwordEnabled: false });
+  expect(await response.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "",
+    passwordEnabled: false, googleEnabled: false });
 });
 
 it("built artifact exposes only update metadata without Basic Auth and never caches HTML", async () => {

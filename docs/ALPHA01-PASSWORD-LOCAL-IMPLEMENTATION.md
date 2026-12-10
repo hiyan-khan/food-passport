@@ -78,16 +78,18 @@ RC5 已部署构建不包含本轮密码 UI/接口；需要下一次候选构建
   限流和 Secure password change 配置。
 - 直接 Supabase password grant 仍由 Supabase CAPTCHA + 受邀 Hook 保护；
   Pages 不是唯一防线。
+- Google OAuth 用户免密；普通邮箱无密码用户在密码功能开启时由服务端
+  `passwordRequired` 强制设密。OAuth 细节见 `ALPHA01-GOOGLE-OAUTH.md`。
 - 失败日志只记录阶段与异常类型，不含邮箱、密码、token、Cookie 或 IP。
 
 ## 五、本地验证
 
 ```text
 node --test
-169 pass / 0 fail
+175 pass / 0 fail
 
 账户测试
-54 pass / 0 fail
+60 pass / 0 fail
   - 密码登录成功/失败/未启用/限流路径
   - 首次密码 OTP 绑定、过期、跨账户/会话、并发与重放
   - 首次密码 admin 写入、已有密码 current_password 路径

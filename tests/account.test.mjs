@@ -15,7 +15,7 @@ import { claimPassport, createUserState, placeAward, reprintStamp, toggleFavorit
 import { createUserStore, parseBackup } from "../app/passport/store.mjs";
 import { accountStoreFor } from "../app/account/controller.mjs";
 import { accountCopy } from "../app/account/copy.mjs";
-import { handleAccount, validNickname } from "../server/account.mjs";
+import { handleAccount, handleOAuthCallback, validNickname } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
 import { accountEmail } from "../server/account-email.mjs";
 import restrictedPages from "../server/restricted-pages.mjs";
@@ -184,6 +184,16 @@ function post(name, value, cookie = "", origin = url) {
     body: JSON.stringify(value) });
 }
 
+async function startOAuth(feature, fetcher) {
+  const response = await handleAccount(post("oauth-start", {}), feature, "oauth-start", fetcher);
+  const body = await response.json();
+  const target = new URL(body.url);
+  const redirect = new URL(target.searchParams.get("redirect_to"));
+  const cookie = response.headers.getSetCookie()
+    .find((value) => value.startsWith("__Host-fp-oauth="))?.split(";")[0];
+  return { response, target, redirect, cookie, state: redirect.searchParams.get("state") };
+}
+
 test("disabled and cross-origin pilot paths never reach a mail or account provider", async () => {
   let calls = 0;
   const fetcher = async () => { calls++; throw new Error("unexpected"); };
@@ -201,7 +211,7 @@ test("account dialog copy is complete in all three locales", () => {
     "privacyNote", "verifyTitle", "sentTo", "changeEmail", "back", "emailLabel", "merge", "separate",
     "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
     "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "captchaUnavailable", "credentialsError",
-    "passwordLogin", "passwordLoginTitle", "passwordLoginHelp", "passwordForgot", "password", "passwordCurrent",
+    "passwordLogin", "googleLogin", "googleUnavailable", "passwordLoginTitle", "passwordLoginHelp", "passwordForgot", "password", "passwordCurrent",
     "passwordNew", "passwordConfirm", "passwordSave", "passwordChange", "passwordSetTitle", "passwordHint",
     "passwordResetTitle", "passwordResetHelp", "passwordResetSend", "passwordResetSent", "passwordResetVerified",
     "passwordChanged", "passwordMismatch", "passwordTooShort", "passwordRejected", "passwordUnavailable", "passwordResetDone", "passwordSet",
@@ -489,7 +499,8 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   };
 
   const status = await (await handleAccount(new Request(`${url}/api/account/status`), gated, "status", fetcher)).json();
-  assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key", passwordEnabled: false });
+  assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key",
+    passwordEnabled: false, googleEnabled: false });
   assert.equal(JSON.stringify(status).includes("private-secret-key"), false);
 
   const missing = await handleAccount(post("otp", { email: member }), gated, "otp", fetcher);
@@ -527,7 +538,8 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   // Half-configured Turnstile fails closed instead of silently disabling it.
   const broken = { ...env, TURNSTILE_ENABLED: "true" };
   const brokenStatus = await (await handleAccount(new Request(`${url}/api/account/status`), broken, "status", fetcher)).json();
-  assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "", passwordEnabled: false });
+  assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "",
+    passwordEnabled: false, googleEnabled: false });
   assert.equal((await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), broken, "otp", fetcher)).status, 503);
 
   // When Turnstile is not enabled the original OTP request path is unchanged.
@@ -1127,6 +1139,230 @@ test("password-code CAPTCHA tokens are consumed atomically and cannot be replaye
   assert.equal(mails, 1);
 });
 
+test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", async () => {
+  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
+  const fetcher = async (target) => {
+    if (new URL(target).pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    throw new Error("unexpected upstream");
+  };
+  const started = await startOAuth(feature, fetcher);
+  assert.equal(started.response.status, 200);
+  assert.equal(started.target.pathname, "/auth/v1/authorize");
+  assert.equal(started.target.searchParams.get("provider"), "google");
+  assert.equal(started.target.searchParams.get("code_challenge_method"), "s256");
+  assert.equal(started.target.searchParams.get("code_challenge").length, 43);
+  assert.equal(started.target.searchParams.get("scopes"), "openid email profile");
+  assert.equal(started.target.searchParams.get("state"), null);
+  assert.equal(started.redirect.pathname, "/api/account/oauth-callback");
+  assert.equal(started.state.length, 64);
+  const oauthHeader = started.response.headers.getSetCookie()
+    .find((value) => value.startsWith("__Host-fp-oauth="));
+  assert.match(oauthHeader, /SameSite=Lax/);
+  assert.match(oauthHeader, /Max-Age=600/);
+  const status = await (await handleAccount(new Request(`${url}/api/account/status`), feature,
+    "status", fetcher)).json();
+  assert.equal(status.googleEnabled, true);
+});
+
+test("Google OAuth callback validates state, links the same user, sets nickname and is one-time", async () => {
+  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true", ACCOUNT_PASSWORD_ENABLED: "true" };
+  let appMetadata = { provider: "google" };
+  let nickname = null, nicknameWrites = 0, adminWrites = 0, exchanges = 0;
+  const consumed = new Set();
+  const fetcher = async (target, options) => {
+    const targetUrl = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (targetUrl.pathname.endsWith("fp_account_take_limit")) {
+      const key = (body?.p_keys || []).find((value) => value.startsWith("oauth_state:"));
+      if (!key) return Response.json(true);
+      if (consumed.has(key)) return Response.json(false);
+      consumed.add(key);
+      return Response.json(true);
+    }
+    if (targetUrl.pathname.endsWith("/token") && targetUrl.search.includes("pkce")) {
+      exchanges++;
+      assert.equal(body.auth_code, "auth-code");
+      assert.equal(body.code_verifier.length, 43);
+      return Response.json({ access_token: "google-access", refresh_token: "google-refresh", expires_in: 3600,
+        user: { id: memberId, email: member } });
+    }
+    if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json({ id: memberId, email: member,
+      email_confirmed_at: "2026-12-09T00:00:00Z", app_metadata: appMetadata,
+      user_metadata: { full_name: "Alice Google" }, identities: [{ provider: "google" }] });
+    if (targetUrl.pathname.includes("/admin/users/")) {
+      adminWrites++;
+      appMetadata = { ...appMetadata, ...body.app_metadata };
+      return Response.json({ id: memberId, email: member, app_metadata: appMetadata });
+    }
+    if (targetUrl.pathname.endsWith("/fp_account_read"))
+      return Response.json({ nickname, uid: "FP-GOOGLE", snapshot: null, revision: 0 });
+    if (targetUrl.pathname.endsWith("/fp_account_nickname")) {
+      nicknameWrites++;
+      nickname = body.p_name;
+      return Response.json(nickname);
+    }
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  const started = await startOAuth(feature, fetcher);
+  const callbackUrl = `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`;
+  const wrongState = await handleOAuthCallback(new Request(
+    `${url}/api/account/oauth-callback?code=auth-code&state=${"0".repeat(64)}`,
+    { headers: { Cookie: started.cookie } }), feature, fetcher);
+  assert.equal(wrongState.status, 302);
+  assert.match(wrongState.headers.get("Location"), /account_error=oauth/);
+  const callback = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
+    feature, fetcher);
+  assert.equal(callback.status, 302);
+  assert.equal(callback.headers.get("Location"), "/");
+  const cookies = callback.headers.getSetCookie();
+  assert.ok(cookies.some((value) => value.startsWith("__Host-fp-access=google-access")));
+  assert.ok(cookies.some((value) => value.startsWith("__Host-fp-refresh=google-refresh")));
+  assert.ok(cookies.some((value) => value.startsWith("__Host-fp-oauth=") && value.includes("Max-Age=0")));
+  assert.equal(appMetadata.food_passport_registration, "complete");
+  assert.equal(appMetadata.food_passport_passwordless, true);
+  assert.equal(nicknameWrites, 1);
+  assert.equal(nickname, "Alice Google");
+  assert.equal(adminWrites, 1);
+
+  const session = await handleAccount(new Request(`${url}/api/account/session`, {
+    headers: { Cookie: "__Host-fp-access=google-access" } }), feature, "session", fetcher);
+  const sessionBody = await session.json();
+  assert.equal(sessionBody.google, true);
+  assert.equal(sessionBody.hasPassword, false);
+  assert.equal(sessionBody.passwordRequired, false);
+  assert.equal(sessionBody.nickname, "Alice Google");
+
+  const replay = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
+    feature, fetcher);
+  assert.equal(replay.status, 302);
+  assert.match(replay.headers.get("Location"), /account_error=oauth/);
+  const realNow = Date.now;
+  Date.now = () => realNow() + 601000;
+  try {
+    const expired = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
+      feature, fetcher);
+    assert.equal(expired.status, 302);
+    assert.match(expired.headers.get("Location"), /account_error=oauth/);
+  } finally {
+    Date.now = realNow;
+  }
+  assert.equal(exchanges, 1);
+});
+
+test("Google OAuth linking preserves existing nickname, UID and data", async () => {
+  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
+  let nicknameWrites = 0, adminWrites = 0;
+  const consumed = new Set();
+  const user = { id: memberId, email: member, email_confirmed_at: "2026-12-09T00:00:00Z",
+    app_metadata: { provider: "email", food_passport_registration: "complete",
+      food_passport_password_set: true },
+    user_metadata: { full_name: "Google Name" },
+    identities: [{ provider: "email" }, { provider: "google" }] };
+  const fetcher = async (target, options) => {
+    const targetUrl = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (targetUrl.pathname.endsWith("fp_account_take_limit")) {
+      const key = (body?.p_keys || []).find((value) => value.startsWith("oauth_state:"));
+      if (!key) return Response.json(true);
+      if (consumed.has(key)) return Response.json(false);
+      consumed.add(key);
+      return Response.json(true);
+    }
+    if (targetUrl.pathname.endsWith("/token") && targetUrl.search.includes("pkce"))
+      return Response.json({ access_token: "existing-access", refresh_token: "existing-refresh",
+        expires_in: 3600, user: { id: memberId, email: member } });
+    if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json(user);
+    if (targetUrl.pathname.includes("/admin/users/")) { adminWrites++; return Response.json({}); }
+    if (targetUrl.pathname.endsWith("/fp_account_read"))
+      return Response.json({ nickname: "Existing Alice", uid: "FP-EXISTING", snapshot: { visits: [{}] }, revision: 4 });
+    if (targetUrl.pathname.endsWith("/fp_account_nickname")) { nicknameWrites++; return Response.json("wrong"); }
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  const started = await startOAuth(feature, fetcher);
+  const callback = await handleOAuthCallback(new Request(
+    `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
+    { headers: { Cookie: started.cookie } }), feature, fetcher);
+  assert.equal(callback.status, 302);
+  assert.ok(callback.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=existing-access")));
+  assert.equal(nicknameWrites, 0);
+  assert.equal(adminWrites, 0);
+});
+
+test("Google OAuth rejects non-Google identities and uninvited emails", async () => {
+  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
+  let logouts = 0;
+  const makeFetcher = (user) => async (target, options) => {
+    const targetUrl = new URL(target);
+    const body = options.body ? JSON.parse(options.body) : null;
+    if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (targetUrl.pathname.endsWith("/token") && targetUrl.search.includes("pkce"))
+      return Response.json({ access_token: "bad-access", refresh_token: "bad-refresh", expires_in: 3600,
+        user: { id: memberId, email: user.email } });
+    if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json(user);
+    if (targetUrl.pathname.endsWith("/logout")) { logouts++; return new Response(null, { status: 204 }); }
+    throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+  };
+  const reject = async (user) => {
+    const fetcher = makeFetcher(user);
+    const started = await startOAuth(feature, fetcher);
+    return handleOAuthCallback(new Request(
+      `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
+      { headers: { Cookie: started.cookie } }), feature, fetcher);
+  };
+  const nonGoogle = await reject({ id: memberId, email: member, email_confirmed_at: "2026-12-09T00:00:00Z",
+    app_metadata: { provider: "github" }, identities: [{ provider: "github" }] });
+  assert.equal(nonGoogle.status, 302);
+  assert.match(nonGoogle.headers.get("Location"), /account_error=oauth/);
+  assert.equal(nonGoogle.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=")), false);
+  const outside = await reject({ id: memberId, email: "outside@example.invalid",
+    email_confirmed_at: "2026-12-09T00:00:00Z", app_metadata: { provider: "google" },
+    identities: [{ provider: "google" }] });
+  assert.equal(outside.status, 302);
+  assert.match(outside.headers.get("Location"), /account_error=oauth/);
+  assert.equal(outside.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=")), false);
+  assert.equal(logouts, 2);
+});
+
+test("only the exact OAuth callback GET bypasses Basic Auth", async () => {
+  const password = "a".repeat(36);
+  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true", RESTRICTED_SITE_PASSWORD: password };
+  let assets = 0;
+  const ASSETS = { fetch: async () => { assets++; return new Response("private"); } };
+  const callback = await restrictedPages.fetch(new Request(`${url}/api/account/oauth-callback`), { ...feature, ASSETS });
+  assert.equal(callback.status, 302);
+  assert.match(callback.headers.get("Location"), /account_error=oauth/);
+  const sibling = await restrictedPages.fetch(new Request(`${url}/api/account/oauth-callbackx`), { ...feature, ASSETS });
+  assert.equal(sibling.status, 401);
+  const postCallback = await restrictedPages.fetch(new Request(`${url}/api/account/oauth-callback`, { method: "POST" }),
+    { ...feature, ASSETS });
+  assert.equal(postCallback.status, 405);
+  assert.equal(assets, 0);
+});
+
+test("password-enabled email accounts without a password are forced to set one", async () => {
+  const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
+  const fetcher = async (target) => {
+    const path = new URL(target).pathname;
+    if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      app_metadata: { food_passport_registration: "legacy" } });
+    if (path.endsWith("/fp_account_read"))
+      return Response.json({ nickname: "Alice", uid: "FP-ABCDEFGH", snapshot: null, revision: 1 });
+    if (path.endsWith("/fp_account_write")) return Response.json({ conflict: false, revision: 2 });
+    throw new Error(`unexpected upstream ${path}`);
+  };
+  const session = await handleAccount(new Request(`${url}/api/account/session`, {
+    headers: { Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
+  const body = await session.json();
+  assert.equal(body.passwordRequired, true);
+  assert.equal(body.google, false);
+  const state = await handleAccount(post("state", { expectedRevision: 1, snapshot: {} },
+    "__Host-fp-access=actor"), feature, "state", fetcher);
+  assert.equal(state.status, 403);
+  const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
+    feature, "nickname", fetcher);
+  assert.equal(nickname.status, 403);
+});
+
 test("password reset revokes existing sessions and clears cookies", async () => {
   const feature = { ...env, ACCOUNT_PASSWORD_ENABLED: "true" };
   const calls = [];
@@ -1271,7 +1507,8 @@ test("clients cannot advance registration state or complete it without a server-
   assert.equal(step.status, 405);
   const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
-  assert.equal(nickname.status, 200);
+  assert.equal(nickname.status, 403);
+  assert.deepEqual(await nickname.json(), { error: "registration_incomplete" });
   assert.equal(calls.filter((call) => call.path.includes("/admin/users/")).length, 0);
 });
 
@@ -1534,7 +1771,8 @@ test("session restores from a refresh token and rotates both cookies", async () 
   const response = await handleAccount(request, env, "session", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    authenticated: true, id: memberId, email: member, nickname: "Test", uid: null, emailLocale: "ja-JP", registration: "legacy", hasPassword: false
+    authenticated: true, id: memberId, email: member, nickname: "Test", uid: null, emailLocale: "ja-JP",
+    registration: "legacy", hasPassword: false, google: false, passwordRequired: false
   });
   const cookies = response.headers.getSetCookie();
   assert.ok(cookies.some((cookie) => cookie.startsWith("__Host-fp-access=new-access")));

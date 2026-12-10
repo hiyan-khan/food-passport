@@ -16,7 +16,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false;
   let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
   let captchaRequired = false, captchaSiteKey = "", captchaToken = "", captchaScript = null;
-  let passwordEnabled = false;
+  let passwordEnabled = false, googleEnabled = false;
   let registrationStep = "legacy";
   let passwordMode = "change";
   let afterPasswordScreen = "active";
@@ -70,17 +70,18 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small>${profile.uid ?
       `<small class="account-uid"><span>${esc(t.uidLabel)}</span> <code>${esc(profile.uid)}</code> <button type="button" class="v02-quiet" data-account-action="copy-uid">${esc(t.copyUid)}</button></small>` : ""}</div></div>` : "";
     const captcha = () => captchaRequired ? `<div class="account-captcha" data-account-captcha></div>` : "";
+    const googleButton = () => googleEnabled ? `<div class="account-links">${button("google", t.googleLogin, "primary")}</div>` : "";
     const passwordLinks = () => passwordEnabled ? `<div class="account-links">${button("password-login", t.passwordLogin)}${button("register", t.register)}${button("reset", t.passwordForgot)}</div>` : "";
     const loginLinks = () => passwordEnabled ? `<div class="account-links">${button("register", t.register)}${button("use-code", t.useCode)}${button("reset", t.passwordForgot)}</div>` : "";
     const screens = {
       disabled: () => `<p class="account-empty">${esc(t.unavailable)}</p>`,
       welcome: () => hero(t.welcomeTitle, t.welcomeBody) +
         form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.send) +
-        captcha() + passwordLinks() +
+        captcha() + googleButton() + passwordLinks() +
         `<p class="account-note">${esc(t.privacyNote)}</p><div class="account-links">${button("policy", t.policy)}</div>`,
       password: () => hero(t.passwordLoginTitle, t.passwordLoginHelp) +
         passwordForm("password-login", [emailInput, passwordInput("password", t.password, "current-password")], t.passwordLogin) +
-        captcha() + loginLinks(),
+        captcha() + googleButton() + loginLinks(),
       register: () => hero(t.registerTitle, t.registerHelp) +
         passwordForm("register", [emailInput], t.registerSend) +
         captcha() +
@@ -255,6 +256,12 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       screen = "register-complete";
       return;
     }
+    if (next.passwordRequired) {
+      afterPasswordScreen = "active";
+      passwordMode = "change";
+      screen = "password-set";
+      return;
+    }
     if (!profile.nickname) { screen = "nickname"; return; }
     const local = await createUserStore({ namespace: `food-passport-account-${profile.id}` }).getState();
     if (local.accountBaseline || local.accountGuestMerged) await joinAccount(false);
@@ -293,6 +300,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         invalid_origin: "originError", rate_limited: "rateLimited",
         captcha_required: "captchaError", captcha_unavailable: "captchaUnavailable", invalid_credentials: "credentialsError",
         weak_password: "passwordTooShort", password_rejected: "passwordRejected", password_unavailable: "passwordUnavailable",
+        oauth_unavailable: "googleUnavailable", registration_incomplete: "reauthRequired",
         reauthentication_required: "reauthRequired",
         invalid_email: "emailError", invalid_nickname: "nicknameError"
       }[error?.message] || "genericError");
@@ -516,6 +524,11 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       if (key === "logout") { await action("logout", {}); await leaveAccount(false); }
       if (key === "delete-code") await requestOtp(true);
       if (key === "password-login") { screen = "password"; render(); }
+      if (key === "google") {
+        const result = await action("oauth-start", { locale: displayedLocale });
+        window.location.assign(result.url);
+        return;
+      }
       if (key === "register") { screen = "register"; render(); }
       if (key === "reset") { screen = "reset"; render(); }
       if (key === "use-code") { screen = "welcome"; render(); }
@@ -544,6 +557,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         captchaRequired = Boolean(status.captchaRequired);
         captchaSiteKey = String(status.captchaSiteKey || "");
         passwordEnabled = Boolean(status.passwordEnabled);
+        googleEnabled = Boolean(status.googleEnabled);
         if (!status.available) { screen = "disabled"; return; }
         const current = await session();
         if (current.authenticated) await enterSession(current);

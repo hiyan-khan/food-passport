@@ -2,9 +2,10 @@
 import { accountEmailLocale } from "./account-locale.mjs";
 import { accountEmail } from "./account-email.mjs";
 
-const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", reset: "__Host-fp-reset" };
+const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", reset: "__Host-fp-reset", oauth: "__Host-fp-oauth" };
 const DAY = 86400;
 const DELETE_CODE_AGE = 600;
+const OAUTH_AGE = 600;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const codePattern = /^\d{6}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,9 +55,10 @@ async function upstreamRequest(fetcher, url, options, stage) {
   }
   return response;
 }
-function cookie(name, value, age) {
-  return `${name}=${encodeURIComponent(value)}; Max-Age=${age}; Path=/; Secure; HttpOnly; SameSite=Strict`;
+function cookie(name, value, age, sameSite = "Strict") {
+  return `${name}=${encodeURIComponent(value)}; Max-Age=${age}; Path=/; Secure; HttpOnly; SameSite=${sameSite}`;
 }
+const oauthCookie = (value, age = OAUTH_AGE) => cookie(COOKIE.oauth, value, age, "Lax");
 const clearCookies = () => Object.values(COOKIE).map((name) => cookie(name, "", 0));
 function sessionCookies(session) {
   return [cookie(COOKIE.access, session.access_token, Math.max(1, Math.min(3600, Number(session.expires_in) || 900))),
@@ -76,6 +78,29 @@ function challengeMessage(purpose, id, email, code, nonce, issuedAt, binding) {
 async function sessionBinding(token) {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(`session|${token}`));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+function base64url(bytes) {
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function randomBase64url(size = 32) {
+  return base64url(crypto.getRandomValues(new Uint8Array(size)));
+}
+function randomHex(size = 32) {
+  return Array.from(crypto.getRandomValues(new Uint8Array(size)),
+    (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+async function codeChallenge(verifier) {
+  return base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
+}
+function oauthRedirect(location, cookies = []) {
+  const headers = new Headers({ Location: location, "Cache-Control": "no-store",
+    Vary: "Cookie", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow, noarchive" });
+  for (const value of cookies) headers.append("Set-Cookie", value);
+  return new Response(null, { status: 302, headers });
+}
+function oauthFailure() {
+  return oauthRedirect("/?account_error=oauth", [oauthCookie("", 0)]);
 }
 async function challenge(secret, purpose, id, email, code, binding = "") {
   const issuedAt = Math.floor(Date.now() / 1000);
@@ -167,7 +192,8 @@ function liveConfig(env) {
     const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
     return users.size ? { origin: origin.origin, users, captchaRequired,
       captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "",
-      passwordEnabled: env.ACCOUNT_PASSWORD_ENABLED === "true" } : null;
+      passwordEnabled: env.ACCOUNT_PASSWORD_ENABLED === "true",
+      googleEnabled: env.ACCOUNT_GOOGLE_ENABLED === "true" } : null;
   } catch { return null; }
 }
 
@@ -191,18 +217,144 @@ async function jsonBody(request, maxBytes) {
   } finally { reader.releaseLock(); }
 }
 
+export async function handleOAuthCallback(request, env, fetcher = fetch) {
+  let stage = "oauth_callback";
+  const config = liveConfig(env);
+  const fail = () => oauthFailure();
+  try {
+    if (request.method !== "GET") return new Response("Method not allowed", { status: 405,
+      headers: { "Cache-Control": "no-store", Allow: "GET" } });
+    if (!config?.googleEnabled) return fail();
+    const url = new URL(request.url);
+    if (url.searchParams.get("error")) return fail();
+    const code = url.searchParams.get("code") || "";
+    const state = url.searchParams.get("state") || "";
+    if (!code || code.length > 2048 || !/^[0-9a-f]{64}$/.test(state)) return fail();
+    const stored = readCookie(request, COOKIE.oauth).split(".");
+    const issuedAt = Number(stored[0]);
+    const age = Math.floor(Date.now() / 1000) - issuedAt;
+    if (stored.length !== 3 || stored[1] !== state || !Number.isInteger(issuedAt) ||
+        age < 0 || age > OAUTH_AGE || !/^[A-Za-z0-9_-]{43,128}$/.test(stored[2])) return fail();
+
+    // The state is consumed server-side; clearing the cookie is not enough to
+    // prevent replay of the same callback URL.
+    stage = "oauth_state";
+    const key = await crypto.subtle.importKey("raw", encoder.encode(env.ACCOUNT_RATE_SECRET),
+      { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const digest = await crypto.subtle.sign("HMAC", key, encoder.encode(`oauth_state|${state}`));
+    const bucket = `oauth_state:${Array.from(new Uint8Array(digest),
+      (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+    const consumed = await upstreamRequest(fetcher, `${config.origin}/rest/v1/rpc/fp_account_take_limit`, {
+      method: "POST", redirect: "manual",
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json",
+        Accept: "application/json",
+        ...(env.SUPABASE_SERVICE_ROLE_KEY.startsWith("eyJ") ?
+          { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } : {}) },
+      body: JSON.stringify({ p_keys: [bucket], p_minutes: 15, p_limit: 1 })
+    }, "oauth_state");
+    if (!consumed.ok || !await consumed.json()) return fail();
+
+    stage = "oauth_exchange";
+    const exchanged = await upstreamRequest(fetcher, `${config.origin}/auth/v1/token?grant_type=pkce`, {
+      method: "POST", redirect: "manual",
+      headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json",
+        Accept: "application/json" },
+      body: JSON.stringify({ auth_code: code, code_verifier: stored[2] })
+    }, "oauth_exchange");
+    if (!exchanged.ok) return fail();
+    let session;
+    try { session = await exchanged.json(); } catch { return fail(); }
+    if (!session.access_token || !session.refresh_token || !uuidPattern.test(session.user?.id || "")) return fail();
+
+    stage = "oauth_user";
+    const profileResponse = await upstreamRequest(fetcher, `${config.origin}/auth/v1/user`, {
+      redirect: "manual", headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${session.access_token}`, Accept: "application/json" }
+    }, "oauth_user");
+    if (!profileResponse.ok) return fail();
+    let user;
+    try { user = await profileResponse.json(); } catch { return fail(); }
+    const email = allowedEmail(user.email);
+    const identities = Array.isArray(user.identities) ? user.identities : [];
+    const google = user.app_metadata?.provider === "google" ||
+      identities.some((identity) => identity?.provider === "google");
+    const verified = Boolean(user.email_confirmed_at || user.confirmed_at);
+    if (!google || !verified || !emailPattern.test(email) || !config.users.has(email)) {
+      stage = "oauth_revoke";
+      await upstreamRequest(fetcher, `${config.origin}/auth/v1/logout?scope=global`, {
+        method: "POST", redirect: "manual",
+        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}` }
+      }, "oauth_revoke").catch(() => {});
+      return fail();
+    }
+
+    const metadata = user.app_metadata || {};
+    if (metadata.food_passport_registration !== "complete") {
+      stage = "oauth_registration";
+      const saved = await upstreamRequest(fetcher, `${config.origin}/auth/v1/admin/users/${user.id}`, {
+        method: "PUT", redirect: "manual",
+        headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json",
+          Accept: "application/json",
+          ...(env.SUPABASE_SERVICE_ROLE_KEY.startsWith("eyJ") ?
+            { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } : {}) },
+        body: JSON.stringify({ app_metadata: { ...metadata, food_passport_registration: "complete",
+          ...(metadata.food_passport_password_set === true ? {} : { food_passport_passwordless: true }) } })
+      }, "oauth_registration");
+      if (!saved.ok) {
+        stage = "oauth_revoke";
+        await upstreamRequest(fetcher, `${config.origin}/auth/v1/logout?scope=global`, {
+          method: "POST", redirect: "manual",
+          headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}` }
+        }, "oauth_revoke").catch(() => {});
+        return fail();
+      }
+    }
+
+    stage = "oauth_profile";
+    const read = await upstreamRequest(fetcher, `${config.origin}/rest/v1/rpc/fp_account_read`, {
+      method: "POST", redirect: "manual",
+      headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}`,
+        "Content-Type": "application/json", Accept: "application/json" },
+      body: "{}"
+    }, "oauth_profile");
+    if (!read.ok) return fail();
+    let profile;
+    try { profile = await read.json(); } catch { return fail(); }
+    if (!profile?.nickname) {
+      const raw = [user.user_metadata?.full_name, user.user_metadata?.name,
+        user.user_metadata?.preferred_username, email.split("@")[0]]
+        .find((value) => typeof value === "string" && value.trim()) || "Food Passport";
+      const clean = raw.replace(unsafeNickname, "").trim();
+      const name = [...clean].slice(0, 32).join("").trim() || "Food Passport";
+      stage = "oauth_nickname";
+      const named = await upstreamRequest(fetcher, `${config.origin}/rest/v1/rpc/fp_account_nickname`, {
+        method: "POST", redirect: "manual",
+        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ p_name: name })
+      }, "oauth_nickname");
+      if (!named.ok) return fail();
+    }
+
+    return oauthRedirect("/", [...sessionCookies(session), oauthCookie("", 0)]);
+  } catch (error) {
+    reportFailure(error, stage);
+    return fail();
+  }
+}
+
 export async function handleAccount(request, env, action, fetcher = fetch) {
   let stage = "request";
   const config = liveConfig(env);
   if (action === "status" && request.method === "GET") return respond({ available: Boolean(config),
     captchaRequired: Boolean(config?.captchaRequired), captchaSiteKey: config?.captchaSiteKey || "",
-    passwordEnabled: Boolean(config?.passwordEnabled) });
+    passwordEnabled: Boolean(config?.passwordEnabled), googleEnabled: Boolean(config?.googleEnabled) });
   if (!config) {
     reportFailure(new AccountFailure("config", "unavailable"), stage);
     return respond({ error: "account_unavailable" }, 503);
   }
   const mutations = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login", "password-code", "password-set",
-    "nickname", "locale", "state", "logout", "delete-code", "delete"]);
+    "oauth-start", "nickname", "locale", "state", "logout", "delete-code", "delete"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
   if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
   if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
@@ -427,17 +579,37 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       throw new AccountFailure("session", "invalid_json", result.status);
     }
     const email = allowedEmail(user.email);
+    const google = user.app_metadata?.provider === "google" ||
+      (Array.isArray(user.identities) && user.identities.some((identity) => identity?.provider === "google"));
+    const hasPassword = user.app_metadata?.food_passport_password_set === true ||
+      (user.app_metadata?.food_passport_registration === "complete" &&
+        user.app_metadata?.food_passport_passwordless !== true);
     return uuidPattern.test(user.id || "") && config.users.has(email) ?
-      { id: user.id, email, token, cookies, emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
+      { id: user.id, email, token, cookies, google, emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
         registration: registrationState(user.app_metadata?.food_passport_registration),
-        hasPassword: user.app_metadata?.food_passport_password_set === true ||
-          (user.app_metadata?.food_passport_registration === "complete" &&
-            user.app_metadata?.food_passport_passwordless !== true),
+        hasPassword, passwordRequired: config.passwordEnabled && !hasPassword && !google,
         appMetadata: user.app_metadata || {}, userMetadata: user.user_metadata || {} } : null;
   }
   try {
     stage = "body";
     const input = read ? {} : await jsonBody(request, action === "state" ? 272000 : 4096);
+    if (action === "oauth-start") {
+      if (!config.googleEnabled) return respond({ error: "oauth_unavailable" }, 403);
+      stage = "oauth_start_rate_limit";
+      if (!await take([["oauth_start", address]], 10, 20, "oauth_start_rate_limit"))
+        return respond({ error: "rate_limited" }, 429);
+      const state = randomHex();
+      const verifier = randomBase64url();
+      const issuedAt = Math.floor(Date.now() / 1000);
+      const url = new URL(`${config.origin}/auth/v1/authorize`);
+      // Supabase owns the OAuth `state` parameter. Carry our CSRF nonce inside
+      // redirect_to instead, paired with the HttpOnly PKCE cookie.
+      url.search = new URLSearchParams({ provider: "google",
+        redirect_to: `${new URL(request.url).origin}/api/account/oauth-callback?state=${state}`,
+        code_challenge: await codeChallenge(verifier), code_challenge_method: "s256",
+        scopes: "openid email profile" }).toString();
+      return respond({ url: url.toString() }, 200, [oauthCookie(`${issuedAt}.${state}.${verifier}`)]);
+    }
     if (action === "otp" || action === "verify") {
       stage = "email_validate";
       const email = allowedEmail(input.email);
@@ -516,7 +688,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!user && action === "logout") return respond({ signedOut: true, sessionRevoked: false }, 200, clearCookies());
     if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
       respond({ error: "authentication_required" }, 401, clearCookies());
-    if (action === "state" && !read && ["pending", "password_set"].includes(user.registration))
+    if (action === "state" && !read &&
+        (["pending", "password_set"].includes(user.registration) || user.passwordRequired))
       return respond({ error: "registration_incomplete" }, 403, user.cookies);
     if (action === "password-code") {
       if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
@@ -652,7 +825,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       }
       return respond(action === "session" ? { authenticated: true, id: user.id, email: user.email,
         nickname: record.nickname || null, uid: record.uid || null, emailLocale: user.emailLocale,
-        registration: user.registration, hasPassword: user.hasPassword } : record, 200, user.cookies);
+        registration: user.registration, hasPassword: user.hasPassword, google: user.google,
+        passwordRequired: user.passwordRequired } : record, 200, user.cookies);
     }
     if (action === "locale") {
       stage = "locale";
@@ -663,6 +837,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return respond({ emailLocale: preferred }, 200, user.cookies);
     }
     if (action === "nickname") {
+      if (user.passwordRequired) return respond({ error: "registration_incomplete" }, 403, user.cookies);
       stage = "nickname";
       const name = typeof input.nickname === "string" ? input.nickname.trim() : "";
       if (!validNickname(name)) return respond({ error: "invalid_nickname" }, 400, user.cookies);

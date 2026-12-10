@@ -1,4 +1,4 @@
-import { handleAccount } from "./account.mjs";
+import { handleAccount, handleOAuthCallback } from "./account.mjs";
 
 const BUILD = "worker-build-placeholder";
 const noIndex = "noindex, nofollow, noarchive";
@@ -29,6 +29,12 @@ export default {
       return blocked("Food Passport private acceptance is not configured.", 503);
     }
     const url = new URL(request.url);
+    // The OAuth provider returns the browser here without Basic Auth. Only this
+    // exact GET path is exempt; PKCE, state and the one-time check protect it.
+    if (url.pathname === "/api/account/oauth-callback") {
+      if (request.method !== "GET") return blocked("Method not allowed.", 405);
+      return handleOAuthCallback(request, env);
+    }
     // Update metadata must be reachable without Basic Auth so an installed PWA
     // can discover a new worker and build. It contains no account data.
     const updateMetadata = url.pathname === "/version.json" || url.pathname === "/offline-worker.js";
