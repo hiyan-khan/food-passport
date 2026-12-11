@@ -201,3 +201,13 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   5. 停用 Cron Worker 并移除 `INVITE_SCHEDULER_TOKEN`；
   6. 保留 outbox 数据，不删除未发送任务记录。
 - 已撤销邮箱不会因回滚恢复资格；已注册账户的邀请不会被撤销。
+## 2026-12-11 RC6.20.1 撤销禁用修订候选（未部署）
+
+- 修订：Alpha 初期服务端禁用撤销；管理界面隐藏按钮；版本升至 RC6.20.1。
+- 提交：`648594a`；Build：`de950ded1d9d1c1e6113`；Manifest：`2026-12-11-alpha-0.1-rc6.20.1`。
+- ZIP：`food-passport-alpha01-rc6.20.1-648594a.zip`；SHA-256
+  `13BBC5DEB9083C6948C837983E6E3891311E31C978B1C378F646BD760B7450A2`；123 个文件。
+- `_worker.js` SHA-256：
+  `FC918CE9F98725A1CF3B8BE0AD22A66162C9DB0F9BE4C91D17B69888B5C44CA6`。
+- 原 RC6.20 `3f69d7c` / `449dc321aad2faff6896` 保留为前一候选，不用于部署。
+- 状态：未部署；生产仍为 RC6.19 `8a76575b`。

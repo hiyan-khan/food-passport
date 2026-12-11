@@ -1,20 +1,28 @@
-# RC6.20 最终候选报告
+# RC6.20.1 最终候选报告
 
-状态：**RC6.20 候选已构建、已本地验收；未部署、未执行生产迁移**。生产仍为 RC6.19 `8a76575b`。
+状态：**RC6.20.1 候选已构建、已本地验收；未部署、未执行生产迁移**。生产仍为 RC6.19 `8a76575b`。
+
+> 修订：按发布决定禁用邀请撤销（服务端默认关闭，管理界面隐藏按钮），版本升至 RC6.20.1；原 RC6.20 候选保留。
+
+## 1.1 发布门禁
+
+- `shulunfu@163.com` 真实注册验收：**未通过**（无 Auth 用户、无 Profile；最近 OTP 请求停在 RC6.19 白名单修复前）。
+- 因门禁未通过，本轮**未执行**生产迁移、未部署、未创建 Cron Worker。
+- Resend 实际额度与 `feedback@foodpassport.net` 收件仍需负责人确认。
 
 ## 1. 候选信息
 
 | 项目 | 值 |
 |---|---|
 | 分支 | `feature/rc6.20-invite-management` |
-| 实现提交 | `7f83e88`、`7ac5fd0`、`dec0f51`、`3f69d7c` |
+| 实现提交 | `7f83e88`、`7ac5fd0`、`dec0f51`、`3f69d7c`、`648594a` |
 | 文档提交 | `cdd173f`、`7b17caa` |
-| Build ID | `449dc321aad2faff6896` |
-| Manifest | `2026-12-11-alpha-0.1-rc6.20` |
-| ZIP | `food-passport-alpha01-rc6.20-3f69d7c.zip` |
-| ZIP SHA-256 | `8A8ED616BF59F79FD2175B3971D2D8875CA78B2ABBA0432B20FC8EEAE5F2481C` |
+| Build ID | `de950ded1d9d1c1e6113` |
+| Manifest | `2026-12-11-alpha-0.1-rc6.20.1` |
+| ZIP | `food-passport-alpha01-rc6.20.1-648594a.zip` |
+| ZIP SHA-256 | `13BBC5DEB9083C6948C837983E6E3891311E31C978B1C378F646BD760B7450A2` |
 | 文件数 | 123 |
-| `_worker.js` SHA-256 | `9CD4539FCD5A5F5E2F1A727B64762ABC392BD8AD0B11F1DE90962E39ABB2326A` |
+| `_worker.js` SHA-256 | `FC918CE9F98725A1CF3B8BE0AD22A66162C9DB0F9BE4C91D17B69888B5C44CA6` |
 | 发布校验 | `deploy-cloudflare.mjs verify rc6.20` PASS |
 | 生产 | 未部署，仍为 RC6.19 `8a76575b` |
 | 迁移 | 未执行 |
@@ -60,7 +68,13 @@
 - 失败重试、撤销、审计、已注册保护。
 - 桌面与 iPhone 布局。
 
-### 2.5 容量
+### 2.5 撤销禁用
+
+- 服务端 `POST /invites/revoke` 默认返回 `403 revoke_disabled`；仅当 `INVITE_REVOKE_ENABLED=true` 时开放。
+- 管理后台隐藏撤销按钮并显示“Alpha 初期暂停”提示。
+- 数据库 RPC、审计与邮件取消逻辑保留，供事务锁方案落地后启用。
+
+### 2.6 容量
 
 - `scripts/capacity-sim.mjs` 模拟 10/30/100 人。
 - 结论：10 人通过；30 人首小时受 20 限制；100 人受 90/天 OTP 与 Resend 日额度限制。

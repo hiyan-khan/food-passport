@@ -125,9 +125,12 @@ Agent 令牌不能读取完整邮箱列表、导出 CSV、撤销邀请或查询�
 - 必须带 `Idempotency-Key`，重复重试不会重复发信。
 - 受 60 封/小时预算限制；超限返回 `429`。
 
-### 3.5 撤销邀请
+### 3.5 撤销邀请（Alpha 初期禁用）
 
 `POST /api/admin/invites/revoke`（仅 Ops / Basic）
+
+- 默认返回 `403 { "error": "revoke_disabled" }`。
+- 只有设置 `INVITE_REVOKE_ENABLED=true` 才会执行撤销；事务锁方案落地前保持关闭。
 
 ```json
 { "email": "a@x.com" }
