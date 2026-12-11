@@ -5,6 +5,18 @@
   "login": { "subject": "Food Passport｜登录验证码", "intro": "请在 Food Passport 输入以下验证码，登录你的账户。" },
   "reset": { "subject": "Food Passport｜重置密码验证码", "intro": "请在 Food Passport 输入以下验证码，重置你的密码。" },
   "delete": { "subject": "Food Passport｜删除账户验证码", "intro": "请在 Food Passport 输入以下验证码，确认删除你的账户及云端档案。此操作无法撤销。" },
+  "invite": {
+    "subject": "Food Passport｜Alpha 0.1 测试邀请",
+    "intro": "你被邀请参加 Food Passport Alpha 0.1 测试。Food Passport 是一本记录与收藏世界各地美食的电子护照。",
+    "steps": [
+      "打开 {{site}}",
+      "使用收到本邮件的邮箱注册账户",
+      "输入邮件验证码，设置昵称与密码",
+      "开始收藏餐厅、盖章并建立你的美食护照"
+    ],
+    "alpha": "这是 Alpha 0.1 测试版本，功能与内容仍在完善。测试期间请勿填写敏感个人信息。",
+    "feedback": "反馈与问题请联系 {{feedback}}"
+  },
   "expiry": "验证码在 10 分钟内有效，只能使用一次。",
   "security": "如果你没有发起此操作，请忽略这封邮件。请勿向任何人透露验证码；Food Passport 不会向你索取验证码。"
 }
