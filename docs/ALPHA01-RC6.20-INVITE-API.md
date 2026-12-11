@@ -17,8 +17,9 @@
 | 调用方 | 凭据 | 权限 |
 |---|---|---|
 | 管理后台浏览器 | Basic Auth `foodpassport:<RESTRICTED_SITE_PASSWORD>` | 全部 |
-| AI / 自动化 | `Authorization: Bearer <INVITE_AGENT_TOKEN>` | 预览、新增、发信、查询本次结果、队列处理 |
+| AI / 自动化 | `Authorization: Bearer <INVITE_AGENT_TOKEN>` | 预览、新增、发信、查询本次结果 |
 | 运维 CLI | `Authorization: Bearer <INVITE_OPS_TOKEN>` | 全部（含列表、导出、撤销、审计） |
+| 自动调度 | `Authorization: Bearer <INVITE_SCHEDULER_TOKEN>` | 仅队列 drain |
 
 - 令牌必须 ≥32 字符；服务端常数时间比较。
 - 浏览器 POST 必须与站点同源（`Origin` 校验）。
@@ -33,7 +34,7 @@
 | `POST /`（新增邀请） | ✅ | ✅ |
 | `POST /resend` | ✅ | ✅ |
 | `GET /result` | ✅ | ✅ |
-| `POST /queue/drain` | ✅ | ✅ |
+| `POST /queue/drain` | ❌（仅 Scheduler） | ✅ |
 | `GET /`（完整列表） | ❌ | ✅ |
 | `GET /export.csv` | ❌ | ✅ |
 | `POST /revoke` | ❌ | ✅ |
@@ -79,7 +80,9 @@ Agent 令牌不能读取完整邮箱列表、导出 CSV、撤销邀请或查询�
 }
 ```
 
-也接受 `{ "emails": ["a@x.com", "b@y.com"] }`。
+也接受 `{ "emails": ["a@x.com"] }` 或 `{ "items": [{ "email": "a@x.com", "locale": "ja-JP" }] }`。
+
+文本中每一行可用 `邮箱 | ja-JP` 指定该邮箱语言；未指定时使用批次 `locale`。
 
 ```json
 {
@@ -88,8 +91,8 @@ Agent 令牌不能读取完整邮箱列表、导出 CSV、撤销邀请或查询�
   "summary": { "total": 2, "added": 2, "existing": 0, "invalid": 0,
     "emailSent": 2, "emailQueued": 0, "emailFailed": 0 },
   "results": [
-    { "email": "a@x.com", "outcome": "added", "emailStatus": "accepted", "reason": null },
-    { "email": "b@y.com", "outcome": "added", "emailStatus": "accepted", "reason": null }
+    { "email": "a@x.com", "outcome": "added", "emailStatus": "accepted", "reason": null, "locale": "zh-CN" },
+    { "email": "b@x.com", "outcome": "added", "emailStatus": "accepted", "reason": null, "locale": "ja-JP" }
   ]
 }
 ```
@@ -166,8 +169,9 @@ Agent 令牌不能读取完整邮箱列表、导出 CSV、撤销邀请或查询�
 
 ### 3.8 队列
 
-- `GET /api/admin/invites/queue`（Ops）：各状态计数。
-- `POST /api/admin/invites/queue/drain`（Agent / Ops）：处理最多 10 封排队邮件。
+- `GET /api/admin/invites/queue`（Ops）：各状态计数、`backlog`、`oldestQueuedAt`。
+- `POST /api/admin/invites/queue/drain`（Scheduler / Ops）：处理最多 10 封排队邮件。
+- 自动调度由独立 Cron Worker 每 5 分钟调用；详见 `ALPHA01-RC6.20-QUEUE-SCHEDULER.md`。
 
 发送预算耗尽时，任务保留为 `queued` 并设置下次尝试时间，不会丢失。
 

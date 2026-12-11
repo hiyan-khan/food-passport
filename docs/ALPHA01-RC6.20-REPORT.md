@@ -1,133 +1,149 @@
-# RC6.20 邀请管理系统开发报告
+# RC6.20 最终候选报告
 
-状态：**独立分支开发完成，未部署、未执行生产迁移**。RC6.19 仍是生产版本。
+状态：**RC6.20 候选已构建、已本地验收；未部署、未执行生产迁移**。生产仍为 RC6.19 `8a76575b`。
 
-## 1. 交付信息
+## 1. 候选信息
 
 | 项目 | 值 |
 |---|---|
 | 分支 | `feature/rc6.20-invite-management` |
-| 代码提交 | `7f83e88` |
-| 基线 | `release/alpha01-account-email-security` @ `11de35d` |
-| 本地构建 | `npm run build:restricted` |
-| `_worker.js` SHA-256 | `8AC2CF9DA44FB5F7DD386AAE13EA576DCF6885C1E33018F2D46B6116EF39174F` |
-| 构建文件数 | 123（含 `admin/` 3 个文件） |
-| 构建版本 | 仍为 `803d1622fcf66ea36b80` / RC6.19（未升级版本号，未部署） |
-| 生产部署 | 无（仍为 RC6.19 `8a76575b`） |
+| 实现提交 | `7f83e88`、`7ac5fd0`、`dec0f51`、`3f69d7c` |
+| 文档提交 | `cdd173f` 及本轮文档提交 |
+| Build ID | `449dc321aad2faff6896` |
+| Manifest | `2026-12-11-alpha-0.1-rc6.20` |
+| ZIP | `food-passport-alpha01-rc6.20-3f69d7c.zip` |
+| ZIP SHA-256 | `8A8ED616BF59F79FD2175B3971D2D8875CA78B2ABBA0432B20FC8EEAE5F2481C` |
+| 文件数 | 123 |
+| `_worker.js` SHA-256 | `9CD4539FCD5A5F5E2F1A727B64762ABC392BD8AD0B11F1DE90962E39ABB2326A` |
+| 发布校验 | `deploy-cloudflare.mjs verify rc6.20` PASS |
+| 生产 | 未部署，仍为 RC6.19 `8a76575b` |
+| 迁移 | 未执行 |
 
-## 2. 已实现范围
+## 2. 本轮新增
 
-### 2.1 统一数据源
+### 2.1 自动队列调度
 
-- 新增 `fp_account.invite_check` 查询；`server/account.mjs` 的 OTP/注册/验证/密码登录改为实时查询 Supabase。
-- 查询失败一律拒绝，返回统一 `202`，不自动开放。
-- `ACCOUNT_PILOT_EMAILS` 不再参与 RC6.20 正常业务逻辑，仅保留用于回滚。
-- 已有会话读取不再增加数据库依赖；已注册账户的访问由令牌 Hook 与账户 RPC 的邀请检查保护。
+- 新增独立 Cron Worker：`workers/invite-scheduler/`。
+- 每 5 分钟调用 Pages `POST /api/admin/invites/queue/drain`，令牌仅有 `queue` scope。
+- 指数退避 1m/5m/30m/120m，最多 10 次；超过进入 `failed`。
+- `sending` 超 10 分钟自动回收；Resend `Idempotency-Key` 防止重复。
+- 撤销邀请立即取消未发送邮件。
+- 积压 1000 时拒绝新任务。
+- 调度器每次 drain 前执行 reconcile。
+- 成本：Workers 免费额度内，无 Queues/D1/R2。
+- 详细：`ALPHA01-RC6.20-QUEUE-SCHEDULER.md`。
 
-### 2.2 管理 API
+### 2.2 并发安全
 
-- 新增 `server/invites.mjs`，路由 `/api/admin/invites/*`。
-- Basic Auth（浏览器）与两个 scoped Bearer 令牌（Agent / Ops）。
-- 预览、新增、批量、去重、格式校验、发信、重发、撤销、列表、概览、邮件状态、队列、CSV、审计。
-- 管理接口全部服务端鉴权，不依赖前端隐藏。
+- 真实 PostgreSQL 双连接测试复现“注册与撤销”窗口。
+- reconcile 恢复并发注册的邀请；令牌 Hook 随后允许签发。
+- 已注册账户撤销被拒绝；正常撤销不会被误恢复。
+- 注销后重新邀请可正常注册。
+- 撤销会取消未发送邮件；重新邀请使用新幂等键。
+- 未修改生产 Auth Hook；advisory lock 方案单独提交。
+- 详细：`ALPHA01-RC6.20-CONCURRENCY.md`。
 
-### 2.3 管理后台
+### 2.3 AI 接入
 
-- 新增 `/admin/` 静态后台，沿用 Basic Auth。
-- 模块：邀请概览、列表/搜索/筛选、批量新增与解析预览、多语言发信、邮件状态、失败重试、撤销、队列、CSV、审计。
-- 预留后续模块导航位置（本轮未开发）。
-- 截图：`docs/screenshots/rc6.20/{invites,add,queue,audit}.png`。
+- 新增 OpenAPI：`docs/ai/food-passport-invites.openapi.json`。
+- 新增 MCP stdio Server：`scripts/mcp-invite-server.mjs`。
+- 工具：`preview_invites`、`create_invites`、`get_invite_result`。
+- Agent 仅保留预览、新增、发信、查询本次结果；**不能**列表、导出、撤销、审计或 drain 队列。
+- Scheduler 令牌只能 drain。
+- 详细：`ALPHA01-RC6.20-AI-TOOLS.md`。
 
-### 2.4 邮件
+### 2.4 管理后台
 
-- 新增 `server/invite-email.mjs` 与中/日/英邀请模板，复用 `noreply@foodpassport.net` 与 Resend。
-- 与验证码邮件模板、限流桶、状态记录完全独立；不生成 OTP、不创建用户。
-- 预览：`docs/email-previews/rc6.20/{zh-CN,ja-JP,en-US}.html`。
-- 邮件状态：`queued / sending / accepted / delivered / bounced / complained / failed / unknown`；按需查询 Resend。
+- 支持逐邮箱指定语言：`email | ja-JP`。
+- CSV 导入（email,locale）与导出。
+- 队列积压/最早排队时间、取消状态。
+- 失败重试、撤销、审计、已注册保护。
+- 桌面与 iPhone 布局。
 
-### 2.5 可靠投递
+### 2.5 容量
 
-- 持久化 outbox：先写任务后发信；`dedupe_key` 唯一；Resend 请求携带 `Idempotency-Key`。
-- 幂等请求表：同一 `Idempotency-Key` 重试返回首次结果；并发返回 `409`。
-- 预算耗尽：任务保留 `queued`，不静默丢失；管理请求/手动按钮可继续处理。
-- 发信失败：邀请资格保留，状态可重试。
-- 队列抢占使用 `FOR UPDATE SKIP LOCKED`，多请求不会重复发送。
+- `scripts/capacity-sim.mjs` 模拟 10/30/100 人。
+- 结论：10 人通过；30 人首小时受 20 限制；100 人受 90/天 OTP 与 Resend 日额度限制。
+- 未放宽任何限流。
+- 详细：`ALPHA01-RC6.20-CAPACITY.md`。
 
-### 2.6 并发注册补偿
-
-- 撤销仅允许未注册邮箱；已注册返回 `409`。
-- 撤销后延迟 reconcile；若窗口内注册成功，自动恢复邀请并审计，避免锁死新账户。
-- 未修改现有 Auth Hook；彻底消除窗口的 advisory lock 方案见迁移文档，需单独批准。
-
-## 3. 权限与安全
-
-| 能力 | 游客/用户 | Agent 令牌 | Ops 令牌 / Basic |
-|---|---|---|---|
-| 预览/新增/发信/结果 | ❌ | ✅ | ✅ |
-| 完整列表/导出/撤销/审计 | ❌ | ❌ | ✅ |
-| 读取 service role / Resend key | ❌ | ❌ | ❌ |
-
-- 管理 API 120 请求/10 分钟/IP；新增 300/天；邮件 60/小时；单次 100。
-- 浏览器 POST 同源校验；Bearer 令牌常数时间比较。
-- 审计记录操作者、动作、结果；不记录令牌、验证码、密钥或明文 IP。
-- CSV 防公式注入；导出上限 2000 行。
-
-## 4. 测试结果
+## 3. 测试结果
 
 | 层次 | 结果 |
 |---|---|
-| Node（`node --test`） | **224 通过 / 0 失败** |
-| 其中邀请 API 单元测试 | 13 通过 |
-| 其中迁移/DB 测试（PGlite） | 8 通过 |
-| workerd（`test:workers`） | 10 通过 / 3 文件 |
+| Node `node --test` | **233 通过 / 0 失败** |
+| 邀请 API 单元 | 16 通过 |
+| 迁移/DB（PGlite） | 9 通过 |
+| 真实 PostgreSQL 并发 | 1 通过 |
+| Scheduler | 3 通过 |
+| MCP stdio | 1 通过 |
+| workerd | 10 通过 / 3 文件 |
 | 构建产物冒烟 | 2 通过 |
-| 管理后台截图 | 4 张（Edge headless） |
+| 浏览器 E2E | **14 项通过**（桌面 + iPhone 视口） |
 
-覆盖重点：
+浏览器验收覆盖：
 
-- 未认证/错误令牌/跨源/scope 不足。
-- 混合文本提取、规范化、去重、无效识别。
-- 同一幂等键重复提交：不重复写库、不重复发信。
-- 重复添加：`existing` + 不发信。
-- 邮件失败：邀请保留，队列可恢复。
-- 预算/频率限制：`429` 且不写库。
-- 撤销未注册、拒绝已注册。
-- 并发注册补偿恢复。
-- 回滚后邀请行保留、新增对象移除。
-- OTP 邀请查询失败：`202` 且不生成 OTP。
+- Basic Auth 通过/拒绝；API 未授权 401。
+- 批量输入、解析预览、逐地址语言。
+- 重复邀请与重复提交。
+- CSV 导入/导出。
+- 重发、撤销、已注册保护。
+- 队列处理、审计记录。
+- iPhone 390×844 无横向溢出，完整添加流程。
+- 无 pageerror。
 
-## 5. 需要人工确认
+截图：`docs/screenshots/rc6.20/`（含 `mobile-add.png`）。
 
-1. **feedback@foodpassport.net 收件**：DNS/Email Routing 已配置；需负责人实际发信确认收件后，再作为正式反馈地址。
-2. **真实邀请邮件**：本轮未向真实用户批量发送；需批准后用测试邮箱验证送达与三语渲染。
-3. **Auth Hook 事务边界**：本环境无 GoTrue 日志权限；按最坏情况设计并采用 reconcile 补偿。彻底方案需批准修改 Hook。
-4. **管理员身份**：当前为共享 Basic Auth + scoped token；未来独立管理员账户与角色权限未实现。
-5. **Resend Webhook**：首版按需查询；webhook 暂缓。
-6. **无 Cron**：队列依赖管理请求或手动处理；如需要定时排空，可后续增加独立定时 Worker。
-7. **版本号**：RC6.20 尚未写入 `data/manifest.json`；正式发布时统一升级。
-8. **Pages 预览环境**：当前 Production 之外没有配置预览变量，本地用 workerd/静态 mock 验证。
+## 4. 迁移与回滚
 
-## 6. 正式迁移与部署计划
+- 迁移：`supabase/migrations/20261215000000_invite_management.sql`。
+- 验证 SQL：`docs/sql/verify-invite-management.sql`。
+- 回滚 SQL：`docs/sql/rollback-invite-management.sql`。
+- 回滚前导出名单：`scripts/invite-allowlist-export.mjs`。
+- 详细：`ALPHA01-RC6.20-MIGRATION.md`。
 
-1. 批准迁移方案；备份并记录 SHA-256。
-2. 应用迁移（仅新增对象；现有 Hook/RPC 不变）。
-3. 部署 RC6.20 代码（新构建号），配置 `INVITE_AGENT_TOKEN` / `INVITE_OPS_TOKEN`。
-4. 验证：三个现有邮箱、老账户登录、UID/昵称/数据不变；新增一个测试邀请并完成真实注册；撤销一个未注册邀请。
-5. 观察 outbox 与账户状态接口；确认无异常后再邀请志愿者。
-6. 回滚：先导出当前邀请名单并写入 `ACCOUNT_PILOT_EMAILS`，再部署 RC6.19；禁止直接复用旧名单。
+回滚清单：
 
-## 7. 回滚兼容
+1. 暂停新增邀请。
+2. 导出当前 `invited_emails`。
+3. 写入 `ACCOUNT_PILOT_EMAILS`，核对所有已注册用户。
+4. 部署 RC6.19 构建。
+5. 验证老账户登录、UID、昵称、同步。
+6. 可选执行回滚 SQL；队列对象惰性。
+7. 已撤销邮箱不会因回滚恢复资格。
 
-- 迁移是增量的，RC6.19 不依赖新对象。
-- RC6.20 期间新增的邀请必须通过导出脚本同步到旧环境变量，否则回滚后会失去资格。
-- 撤销是硬删除，导出结果不含已撤销邮箱，回滚不会恢复其资格。
-- 已注册用户因撤销被阻止，名单中始终保留。
-- 详细步骤见 `ALPHA01-RC6.20-MIGRATION.md`。
+## 5. 剩余阻塞项
 
-## 8. 本轮未做
+1. **生产迁移未执行**；需批准。
+2. **RC6.20 未部署**；需批准。
+3. **Cron Worker 未创建**、`INVITE_SCHEDULER_TOKEN` 未配置；需批准。
+4. **Auth Hook advisory lock 未实施**；需单独批准。
+5. `feedback@foodpassport.net` 需实际收件确认。
+6. Resend 实际日/月额度未确认；100 人可能超限。
+7. 真实邀请邮件与真实注册尚未执行（红线）。
+8. 管理后台仍为共享 Basic Auth，无独立管理员身份。
+9. Resend webhook 暂缓，状态按需查询。
+10. 版本号已更新为 RC6.20，但未部署验证。
 
-- 未执行生产数据库迁移。
+## 6. 正式迁移与部署清单
+
+1. 批准迁移与候选构建。
+2. 备份 `fp_account`/`auth.users`，记录 SHA。
+3. 应用迁移，运行验证 SQL。
+4. 部署 RC6.20 ZIP（`deploy-cloudflare.mjs deploy rc6.20 --yes`）。
+5. 配置 `INVITE_AGENT_TOKEN`、`INVITE_OPS_TOKEN`、`INVITE_SCHEDULER_TOKEN`。
+6. 创建/部署 Cron Worker。
+7. 验证：三个现有邮箱、老账户、UID、昵称、数据、队列、邀请邮件。
+8. 小批量邀请并完成真实注册。
+9. 监控 outbox、restore 审计、账户状态接口。
+10. 保留 RC6.19 `8a76575b`、RC6.18 `72df4112`、RC6.17 `c88b977a` 回滚。
+
+## 7. 未执行
+
+- 未执行生产迁移。
 - 未部署 RC6.20。
-- 未向真实用户批量发信。
-- 未修改 Auth Hook、账户同步、餐厅目录、护照、收藏、打卡或美术素材。
-- 未合并到发布分支，未覆盖 Codex 工作。
+- 未创建/部署 Cron Worker。
+- 未修改生产 Auth Hook。
+- 未批量发送真实邀请邮件。
+- 未开放公众注册。
+- 未修改餐厅资料、护照、收藏、打卡、同步或美术素材。

@@ -18,7 +18,7 @@
 - `fp_account.invited_emails` 仅追加列：
   - `invited_by`、`source`、`note`。
 - 新增 `fp_account.invite_audit`：邀请、撤销、恢复、重发、导出审计。
-- 新增 `fp_account.invite_outbox`：持久化邮件任务；`dedupe_key` 唯一。
+- 新增 `fp_account.invite_outbox`：持久化邮件任务；`dedupe_key` 唯一；状态含 `cancelled`；尝试上限 10；`sending` 超 10 分钟回收；积压 1000 拒绝新任务。
 - 新增 `fp_account.invite_requests`：幂等请求状态与响应缓存。
 
 ### 2.2 RPC（全部 `security definer`，仅 `service_role` 可执行）
@@ -48,6 +48,8 @@
 - 对函数：仅 `service_role` 有 execute；`anon/authenticated` 无法调用。
 
 ## 4. 注册与撤销并发
+
+详细测试与 Hook 方案见 `ALPHA01-RC6.20-CONCURRENCY.md`。
 
 ### 4.1 事实与边界
 
@@ -110,6 +112,7 @@ SUPABASE_DB_URL="postgresql://…" node scripts/invite-allowlist-export.mjs
 5. 重新部署 RC6.19 构建包。
 6. 验证：已注册账户登录、UID、昵称、会话；未受邀邮箱仍被拒绝。
 7. 可选：执行 `docs/sql/rollback-invite-management.sql`（新对象惰性，可保留）。
+8. 停用 Cron Worker，移除 `INVITE_SCHEDULER_TOKEN`；未发送任务保留在 outbox。
 
 注意：
 
@@ -149,4 +152,4 @@ select 'outbox_queued', count(*)::text from fp_account.invite_outbox where statu
 - 函数权限仅 `service_role`。
 - 回滚后邀请行保留、新增对象移除。
 
-全部通过（8/8）。
+全部通过（9/9）。另有真实 PostgreSQL 双连接并发测试 1 项通过，见 `ALPHA01-RC6.20-CONCURRENCY.md`。

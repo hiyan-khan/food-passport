@@ -181,3 +181,23 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   Profile 均为 0。
 - 未验证：Resend 实际发送与 163 收件需用户真实请求后核对；接口 200/202
   不代表投递成功。
+## 2026-12-11 RC6.20 邀请管理候选（未部署）
+
+- 分支：`feature/rc6.20-invite-management`；实现提交 `3f69d7c`。
+- Build：`449dc321aad2faff6896`；Manifest：`2026-12-11-alpha-0.1-rc6.20`。
+- ZIP：`food-passport-alpha01-rc6.20-3f69d7c.zip`；SHA-256
+  `8A8ED616BF59F79FD2175B3971D2D8875CA78B2ABBA0432B20FC8EEAE5F2481C`；123 个文件。
+- `_worker.js` SHA-256：
+  `9CD4539FCD5A5F5E2F1A727B64762ABC392BD8AD0B11F1DE90962E39ABB2326A`。
+- 状态：**未部署、未执行迁移**；当前生产仍为 RC6.19
+  `8a76575b-b5bc-4251-8f41-ee8f724fb4ef`。
+- 回滚基线：RC6.19 `8a76575b`；RC6.18 `72df4112`；RC6.17 `c88b977a`；
+  RC6.16 `6e8f1c4f`。
+- RC6.20 回滚前必须：
+  1. 暂停新增邀请；
+  2. 运行 `scripts/invite-allowlist-export.mjs` 导出当前名单；
+  3. 写入 `ACCOUNT_PILOT_EMAILS` 并核对所有已注册用户；
+  4. 部署 RC6.19；
+  5. 停用 Cron Worker 并移除 `INVITE_SCHEDULER_TOKEN`；
+  6. 保留 outbox 数据，不删除未发送任务记录。
+- 已撤销邮箱不会因回滚恢复资格；已注册账户的邀请不会被撤销。
