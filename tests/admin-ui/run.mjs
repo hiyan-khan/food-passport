@@ -112,12 +112,11 @@ try {
   await waitForText(page, "#toast", "已提交重发");
   pass("邮件重发", "行内重发返回已提交");
 
-  page.once("dialog", (dialog) => dialog.accept());
   await page.locator("#searchInput").fill("e2e2@");
   await page.waitForFunction(() => document.getElementById("inviteRows").textContent.includes("e2e2@example.com"));
-  await page.locator("#inviteRows tr").first().getByRole("button", { name: "撤销" }).click();
-  await waitForText(page, "#toast", "已撤销");
-  pass("撤销邀请", "未注册邮箱撤销成功");
+  assert.equal(await page.locator("#inviteRows tr").first().getByRole("button", { name: "撤销" }).count(), 0);
+  assert.match(await page.locator("#revokeNote").textContent(), /暂停邀请撤销/);
+  pass("撤销邀请（已禁用）", "Alpha 初期服务端与界面均不提供撤销");
 
   await page.locator("#searchInput").fill("shulunfu@gmail");
   await page.waitForFunction(() => document.getElementById("inviteRows").textContent.includes("shulunfu@gmail.com"));
@@ -136,10 +135,10 @@ try {
   await page.locator('.tab[data-tab="audit"]').click();
   await page.waitForFunction(() => document.querySelectorAll("#auditRows tr").length > 0);
   const auditText = await page.locator("#auditRows").textContent();
-  assert.match(auditText, /revoke/);
   assert.match(auditText, /resend/);
   assert.match(auditText, /invite/);
-  pass("审计记录", "邀请、重发、撤销均出现");
+  assert.doesNotMatch(auditText, /revoke/);
+  pass("审计记录", "邀请与重发出现；撤销已禁用");
 
   const exported = await page.request.get(base + "/api/admin/invites/export.csv");
   assert.equal(exported.status(), 200);

@@ -66,7 +66,7 @@ const server = createServer(async (req, res) => {
         (status === "all" || (status === "pending" && !row.registered) ||
           (status === "registered" && row.registered) || (status === "queued" && row.queued) ||
           (status === "email_failed" && row.emailStatus === "failed")));
-      return json(res, 200, { total: rows.length, rows, overview: overview(), stats: stats() });
+      return json(res, 200, { total: rows.length, rows, overview: overview(), stats: stats(), revokeEnabled: false });
     }
     if (url.pathname === "/api/admin/invites/preview" && req.method === "POST") {
       const body = await readBody(req);

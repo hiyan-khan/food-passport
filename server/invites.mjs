@@ -392,7 +392,8 @@ async function listInvites(env, fetcher, url, auth) {
     rpc(env, "fp_account_invite_outbox_stats", {}, fetcher),
     rpc(env, "fp_account_invite_stats", {}, fetcher)
   ]);
-  return json({ ...page, stats: stats || {}, overview: overview || {} });
+  return json({ ...page, stats: stats || {}, overview: overview || {},
+    revokeEnabled: env.INVITE_REVOKE_ENABLED === "true" });
 }
 
 async function previewInvites(request, auth) {
@@ -500,6 +501,9 @@ async function addInvites(request, env, fetcher, auth, context) {
 
 async function revokeInvite(request, env, fetcher, auth, context) {
   if (!allowed(auth, "revoke")) return json({ error: "forbidden" }, 403);
+  // Alpha 0.1: revocation stays disabled until the registration/revocation
+  // transaction window is closed. The RPC and audit remain for later enabling.
+  if (env.INVITE_REVOKE_ENABLED !== "true") return json({ error: "revoke_disabled" }, 403);
   const body = await readJson(request, 4096);
   const email = normalizeEmail(body.email);
   if (!EMAIL_PATTERN.test(email)) return json({ error: "invalid_email" }, 400);

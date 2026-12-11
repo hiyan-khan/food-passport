@@ -8,7 +8,8 @@ const state = {
   auditLimit: 50,
   auditTotal: 0,
   idempotencyKey: null,
-  lastAddPayload: null
+  lastAddPayload: null,
+  revokeEnabled: false
 };
 
 const $ = (id) => document.getElementById(id);
@@ -100,6 +101,8 @@ async function loadInvites() {
   try {
     const data = await api(`/api/admin/invites?${params}`);
     state.total = data.total || 0;
+    state.revokeEnabled = data.revokeEnabled === true;
+    $("revokeNote").hidden = state.revokeEnabled;
     renderOverview(data.overview || {}, data.stats || {});
     renderInvites(data.rows || []);
     const page = Math.floor(state.offset / state.limit) + 1;
@@ -186,7 +189,7 @@ function renderInvites(rows) {
       actions.append(refresh);
     }
 
-    if (!row.registered) {
+    if (!row.registered && state.revokeEnabled) {
       const revoke = document.createElement("button");
       revoke.className = "button danger";
       revoke.textContent = "撤销";

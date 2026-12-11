@@ -306,21 +306,29 @@ test("budget and rate limits return 429 without writing invites", async () => {
   assert.equal(throttled.status, 429);
 });
 
-test("revoke deletes pending invites but refuses registered accounts", async () => {
+test("revoke is disabled by default and works only when explicitly enabled", async () => {
   const state = backend();
+  const enabledEnv = { ...env, INVITE_REVOKE_ENABLED: "true" };
   await call(state, request("/api/admin/invites", {
     method: "POST", key: "revoke-add-0001", body: { text: "pending@example.invalid\nregistered@example.invalid" }
   }), "/api/admin/invites");
   state.registered.add("registered@example.invalid");
 
-  const blocked = await call(state, request("/api/admin/invites/revoke", {
-    method: "POST", body: { email: "registered@example.invalid" }
-  }), "/api/admin/invites/revoke");
-  assert.equal(blocked.status, 409);
-
-  const revoked = await call(state, request("/api/admin/invites/revoke", {
+  const disabled = await call(state, request("/api/admin/invites/revoke", {
     method: "POST", body: { email: "pending@example.invalid" }
   }), "/api/admin/invites/revoke");
+  assert.equal(disabled.status, 403);
+  assert.equal((await disabled.json()).error, "revoke_disabled");
+  assert.equal(state.invites.has("pending@example.invalid"), true);
+
+  const blocked = await handleInvites(request("/api/admin/invites/revoke", {
+    method: "POST", body: { email: "registered@example.invalid" }
+  }), enabledEnv, "/api/admin/invites/revoke", state.fetcher);
+  assert.equal(blocked.status, 409);
+
+  const revoked = await handleInvites(request("/api/admin/invites/revoke", {
+    method: "POST", body: { email: "pending@example.invalid" }
+  }), enabledEnv, "/api/admin/invites/revoke", state.fetcher);
   assert.equal(revoked.status, 200);
   assert.equal(state.invites.has("pending@example.invalid"), false);
   assert.equal(state.invites.has("registered@example.invalid"), true);
@@ -427,9 +435,9 @@ test("revoking a pending invite cancels its unsent email", async () => {
     method: "POST", key: "cancel-add-0001", body: { text: "cancel@example.invalid" }
   }), "/api/admin/invites");
   assert.equal(state.outbox[0].status, "queued");
-  const response = await call(state, request("/api/admin/invites/revoke", {
+  const response = await handleInvites(request("/api/admin/invites/revoke", {
     method: "POST", body: { email: "cancel@example.invalid" }
-  }), "/api/admin/invites/revoke");
+  }), { ...env, INVITE_REVOKE_ENABLED: "true" }, "/api/admin/invites/revoke", state.fetcher);
   assert.equal(response.status, 200);
   assert.equal(state.outbox[0].status, "cancelled");
 
