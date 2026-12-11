@@ -364,3 +364,21 @@ test("email extraction handles separators and rejects malformed addresses", () =
   assert.deepEqual(parsed.duplicates, ["a@x.com"]);
   assert.equal(parsed.invalid.length >= 1, true);
 });
+
+test("add and resend require an idempotency key", async () => {
+  const state = backend();
+  const add = await call(state, request("/api/admin/invites", {
+    method: "POST", body: { text: "a@example.invalid" }
+  }), "/api/admin/invites");
+  assert.equal(add.status, 400);
+  assert.equal((await add.json()).error, "missing_idempotency_key");
+  assert.equal(state.invites.size, 0);
+
+  await call(state, request("/api/admin/invites", {
+    method: "POST", key: "keyed-add-0001", body: { text: "a@example.invalid" }
+  }), "/api/admin/invites");
+  const resend = await call(state, request("/api/admin/invites/resend", {
+    method: "POST", body: { email: "a@example.invalid" }
+  }), "/api/admin/invites/resend");
+  assert.equal(resend.status, 400);
+});

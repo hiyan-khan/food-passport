@@ -68,6 +68,7 @@ describe("invite administration in the Workers runtime", () => {
       headers: {
         Authorization: `Bearer ${agent}`,
         "Content-Type": "application/json",
+        "Idempotency-Key": "workers-add-request-1",
         "CF-Connecting-IP": "192.0.2.9"
       },
       body: JSON.stringify({ text: "a@example.invalid", locale: "zh-CN" })

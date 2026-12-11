@@ -199,9 +199,12 @@ async function readJson(request, maxBytes) {
   return value;
 }
 
-function requestKey(request) {
+function requestKey(request, required = false) {
   const header = request.headers.get("Idempotency-Key");
-  if (!header) return crypto.randomUUID();
+  if (!header) {
+    if (required) throw new InviteFailure("request", "missing_idempotency_key", 400);
+    return crypto.randomUUID();
+  }
   if (!TOKEN_PATTERN.test(header)) throw new InviteFailure("request", "invalid_idempotency_key", 400);
   return header;
 }
@@ -345,7 +348,7 @@ async function addInvites(request, env, fetcher, auth, context) {
       total: parsed.valid.length + parsed.invalid.length
     });
   }
-  const key = requestKey(request);
+  const key = requestKey(request, true);
   const begin = await rpc(env, "fp_account_invite_request_begin",
     { p_key: key, p_actor: auth.actor, p_ttl: 120 }, fetcher);
   if (begin?.state === "done") {
@@ -429,7 +432,7 @@ async function resendInvite(request, env, fetcher, auth, context) {
   const locale = ["zh-CN", "ja-JP", "en-US"].includes(body.locale) ? body.locale : "zh-CN";
   const invited = await rpc(env, "fp_account_invite_check", { p_email: email }, fetcher);
   if (invited !== true) return json({ error: "not_invited", email }, 404);
-  const key = requestKey(request);
+  const key = requestKey(request, true);
   const begin = await rpc(env, "fp_account_invite_request_begin",
     { p_key: key, p_actor: auth.actor, p_ttl: 120 }, fetcher);
   if (begin?.state === "done") return json(begin.response);

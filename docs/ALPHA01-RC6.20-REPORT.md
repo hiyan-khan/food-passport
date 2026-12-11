@@ -10,7 +10,7 @@
 | 代码提交 | `7f83e88` |
 | 基线 | `release/alpha01-account-email-security` @ `11de35d` |
 | 本地构建 | `npm run build:restricted` |
-| `_worker.js` SHA-256 | `D7E99CC793649267EEE8EC4829E1AD2CB11AF2AA69B90E491E2C0BA03AB6EE6D` |
+| `_worker.js` SHA-256 | `8AC2CF9DA44FB5F7DD386AAE13EA576DCF6885C1E33018F2D46B6116EF39174F` |
 | 构建文件数 | 123（含 `admin/` 3 个文件） |
 | 构建版本 | 仍为 `803d1622fcf66ea36b80` / RC6.19（未升级版本号，未部署） |
 | 生产部署 | 无（仍为 RC6.19 `8a76575b`） |
@@ -76,8 +76,8 @@
 
 | 层次 | 结果 |
 |---|---|
-| Node（`node --test`） | **223 通过 / 0 失败** |
-| 其中邀请 API 单元测试 | 12 通过 |
+| Node（`node --test`） | **224 通过 / 0 失败** |
+| 其中邀请 API 单元测试 | 13 通过 |
 | 其中迁移/DB 测试（PGlite） | 8 通过 |
 | workerd（`test:workers`） | 10 通过 / 3 文件 |
 | 构建产物冒烟 | 2 通过 |

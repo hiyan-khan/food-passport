@@ -68,7 +68,7 @@ Agent 令牌不能读取完整邮箱列表、导出 CSV、撤销邀请或查询�
 
 `POST /api/admin/invites`
 
-请求头：`Idempotency-Key: <8-128 字符>`（强烈建议；网络重试必须复用）。
+请求头：`Idempotency-Key: <8-128 字符>`（**必填**；网络重试必须复用）。
 
 ```json
 {
