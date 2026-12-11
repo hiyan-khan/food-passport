@@ -8,7 +8,7 @@
 |---|---|
 | 分支 | `feature/rc6.20-invite-management` |
 | 实现提交 | `7f83e88`、`7ac5fd0`、`dec0f51`、`3f69d7c` |
-| 文档提交 | `cdd173f` 及本轮文档提交 |
+| 文档提交 | `cdd173f`、`7b17caa` |
 | Build ID | `449dc321aad2faff6896` |
 | Manifest | `2026-12-11-alpha-0.1-rc6.20` |
 | ZIP | `food-passport-alpha01-rc6.20-3f69d7c.zip` |
@@ -80,6 +80,8 @@
 | workerd | 10 通过 / 3 文件 |
 | 构建产物冒烟 | 2 通过 |
 | 浏览器 E2E | **14 项通过**（桌面 + iPhone 视口） |
+| CI | `7b17caa` 的 Data and code checks 成功 |
+| 附注 | `Cloudflare Pages` 自动预览集成（`food-passport-preview`）失败，非生产部署链路 |
 
 浏览器验收覆盖：
 
