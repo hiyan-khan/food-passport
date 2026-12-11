@@ -147,3 +147,15 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   RC6.16 `6e8f1c4f`；RC6.15 `b3bd932d`。Turnstile 保持关闭。
 - 线上验证：游客 200、管理路径 401、no-store/noindex、账户状态
   passwordEnabled=true、目录 233 条；UID 10 位、profiles/auth.users 数量未变。
+## 2026-12-12 RC6.19.1 首次写入墓碑修复候选（未部署）
+
+- 分支：`fix/rc6.19.1-registration`；Commit：`67d565e`。
+- Build：`4b39cd71a999bf9e9ae8`；Manifest：`2026-12-12-alpha-0.1-rc6.19.1`。
+- ZIP：`food-passport-alpha01-rc6.19.1-67d565e.zip`；SHA-256
+  `D212ABEE91003D1B3DFC7F713683070C907BDDBC14A9ECB55DF02D046E17282A`；120 个文件。
+- `_worker.js` SHA-256：
+  `F69AED2AF2228421D45F456F0A3A230194EC6DD80E33C06C52E3AB11EE534A10`。
+- 修复：首次云端写入允许 guest visit tombstones；同步失败保持登录并保留本地数据。
+- 迁移：`20261212010000_first_write_tombstones.sql`；回滚：`docs/sql/rollback-rc6.19.1.sql`。
+- 状态：未迁移、未部署；生产仍为 RC6.19 `8a76575b`。
+- 163 账户：保留密码、昵称 `hiyan`、UID `4865484397`，不删除不重建。
