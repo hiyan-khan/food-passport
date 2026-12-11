@@ -48,8 +48,10 @@ test("real PostgreSQL accepts first-write guest tombstones and persists them", {
           '{"food_passport_registration":"complete","food_passport_password_required":false}'::jsonb);
     `);
     for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
-      "20261209005000_account_rpc_allowlist.sql", "20261210001000_rpc_write_gate.sql",
-      "20261211000000_visit_revocation.sql", "20261212010000_first_write_tombstones.sql"]) {
+      "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql",
+      "20261210000000_public_id.sql", "20261210001000_rpc_write_gate.sql",
+      "20261211000000_visit_revocation.sql", "20261212000000_uid_numeric.sql",
+      "20261212010000_first_write_tombstones.sql"]) {
       await client.query(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
     }
     await client.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
