@@ -535,7 +535,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
 
   async function enterSession(next) {
     if (!next.authenticated) throw new Error("authentication_required");
-    await action("locale", { locale: locale() });
+    // Locale is account metadata, not authentication. Do not lose a valid
+    // session just because this optional update failed.
+    try { await action("locale", { locale: locale() }); } catch { /* keep session */ }
     profile = next;
     registrationStep = next.registration || "legacy";
     email = "";
@@ -551,41 +553,66 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       return;
     }
     if (!profile.nickname) { screen = "nickname"; return; }
-    const localStore = createUserStore({ namespace: `food-passport-account-${profile.id}` });
-    const local = await localStore.getState();
-    const guest = await guestStore.getState();
-    if (local.accountBaseline || local.accountGuestMerged) { await joinAccount(false); return; }
-    const remote = await read();
-    const cloud = remote.snapshot || blank();
-    const plan = accountMergePlan(guest, cloud);
-    if (plan === "cloud") { await joinAccount(false); return; }
-    if (plan === "migrate") {
-      // Only the guest has meaningful data: migrate it automatically, keeping
-      // both sides backed up before the write.
-      await saveMergeBackup(remote, guest);
-      await joinAccount(true);
-      return;
-    }
-    if (plan === "choose") {
+    try {
+      const localStore = createUserStore({ namespace: `food-passport-account-${profile.id}` });
+      const local = await localStore.getState();
+      const guest = await guestStore.getState();
+      if (local.accountBaseline || local.accountGuestMerged) { await joinAccount(false); return; }
+      const remote = await read();
+      const cloud = remote.snapshot || blank();
+      const plan = accountMergePlan(guest, cloud);
+      if (plan === "cloud") { await joinAccount(false); return; }
+      if (plan === "migrate") {
+        // Only the guest has meaningful data: migrate it automatically, keeping
+        // both sides backed up before the write.
+        await saveMergeBackup(remote, guest);
+        await joinAccount(true);
+        return;
+      }
+      if (plan === "choose") {
+        screen = "merge";
+        feedback = accountCopy(displayedLocale).mergeHelp;
+        return;
+      }
+      if (plan === "dedupe") {
+        // The guest copy is already contained in the cloud (or both sides are
+        // identical). Deduplicate silently instead of asking the user.
+        const candidate = accountStoreFor(store, guestStore, profile);
+        const saved = await candidate.saveAccountState(() => ({
+          ...attachLocalPhotos(cloud, guest, local), accountBaseline: cloud, accountGuestMerged: true
+        }));
+        canMerge = false;
+        store = candidate;
+        useAccount(candidate, saved);
+        screen = "active";
+        await runSync();
+        return;
+      }
       screen = "merge";
-      feedback = accountCopy(displayedLocale).mergeHelp;
-      return;
-    }
-    if (plan === "dedupe") {
-      // The guest copy is already contained in the cloud (or both sides are
-      // identical). Deduplicate silently instead of asking the user.
+    } catch (error) {
+      // Authentication succeeded even if the cloud snapshot write did not.
+      // Keep the account session and the user's local data, then retry safely.
+      if (error?.message === "merge_backup_failed") throw error;
+      console.warn("account_sync_deferred", error?.message || "unknown");
       const candidate = accountStoreFor(store, guestStore, profile);
-      const saved = await candidate.saveAccountState(() => ({
-        ...attachLocalPhotos(cloud, guest, local), accountBaseline: cloud, accountGuestMerged: true
-      }));
-      canMerge = false;
+      let cached = await candidate.getState();
+      try {
+        const guest = await guestStore.getState();
+        const localSnapshot = accountSnapshot(guest);
+        cached = await candidate.saveAccountState((current) => ({
+          ...current,
+          ...attachLocalPhotos(localSnapshot, current, guest),
+          accountBaseline: current.accountBaseline || null,
+          accountGuestMerged: false
+        }));
+      } catch { /* keep the cached local copy */ }
       store = candidate;
-      useAccount(candidate, saved);
+      useAccount(candidate, cached);
       screen = "active";
-      await runSync();
-      return;
+      setPending(true);
+      feedback = accountCopy(displayedLocale).syncFailed;
+      scheduleSync(1500);
     }
-    screen = "merge";
   }
 
   async function leaveAccount(remove) {

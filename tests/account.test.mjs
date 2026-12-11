@@ -222,7 +222,7 @@ test("account dialog copy is complete in all three locales", () => {
     "privacyNote", "verifyTitle", "sentTo", "changeEmail", "back", "emailLabel", "merge", "separate",
     "useCloud", "useLocal", "mergeHelp", "mergeConflictTitle", "mergeConflictHelp", "confirmUseCloud", "confirmUseLocal",
     "mergeRemoteChanged", "mergeWriteFailed", "mergeBackupFailed", "mergeComplete",
-    "sync", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
+    "sync", "syncFailed", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
     "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "captchaUnavailable", "credentialsError",
     "passwordLogin", "googleLogin", "googleUnavailable", "passwordLoginTitle", "passwordLoginHelp", "passwordForgot", "password", "passwordCurrent",
     "passwordNew", "passwordConfirm", "passwordSave", "passwordChange", "passwordSetTitle", "passwordHint",
@@ -2070,4 +2070,24 @@ test("local replacement cannot revive tombstoned visits or overwrite a special a
   assert.equal(replacement.visits.some((visit) => visit.id === "visit-deleted"), false);
   assert.equal(replacement.visitTombstones.includes("visit-deleted"), true);
   assert.equal(replacement.awards.find((award) => award.id === "journey:begins").titleKey, "journeyBegins");
+});
+
+test("a rejected cloud snapshot keeps the authenticated session", async () => {
+  const fetcher = async (target) => {
+    const path = new URL(target).pathname;
+    if (path.endsWith("/user")) return Response.json({ id: memberId, email: member,
+      app_metadata: { food_passport_registration: "complete" } });
+    if (path.endsWith("/fp_account_read")) return Response.json({ nickname: "Alice", uid: "1234567890", snapshot: null, revision: 0 });
+    if (path.endsWith("/fp_account_write")) return Response.json({ code: "22023", message: "invalid visit tombstone" }, { status: 400 });
+    throw new Error(`unexpected upstream ${path}`);
+  };
+  const state = await handleAccount(post("state", { expectedRevision: 0, snapshot: createUserState() },
+    "__Host-fp-access=actor"), env, "state", fetcher);
+  assert.equal(state.status, 400);
+  assert.deepEqual(await state.json(), { error: "invalid_snapshot" });
+
+  const session = await handleAccount(new Request(`${url}/api/account/session`, {
+    headers: { Cookie: "__Host-fp-access=actor" } }), env, "session", fetcher);
+  assert.equal(session.status, 200);
+  assert.equal((await session.json()).authenticated, true);
 });

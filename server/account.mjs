@@ -943,7 +943,12 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     stage = "state_write";
     const response = await rpc("fp_account_write", { p_expected: input.expectedRevision, p_snapshot: snapshot },
       { token: user.token, requestStage: "state_write" });
-    if (!response.ok) throw new AccountFailure("state_write", "upstream_rejected", response.status);
+    if (!response.ok) {
+      // Authentication and account creation succeeded; a rejected snapshot is
+      // a sync problem, not an account outage. Let the client keep the session.
+      if (response.status === 400) return respond({ error: "invalid_snapshot" }, 400, user.cookies);
+      throw new AccountFailure("state_write", "upstream_rejected", response.status);
+    }
     let saved;
     try {
       saved = await response.json();

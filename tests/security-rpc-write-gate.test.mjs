@@ -26,7 +26,7 @@ async function database() {
   for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
     "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql",
     "20261210000000_public_id.sql", "20261210001000_rpc_write_gate.sql",
-    "20261211000000_visit_revocation.sql"]) {
+    "20261211000000_visit_revocation.sql", "20261212010000_first_write_tombstones.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await db.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
@@ -320,6 +320,31 @@ test("an already reprinted cloud stamp conflict keeps the cloud position and nev
     assert.equal(resolved.placements.find((placement) => placement.awardId === "country:jp").x, .2);
     const saved = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify(resolved)]);
     assert.equal(saved.rows[0].result.conflict, false);
+  } finally {
+    await db.close();
+  }
+});
+
+test("first cloud write accepts guest visit tombstones and keeps them", async () => {
+  const db = await database();
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    const first = { ...snapshot, visitTombstones: ["visit-deleted-before-registration"] };
+    const one = await asUser(db, "select public.fp_account_write(0, $1::jsonb) result", [JSON.stringify(first)]);
+    assert.equal(one.rows[0].result.conflict, false);
+    assert.equal(one.rows[0].result.revision, 1);
+    const stored = await asUser(db, "select public.fp_account_read() result");
+    assert.deepEqual(stored.rows[0].result.snapshot.visitTombstones, ["visit-deleted-before-registration"]);
+
+    const two = await asUser(db, "select public.fp_account_write(1, $1::jsonb) result", [JSON.stringify({ ...first, locale: "en-US" })]);
+    assert.equal(two.rows[0].result.conflict, false);
+    assert.equal(two.rows[0].result.revision, 2);
+
+    const arbitrary = { ...first, visitTombstones: ["visit-never-existed"] };
+    await assert.rejects(
+      asUser(db, "select public.fp_account_write(2, $1::jsonb) result", [JSON.stringify(arbitrary)]),
+      /invalid visit tombstone/
+    );
   } finally {
     await db.close();
   }
