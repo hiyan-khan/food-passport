@@ -161,3 +161,23 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   RC6.17 `c88b977a`；RC6.16 `6e8f1c4f`。Turnstile 保持关闭。
 - 线上验证：构建/版本一致，首页 no-store/noindex、游客 200、状态接口 200、
   管理 401、目录 233 条；UID 10 位，profiles/auth.users 数量未变。
+
+## 2026-12-11 RC6.19 邀请名单配置修正重部署
+
+- 变更：仅更新 Pages Production `ACCOUNT_PILOT_EMAILS`，加入
+  `shulunfu@163.com`，完整保留 `foodpassport.net@gmail.com` 与
+  `shulunfu@gmail.com`；数据库 `fp_account.invited_emails` 同为这三条。
+- 构建不变：源码 `dc438bb`、构建 `803d1622fcf66ea36b80`；ZIP SHA-256
+  `0C57341C0B2E2111CDFE28C9A78A45F8CFE7FBC473BC080F6856AF3036E83195`、
+  `_worker.js` SHA-256
+  `0D277960AC2C75C565CCE33B3C202BEAE16D96012D76DD16E8384FAE13669AE6`
+  均未变化，未改产品代码。
+- 当前生产：`8a76575b-b5bc-4251-8f41-ee8f724fb4ef`；配置变更前的 RC6.19
+  部署 `db8cabe5-76b3-4ea0-8018-4af8510b09bd` 保留在历史中。
+- 回滚基线：RC6.18 `72df4112-308f-426a-8663-312ad75cded4`；
+  RC6.17 `c88b977a`；RC6.16 `6e8f1c4f`。
+- 线上验证：构建/版本一致、首页 no-store/noindex、账户状态 200、
+  管理接口 401；邀请表 3 条；`shulunfu@163.com` 的 Auth 用户、UID、
+  Profile 均为 0。
+- 未验证：Resend 实际发送与 163 收件需用户真实请求后核对；接口 200/202
+  不代表投递成功。

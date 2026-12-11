@@ -56,16 +56,39 @@ iPhone 验收；该部分由负责人手动完成，不能用模拟测试替代�
 `/auth/v1/settings` 200；未新增管理令牌、未直接操作认证表、未修改数据库结构
 或 RC6.18 同步/合并逻辑。保留 RC6.18、RC6.17 回滚基线，Turnstile 关闭，
 未修改餐厅目录或美术素材。
+
 ## 5. 部署与线上验证
 
 - CI：`.github/workflows/test.yml` 补齐 pnpm 12.26.0 安装后，`8663ebf` 的
   “Data and code checks” 成功；此前失败为 CI 未安装依赖，非产品测试失败。
-- 部署：`db8cabe5-76b3-4ea0-8018-4af8510b09bd`，源码 `dc438bb`，构建
-  `803d1622fcf66ea36b80`；固定地址
-  `https://db8cabe5.food-passport-dyk.pages.dev/`。
+- 首次部署：`db8cabe5-76b3-4ea0-8018-4af8510b09bd`（保留为配置变更前记录）。
+- 当前部署：`8a76575b-b5bc-4251-8f41-ee8f724fb4ef`，源码 `dc438bb`，构建
+  `803d1622fcf66ea36b80`，ZIP 与 `_worker.js` 哈希未变；固定地址
+  `https://8a76575b.food-passport-dyk.pages.dev/`。本次仅为
+  `ACCOUNT_PILOT_EMAILS` 邀请名单配置修复后的同构建重部署，无代码变更。
 - 线上：`version.json` 返回上述构建与 RC6.19；首页 200、`no-store`、
   `noindex`；`/api/account/status` 200、`passwordEnabled=true`、
   `captchaRequired=false`；`/api/diagnostic` 401；目录 233 条。
 - 账户数据库：UID 仍为 10 位数字；profiles 1、auth.users 1，未执行迁移。
 - 回滚：RC6.18 `72df4112`、RC6.17 `c88b977a`、RC6.16 `6e8f1c4f` 均在
   Cloudflare 历史中。Turnstile 关闭。
+## 6. 邀请白名单配置修复（2026-12-11）
+
+- 症状：`shulunfu@163.com` 注册时页面显示已发送，但未收到验证码。
+- 根因：数据库 `fp_account.invited_emails` 已加入该邮箱，但 Pages Production
+  的 `ACCOUNT_PILOT_EMAILS` 未同步。Worker 在 `issueOtp` 白名单检查处短路，
+  固定返回 `202 {accepted:true}`，既不生成 OTP，也不调用 Resend。
+- 证据：`fp_account.attempts` 中 `otp_ip`（06:44:35Z，count 2）与
+  `otp_email`（06:47:11Z，count 1）被消耗，而 `otp_hour`/`otp_day` 停在
+  12-10 未变化；`auth.users` 无该邮箱，说明未执行 `generate_link`。
+  未把接口 202/200 当作发信成功。
+- 修复：仅更新 Production secret `ACCOUNT_PILOT_EMAILS` 为
+  `foodpassport.net@gmail.com,shulunfu@gmail.com,shulunfu@163.com`，随后用
+  原 RC6.19 ZIP 重新部署；代码、构建号与 `_worker.js` 哈希不变。
+- 验证：`version.json` 仍为 `803d1622fcf66ea36b80` / RC6.19；首页 200、
+  `no-store`/`noindex`；账户状态 200、`captchaRequired=false`；管理接口 401；
+  邀请表 3 条；该邮箱 Auth 用户、UID、Profile 均为 0。
+- 未验证：Pages secret 为只写，无法回读实际值；白名单是否生效需用户真实
+  请求后，以 `otp_hour` 变化和 Resend 发送记录确认。Resend 投递日志当前
+  无只读凭据，无法验证送达。
+- 后续技术待办：见 `DEVELOPMENT-BACKLOG.md` A01-047 至 A01-051。

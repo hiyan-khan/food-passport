@@ -432,7 +432,7 @@
             "commit": "dc438bb",
             "fileCount": 120,
             "manifest": "rc6.19-files.json",
-            "deployment": "db8cabe5-76b3-4ea0-8018-4af8510b09bd",
+            "deployment": "8a76575b-b5bc-4251-8f41-ee8f724fb4ef",
             "workerSha256": "0D277960AC2C75C565CCE33B3C202BEAE16D96012D76DD16E8384FAE13669AE6",
             "sourceBlobs": {
                 "app/account/controller.mjs": "c7f1c539c5c6ff00101ad0631cf172699484edde",
@@ -446,7 +446,9 @@
                 "app/i18n.mjs": "e2a39af228ef2d04476973cbfbde1bccbe220ca3",
                 "app/passport/themes.mjs": "1dcbf1cea3a705d2cba48af02f06328d3c767f6d",
                 "app/passport/artwork.mjs": "0b7ad782b970024ce5cc68bdc460cd6de140576d"
-            }
+            },
+            "previousDeployment": "db8cabe5-76b3-4ea0-8018-4af8510b09bd",
+            "deploymentNote": "config-only redeploy: ACCOUNT_PILOT_EMAILS allowlist updated; same ZIP/build/worker hash"
         }
     }
 }
