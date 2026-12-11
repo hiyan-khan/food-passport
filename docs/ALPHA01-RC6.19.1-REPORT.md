@@ -43,7 +43,7 @@
 
 | 层次 | 结果 |
 |---|---|
-| Node | **203 通过 / 0 失败** |
+| Node | **204 通过 / 0 失败** |
 | 真实 PostgreSQL（`npm run test:postgres`） | 1 通过（首次写入/历史墓碑/任意新墓碑拒绝） |
 | workerd | 6 通过 |
 | 构建冒烟 | 2 通过 |
@@ -71,29 +71,29 @@
 | 文件数 | 120 |
 | `_worker.js` SHA-256 | `F69AED2AF2228421D45F456F0A3A230194EC6DD80E33C06C52E3AB11EE534A10` |
 | 发布校验 | `verify rc6.19.1` PASS |
-| 生产 | 未部署，仍为 RC6.19 `8a76575b` |
+| Deployment ID | `bdd985f7-c9d3-461c-9e49-b855242847c9` |
+| 固定地址 | `https://bdd985f7.food-passport-dyk.pages.dev/` |
+| 生产 | 已部署 RC6.19.1；RC6.19 `8a76575b` 保留回滚 |
 
 ## 5. 163 账户恢复
 
 账户保留不动：
 
 - 密码、昵称 `hiyan`、UID `4865484397` 不变。
-- 修复部署后，用户用现有密码登录；首次同步写入成功，snapshot 从 null 变为实际数据，revision 变为 1。
+- 迁移后、旧客户端在 `2026-12-11T16:50:33Z` 完成首次同步：revision 1、snapshot 已写入、7 个历史墓碑；visits 0、favorites 0、awards 1、placements 1、volumes 1。
 - 不删除、不重建、不手工写入昵称/UID。
 
-## 6. 未执行
+## 6. 生产迁移与部署
 
-- 未执行生产迁移。
-- 未部署 RC6.19.1。
+- 备份目录与 SHA-256：见 `ALPHA01-RC6.19.1-MIGRATION.md`。
+- 迁移 `20261212010000_first_write_tombstones.sql` 已执行；仅 `fp_account_write` 墓碑校验变化。
+- Deployment `bdd985f7-c9d3-461c-9e49-b855242847c9`；Build `4b39cd71a999bf9e9ae8`。
+- 163 账户首次同步已完成（7 个历史墓碑），验证根因修复。
+- **回滚兼容性**：不要恢复旧版 `fp_account_write`；新 snapshot 含历史墓碑，旧函数会再次拒绝后续写入。应用可回滚，数据库函数必须保留新版。
+
+## 7. 未执行
+
 - 未修改生产 Auth Hook。
 - 未发送邀请邮件。
 - 未修改餐厅/护照/收藏/打卡/同步/美术。
-
-## 7. 下一步
-
-1. 审批 RC6.19.1 迁移与部署。
-2. 备份 `fp_account`/`auth.users` 并记录 SHA-256。
-3. 应用迁移，运行验证。
-4. 部署 RC6.19.1。
-5. 用现有 163 账户复验登录、昵称、UID、首次同步。
-6. 通过后再合并 RC6.20 邀请系统，生成 RC6.21。
+- 未部署 RC6.20.1。

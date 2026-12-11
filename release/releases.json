@@ -432,7 +432,7 @@
             "commit": "67d565e",
             "fileCount": 120,
             "manifest": "rc6.19.1-files.json",
-            "deployment": null,
+            "deployment": "bdd985f7-c9d3-461c-9e49-b855242847c9",
             "workerSha256": "F69AED2AF2228421D45F456F0A3A230194EC6DD80E33C06C52E3AB11EE534A10",
             "sourceBlobs": {
                 "app/account/controller.mjs": "64bf5f6b55f1bf4d03458775fa81aba91fca770c",

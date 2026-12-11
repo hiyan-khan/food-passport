@@ -349,3 +349,21 @@ test("first cloud write accepts guest visit tombstones and keeps them", async ()
     await db.close();
   }
 });
+test("rolling back the old function after tombstones sync would reject later writes", async () => {
+  const db = await database();
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    const synced = { ...snapshot, visitTombstones: ["visit-deleted-before-registration"] };
+    await asUser(db, "select public.fp_account_write(0, $1::jsonb) result", [JSON.stringify(synced)]);
+
+    await db.exec("reset role");
+    await db.exec(await readFile(new URL("../supabase/migrations/20261211000000_visit_revocation.sql", import.meta.url), "utf8"));
+    await assert.rejects(
+      asUser(db, "select public.fp_account_write(1, $1::jsonb) result",
+        [JSON.stringify({ ...synced, locale: "en-US" })]),
+      /invalid visit tombstone/
+    );
+  } finally {
+    await db.close();
+  }
+});
