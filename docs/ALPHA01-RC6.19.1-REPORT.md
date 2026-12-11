@@ -62,8 +62,8 @@
 |---|---|
 | 分支 | `fix/rc6.19.1-registration` |
 | 代码提交 | `67d565e` |
-| 最新提交 | `62c8406` |
-| CI | `62c8406` 的 `test` 成功；Cloudflare Pages 自动预览集成仍失败（独立项目） |
+| 最新提交 | `0e2be0b` |
+| CI | `0e2be0b` 的 `test` 成功；Cloudflare Pages 自动预览集成仍失败（独立项目） |
 | Build | `4b39cd71a999bf9e9ae8` |
 | Manifest | `2026-12-12-alpha-0.1-rc6.19.1` |
 | ZIP | `food-passport-alpha01-rc6.19.1-67d565e.zip` |
