@@ -1,0 +1,17 @@
+# Deploy separately from Pages:
+#   wrangler deploy --config workers/invite-scheduler/wrangler.scheduler.toml
+#   wrangler secret put INVITE_SCHEDULER_TOKEN --config workers/invite-scheduler/wrangler.scheduler.toml
+#
+# Cost: Workers Free plan includes cron triggers and 100,000 requests/day.
+# This worker runs once every 5 minutes (288 runs/day) with at most 3 calls
+# each, so it stays far inside the free allowance. No Queues, D1 or R2 needed.
+
+name = "food-passport-invite-scheduler"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+FOOD_PASSPORT_ADMIN_URL = "https://foodpassport.net"

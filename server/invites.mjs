@@ -1,11 +1,13 @@
 import { inviteEmail, INVITE_FEEDBACK_EMAIL, INVITE_SITE_URL } from "./invite-email.mjs";
 
 const PROJECT_HOST = "ntlovpzuiurbhfnxgbql.supabase.co";
+const LOCALES = ["zh-CN", "ja-JP", "en-US"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOKEN_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 const encoder = new TextEncoder();
 
-const AGENT_SCOPES = new Set(["preview", "add", "send", "result", "queue"]);
+const AGENT_SCOPES = new Set(["preview", "add", "send", "result"]);
+const SCHEDULER_SCOPES = new Set(["queue"]);
 const FULL_SCOPES = new Set(["preview", "add", "send", "result", "queue", "read", "revoke", "export", "audit"]);
 
 class InviteFailure extends Error {
@@ -86,6 +88,7 @@ async function authorize(request, env) {
     if (token.length < 32 || token.length > 256) return null;
     if (await matchesEnvToken(token, env.INVITE_OPS_TOKEN)) return { actor: "ops", scopes: FULL_SCOPES };
     if (await matchesEnvToken(token, env.INVITE_AGENT_TOKEN)) return { actor: "agent", scopes: AGENT_SCOPES };
+    if (await matchesEnvToken(token, env.INVITE_SCHEDULER_TOKEN)) return { actor: "scheduler", scopes: SCHEDULER_SCOPES };
   }
   return null;
 }
@@ -130,6 +133,64 @@ export function extractEmails(input) {
     if (!invalid.includes(token)) invalid.push(token);
   }
   return { valid, invalid, duplicates };
+}
+
+// Each line may end with "| ja-JP" or a tab plus a locale. Prose lines without
+// a locale use the batch default.
+export function parseInput(input, defaultLocale = "zh-CN") {
+  const fallback = LOCALES.includes(defaultLocale) ? defaultLocale : "zh-CN";
+  const items = [];
+  const seen = new Set();
+  const duplicates = [];
+  const invalid = [];
+  for (const rawLine of String(input ?? "").split(/\r?\n/)) {
+    let body = rawLine;
+    let lineLocale = fallback;
+    const bar = rawLine.lastIndexOf("|");
+    const tab = rawLine.lastIndexOf("\t");
+    const cut = bar > 0 ? bar : tab > 0 ? tab : -1;
+    if (cut > 0) {
+      const candidate = rawLine.slice(cut + 1).trim();
+      if (LOCALES.includes(candidate)) {
+        body = rawLine.slice(0, cut);
+        lineLocale = candidate;
+      }
+    }
+    const parsed = extractEmails(body);
+    for (const email of parsed.valid) {
+      if (seen.has(email)) {
+        if (!duplicates.includes(email)) duplicates.push(email);
+        continue;
+      }
+      seen.add(email);
+      items.push({ email, locale: lineLocale });
+    }
+    for (const value of parsed.invalid) if (!invalid.includes(value)) invalid.push(value);
+    for (const value of parsed.duplicates) if (!duplicates.includes(value)) duplicates.push(value);
+  }
+  return { items, valid: items.map((item) => item.email), invalid, duplicates };
+}
+
+function collectItems(body, defaultLocale) {
+  if (Array.isArray(body.items)) {
+    const items = [];
+    const seen = new Set();
+    const invalid = [];
+    for (const raw of body.items.slice(0, 500)) {
+      const email = normalizeEmail(raw?.email ?? raw);
+      const locale = LOCALES.includes(raw?.locale) ? raw.locale : defaultLocale;
+      if (email.length > 255 || !EMAIL_PATTERN.test(email)) {
+        if (!invalid.includes(email || String(raw))) invalid.push(email || String(raw));
+        continue;
+      }
+      if (seen.has(email)) continue;
+      seen.add(email);
+      items.push({ email, locale });
+    }
+    return { items, valid: items.map((item) => item.email), invalid, duplicates: [] };
+  }
+  const text = body.text ?? (Array.isArray(body.emails) ? body.emails.join("\n") : "");
+  return parseInput(text, defaultLocale);
 }
 
 export function csvCell(value) {
@@ -257,8 +318,23 @@ async function sendWithResend(env, fetcher, item) {
 export async function drainOutbox(env, limit, fetcher = fetch) {
   const claimed = await rpc(env, "fp_account_invite_outbox_claim", { p_limit: limit }, fetcher);
   const items = Array.isArray(claimed) ? claimed : [];
-  const summary = { sent: 0, queued: 0, failed: 0, byId: new Map() };
+  const summary = { sent: 0, queued: 0, failed: 0, cancelled: 0, byId: new Map() };
   for (const item of items) {
+    let invited;
+    try {
+      invited = await rpc(env, "fp_account_invite_check", { p_email: item.email }, fetcher);
+    } catch {
+      await complete(env, fetcher, item.id, "queued", null, "invite_lookup", nextAttempt(item.attempt));
+      summary.queued++;
+      summary.byId.set(item.id, "queued");
+      continue;
+    }
+    if (invited !== true) {
+      await complete(env, fetcher, item.id, "cancelled", null, "invite_revoked", null);
+      summary.cancelled++;
+      summary.byId.set(item.id, "cancelled");
+      continue;
+    }
     const budget = await takeBudget(env, "invite_mail_hour:global", 60, 60, 1, fetcher);
     if (!budget) {
       await complete(env, fetcher, item.id, "queued", null, "mail_budget",
@@ -272,7 +348,7 @@ export async function drainOutbox(env, limit, fetcher = fetch) {
       await complete(env, fetcher, item.id, "accepted", result.messageId, null, null);
       summary.sent++;
       summary.byId.set(item.id, "accepted");
-    } else if (result.status === "failed" || (!result.retry && item.attempt >= 5)) {
+    } else if (result.status === "failed" || item.attempt >= 10) {
       await complete(env, fetcher, item.id, "failed", null, result.error || "failed", null);
       summary.failed++;
       summary.byId.set(item.id, "failed");
@@ -321,31 +397,34 @@ async function listInvites(env, fetcher, url, auth) {
 async function previewInvites(request, auth) {
   if (!allowed(auth, "preview")) return json({ error: "forbidden" }, 403);
   const body = await readJson(request, 65536);
-  const parsed = extractEmails(body.text ?? (Array.isArray(body.emails) ? body.emails.join("\n") : ""));
-  if (parsed.valid.length > 100) return json({ error: "too_many_emails", limit: 100 }, 400);
+  const defaultLocale = LOCALES.includes(body.locale) ? body.locale : "zh-CN";
+  const parsed = collectItems(body, defaultLocale);
+  if (parsed.items.length > 100) return json({ error: "too_many_emails", limit: 100 }, 400);
   return json({
+    items: parsed.items,
     valid: parsed.valid,
     invalid: parsed.invalid,
     duplicates: parsed.duplicates,
-    total: parsed.valid.length + parsed.invalid.length
+    total: parsed.items.length + parsed.invalid.length
   });
 }
 
 async function addInvites(request, env, fetcher, auth, context) {
   if (!allowed(auth, "add")) return json({ error: "forbidden" }, 403);
   const body = await readJson(request, 65536);
-  const parsed = extractEmails(body.text ?? (Array.isArray(body.emails) ? body.emails.join("\n") : ""));
-  if (parsed.valid.length > 100) return json({ error: "too_many_emails", limit: 100 }, 400);
-  const locale = ["zh-CN", "ja-JP", "en-US"].includes(body.locale) ? body.locale : "zh-CN";
+  const defaultLocale = LOCALES.includes(body.locale) ? body.locale : "zh-CN";
+  const parsed = collectItems(body, defaultLocale);
+  if (parsed.items.length > 100) return json({ error: "too_many_emails", limit: 100 }, 400);
   const sendEmail = body.sendEmail !== false;
   const dryRun = body.dryRun === true;
   if (dryRun) {
     return json({
       dryRun: true,
+      items: parsed.items,
       valid: parsed.valid,
       invalid: parsed.invalid,
       duplicates: parsed.duplicates,
-      total: parsed.valid.length + parsed.invalid.length
+      total: parsed.items.length + parsed.invalid.length
     });
   }
   const key = requestKey(request, true);
@@ -358,8 +437,8 @@ async function addInvites(request, env, fetcher, auth, context) {
   if (begin?.state === "in_progress") return json({ error: "duplicate_in_progress", retryAfter: 2 }, 409);
 
   const response = { requestId: key, dryRun: false, results: [], summary: {} };
-  if (parsed.valid.length) {
-    const budget = await takeBudget(env, "invite_add_day:global", 1440, 300, parsed.valid.length, fetcher);
+  if (parsed.items.length) {
+    const budget = await takeBudget(env, "invite_add_day:global", 1440, 300, parsed.items.length, fetcher);
     if (!budget) {
       const limited = { error: "rate_limited", scope: "invite_day", limit: 300, retryAfter: 3600 };
       await rpc(env, "fp_account_invite_request_finish",
@@ -368,13 +447,17 @@ async function addInvites(request, env, fetcher, auth, context) {
     }
     const added = await rpc(env, "fp_account_invite_add",
       { p_emails: parsed.valid, p_actor: auth.actor, p_source: body.source === "import" ? "import" : "api" }, fetcher);
+    const localeByEmail = new Map(parsed.items.map((item) => [item.email, item.locale]));
     const emailIds = new Map();
     if (sendEmail) {
       for (const row of added) {
         if (row.result !== "added") continue;
         try {
           const id = await rpc(env, "fp_account_invite_outbox_enqueue", {
-            p_email: row.email, p_locale: locale, p_kind: "invite", p_dedupe_key: `invite:${row.email}`
+            p_email: row.email,
+            p_locale: localeByEmail.get(row.email) || defaultLocale,
+            p_kind: "invite",
+            p_dedupe_key: `invite:${row.email}:${key}`
           }, fetcher);
           emailIds.set(row.email, id);
         } catch {
@@ -387,7 +470,10 @@ async function addInvites(request, env, fetcher, auth, context) {
       const id = emailIds.get(row.email);
       const emailStatus = row.result !== "added" ? "skipped" : !sendEmail ? "skipped" :
         id ? (drain.byId.get(id) || "queued") : "failed";
-      response.results.push({ email: row.email, outcome: row.result, emailStatus, reason: row.reason });
+      response.results.push({
+        email: row.email, outcome: row.result, emailStatus, reason: row.reason,
+        locale: localeByEmail.get(row.email) || defaultLocale
+      });
     }
   }
   for (const value of parsed.invalid) {
@@ -500,9 +586,9 @@ async function queueState(env, fetcher, auth) {
 }
 
 async function drainQueue(env, fetcher, auth) {
-  if (!allowed(auth, "send")) return json({ error: "forbidden" }, 403);
+  if (!allowed(auth, "queue")) return json({ error: "forbidden" }, 403);
   const result = await drainOutbox(env, 10, fetcher);
-  return json({ sent: result.sent, queued: result.queued, failed: result.failed });
+  return json({ sent: result.sent, queued: result.queued, failed: result.failed, cancelled: result.cancelled });
 }
 
 async function exportCsv(env, fetcher, url, auth) {

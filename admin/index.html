@@ -62,8 +62,14 @@
 
     <section id="panel-add" class="panel">
       <h2>批量新增邀请</h2>
-      <p class="hint">支持逗号、分号、换行及混合文本；自动提取、规范化并去重，单次最多 100 个。</p>
-      <textarea id="emailInput" rows="9" placeholder="邀请以下邮箱加入 Food Passport A 测：&#10;a@example.com、b@example.com&#10;c@example.com"></textarea>
+      <p class="hint">支持逗号、分号、换行及混合文本；自动提取、规范化并去重，单次最多 100 个。每行可用 <code>邮箱 | ja-JP</code> 指定该邮箱的邮件语言。</p>
+      <textarea id="emailInput" rows="9" placeholder="邀请以下邮箱加入 Food Passport A 测：&#10;a@example.com、b@example.com&#10;c@example.com | en-US"></textarea>
+      <div class="row">
+        <label class="check">导入 CSV / TXT
+          <input id="csvFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+        </label>
+        <span class="hint">CSV 支持两列：email,locale（locale 可省略）。</span>
+      </div>
       <div class="row">
         <label>邀请邮件语言
           <select id="localeSelect">

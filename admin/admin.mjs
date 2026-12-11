@@ -19,7 +19,7 @@ function newKey() {
 const emailStatusLabels = {
   queued: ["排队中", "warn"], sending: ["发送中", "warn"], accepted: ["已受理", "ok"],
   delivered: ["已投递", "ok"], bounced: ["退信", "bad"], complained: ["投诉", "bad"],
-  failed: ["失败", "bad"], unknown: ["未知", ""], skipped: ["未发送", ""]
+  failed: ["失败", "bad"], unknown: ["未知", ""], skipped: ["未发送", ""], cancelled: ["已取消", "bad"]
 };
 
 function text(value) {
@@ -252,7 +252,10 @@ async function preview() {
   const button = $("previewButton");
   setBusy(button, true);
   try {
-    const data = await api("/api/admin/invites/preview", { method: "POST", body: { text: parsedInput() } });
+    const data = await api("/api/admin/invites/preview", {
+      method: "POST",
+      body: { text: parsedInput(), locale: $("localeSelect").value }
+    });
     renderPreview(data);
   } catch (error) {
     toast(`解析失败：${error.message}`, true);
@@ -268,10 +271,11 @@ function renderPreview(data) {
   const title = document.createElement("h3");
   title.textContent = "解析结果";
   box.append(title);
-  box.append(listBlock("有效邮箱", data.valid || []));
+  const items = data.items || (data.valid || []).map((email) => ({ email, locale: "zh-CN" }));
+  box.append(listBlock("有效邮箱", items.map((item) => `${item.email}（${item.locale}）`)));
   box.append(listBlock("无效输入", data.invalid || []));
   box.append(listBlock("重复（已自动去重）", data.duplicates || []));
-  if ((data.valid || []).length > 100) {
+  if (items.length > 100) {
     const note = document.createElement("p");
     note.className = "hint";
     note.textContent = "超过单次 100 个上限，请分批添加。";
@@ -358,7 +362,7 @@ function renderAddResult(data) {
   const table = document.createElement("table");
   const head = document.createElement("thead");
   const headRow = document.createElement("tr");
-  for (const label of ["邮箱", "结果", "邀请邮件", "说明"]) {
+  for (const label of ["邮箱", "语言", "结果", "邀请邮件", "说明"]) {
     const th = document.createElement("th");
     th.textContent = label;
     headRow.append(th);
@@ -370,6 +374,8 @@ function renderAddResult(data) {
     const email = document.createElement("td");
     email.className = "mono";
     email.textContent = row.email;
+    const locale = document.createElement("td");
+    locale.textContent = row.locale || "—";
     const outcome = document.createElement("td");
     outcome.textContent = { added: "新增", existing: "已存在", invalid: "无效" }[row.outcome] || row.outcome;
     const mail = document.createElement("td");
@@ -377,7 +383,7 @@ function renderAddResult(data) {
     mail.append(badge(label, tone));
     const reason = document.createElement("td");
     reason.textContent = row.reason || "—";
-    tr.append(email, outcome, mail, reason);
+    tr.append(email, locale, outcome, mail, reason);
     body.append(tr);
   }
   table.append(head, body);
@@ -390,7 +396,8 @@ async function loadQueue() {
     const box = $("queueStats");
     box.replaceChildren();
     const stats = data.stats || {};
-    const items = [["排队", "queued"], ["已受理", "accepted"], ["已投递", "delivered"], ["失败", "failed"], ["退信", "bounced"]];
+    const items = [["排队", "queued"], ["已受理", "accepted"], ["已投递", "delivered"], ["失败", "failed"],
+      ["退信", "bounced"], ["已取消", "cancelled"]];
     for (const [label, key] of items) {
       const card = document.createElement("div");
       card.className = "stat";
@@ -401,6 +408,9 @@ async function loadQueue() {
       card.append(strong, span);
       box.append(card);
     }
+    $("queueMessage").textContent = stats.backlog != null
+      ? `当前积压 ${stats.backlog} 封；最早排队：${stats.oldestQueuedAt ? dateTime(stats.oldestQueuedAt) : "—"}。`
+      : "";
   } catch (error) {
     toast(`队列加载失败：${error.message}`, true);
   }
@@ -411,8 +421,8 @@ async function drainQueue() {
   setBusy(button, true);
   try {
     const data = await api("/api/admin/invites/queue/drain", { method: "POST", body: {} });
-    $("queueMessage").textContent = `已处理：发送 ${data.sent}，排队 ${data.queued}，失败 ${data.failed}。`;
-    loadQueue();
+    await loadQueue();
+    $("queueMessage").textContent = `已处理：发送 ${data.sent}，排队 ${data.queued}，失败 ${data.failed}，取消 ${data.cancelled || 0}。`;
   } catch (error) {
     toast(`队列处理失败：${error.message}`, true);
   } finally {
@@ -493,6 +503,29 @@ function bind() {
   $("previewButton").addEventListener("click", preview);
   $("addButton").addEventListener("click", addInvites);
   $("retryButton").addEventListener("click", addInvites);
+  $("csvFile").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const converted = [];
+      for (const line of lines) {
+        const cells = line.split(",").map((cell) => cell.trim().replace(/^"|"$/g, ""));
+        const email = cells[0];
+        if (!email || /^email$/i.test(email)) continue;
+        const locale = ["zh-CN", "ja-JP", "en-US"].includes(cells[1]) ? cells[1] : "";
+        converted.push(locale ? `${email} | ${locale}` : email);
+      }
+      const existing = $("emailInput").value.trim();
+      $("emailInput").value = [existing, ...converted].filter(Boolean).join("\n");
+      toast(`已导入 ${converted.length} 行，请先解析预览。`);
+    } catch {
+      toast("CSV 读取失败。", true);
+    } finally {
+      event.target.value = "";
+    }
+  });
 
   $("refreshQueue").addEventListener("click", loadQueue);
   $("drainButton").addEventListener("click", drainQueue);

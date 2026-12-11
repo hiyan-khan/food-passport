@@ -192,3 +192,41 @@ test("rollback removes only RC6.20 objects and keeps invite rows", async () => {
     await db.close();
   }
 });
+
+test("outbox cancels revoked mail, caps attempts, reclaims stale sends and caps backlog", async () => {
+  const db = await database();
+  try {
+    await db.query("insert into fp_account.invited_emails(email) values ('cancel@example.invalid')");
+    const id = (await db.query("select public.fp_account_invite_outbox_enqueue($1,$2,$3,$4) id",
+      ["cancel@example.invalid", "zh-CN", "invite", "invite:cancel:one"])).rows[0].id;
+    assert.equal((await db.query("select public.fp_account_invite_revoke($1, 'tester') value",
+      ["cancel@example.invalid"])).rows[0].value, "revoked");
+    assert.equal((await db.query("select status from fp_account.invite_outbox where id = $1", [id]))
+      .rows[0].status, "cancelled");
+
+    // A stale "sending" row is reclaimed; an exhausted row is never claimed.
+    await db.query(`insert into fp_account.invite_outbox(email, locale, kind, dedupe_key, status, attempt, updated_at)
+      values ('stale@example.invalid','zh-CN','invite','stale-send-key','sending',2, now() - interval '20 minutes')`);
+    await db.query(`insert into fp_account.invite_outbox(email, locale, kind, dedupe_key, status, attempt)
+      values ('done@example.invalid','zh-CN','invite','exhausted-key','queued',10)`);
+    const claimed = (await db.query("select public.fp_account_invite_outbox_claim(10) value")).rows[0].value;
+    assert.equal(claimed.length, 1);
+    assert.equal(claimed[0].dedupeKey, "stale-send-key");
+
+    const stats = (await db.query("select public.fp_account_invite_outbox_stats() value")).rows[0].value;
+    assert.equal(typeof stats.backlog, "number");
+    assert.ok("oldestQueuedAt" in stats);
+
+    // Backlog limit: 1000 queued/sending rows block new enqueue.
+    await db.exec(`insert into fp_account.invite_outbox(email, locale, kind, dedupe_key, status)
+      select 'bulk@example.invalid','zh-CN','invite','bulk-key-' || i, 'queued'
+      from generate_series(1, 1000) i`);
+    await assert.rejects(
+      db.query("select public.fp_account_invite_outbox_enqueue($1,$2,$3,$4)",
+        ["new@example.invalid", "zh-CN", "invite", "new-backlog-key"]),
+      /outbox backlog limit/
+    );
+  } finally {
+    await db.close();
+  }
+});

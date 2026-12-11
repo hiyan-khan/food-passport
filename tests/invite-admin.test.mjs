@@ -10,6 +10,7 @@ const env = {
   RESTRICTED_SITE_PASSWORD: "p".repeat(40),
   INVITE_AGENT_TOKEN: "a".repeat(40),
   INVITE_OPS_TOKEN: "o".repeat(40),
+  INVITE_SCHEDULER_TOKEN: "s".repeat(40),
   RESEND_API_KEY: "test-resend-key"
 };
 const basic = "Basic " + btoa(`foodpassport:${env.RESTRICTED_SITE_PASSWORD}`);
@@ -64,6 +65,9 @@ function backend() {
       if (!invites.has(email)) return Response.json("not_found");
       if (registered.has(email)) return Response.json("registered");
       invites.delete(email);
+      for (const row of outbox) {
+        if (row.email === email && (row.status === "queued" || row.status === "sending")) row.status = "cancelled";
+      }
       audit.push({ email, action: "revoke", result: "revoked" });
       return Response.json("revoked");
     }
@@ -381,4 +385,57 @@ test("add and resend require an idempotency key", async () => {
     method: "POST", body: { email: "a@example.invalid" }
   }), "/api/admin/invites/resend");
   assert.equal(resend.status, 400);
+});
+test("a batch can use a different email language per address", async () => {
+  const state = backend();
+  const response = await call(state, request("/api/admin/invites", {
+    method: "POST", key: "locale-batch-0001",
+    body: { text: "a@example.invalid | ja-JP\nb@example.invalid | en-US\nc@example.invalid", locale: "zh-CN" }
+  }), "/api/admin/invites");
+  const data = await response.json();
+  const byEmail = Object.fromEntries(data.results.map((row) => [row.email, row.locale]));
+  assert.equal(byEmail["a@example.invalid"], "ja-JP");
+  assert.equal(byEmail["b@example.invalid"], "en-US");
+  assert.equal(byEmail["c@example.invalid"], "zh-CN");
+  const locales = Object.fromEntries(state.outbox.map((row) => [row.email, row.locale]));
+  assert.equal(locales["a@example.invalid"], "ja-JP");
+  assert.equal(locales["b@example.invalid"], "en-US");
+  assert.equal(locales["c@example.invalid"], "zh-CN");
+});
+
+test("only the scheduler token can drain the global queue", async () => {
+  const state = backend();
+  const agent = { auth: `Bearer ${env.INVITE_AGENT_TOKEN}` };
+  const scheduler = { auth: `Bearer ${env.INVITE_SCHEDULER_TOKEN}` };
+  const queue = await call(state, request("/api/admin/invites/queue", agent), "/api/admin/invites/queue");
+  assert.equal(queue.status, 403);
+  const agentDrain = await call(state, request("/api/admin/invites/queue/drain",
+    { ...agent, method: "POST", body: {} }), "/api/admin/invites/queue/drain");
+  assert.equal(agentDrain.status, 403);
+  const scheduleDrain = await call(state, request("/api/admin/invites/queue/drain",
+    { ...scheduler, method: "POST", body: {} }), "/api/admin/invites/queue/drain");
+  assert.equal(scheduleDrain.status, 200);
+  const scheduleList = await call(state, request("/api/admin/invites",
+    { auth: `Bearer ${env.INVITE_SCHEDULER_TOKEN}` }), "/api/admin/invites");
+  assert.equal(scheduleList.status, 403);
+});
+
+test("revoking a pending invite cancels its unsent email", async () => {
+  const state = backend();
+  state.setResendStatus(500);
+  await call(state, request("/api/admin/invites", {
+    method: "POST", key: "cancel-add-0001", body: { text: "cancel@example.invalid" }
+  }), "/api/admin/invites");
+  assert.equal(state.outbox[0].status, "queued");
+  const response = await call(state, request("/api/admin/invites/revoke", {
+    method: "POST", body: { email: "cancel@example.invalid" }
+  }), "/api/admin/invites/revoke");
+  assert.equal(response.status, 200);
+  assert.equal(state.outbox[0].status, "cancelled");
+
+  state.setResendStatus(200);
+  const drain = await call(state,
+    request("/api/admin/invites/queue/drain", { auth: `Bearer ${env.INVITE_SCHEDULER_TOKEN}`, method: "POST", body: {} }),
+    "/api/admin/invites/queue/drain");
+  assert.equal((await drain.json()).sent, 0);
 });

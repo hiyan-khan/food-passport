@@ -36,7 +36,7 @@ create table fp_account.invite_outbox (
   kind text not null default 'invite' check (kind in ('invite', 'resend')),
   dedupe_key text not null unique check (char_length(dedupe_key) between 8 and 200),
   status text not null default 'queued' check (status in
-    ('queued', 'sending', 'accepted', 'delivered', 'bounced', 'complained', 'failed', 'unknown')),
+    ('queued', 'sending', 'accepted', 'delivered', 'bounced', 'complained', 'failed', 'unknown', 'cancelled')),
   attempt integer not null default 0 check (attempt between 0 and 10),
   next_attempt_at timestamptz not null default now(),
   provider_message_id text,
@@ -186,6 +186,9 @@ begin
     return 'registered';
   end if;
   delete from fp_account.invited_emails i where i.email = v_email;
+  update fp_account.invite_outbox
+    set status = 'cancelled', updated_at = now()
+    where email = v_email and status in ('queued', 'sending');
   insert into fp_account.invite_audit(email, action, actor, result, detail)
     values (v_email, 'revoke', v_actor, 'revoked', jsonb_build_object('restored', false));
   return 'revoked';
@@ -361,6 +364,13 @@ begin
   if p_dedupe_key is null or char_length(p_dedupe_key) not between 8 and 200 then
     raise exception using errcode = '22023', message = 'invalid dedupe key';
   end if;
+  select id into v_id from fp_account.invite_outbox where dedupe_key = p_dedupe_key;
+  if v_id is not null then
+    return v_id;
+  end if;
+  if (select count(*) from fp_account.invite_outbox where status in ('queued', 'sending')) >= 1000 then
+    raise exception using errcode = '54000', message = 'outbox backlog limit';
+  end if;
   insert into fp_account.invite_outbox(email, locale, kind, dedupe_key)
     values (v_email, v_locale, v_kind, p_dedupe_key)
     on conflict (dedupe_key) do nothing
@@ -384,7 +394,9 @@ declare
 begin
   with picked as (
     select id from fp_account.invite_outbox
-    where status = 'queued' and next_attempt_at <= now()
+    where attempt < 10
+      and ((status = 'queued' and next_attempt_at <= now())
+        or (status = 'sending' and updated_at < now() - interval '10 minutes'))
     order by id
     limit v_limit
     for update skip locked
@@ -412,7 +424,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if p_status not in ('accepted', 'delivered', 'bounced', 'complained', 'failed', 'queued', 'unknown') then
+  if p_status not in ('accepted', 'delivered', 'bounced', 'complained', 'failed', 'queued', 'unknown', 'cancelled') then
     raise exception using errcode = '22023', message = 'invalid email status';
   end if;
   update fp_account.invite_outbox
@@ -464,10 +476,15 @@ set search_path = ''
 as $$
 declare v jsonb;
 begin
-  select jsonb_object_agg(status, count) into v
+  select coalesce(jsonb_object_agg(status, count), '{}'::jsonb) into v
   from (select status, count(*)::integer as count
         from fp_account.invite_outbox group by status) s;
-  return coalesce(v, '{}'::jsonb);
+  return v || jsonb_build_object(
+    'backlog', (select count(*)::integer from fp_account.invite_outbox
+      where status in ('queued', 'sending')),
+    'oldestQueuedAt', (select min(created_at) from fp_account.invite_outbox
+      where status = 'queued')
+  );
 end;
 $$;
 
