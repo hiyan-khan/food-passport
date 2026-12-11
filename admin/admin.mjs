@@ -12,6 +12,10 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
+function newKey() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  return id--;
+}
 const emailStatusLabels = {
   queued: ["排队中", "warn"], sending: ["发送中", "warn"], accepted: ["已受理", "ok"],
   delivered: ["已投递", "ok"], bounced: ["退信", "bad"], complained: ["投诉", "bad"],
@@ -200,7 +204,7 @@ async function resendInvite(email, button) {
   setBusy(button, true);
   try {
     const data = await api("/api/admin/invites/resend", {
-      method: "POST", body: { email, locale }, key: crypto.randomUUID()
+      method: "POST", body: { email, locale }, key: newKey()
     });
     toast(`已提交重发：${email}（${emailStatusLabels[data.emailStatus]?.[0] || data.emailStatus}）`);
     loadInvites();
@@ -312,7 +316,7 @@ async function addInvites() {
     sendEmail: $("sendEmail").checked
   };
   if (!state.idempotencyKey || JSON.stringify(payload) !== JSON.stringify(state.lastAddPayload)) {
-    state.idempotencyKey = crypto.randomUUID();
+    state.idempotencyKey = newKey();
     state.lastAddPayload = payload;
   }
   setBusy(button, true);
