@@ -43,8 +43,8 @@
 
 | 层次 | 结果 |
 |---|---|
-| Node | **204 通过 / 0 失败** |
-| 真实 PostgreSQL | 1 通过（首次写入/历史墓碑/任意新墓碑拒绝） |
+| Node | **203 通过 / 0 失败** |
+| 真实 PostgreSQL（`npm run test:postgres`） | 1 通过（首次写入/历史墓碑/任意新墓碑拒绝） |
 | workerd | 6 通过 |
 | 构建冒烟 | 2 通过 |
 | 浏览器（Edge + WebKit iPhone） | **13 场景通过** |
@@ -61,7 +61,9 @@
 | 项目 | 值 |
 |---|---|
 | 分支 | `fix/rc6.19.1-registration` |
-| Commit | `67d565e` |
+| 代码提交 | `67d565e` |
+| 最新提交 | `62c8406` |
+| CI | `62c8406` 的 `test` 成功；Cloudflare Pages 自动预览集成仍失败（独立项目） |
 | Build | `4b39cd71a999bf9e9ae8` |
 | Manifest | `2026-12-12-alpha-0.1-rc6.19.1` |
 | ZIP | `food-passport-alpha01-rc6.19.1-67d565e.zip` |
