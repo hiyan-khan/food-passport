@@ -6,7 +6,7 @@
 
 ## 1.1 发布门禁
 
-- `shulunfu@163.com` 真实注册验收：**未通过**（无 Auth 用户、无 Profile；最近 OTP 请求停在 RC6.19 白名单修复前）。
+- `shulunfu@163.com` 真实注册验收：**未通过**（账户与密码已创建，但首次云端状态写入 503；见 `ALPHA01-RC6.19.1-ROOT-CAUSE.md`）。
 - 因门禁未通过，本轮**未执行**生产迁移、未部署、未创建 Cron Worker。
 - Resend 实际额度与 `feedback@foodpassport.net` 收件仍需负责人确认。
 

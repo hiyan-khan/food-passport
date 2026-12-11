@@ -1,52 +1,54 @@
 # RC6.20.1 发布前检查与停止报告
 
-日期：2026-12-11。状态：**前置门禁未通过，已停止生产迁移与部署**。
+日期：2026-12-11。状态：**RC6.19 真实账户验收失败；RC6.20.1 继续冻结，未迁移、未部署、未创建 Cron**。
 
 ## 1. 门禁结论
 
 | 检查项 | 结果 | 证据 |
 |---|---|---|
-| RC6.19 的 `shulunfu@163.com` 真实注册 | **未通过** | `auth.users` 无该邮箱；`fp_account.profiles` 无记录；全库仍为 users 1 / profiles 1 |
-| 最近 OTP 请求 | 停在白名单修复前 | 最后一次 `otp_ip` 06:44:35Z、`otp_email` 06:47:11Z；修复后无新请求 |
+| RC6.19 的 `shulunfu@163.com` 真实注册 | **未通过** | 账户已创建、密码/UID/昵称已保存，但首次云端状态写入 503；详见 `ALPHA01-RC6.19.1-ROOT-CAUSE.md` |
+| 失败根因 | 已定位 | 首次 `fp_account_write` 携带 `visitTombstones` → SQLSTATE 22023 → Worker 503 |
 | 候选构建一致性 | 通过 | `verify rc6.20.1` PASS |
 | Codex 餐厅/美术工作 | 未触碰 | 分支仅改账户/邀请、管理后台、版本元数据与文档 |
-| Resend 实际额度 | **未确认** | 无 Resend 只读凭据；套餐日/月额度未知 |
+| Resend 实际额度 | **已确认** | Free：100/天、3000/月、10 req/s；已用 1/30；163 最新邮件 Delivered |
 | `feedback@foodpassport.net` 实际收件 | **未确认** | 域名 MX/SPF 已配置；Email Routing API 403；需负责人实际收信 |
 | Cloudflare Worker 免费额度/Cron | 条件满足 | Workers 免费计划含 Cron 与 100k 请求/天 |
-| CI | `decfea3` 的 Data and code checks 成功；`648594a` 待跑 | GitHub Actions |
+| CI | `12d8920` / `e7aafcf` 的 Data and code checks 成功 | GitHub Actions |
 
-**决定**：按批准条件，163 真实注册未通过，停止生产迁移、部署与 Cron 创建。
+**决定**：RC6.20.1 迁移、部署、Cron 继续冻结；先修复 RC6.19 的首次写入故障并用现有 163 账户复验。
 
-## 2. 本轮修订
+## 2. 邮件额度与运营限制
 
-- 服务端默认禁用撤销：`INVITE_REVOKE_ENABLED` 未设置时返回 `403 revoke_disabled`。
-- 管理后台隐藏撤销按钮并显示提示。
-- 版本升至 RC6.20.1，重新构建，未复用旧 Build ID。
+- Resend Free：100 封/天、3000 封/月，不得自动升级或开启超额计费。
+- Alpha 初期建议每日邀请不超过 20 人。
+- 每日预留：邀请 20 + 注册验证码 20 + 重发/登录/重置 20 = 60，留 40 封余量。
+- 系统层建议增加共享 `mail_day` 预算（例如 90/天），邀请与账户邮件共同扣减；当前代码仍为独立预算，待 RC6.20.1 解冻后实施。
 
-## 3. 候选
+## 3. 当前账户状态
 
 | 项目 | 值 |
 |---|---|
-| Commit | `648594a` |
-| Build | `de950ded1d9d1c1e6113` |
-| Manifest | `2026-12-11-alpha-0.1-rc6.20.1` |
-| ZIP | `food-passport-alpha01-rc6.20.1-648594a.zip` |
-| ZIP SHA-256 | `13BBC5DEB9083C6948C837983E6E3891311E31C978B1C378F646BD760B7450A2` |
-| Worker SHA-256 | `FC918CE9F98725A1CF3B8BE0AD22A66162C9DB0F9BE4C91D17B69888B5C44CA6` |
-| 生产 | 未部署，仍为 RC6.19 `8a76575b` |
+| Auth 用户 | `079af851-8ee0-4ebc-834d-5ea016de9fe7` |
+| 密码 | 已保存 |
+| last_sign_in | `2026-12-11T08:47:35.158Z` |
+| 昵称 | `hiyan` |
+| UID | `4865484397` |
+| Profile revision | `0` |
+| snapshot | `null`（首次写入失败） |
+| 处理 | 保留，不删除、不重建、不手工写入 |
 
 ## 4. 未执行
 
 - 未备份/迁移生产数据库。
 - 未部署 RC6.20.1。
-- 未创建 Cron Worker，未配置 Scheduler 令牌。
+- 未创建 Cron Worker。
 - 未修改生产 Auth Hook。
 - 未发送真实邀请邮件。
 - 未开放公众注册。
 
-## 5. 解除门禁所需
+## 5. 下一步
 
-1. 用 `shulunfu@163.com` 完成真实注册：收码、首次设密、昵称、自动登录、UID、刷新、退出重登。
-2. 确认 Resend 套餐额度（建议至少 200 封/天用于 100 人场景）。
-3. 实际向 `feedback@foodpassport.net` 发信并确认收件。
-4. 确认后重新执行迁移前备份、迁移、验证与部署清单。
+1. 提交并评审 RC6.19.1 修复（首次写入墓碑校验）。
+2. 在独立分支构建 RC6.19.1 候选，新增回归测试。
+3. 部署 RC6.19.1 后，用现有 163 账户验证：密码登录、昵称保留、UID 不变、首次同步成功。
+4. 再决定是否解除 RC6.20.1 门禁。

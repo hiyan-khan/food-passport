@@ -2,6 +2,12 @@
 
 日期：2026-12-11。状态：**已定位到首次云端写入的访问墓碑校验；未修改代码、未部署、未改动 163 账户数据**。
 
+## 0. 邮件链路排除
+
+- Resend Free 套餐已人工确认：100 封/天、3000 封/月、10 req/s。
+- 163 最新邮件状态 Delivered；验证码与注册邮件链路正常。
+- 故障发生在邮件送达之后的账户初始化写入，不是 SMTP/Resend/收件问题。
+
 ## 1. 事故与账户真实状态
 
 日本时间 17:46—17:47（UTC 08:46—08:47）真实 iPhone Safari 注册。
@@ -163,7 +169,13 @@ end if;
 - 未手工写入昵称/UID。
 - 未修改 Auth Hook、同步机制、餐厅/护照/美术。
 
-## 9. 未直接读取的本地输入
+## 9. 如何最终确认
+
+1. 确认注册前是否删除过打卡记录；若有，设备 guest 状态会包含 `visitTombstones`。
+2. 或在下次密码登录时保持 `wrangler pages deployment tail 8a76575b` 运行；预期日志为 `stage=state_write`、`upstreamStatus=400`。
+3. 修复后首次同步应返回 revision 1，profile.snapshot 非空。
+
+## 10. 未直接读取的本地输入
 
 服务器不保存 iPhone 的 guest 状态；本报告无法直接读取该设备是否确实有“已删除打卡”的 `visitTombstones`。但：
 
