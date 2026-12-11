@@ -1,7 +1,7 @@
 # Alpha 0.1 RC6.19 · 首次注册会话衔接修复候选
 
 日期：2026-12-11（日本时间）
-状态：**候选，未部署**。生产仍为 RC6.18 `72df4112`。
+状态：**已部署**为 `db8cabe5-76b3-4ea0-8018-4af8510b09bd`。RC6.18 `72df4112`、RC6.17 `c88b977a` 保留为回滚基线。
 构建：`803d1622fcf66ea36b80`；manifest
 `2026-12-11-alpha-0.1-rc6.19`；`_worker.js` SHA-256
 `0D277960AC2C75C565CCE33B3C202BEAE16D96012D76DD16E8384FAE13669AE6`。
@@ -56,3 +56,16 @@ iPhone 验收；该部分由负责人手动完成，不能用模拟测试替代�
 `/auth/v1/settings` 200；未新增管理令牌、未直接操作认证表、未修改数据库结构
 或 RC6.18 同步/合并逻辑。保留 RC6.18、RC6.17 回滚基线，Turnstile 关闭，
 未修改餐厅目录或美术素材。
+## 5. 部署与线上验证
+
+- CI：`.github/workflows/test.yml` 补齐 pnpm 12.26.0 安装后，`8663ebf` 的
+  “Data and code checks” 成功；此前失败为 CI 未安装依赖，非产品测试失败。
+- 部署：`db8cabe5-76b3-4ea0-8018-4af8510b09bd`，源码 `dc438bb`，构建
+  `803d1622fcf66ea36b80`；固定地址
+  `https://db8cabe5.food-passport-dyk.pages.dev/`。
+- 线上：`version.json` 返回上述构建与 RC6.19；首页 200、`no-store`、
+  `noindex`；`/api/account/status` 200、`passwordEnabled=true`、
+  `captchaRequired=false`；`/api/diagnostic` 401；目录 233 条。
+- 账户数据库：UID 仍为 10 位数字；profiles 1、auth.users 1，未执行迁移。
+- 回滚：RC6.18 `72df4112`、RC6.17 `c88b977a`、RC6.16 `6e8f1c4f` 均在
+  Cloudflare 历史中。Turnstile 关闭。

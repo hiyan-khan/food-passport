@@ -147,3 +147,17 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   RC6.16 `6e8f1c4f`；RC6.15 `b3bd932d`。Turnstile 保持关闭。
 - 线上验证：游客 200、管理路径 401、no-store/noindex、账户状态
   passwordEnabled=true、目录 233 条；UID 10 位、profiles/auth.users 数量未变。
+## 2026-12-11 RC6.19 首次设密会话衔接修复部署
+
+- 当前生产：`db8cabe5-76b3-4ea0-8018-4af8510b09bd`，源码 `dc438bb`，
+  构建 `803d1622fcf66ea36b80`；正式域名 https://foodpassport.net/。
+- ZIP：`food-passport-alpha01-rc6.19-dc438bb.zip`，SHA-256
+  `0C57341C0B2E2111CDFE28C9A78A45F8CFE7FBC473BC080F6856AF3036E83195`，
+  120 个文件；`_worker.js` SHA-256
+  `0D277960AC2C75C565CCE33B3C202BEAE16D96012D76DD16E8384FAE13669AE6`。
+- 首次设密后旧会话失效时，用新密码重新签发会话再确认，然后保存昵称并自动
+  登录；密码不持久化，metadata 更新最多重试一次。
+- 回滚基线：RC6.18 `72df4112-308f-426a-8663-312ad75cded4`；
+  RC6.17 `c88b977a`；RC6.16 `6e8f1c4f`。Turnstile 保持关闭。
+- 线上验证：构建/版本一致，首页 no-store/noindex、游客 200、状态接口 200、
+  管理 401、目录 233 条；UID 10 位，profiles/auth.users 数量未变。
