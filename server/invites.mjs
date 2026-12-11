@@ -316,6 +316,7 @@ async function sendWithResend(env, fetcher, item) {
 }
 
 export async function drainOutbox(env, limit, fetcher = fetch) {
+  await reconcile(env, fetcher);
   const claimed = await rpc(env, "fp_account_invite_outbox_claim", { p_limit: limit }, fetcher);
   const items = Array.isArray(claimed) ? claimed : [];
   const summary = { sent: 0, queued: 0, failed: 0, cancelled: 0, byId: new Map() };
