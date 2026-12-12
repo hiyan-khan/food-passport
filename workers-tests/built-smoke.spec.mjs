@@ -13,7 +13,7 @@ it("built artifact serves the public site while protecting management paths", as
   expect(status.status).toBe(200);
   expect(status.headers.get("X-Robots-Tag")).toContain("noindex");
   expect(await status.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "",
-    passwordEnabled: false, googleEnabled: false });
+    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
   const callback = await SELF.fetch("https://foodpassport.net/api/account/oauth-callback", { redirect: "manual" });
   expect(callback.status).toBe(302);
   expect(callback.headers.get("Location")).toContain("account_error=oauth");

@@ -214,7 +214,8 @@ function liveConfig(env) {
     return users.size ? { origin: origin.origin, users, captchaRequired,
       captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "",
       passwordEnabled: env.ACCOUNT_PASSWORD_ENABLED === "true",
-      googleEnabled: env.ACCOUNT_GOOGLE_ENABLED === "true" } : null;
+      googleEnabled: env.ACCOUNT_GOOGLE_ENABLED === "true",
+      emailUiEnabled: env.ACCOUNT_EMAIL_UI_ENABLED !== "false" } : null;
   } catch { return null; }
 }
 
@@ -371,7 +372,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   const config = liveConfig(env);
   if (action === "status" && request.method === "GET") return respond({ available: Boolean(config),
     captchaRequired: Boolean(config?.captchaRequired), captchaSiteKey: config?.captchaSiteKey || "",
-    passwordEnabled: Boolean(config?.passwordEnabled), googleEnabled: Boolean(config?.googleEnabled) });
+    passwordEnabled: Boolean(config?.passwordEnabled), googleEnabled: Boolean(config?.googleEnabled),
+    emailUiEnabled: config ? config.emailUiEnabled : true });
   if (!config) {
     reportFailure(new AccountFailure("config", "unavailable"), stage);
     return respond({ error: "account_unavailable" }, 503);

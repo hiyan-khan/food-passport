@@ -224,7 +224,7 @@ test("account dialog copy is complete in all three locales", () => {
     "mergeRemoteChanged", "mergeWriteFailed", "mergeBackupFailed", "mergeComplete",
     "sync", "syncFailed", "export", "logout", "deleteStart", "deleteConfirm", "deleteHelp", "codeError", "genericError",
     "serviceError", "sessionExpired", "originError", "rateLimited", "captchaError", "captchaUnavailable", "credentialsError",
-    "passwordLogin", "googleLogin", "googleUnavailable", "passwordLoginTitle", "passwordLoginHelp", "passwordForgot", "password", "passwordCurrent",
+    "passwordLogin", "googleLogin", "googleUnavailable", "googleFirstTitle", "googleFirstHelp", "emailRecovery", "passwordLoginTitle", "passwordLoginHelp", "passwordForgot", "password", "passwordCurrent",
     "passwordNew", "passwordConfirm", "passwordSave", "passwordChange", "passwordSetTitle", "passwordHint",
     "passwordResetTitle", "passwordResetHelp", "passwordResetSend", "passwordResetSent", "passwordResetVerified",
     "passwordChanged", "passwordMismatch", "passwordTooShort", "passwordRejected", "passwordUnavailable", "passwordResetDone", "passwordSet",
@@ -513,8 +513,11 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
 
   const status = await (await handleAccount(new Request(`${url}/api/account/status`), gated, "status", fetcher)).json();
   assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key",
-    passwordEnabled: false, googleEnabled: false });
+    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
   assert.equal(JSON.stringify(status).includes("private-secret-key"), false);
+  const hiddenUi = await (await handleAccount(new Request(`${url}/api/account/status`),
+    { ...gated, ACCOUNT_EMAIL_UI_ENABLED: "false" }, "status", fetcher)).json();
+  assert.equal(hiddenUi.emailUiEnabled, false);
 
   const missing = await handleAccount(post("otp", { email: member }), gated, "otp", fetcher);
   assert.equal(missing.status, 403);
@@ -552,7 +555,7 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   const broken = { ...env, TURNSTILE_ENABLED: "true" };
   const brokenStatus = await (await handleAccount(new Request(`${url}/api/account/status`), broken, "status", fetcher)).json();
   assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "",
-    passwordEnabled: false, googleEnabled: false });
+    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
   assert.equal((await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), broken, "otp", fetcher)).status, 503);
 
   // When Turnstile is not enabled the original OTP request path is unchanged.

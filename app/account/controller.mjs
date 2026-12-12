@@ -35,7 +35,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
   let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false, mergeInFlight = null;
   let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
   let captchaRequired = false, captchaSiteKey = "", captchaToken = "", captchaScript = null;
-  let passwordEnabled = false, googleEnabled = false;
+  let passwordEnabled = false, googleEnabled = false, emailUiEnabled = true, emailRecovery = false;
   let registrationStep = "legacy";
   let passwordMode = "change", resetEmail = "";
   let mergeConflicts = [], mergeChoices = {};
@@ -151,7 +151,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       <button type="button" role="tab" aria-selected="${active === "code"}" class="account-auth-tab${active === "code" ? " is-active" : ""}" data-account-action="auth-code">${esc(t.authCodeTab)}</button></div>`;
     const authDivider = () => `<div class="account-auth-divider"><span>${esc(t.or)}</span></div>`;
     const legalLinks = () => `<div class="account-legal"><a href="./privacy.html" target="_blank" rel="noopener">${esc(t.privacyPolicy)}</a><span aria-hidden="true">·</span><a href="./terms.html" target="_blank" rel="noopener">${esc(t.termsOfService)}</a></div>`;
-    const authFooter = () => `<div class="account-auth-footer"><button type="button" class="account-auth-link" data-account-action="register">${esc(t.registerNow)}</button>${legalLinks()}</div>`;
+    const authFooter = () => `<div class="account-auth-footer">${emailUiEnabled ? `<button type="button" class="account-auth-link" data-account-action="register">${esc(t.registerNow)}</button>` : ""}${legalLinks()}</div>`;
     const signInFooter = () => `<div class="account-auth-footer"><span>${esc(t.haveAccount)}</span><button type="button" class="account-auth-link" data-account-action="password-login">${esc(t.signInAction)}</button>${legalLinks()}</div>`;
     const forgot = `<div class="account-field-after"><button type="button" class="account-auth-link" data-account-action="reset">${esc(t.forgotPasswordQuestion)}</button></div>`;
     const code = { label: t.code, attributes: 'type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"' };
@@ -177,6 +177,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       <span>${esc(t.googleLogin)}</span></button>` : "";
     const screens = {
       disabled: () => `<p class="account-empty">${esc(t.unavailable)}</p>`,
+      googleOnly: () => authHero(t.googleFirstTitle, t.googleFirstHelp) + googleButton() +
+        `<div class="account-inline-actions"><button type="button" class="account-auth-link" data-account-action="email-recovery">${esc(t.emailRecovery)}</button></div>` +
+        legalLinks(),
       welcome: () => authHero(t.welcomeBack, t.welcomeBackHelp) + authTabs("code") +
         form("otp", { label: t.email, attributes: `type="email" autocomplete="email" maxlength="254" value="${esc(email)}"` }, t.sendCodeAction) +
         captcha() + authDivider() + googleButton() + authFooter() +
@@ -247,8 +250,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           `<p class="account-sync-status" data-account-sync role="status">${esc(pending ? t.pending : t.synced)}</p>`, "account-profile") +
         section(t.dataBackup, `<div class="account-actions">${button("sync", t.sync)}${button("export", t.export)}${canMerge ? button("merge", t.merge) : ""}</div>`, "account-data") +
         section(t.security, `<div class="account-actions">${passwordEnabled ? button("password-set", profile?.hasPassword ? t.passwordChange : t.passwordSet) : ""}${button("logout", t.logout)}</div>`, "account-security") +
-        section(t.dangerZone, `<div class="account-actions">${button("delete-code", t.deleteStart)}</div>`, "account-danger") +
-        `<div class="account-links">${button("back-home", t.backHome)}</div>`,
+        section(t.dangerZone, `<div class="account-actions">${button("delete-code", t.deleteStart)}</div>`, "account-danger"),
       delete: () => hero(t.deleteStart, t.deleteHelp) + form("delete", code, t.deleteConfirm) +
         `<div class="account-inline-actions">${resend()}${button("export", t.export)}${button("back", t.back)}</div>`
     };
@@ -260,9 +262,11 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     }
     let markup;
     try {
+      const view = !emailUiEnabled && googleEnabled && !emailRecovery &&
+        ["welcome", "password", "register", "register-verify"].includes(screen) ? "googleOnly" : screen;
       markup = `<header class="about-header"><h2 id="account-title">${esc(profile ? t.account : t.signIn)}</h2>
       <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(t.close)}">×</button></header>
-      <div class="about-body account-body">${screens[screen]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
+      <div class="about-body account-body">${screens[view]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
     } catch (error) {
       // Never leave a modal open with no controls when a screen fails to render.
       console.error("account_render_error", error?.name || "Error");
@@ -621,6 +625,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     store = null;
     profile = null;
     email = "";
+    emailRecovery = false;
     cooldown = 0;
     setPending(false);
     useGuest(await guestStore.getState());
@@ -944,13 +949,13 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         window.location.assign(result.url);
         return;
       }
-      if (key === "register") { screen = "register"; render(); }
+      if (key === "register") { if (!emailUiEnabled) { emailRecovery = false; screen = "welcome"; render(); return; } screen = "register"; render(); }
       if (key === "reset") { screen = "reset"; render(); }
       if (key === "use-code") { screen = "welcome"; render(); }
       if (key === "password-set") { passwordMode = "change"; afterPasswordScreen = "active"; screen = "password-set"; render(); }
       if (key === "password-code") await requestPasswordCode();
       if (key === "copy-uid") await copyUid();
-      if (key === "back-home") { dialog.close(); return; }
+      if (key === "email-recovery") { emailRecovery = true; screen = "password"; render(); return; }
       if (key === "change-email") { screen = screen === "reset-verify" ? "reset" : screen === "register-verify" ? "register" : "welcome"; render(); }
       if (key === "back") { screen = profile ? "active" : "welcome"; render(); }
       if (key === "export" && store) {
@@ -973,6 +978,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         captchaSiteKey = String(status.captchaSiteKey || "");
         passwordEnabled = Boolean(status.passwordEnabled);
         googleEnabled = Boolean(status.googleEnabled);
+        emailUiEnabled = status.emailUiEnabled !== false;
         if (!status.available) { screen = "disabled"; return; }
         const current = await session();
         if (current.authenticated) await enterSession(current);
