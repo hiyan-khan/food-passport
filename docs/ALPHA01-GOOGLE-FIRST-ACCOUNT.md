@@ -36,7 +36,7 @@
 
 | 层次 | 结果 |
 |---|---|
-| Node | 204 通过 |
+| Node | 205 通过 |
 | workerd | 6 通过 |
 | 构建冒烟 | 2 通过 |
 | 浏览器（Edge + WebKit iPhone） | 4 场景通过 |
@@ -55,7 +55,8 @@ Codex 新增 35 个地区纪念印章：
 - 奖项新增 `continentId`，该字段已在 `app/account/sync.mjs` 的 `fields.awards` 允许列表中。
 - 奖项 ID/type/subjectId/title/status/placement/sourceVisitId 等仍在允许列表。
 - 未发现账户快照需要新增字段；`app/geography/regions.mjs` 与美术资源不属于账户数据。
-- 后续合并 Codex 分支后，建议补一条“地区印章首次同步/跨设备”回归；本轮未修改 Codex 文件。
+- 已新增 Node 回归：`geo-region:andes` 奖项经 `accountSnapshot` 保留 `continentId`。
+- 后续合并 Codex 分支后，建议补一条“地区印章首次同步/跨设备”真实同步回归；本轮未修改 Codex 文件。
 
 ## 6. 候选
 
@@ -64,6 +65,8 @@ Codex 新增 35 个地区纪念印章：
 | 分支 | `feature/google-first-account` |
 | 代码提交 | `cbb4963` |
 | 版本提交 | `9752a89` |
+| 最新提交 | `77ea118` |
+| CI | `77ea118` 的 `test` 成功 |
 | Build | `24956c8c81595755e894` |
 | Manifest | `2026-12-12-alpha-0.1-rc6.19.2` |
 | ZIP | `food-passport-alpha01-rc6.19.2-9752a89.zip` |
