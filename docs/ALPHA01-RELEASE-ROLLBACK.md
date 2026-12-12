@@ -172,5 +172,6 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
   `547D1FF5A09F73925172CC79C57DCFDE61F53D933949861D50181F2CF7EE1015`。
 - 内容：Google 优先 UI、邮箱恢复入口、删除“返回个人主页”按钮；
   `ACCOUNT_EMAIL_UI_ENABLED=false` 时隐藏邮箱/注册入口。
-- 状态：未部署；生产仍为 RC6.19.1 `bdd985f7`。
+- 状态：**已部署** `1def6a9e-23f3-4678-9e8f-6486a308d386`；`ACCOUNT_EMAIL_UI_ENABLED` 保持 `true`。
+- 注意：163 账户已于 2026-12-11T17:05:01Z 被删除，UID retired；本次部署未删除账户。
 - 启用隐藏需 Google 真实验收通过后设置 Pages 环境变量并重新部署。
