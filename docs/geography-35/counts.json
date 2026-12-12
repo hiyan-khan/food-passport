@@ -1,0 +1,463 @@
+[
+  {
+    "id": "east-asia",
+    "name": "东亚",
+    "count": 45,
+    "restaurantIds": [
+      "tokyo-mn-6f62b19ffba7d9a3",
+      "tokyo-mn-1802a20c66577860",
+      "tokyo-mn-f92ac64d74f5293d",
+      "tokyo-7f8a-9999-5473-574a-5fa1-5f92-753a",
+      "tokyo-sainuu-4e0a-91ce",
+      "tokyo-5185-8499-4eba-5bb6-897f-65e9-7a3b-7530",
+      "tokyo-5168-805a-5fb3-20-4e38-30d3-30eb-5e97-4e38-4e4b-5185",
+      "tokyo-5168-805a-5fb3-20-65b0-5bbf-5e97-65b0-5bbf",
+      "tokyo-6c11-798f-30fb-5317-4eac-706b-8003-9d28-5e97-20-9280-5ea7-4e00-4e01-76ee-5e97-94f6-5ea7",
+      "tokyo-6492-6912-5c0f-9152-9928-20-4e0a-91ce-5e97-4e0a-91ce",
+      "tokyo-98df-5f69-96f2-5357-20-904e-6a4b-7c73-7dda-20-6e6f-5cf6-5e97-6c64-5c9b",
+      "tokyo-5c71-897f-4ead-4e1c-65b0-5bbf",
+      "tokyo-5343-91cc-9999-20-6c60-888b-5e97-6c60-888b",
+      "tokyo-77e5-97f3-98df-5802-6c60-888b",
+      "tokyo-672c-683c-6e56-5357-6599-7406-20-674e-53a8-20-9ad8-7530-99ac-5834-5e97-9ad8-7530-9a6c-573a",
+      "tokyo-99ac-5b50-7984-20-725b-8089-9762-20-795e-4fdd-753a-5e97-795e-4fdd-753a",
+      "tokyo-30c1-30d9-30c3-30c8-30ec-30b9-30c8-30e9-30f3-ff06-30ab-30d5-30a7-20-30bf-30b7-30c7-30ec-56db-8c37",
+      "tokyo-qintangji-shinkawa-2026",
+      "tokyo-silk-road-tarim-nishishinjuku-20261206",
+      "tokyo-cn-b6dc169951ffb5c3",
+      "tokyo-cn-7433d67159385069",
+      "tokyo-cn-34e5d4330590336d",
+      "tokyo-cn-b97fdcb2bac68e44",
+      "tokyo-cn-35315056a675a906",
+      "tokyo-cn-d31108ef201a1813",
+      "tokyo-jp-0c65c60027d20afd",
+      "tokyo-5bae-5d0e-98a8-571f-20-304f-308f-3093-306d-65b0-5bbf",
+      "tokyo-9eb9-753a-306a-3060-4e07-20-798f-5ca1-5225-90b8-9eb9-753a",
+      "tokyo-jp-8f62af70bef10a06",
+      "tokyo-jp-c9e592a2c02c2e80",
+      "tokyo-jp-8f21c98a892a9351",
+      "tokyo-jp-d581dee958cbb390",
+      "tokyo-jp-e3e24f6abc22e6db",
+      "tokyo-jp-afd12333b6f34ea2",
+      "tokyo-jp-35da2ad4f6aa70a8",
+      "tokyo-jp-874c6be27b7aa8da",
+      "tokyo-jp-cecc321633c524bd",
+      "tokyo-jp-6fd8514877dce97a",
+      "tokyo-jp-e7c4a6e7718bae7a",
+      "tokyo-jp-8c9b03f52300b410",
+      "tokyo-jp-07e6e970fefc4526",
+      "tokyo-jp-6169737adb1bd78c",
+      "tokyo-jp-36c2aedb22c79c0a",
+      "tokyo-jp-21a9ae70e6c77f9a",
+      "tokyo-kr-521f6bff5c884662"
+    ]
+  },
+  {
+    "id": "southeast-asia",
+    "name": "东南亚",
+    "count": 27,
+    "restaurantIds": [
+      "tokyo-vn-cb76181f2b552660",
+      "tokyo-vn-a7a1277c8ecba1ad",
+      "tokyo-vn-70005435c367c2fb",
+      "tokyo-vn-79fddbf5df2f847e",
+      "tokyo-vn-12a5bfddeacadc81",
+      "tokyo-vn-06414cf0b7d2f950",
+      "tokyo-vn-fda4453645de7947",
+      "tokyo-mm-028eb2dbd0f66d98",
+      "tokyo-th-2f6075834b02a10e",
+      "tokyo-th-f0a9d7c989ec9c46",
+      "tokyo-th-a0b94b1ad1febbd0",
+      "tokyo-th-1d41669ab406bb20",
+      "tokyo-th-99fc4a7cb25a3e06",
+      "tokyo-th-cca06fd235557b6b",
+      "tokyo-th-2c04b50099deed4c",
+      "tokyo-id-d0974a9ad557e7f7",
+      "tokyo-id-f4e416cd6caa15cc",
+      "tokyo-sg-a180d6180a5a1e54",
+      "tokyo-sg-bfeef2283bafdabc",
+      "tokyo-30d0-30a4-30e8-30f3-795e-4e50-5742",
+      "tokyo-la-8b04e10923f0a763",
+      "tokyo-ph-a8dc4dc8df9a6092",
+      "tokyo-ph-fe03e72d08b4c19f",
+      "tokyo-my-61e5740acf48d88c",
+      "tokyo-my-7464cadfaac9753e",
+      "tokyo-my-f9c7b01699ddbacb",
+      "tokyo-my-c06b3f3f14660b5e"
+    ]
+  },
+  {
+    "id": "south-asia",
+    "name": "南亚",
+    "count": 14,
+    "restaurantIds": [
+      "tokyo-np-45b6c563c3986b02",
+      "tokyo-np-023ef9f495f0c2a5",
+      "tokyo-in-26541f4af6f61c9b",
+      "tokyo-nirvanam-kamiyacho-20261206",
+      "tokyo-in-410c06aecfb54626",
+      "tokyo-gatemo-tabum-4ee3-4ee3-6728-4e0a-539f",
+      "tokyo-serendib-85cf-524d",
+      "tokyo-bandara-lanka-56db-8c37-4e09-4e01-76ee",
+      "tokyo-lk-8e11775d25e0904b",
+      "tokyo-lk-2b02948d3a4fc6bc",
+      "tokyo-30c8-30eb-30ab-30ea-795e-4fdd-753a",
+      "tokyo-pk-eb1c2a7568119c34",
+      "tokyo-pk-015e84c3463ae0ac",
+      "tokyo-af-1a1bdd836595ad52"
+    ]
+  },
+  {
+    "id": "central-asia",
+    "name": "中亚",
+    "count": 2,
+    "restaurantIds": [
+      "tokyo-samarkand-terrace-9ad8-7530-9a6c-573a",
+      "tokyo-grand-samarkand-6839-6d25"
+    ]
+  },
+  {
+    "id": "west-asia",
+    "name": "西亚",
+    "count": 11,
+    "restaurantIds": [
+      "tokyo-tr-e9053c68857f485c",
+      "tokyo-tr-6e7a02678d800a12",
+      "tokyo-lb-sy-edcb70a48fe7bf0a",
+      "tokyo-lb-cc15d4d753d147da",
+      "tokyo-tsukinosabaku-kamiikebukuro-20261206",
+      "tokyo-ir-931740bc8f24ba64",
+      "tokyo-bolbol-restaurant-9ad8-5706-5bfa",
+      "tokyo-jame-jam-asagaya-20261206",
+      "tokyo-il-a649432395d8728a",
+      "tokyo-il-5667cff0ef64ecd2",
+      "tokyo-ps-c71b6557fd122d97"
+    ]
+  },
+  {
+    "id": "north-asia",
+    "name": "北亚",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "caucasus",
+    "name": "高加索",
+    "count": 2,
+    "restaurantIds": [
+      "tokyo-30b9-30f3-30ac-30ea-30fc-20-65b0-5bbf-4e09-4e01-76ee-5e97-65b0-5bbf",
+      "tokyo-ge-e4f4e7d9a831bfd6"
+    ]
+  },
+  {
+    "id": "north-africa",
+    "name": "北非",
+    "count": 8,
+    "restaurantIds": [
+      "tokyo-ma-93bf519abf71e280",
+      "tokyo-ma-5e325da912ed2c5d",
+      "tokyo-eg-ce3f8f7c86eeaa7f",
+      "tokyo-eg-bca284c3fc1a8270",
+      "tokyo-eg-e7a13f07f7d0a44a",
+      "tokyo-tn-fc51f29ef9dad58c",
+      "tokyo-tn-5a80a9bd970d04fc",
+      "tokyo-dz-727e303e2630ee8c"
+    ]
+  },
+  {
+    "id": "west-africa",
+    "name": "西非",
+    "count": 12,
+    "restaurantIds": [
+      "tokyo-ng-3ec35c4e8df0cfef",
+      "tokyo-ng-5c2d1319af0b5ddd",
+      "tokyo-ng-370d58b0eead09bf",
+      "tokyo-ke-72f65a10af5b9261",
+      "tokyo-ml-d285e3aa3c066fcb",
+      "tokyo-sn-1208802e49e7e83d",
+      "tokyo-sn-9b00075ce12010cf",
+      "tokyo-gn-020d221b191b5b7c",
+      "tokyo-gn-bc6dff8fb61ddf2e",
+      "tokyo-gh-7497714cce5fb85f",
+      "tokyo-xx-4d5a9de387b6c746",
+      "tokyo-sl-4e5b653119f7ab04"
+    ]
+  },
+  {
+    "id": "central-africa",
+    "name": "中非",
+    "count": 1,
+    "restaurantIds": [
+      "tokyo-cm-d2219bfe63bff2bf"
+    ]
+  },
+  {
+    "id": "east-africa",
+    "name": "东非",
+    "count": 7,
+    "restaurantIds": [
+      "tokyo-et-8e28833befd72bbd",
+      "tokyo-et-d4bfe8ff6db5ad80",
+      "tokyo-et-daada047741c1efb",
+      "tokyo-et-0339a3a0a97af1f3",
+      "tokyo-et-f74894d2b6136b5b",
+      "tokyo-ke-62155e4015433c45",
+      "tokyo-ke-72f65a10af5b9261"
+    ]
+  },
+  {
+    "id": "southern-africa",
+    "name": "南部非洲",
+    "count": 1,
+    "restaurantIds": [
+      "tokyo-za-8fa1b61805a8db99"
+    ]
+  },
+  {
+    "id": "western-europe",
+    "name": "西欧",
+    "count": 6,
+    "restaurantIds": [
+      "tokyo-fr-2fe6bdb277089cfd",
+      "tokyo-le-bretagne-kagurazaka-20261206",
+      "tokyo-fr-f21e970f882eaf47",
+      "tokyo-fr-e4e69b57efe2ee74",
+      "tokyo-fr-5951f5e09407f99c",
+      "tokyo-be-c0f549402511571c"
+    ]
+  },
+  {
+    "id": "central-europe",
+    "name": "中欧",
+    "count": 12,
+    "restaurantIds": [
+      "tokyo-ginza-habsburg-veilchen-20261206",
+      "tokyo-de-bc3fe55334fd18ba",
+      "tokyo-de-fc19a35744c61a20",
+      "tokyo-de-00411166d0198446",
+      "tokyo-30a2-30ba-30fb-30d5-30a3-30ce-30e0-5317-53c2-9053",
+      "tokyo-kikunodai-67f4-5d0e",
+      "tokyo-pl-197d5a9e9faf37d7",
+      "tokyo-cz-fae7d99c3a07b10f",
+      "tokyo-cz-4cd45576cc47dcac",
+      "tokyo-cz-264bacbb6e8a81e8",
+      "tokyo-ch-2f104e7fc7ba28d0",
+      "tokyo-ch-bb5984f53f7934f9"
+    ]
+  },
+  {
+    "id": "northern-europe",
+    "name": "北欧",
+    "count": 3,
+    "restaurantIds": [
+      "tokyo-allt-gott-5409-7965-5bfa",
+      "tokyo-fi-8fc36e9b25f62f86",
+      "tokyo-dk-df5db72d86171754"
+    ]
+  },
+  {
+    "id": "eastern-europe",
+    "name": "东欧",
+    "count": 6,
+    "restaurantIds": [
+      "tokyo-grand-samarkand-6839-6d25",
+      "tokyo-30c1-30e3-30a4-30ab-9ad8-7530-9a6c-573a",
+      "tokyo-30b9-30f3-30ac-30ea-30fc-20-65b0-5bbf-4e09-4e01-76ee-5e97-65b0-5bbf",
+      "tokyo-ua-d6eba22db61e9cf1",
+      "tokyo-ua-dab3e36d21f4f364",
+      "tokyo-md-fe874b11badd644f"
+    ]
+  },
+  {
+    "id": "southern-europe",
+    "name": "南欧",
+    "count": 8,
+    "restaurantIds": [
+      "tokyo-pt-4033fdf15a3ac592",
+      "tokyo-es-5726f7eb18745138",
+      "tokyo-es-1e8e7724d647e22a",
+      "tokyo-es-e2f4a123badba5d3",
+      "tokyo-it-70527f00d5d2cb08",
+      "tokyo-it-ca3fac9aac448e3d",
+      "tokyo-it-78bd0a3cc961a204",
+      "tokyo-mt-d582c14eca80a10f"
+    ]
+  },
+  {
+    "id": "balkans",
+    "name": "巴尔干",
+    "count": 5,
+    "restaurantIds": [
+      "tokyo-gr-8b47d0ef8c6a9130",
+      "tokyo-dobro-795e-7530-6de1-8def-753a",
+      "tokyo-ro-74db927bd85cb427",
+      "tokyo-ro-47e83c777783fc59",
+      "tokyo-bg-9d60bc4dbfe18a88"
+    ]
+  },
+  {
+    "id": "britain-ireland",
+    "name": "不列颠与爱尔兰",
+    "count": 3,
+    "restaurantIds": [
+      "tokyo-gb-7294433f65c3ab61",
+      "tokyo-gb-e212ac4797685713",
+      "tokyo-ie-98902e21ac12b628"
+    ]
+  },
+  {
+    "id": "canada",
+    "name": "加拿大",
+    "count": 2,
+    "restaurantIds": [
+      "tokyo-ca-2d6cdc708ab8bbf0",
+      "tokyo-ca-86d0718b11d10306"
+    ]
+  },
+  {
+    "id": "us-northeast-great-lakes",
+    "name": "美国东北部与五大湖",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "us-south",
+    "name": "美国南部",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "us-west-pacific",
+    "name": "美国西部与太平洋沿岸",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "mexico",
+    "name": "墨西哥",
+    "count": 6,
+    "restaurantIds": [
+      "tokyo-mx-63695bb52dbc143b",
+      "tokyo-mx-2c5af99572251891",
+      "tokyo-30d5-30a9-30f3-30c0-30fb-30c7-30fb-30e9-30fb-30de-30c9-30a5-30eb-30ac-30fc-30c0-539f-5bbf",
+      "tokyo-mx-7202acbe5f91c9ca",
+      "tokyo-mx-458c723b9c51eb1b",
+      "tokyo-mx-b4ae305c0249adfe"
+    ]
+  },
+  {
+    "id": "central-america",
+    "name": "中美洲",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "caribbean",
+    "name": "加勒比海",
+    "count": 4,
+    "restaurantIds": [
+      "tokyo-jm-d2e7a47a6409b1fd",
+      "tokyo-jm-f8553a104e89cc66",
+      "tokyo-cu-b13b6966b1dc6d96",
+      "tokyo-cu-27e3a4fc890c9349"
+    ]
+  },
+  {
+    "id": "northern-south-america",
+    "name": "北部南美",
+    "count": 1,
+    "restaurantIds": [
+      "tokyo-co-d91bf768116a2270"
+    ]
+  },
+  {
+    "id": "andes",
+    "name": "安第斯地区",
+    "count": 11,
+    "restaurantIds": [
+      "tokyo-pe-dc01c7639b15226d",
+      "tokyo-aldo-minamiaoyama-20261206",
+      "tokyo-pe-a50fb77608d87fb3",
+      "tokyo-pe-03166fe2a43c5e4e",
+      "tokyo-pe-4446a66927e86ecc",
+      "tokyo-pe-ae9dfe0b9109f955",
+      "tokyo-pe-fd849424cf706118",
+      "tokyo-pe-c207b8e80ad58d05",
+      "tokyo-pe-42323ba25df058b7",
+      "tokyo-pe-beed331a231ef7cb",
+      "tokyo-co-d91bf768116a2270"
+    ]
+  },
+  {
+    "id": "eastern-south-america",
+    "name": "东部南美",
+    "count": 8,
+    "restaurantIds": [
+      "tokyo-br-88a5b9fbcd8cf8f3",
+      "tokyo-br-0ba780a9476fdedc",
+      "tokyo-br-91d0b93b26326235",
+      "tokyo-br-ec175522009f4ec1",
+      "tokyo-br-4450bca95c089888",
+      "tokyo-br-c0419b9d3e2f477c",
+      "tokyo-br-c6852c89ece4021d",
+      "tokyo-br-15eb94c553af002e"
+    ]
+  },
+  {
+    "id": "guianas",
+    "name": "圭亚那地区",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "southern-cone",
+    "name": "南锥体",
+    "count": 5,
+    "restaurantIds": [
+      "tokyo-ar-994e87e09156cff7",
+      "tokyo-ar-0280be5cfad5c597",
+      "tokyo-py-8d784e6d981e4d7f",
+      "tokyo-co-d91bf768116a2270",
+      "tokyo-cl-917c0f01d9dda80c"
+    ]
+  },
+  {
+    "id": "australia-new-zealand",
+    "name": "澳新",
+    "count": 15,
+    "restaurantIds": [
+      "tokyo-au-c54122bf5f2c54cc",
+      "tokyo-au-ce03a8335d66ea1a",
+      "tokyo-au-f213726ff115cbe5",
+      "tokyo-au-fadcf7578e66cfb3",
+      "tokyo-au-00685c79768ad665",
+      "tokyo-au-63c8f16b89cd5a02",
+      "tokyo-au-74c96694df6f8113",
+      "tokyo-au-217eb02105e7715d",
+      "tokyo-nz-942e24d05f48976d",
+      "tokyo-nz-288b34183e6ce2ac",
+      "tokyo-nz-57429c1970972daf",
+      "tokyo-nz-6097ca27dfdd77ec",
+      "tokyo-nz-dc3e990e21dce175",
+      "tokyo-nz-ed45d32f63bcfca5",
+      "tokyo-nz-7245bd4df60cdd0a"
+    ]
+  },
+  {
+    "id": "melanesia",
+    "name": "美拉尼西亚",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "micronesia",
+    "name": "密克罗尼西亚",
+    "count": 0,
+    "restaurantIds": []
+  },
+  {
+    "id": "polynesia",
+    "name": "波利尼西亚",
+    "count": 0,
+    "restaurantIds": []
+  }
+]

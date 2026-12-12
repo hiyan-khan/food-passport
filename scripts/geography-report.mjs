@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { data,taxonomy } from '../tests/fixtures/current-catalog.mjs';
+import {configureTaxonomy,explorationCatalog,restaurantsForCity} from '../app/catalog/queries.mjs';
+configureTaxonomy(taxonomy);
+const out='docs/geography-35/',index=explorationCatalog(data,taxonomy,'tokyo');
+const old=JSON.parse(execFileSync('git',['-c',`safe.directory=${process.cwd().replaceAll('\\','/')}`,'show','67d565e:data/global/geography.json'],{encoding:'utf8'}));
+if(JSON.stringify(old.countries)!==JSON.stringify(taxonomy.countries))throw Error('Baseline country data changed');
+if(JSON.stringify(old.culturalRegions)!==JSON.stringify(taxonomy.culturalRegions))throw Error('Legacy taxonomy changed');
+const title=id=>taxonomy.geographicRegions.find(r=>r.id===id)?.name||id;
+const write=(name,body)=>fs.writeFileSync(out+name,body+'\n');
+write('legacy-mapping.md','# 原25分区与新35分区\n\n旧 culturalRegions 与国家记录按 RC6.19.1 原样保留。下列是探索查询兼容映射；拆分映射只聚合查询，不把模糊餐厅复制到多个子区。\n\n|旧 ID|新稳定 ID|说明|\n|---|---|---|\n'+old.culturalRegions.map(r=>{const ids=taxonomy.geographicRegionAliases[r.id];return `|${r.id}|${ids.join(', ')}|${ids.length>1?'按国家或经核验的区域字段细分':'一对一兼容'}|`}).join('\n')+'\n\n北亚为新增区域；俄罗斯国家记录和原有东欧餐厅归属不变。英国、爱尔兰使用独立地区。');
+write('country-mapping.tsv','countryId\tname\tlegacyRegion\texplorationRegions\trestaurantDefaultRegions\tstatus\treviewRequired\n'+taxonomy.geographicCountryMappings.map(m=>{const c=taxonomy.countries.find(c=>c.id===m.countryId);return [c.id,c.name,c.primaryRegionId||c.regionId,m.regionIds.join(','),m.restaurantRegionIds.join(','),m.status,m.reviewRequired].join('\t')}).join('\n'));
+write('mapping-review.tsv','countryId\tname\tcandidateRegions\treason\n'+taxonomy.geographicCountryMappings.filter(m=>m.reviewRequired).map(m=>[m.countryId,taxonomy.countries.find(c=>c.id===m.countryId).name,m.regionIds.join(','),m.status].join('\t')).join('\n'));
+const rows=restaurantsForCity(data,'tokyo'),ids=new Set(rows.map(r=>r.id)),covered=new Set(index.entities('region').flatMap(n=>n.rows.map(r=>r.id)));
+write('counts.md',`# 餐厅数量与归属验证\n\n东京公开目录：${ids.size} 个去重门店。35分区并集覆盖 ${covered.size} 个门店；${[...ids].filter(id=>!covered.has(id)).length} 个门店保留在国家/大洲与「地区待确认」筛选，不猜测地理子区。\n\n计数按稳定门店 ID 在每个国家、地区、大洲分别去重。一个融合料理门店可以在多个相关地区出现，因此地区计数之和不等于全球去重总数。\n\n|地区 ID|中文名|餐厅数|\n|---|---|---|\n`+index.entities('region').map(n=>`|${n.id}|${n.name}|${n.rows.length}|`).join('\n')+'\n\n未分区门店：\n\n'+[...new Map(rows.filter(r=>!covered.has(r.id)).map(r=>[r.id,r])).values()].map(r=>`- ${r.id}：${r.name}（${r.country_id||r.cuisine_area_id}）`).join('\n')+'\n\n完整逐店依据见 counts.json；国家原始对象与25分区原始对象均通过对67d565e的深度相等检查。');
+write('assets.md','# 35枚签署素材\n\n源：Regional Stamps V2.0 / Signoff-Delivery / final-signoff。全部正式 WebP 逐字节复制，SHA-256 与签署清单一致；未生成或加工替代图案。母版路径、母版 SHA-256、正式路径、三语名称及审核状态见 [Manifest](../../assets/passports/commemorative/manifest.json)。\n\n|地区 ID|大洲|中文|日文|已签署英文|\n|---|---|---|---|---|\n'+taxonomy.geographicRegions.map(r=>`|${r.id}|${r.continentId}|${r.names['zh-CN']}|${r.names['ja-JP']}|${r.names['en-US']}|`).join('\n'));
+console.log('Wrote mappings, review list, counts, and asset tables; baseline country objects unchanged.');

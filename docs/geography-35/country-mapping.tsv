@@ -1,0 +1,249 @@
+countryId	name	legacyRegion	explorationRegions	restaurantDefaultRegions	status	reviewRequired
+af	Afghanistan	南亚	south-asia	south-asia	m49-default-needs-cuisine-review	true
+al	Albania	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+aq	Antarctica				not_applicable	true
+dz	Algeria	北非	north-africa	north-africa	m49-default-needs-cuisine-review	true
+as	American Samoa	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+ad	Andorra	南欧	southern-europe	southern-europe	m49-default-needs-cuisine-review	true
+ao	Angola	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+ag	Antigua and Barbuda	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+az	Azerbaijan	高加索	caucasus	caucasus	owner-scope	false
+ar	Argentina	南美	southern-cone	southern-cone	owner-scope	false
+au	澳大利亚	澳新	australia-new-zealand	australia-new-zealand	existing-curated-assignment	false
+at	奥地利	中欧	central-europe	central-europe	existing-curated-assignment	false
+bs	Bahamas	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+bh	Bahrain	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+bd	孟加拉国	南亚	south-asia	south-asia	existing-curated-assignment	false
+am	Armenia	高加索	caucasus	caucasus	owner-scope	false
+bb	Barbados	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+be	Belgium	西欧	western-europe	western-europe	m49-default-needs-cuisine-review	true
+bm	Bermuda	北美			m49-default-needs-cuisine-review	true
+bt	不丹	南亚	south-asia	south-asia	existing-curated-assignment	false
+bo	Bolivia (Plurinational State of)	南美	andes	andes	owner-scope	false
+ba	Bosnia and Herzegovina	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+bw	Botswana	南部非洲	southern-africa	southern-africa	m49-default-needs-cuisine-review	true
+bv	Bouvet Island	南美			m49-default-needs-cuisine-review	true
+br	巴西	南美	eastern-south-america	eastern-south-america	owner-scope	false
+bz	Belize	中美洲	central-america	central-america	m49-default-needs-cuisine-review	true
+io	British Indian Ocean Territory	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+sb	Solomon Islands	美拉尼西亚	melanesia	melanesia	m49-default-needs-cuisine-review	true
+vg	British Virgin Islands	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+bn	Brunei Darussalam	东南亚	southeast-asia	southeast-asia	m49-default-needs-cuisine-review	true
+bg	Bulgaria	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+mm	缅甸	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+bi	Burundi	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+by	Belarus	东欧	eastern-europe	eastern-europe	m49-default-needs-cuisine-review	true
+kh	柬埔寨	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+cm	Cameroon	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+ca	Canada	北美	canada	canada	owner-scope	false
+cv	Cabo Verde	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+ky	Cayman Islands	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+cf	Central African Republic	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+lk	斯里兰卡	南亚	south-asia	south-asia	existing-curated-assignment	false
+td	Chad	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+cl	Chile	南美	southern-cone	southern-cone	owner-scope	false
+cn	中国	东亚	east-asia	east-asia	existing-curated-assignment	false
+cx	Christmas Island	澳新	australia-new-zealand	australia-new-zealand	m49-default-needs-cuisine-review	true
+cc	Cocos (Keeling) Islands	澳新	australia-new-zealand	australia-new-zealand	m49-default-needs-cuisine-review	true
+co	Colombia	南美	northern-south-america	northern-south-america	owner-scope	false
+km	Comoros	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+yt	Mayotte	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+cg	Congo	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+cd	Democratic Republic of the Congo	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+ck	Cook Islands	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+cr	Costa Rica	中美洲	central-america	central-america	m49-default-needs-cuisine-review	true
+hr	克罗地亚	巴尔干	balkans	balkans	existing-curated-assignment	false
+cu	Cuba	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+cy	Cyprus	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+cz	Czechia	中欧	central-europe	central-europe	curated-region-needs-cuisine-review	true
+bj	Benin	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+dk	Denmark	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+dm	Dominica	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+do	Dominican Republic	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+ec	Ecuador	南美	andes	andes	owner-scope	false
+sv	El Salvador	中美洲	central-america	central-america	m49-default-needs-cuisine-review	true
+gq	Equatorial Guinea	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+et	埃塞俄比亚	东非	east-africa	east-africa	existing-curated-assignment	false
+er	Eritrea	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+ee	Estonia	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+fo	Faroe Islands	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+fk	Falkland Islands (Malvinas)	南美			m49-default-needs-cuisine-review	true
+gs	South Georgia and the South Sandwich Islands	南美			m49-default-needs-cuisine-review	true
+fj	Fiji	美拉尼西亚	melanesia	melanesia	m49-default-needs-cuisine-review	true
+fi	Finland	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+ax	Åland Islands	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+fr	法国	西欧	western-europe	western-europe	existing-curated-assignment	false
+gf	French Guiana	南美	guianas	guianas	owner-scope	false
+pf	French Polynesia	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+tf	French Southern Territories	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+dj	Djibouti	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+ga	Gabon	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+ge	格鲁吉亚	高加索	caucasus	caucasus	owner-scope	false
+gm	Gambia	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+ps	State of Palestine	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+de	德国	中欧	central-europe	central-europe	existing-curated-assignment	false
+gh	Ghana	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+gi	Gibraltar	南欧	southern-europe	southern-europe	m49-default-needs-cuisine-review	true
+ki	Kiribati	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+gr	希腊	巴尔干	balkans	balkans	existing-curated-assignment	false
+gl	Greenland	北美			m49-default-needs-cuisine-review	true
+gd	Grenada	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+gp	Guadeloupe	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+gu	Guam	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+gt	Guatemala	中美洲	central-america	central-america	m49-default-needs-cuisine-review	true
+gn	Guinea	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+gy	Guyana	南美	guianas	guianas	owner-scope	false
+ht	Haiti	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+hm	Heard Island and McDonald Islands	澳新	australia-new-zealand	australia-new-zealand	m49-default-needs-cuisine-review	true
+va	Holy See	南欧	southern-europe	southern-europe	m49-default-needs-cuisine-review	true
+hn	Honduras	中美洲	central-america	central-america	m49-default-needs-cuisine-review	true
+hk	China, Hong Kong Special Administrative Region	东亚	east-asia	east-asia	m49-default-needs-cuisine-review	true
+hu	匈牙利	中欧	central-europe	central-europe	existing-curated-assignment	false
+is	Iceland	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+in	印度	南亚	south-asia	south-asia	existing-curated-assignment	false
+id	印度尼西亚	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+ir	伊朗	中东	west-asia	west-asia	existing-curated-assignment	false
+iq	Iraq	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+ie	Ireland	北欧	britain-ireland	britain-ireland	owner-scope	false
+il	Israel	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+it	意大利	南欧	southern-europe	southern-europe	existing-curated-assignment	false
+ci	Côte d’Ivoire	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+jm	牙买加	加勒比	caribbean	caribbean	existing-curated-assignment	false
+jp	日本	东亚	east-asia	east-asia	existing-curated-assignment	false
+kz	Kazakhstan	中亚	central-asia	central-asia	m49-default-needs-cuisine-review	true
+jo	约旦	中东	west-asia	west-asia	existing-curated-assignment	false
+ke	Kenya	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+kp	Democratic People's Republic of Korea	东亚	east-asia	east-asia	m49-default-needs-cuisine-review	true
+kr	韩国	东亚	east-asia	east-asia	existing-curated-assignment	false
+kw	Kuwait	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+kg	Kyrgyzstan	中亚	central-asia	central-asia	m49-default-needs-cuisine-review	true
+la	Lao People's Democratic Republic	东南亚	southeast-asia	southeast-asia	m49-default-needs-cuisine-review	true
+lb	黎巴嫩	中东	west-asia	west-asia	existing-curated-assignment	false
+ls	Lesotho	南部非洲	southern-africa	southern-africa	m49-default-needs-cuisine-review	true
+lv	Latvia	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+lr	Liberia	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+ly	Libya	北非	north-africa	north-africa	m49-default-needs-cuisine-review	true
+li	Liechtenstein	中欧	central-europe	central-europe	curated-region-needs-cuisine-review	true
+lt	Lithuania	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+lu	Luxembourg	中欧	central-europe	central-europe	curated-region-needs-cuisine-review	true
+mo	China, Macao Special Administrative Region	东亚	east-asia	east-asia	m49-default-needs-cuisine-review	true
+mg	Madagascar	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+mw	Malawi	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+my	Malaysia	东南亚	southeast-asia	southeast-asia	m49-default-needs-cuisine-review	true
+mv	Maldives	南亚	south-asia	south-asia	m49-default-needs-cuisine-review	true
+ml	Mali	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+mt	Malta	南欧	southern-europe	southern-europe	m49-default-needs-cuisine-review	true
+mq	Martinique	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+mr	Mauritania	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+mu	Mauritius	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+mx	墨西哥	中美洲	mexico	mexico	owner-scope	false
+mc	Monaco	西欧	western-europe	western-europe	m49-default-needs-cuisine-review	true
+mn	蒙古国	东亚	east-asia	east-asia	existing-curated-assignment	false
+md	Republic of Moldova	东欧	eastern-europe	eastern-europe	m49-default-needs-cuisine-review	true
+me	Montenegro	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+ms	Montserrat	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+ma	摩洛哥	北非	north-africa	north-africa	existing-curated-assignment	false
+mz	Mozambique	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+om	Oman	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+na	Namibia	南部非洲	southern-africa	southern-africa	m49-default-needs-cuisine-review	true
+nr	Naoero	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+np	尼泊尔	南亚	south-asia	south-asia	existing-curated-assignment	false
+nl	Netherlands (Kingdom of the)	西欧	western-europe	western-europe	m49-default-needs-cuisine-review	true
+cw	Curaçao	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+aw	Aruba	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+sx	Sint Maarten (Dutch part)	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+bq	Bonaire, Sint Eustatius and Saba	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+nc	New Caledonia	美拉尼西亚	melanesia	melanesia	m49-default-needs-cuisine-review	true
+vu	Vanuatu	美拉尼西亚	melanesia	melanesia	m49-default-needs-cuisine-review	true
+nz	New Zealand	澳新	australia-new-zealand	australia-new-zealand	m49-default-needs-cuisine-review	true
+ni	Nicaragua	中美洲	central-america	central-america	m49-default-needs-cuisine-review	true
+ne	Niger	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+ng	尼日利亚	西非	west-africa	west-africa	existing-curated-assignment	false
+nu	Niue	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+nf	Norfolk Island	澳新	australia-new-zealand	australia-new-zealand	m49-default-needs-cuisine-review	true
+no	Norway	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+mp	Northern Mariana Islands	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+um	United States Minor Outlying Islands	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+fm	Micronesia (Federated States of)	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+mh	Marshall Islands	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+pw	Palau	密克罗尼西亚	micronesia	micronesia	m49-default-needs-cuisine-review	true
+pk	Pakistan	南亚	south-asia	south-asia	m49-default-needs-cuisine-review	true
+pa	Panama	中美洲	central-america	central-america	m49-default-needs-cuisine-review	true
+pg	Papua New Guinea	美拉尼西亚	melanesia	melanesia	m49-default-needs-cuisine-review	true
+py	Paraguay	南美	southern-cone	southern-cone	owner-scope	false
+pe	秘鲁	南美	andes	andes	owner-scope	false
+ph	Philippines	东南亚	southeast-asia	southeast-asia	m49-default-needs-cuisine-review	true
+pn	Pitcairn	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+pl	波兰	中欧	central-europe	central-europe	existing-curated-assignment	false
+pt	葡萄牙	南欧	southern-europe	southern-europe	existing-curated-assignment	false
+gw	Guinea-Bissau	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+tl	Timor-Leste	东南亚	southeast-asia	southeast-asia	m49-default-needs-cuisine-review	true
+pr	Puerto Rico	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+qa	Qatar	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+re	Réunion	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+ro	Romania	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+ru	俄罗斯	东欧	eastern-europe,north-asia	eastern-europe	owner-scope	false
+rw	Rwanda	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+bl	Saint Barthélemy	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+sh	Saint Helena	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+kn	Saint Kitts and Nevis	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+ai	Anguilla	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+lc	Saint Lucia	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+mf	Saint Martin (French Part)	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+pm	Saint Pierre and Miquelon	北美			m49-default-needs-cuisine-review	true
+vc	Saint Vincent and the Grenadines	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+sm	San Marino	南欧	southern-europe	southern-europe	m49-default-needs-cuisine-review	true
+st	Sao Tome and Principe	中非	central-africa	central-africa	m49-default-needs-cuisine-review	true
+sa	Saudi Arabia	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+sn	Senegal	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+rs	Serbia	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+sc	Seychelles	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+sl	Sierra Leone	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+sg	新加坡	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+sk	Slovakia	中欧	central-europe	central-europe	curated-region-needs-cuisine-review	true
+vn	越南	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+si	Slovenia	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+so	Somalia	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+za	South Africa	南部非洲	southern-africa	southern-africa	m49-default-needs-cuisine-review	true
+zw	Zimbabwe	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+es	西班牙	南欧	southern-europe	southern-europe	existing-curated-assignment	false
+ss	South Sudan	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+sd	Sudan	北非	north-africa	north-africa	m49-default-needs-cuisine-review	true
+eh	Western Sahara	北非	north-africa	north-africa	m49-default-needs-cuisine-review	true
+sr	Suriname	南美	guianas	guianas	owner-scope	false
+sj	Svalbard and Jan Mayen Islands	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+sz	Eswatini	南部非洲	southern-africa	southern-africa	m49-default-needs-cuisine-review	true
+se	瑞典	北欧	northern-europe	northern-europe	existing-curated-assignment	false
+ch	Switzerland	中欧	central-europe	central-europe	curated-region-needs-cuisine-review	true
+sy	叙利亚	中东	west-asia	west-asia	existing-curated-assignment	false
+tj	Tajikistan	中亚	central-asia	central-asia	m49-default-needs-cuisine-review	true
+th	泰国	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+tg	Togo	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+tk	Tokelau	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+to	Tonga	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+tt	Trinidad and Tobago	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+ae	United Arab Emirates	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+tn	Tunisia	北非	north-africa	north-africa	m49-default-needs-cuisine-review	true
+tr	土耳其	中东	west-asia	west-asia	existing-curated-assignment	false
+tm	Turkmenistan	中亚	central-asia	central-asia	m49-default-needs-cuisine-review	true
+tc	Turks and Caicos Islands	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+tv	Tuvalu	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+ug	Uganda	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+ua	乌克兰	东欧	eastern-europe	eastern-europe	existing-curated-assignment	false
+mk	North Macedonia	巴尔干	balkans	balkans	curated-region-needs-cuisine-review	true
+eg	埃及	北非	north-africa	north-africa	existing-curated-assignment	false
+gb	United Kingdom of Great Britain and Northern Ireland	北欧	britain-ireland	britain-ireland	owner-scope	false
+gg	Guernsey	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+je	Jersey	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+im	Isle of Man	北欧	northern-europe	northern-europe	m49-default-needs-cuisine-review	true
+tz	United Republic of Tanzania	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
+us	美国	北美	us-northeast-great-lakes,us-south,us-west-pacific		owner-scope	false
+vi	United States Virgin Islands	加勒比	caribbean	caribbean	m49-default-needs-cuisine-review	true
+bf	Burkina Faso	西非	west-africa	west-africa	m49-default-needs-cuisine-review	true
+uy	Uruguay	南美	southern-cone	southern-cone	owner-scope	false
+uz	乌兹别克斯坦	中亚	central-asia	central-asia	existing-curated-assignment	false
+ve	Venezuela (Bolivarian Republic of)	南美	northern-south-america	northern-south-america	owner-scope	false
+wf	Wallis and Futuna Islands	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+ws	Samoa	波利尼西亚	polynesia	polynesia	m49-default-needs-cuisine-review	true
+ye	Yemen	中东	west-asia	west-asia	m49-default-needs-cuisine-review	true
+zm	Zambia	东非	east-africa	east-africa	m49-default-needs-cuisine-review	true
