@@ -2094,3 +2094,11 @@ test("a rejected cloud snapshot keeps the authenticated session", async () => {
   assert.equal(session.status, 200);
   assert.equal((await session.json()).authenticated, true);
 });
+test("geographic region awards keep continentId through account snapshots", () => {
+  const state = createUserState();
+  state.awards = [{ id: "geo-region:andes", type: "geographic-region", subjectId: "andes",
+    continentId: "south-america", title: "Andes", status: "pending", awardedAt: "2026-12-12T00:00:00Z" }];
+  const snapshot = accountSnapshot(state);
+  assert.equal(snapshot.awards[0].continentId, "south-america");
+  assert.equal(snapshot.awards[0].type, "geographic-region");
+});
