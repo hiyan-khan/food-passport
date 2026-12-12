@@ -1,0 +1,249 @@
+countryId	中文名称	原始名称	探索地区	餐厅默认地区	状态
+af	阿富汗	Afghanistan	south-asia	south-asia	待审核
+al	阿尔巴尼亚	Albania	balkans	balkans	待审核
+aq	南极洲	Antarctica	未分配	不默认分配	待审核
+dz	阿尔及利亚	Algeria	north-africa	north-africa	待审核
+as	美属萨摩亚	American Samoa	polynesia	polynesia	待审核
+ad	安道尔	Andorra	southern-europe	southern-europe	待审核
+ao	安哥拉	Angola	central-africa	central-africa	待审核
+ag	安提瓜和巴布达	Antigua and Barbuda	caribbean	caribbean	待审核
+az	阿塞拜疆	Azerbaijan	caucasus	caucasus	owner-scope
+ar	阿根廷	Argentina	southern-cone	southern-cone	owner-scope
+au	澳大利亚	澳大利亚	australia-new-zealand	australia-new-zealand	existing-curated-assignment
+at	奥地利	奥地利	central-europe	central-europe	existing-curated-assignment
+bs	巴哈马	Bahamas	caribbean	caribbean	待审核
+bh	巴林	Bahrain	west-asia	west-asia	待审核
+bd	孟加拉国	孟加拉国	south-asia	south-asia	existing-curated-assignment
+am	亚美尼亚	Armenia	caucasus	caucasus	owner-scope
+bb	巴巴多斯	Barbados	caribbean	caribbean	待审核
+be	比利时	Belgium	western-europe	western-europe	待审核
+bm	百慕大	Bermuda	未分配	不默认分配	待审核
+bt	不丹	不丹	south-asia	south-asia	existing-curated-assignment
+bo	玻利维亚	Bolivia (Plurinational State of)	andes	andes	owner-scope
+ba	波斯尼亚和黑塞哥维那	Bosnia and Herzegovina	balkans	balkans	待审核
+bw	博茨瓦纳	Botswana	southern-africa	southern-africa	待审核
+bv	布韦岛	Bouvet Island	未分配	不默认分配	待审核
+br	巴西	巴西	eastern-south-america	eastern-south-america	owner-scope
+bz	伯利兹	Belize	central-america	central-america	待审核
+io	英属印度洋领地	British Indian Ocean Territory	east-africa	east-africa	待审核
+sb	所罗门群岛	Solomon Islands	melanesia	melanesia	待审核
+vg	英属维尔京群岛	British Virgin Islands	caribbean	caribbean	待审核
+bn	文莱	Brunei Darussalam	southeast-asia	southeast-asia	待审核
+bg	保加利亚	Bulgaria	balkans	balkans	待审核
+mm	缅甸	缅甸	southeast-asia	southeast-asia	existing-curated-assignment
+bi	布隆迪	Burundi	east-africa	east-africa	待审核
+by	白俄罗斯	Belarus	eastern-europe	eastern-europe	待审核
+kh	柬埔寨	柬埔寨	southeast-asia	southeast-asia	existing-curated-assignment
+cm	喀麦隆	Cameroon	central-africa	central-africa	待审核
+ca	加拿大	Canada	canada	canada	owner-scope
+cv	佛得角	Cabo Verde	west-africa	west-africa	待审核
+ky	开曼群岛	Cayman Islands	caribbean	caribbean	待审核
+cf	中非共和国	Central African Republic	central-africa	central-africa	待审核
+lk	斯里兰卡	斯里兰卡	south-asia	south-asia	existing-curated-assignment
+td	乍得	Chad	central-africa	central-africa	待审核
+cl	智利	Chile	southern-cone	southern-cone	owner-scope
+cn	中国	中国	east-asia	east-asia	existing-curated-assignment
+cx	圣诞岛	Christmas Island	australia-new-zealand	australia-new-zealand	待审核
+cc	科科斯（基林）群岛	Cocos (Keeling) Islands	australia-new-zealand	australia-new-zealand	待审核
+co	哥伦比亚	Colombia	northern-south-america	northern-south-america	owner-scope
+km	科摩罗	Comoros	east-africa	east-africa	待审核
+yt	马约特	Mayotte	east-africa	east-africa	待审核
+cg	刚果（布）	Congo	central-africa	central-africa	待审核
+cd	刚果（金）	Democratic Republic of the Congo	central-africa	central-africa	待审核
+ck	库克群岛	Cook Islands	polynesia	polynesia	待审核
+cr	哥斯达黎加	Costa Rica	central-america	central-america	待审核
+hr	克罗地亚	克罗地亚	balkans	balkans	existing-curated-assignment
+cu	古巴	Cuba	caribbean	caribbean	待审核
+cy	塞浦路斯	Cyprus	west-asia	west-asia	待审核
+cz	捷克	Czechia	central-europe	central-europe	待审核
+bj	贝宁	Benin	west-africa	west-africa	待审核
+dk	丹麦	Denmark	northern-europe	northern-europe	待审核
+dm	多米尼克	Dominica	caribbean	caribbean	待审核
+do	多米尼加共和国	Dominican Republic	caribbean	caribbean	待审核
+ec	厄瓜多尔	Ecuador	andes	andes	owner-scope
+sv	萨尔瓦多	El Salvador	central-america	central-america	待审核
+gq	赤道几内亚	Equatorial Guinea	central-africa	central-africa	待审核
+et	埃塞俄比亚	埃塞俄比亚	east-africa	east-africa	existing-curated-assignment
+er	厄立特里亚	Eritrea	east-africa	east-africa	待审核
+ee	爱沙尼亚	Estonia	northern-europe	northern-europe	待审核
+fo	法罗群岛	Faroe Islands	northern-europe	northern-europe	待审核
+fk	福克兰群岛	Falkland Islands (Malvinas)	未分配	不默认分配	待审核
+gs	南乔治亚和南桑威奇群岛	South Georgia and the South Sandwich Islands	未分配	不默认分配	待审核
+fj	斐济	Fiji	melanesia	melanesia	待审核
+fi	芬兰	Finland	northern-europe	northern-europe	待审核
+ax	奥兰群岛	Åland Islands	northern-europe	northern-europe	待审核
+fr	法国	法国	western-europe	western-europe	existing-curated-assignment
+gf	法属圭亚那	French Guiana	guianas	guianas	owner-scope
+pf	法属波利尼西亚	French Polynesia	polynesia	polynesia	待审核
+tf	法属南部领地	French Southern Territories	east-africa	east-africa	待审核
+dj	吉布提	Djibouti	east-africa	east-africa	待审核
+ga	加蓬	Gabon	central-africa	central-africa	待审核
+ge	格鲁吉亚	格鲁吉亚	caucasus	caucasus	owner-scope
+gm	冈比亚	Gambia	west-africa	west-africa	待审核
+ps	巴勒斯坦领土	State of Palestine	west-asia	west-asia	待审核
+de	德国	德国	central-europe	central-europe	existing-curated-assignment
+gh	加纳	Ghana	west-africa	west-africa	待审核
+gi	直布罗陀	Gibraltar	southern-europe	southern-europe	待审核
+ki	基里巴斯	Kiribati	micronesia	micronesia	待审核
+gr	希腊	希腊	balkans	balkans	existing-curated-assignment
+gl	格陵兰	Greenland	未分配	不默认分配	待审核
+gd	格林纳达	Grenada	caribbean	caribbean	待审核
+gp	瓜德罗普	Guadeloupe	caribbean	caribbean	待审核
+gu	关岛	Guam	micronesia	micronesia	待审核
+gt	危地马拉	Guatemala	central-america	central-america	待审核
+gn	几内亚	Guinea	west-africa	west-africa	待审核
+gy	圭亚那	Guyana	guianas	guianas	owner-scope
+ht	海地	Haiti	caribbean	caribbean	待审核
+hm	赫德岛和麦克唐纳群岛	Heard Island and McDonald Islands	australia-new-zealand	australia-new-zealand	待审核
+va	梵蒂冈	Holy See	southern-europe	southern-europe	待审核
+hn	洪都拉斯	Honduras	central-america	central-america	待审核
+hk	中国香港特别行政区	China, Hong Kong Special Administrative Region	east-asia	east-asia	待审核
+hu	匈牙利	匈牙利	central-europe	central-europe	existing-curated-assignment
+is	冰岛	Iceland	northern-europe	northern-europe	待审核
+in	印度	印度	south-asia	south-asia	existing-curated-assignment
+id	印度尼西亚	印度尼西亚	southeast-asia	southeast-asia	existing-curated-assignment
+ir	伊朗	伊朗	west-asia	west-asia	existing-curated-assignment
+iq	伊拉克	Iraq	west-asia	west-asia	待审核
+ie	爱尔兰	Ireland	britain-ireland	britain-ireland	owner-scope
+il	以色列	Israel	west-asia	west-asia	待审核
+it	意大利	意大利	southern-europe	southern-europe	existing-curated-assignment
+ci	科特迪瓦	Côte d’Ivoire	west-africa	west-africa	待审核
+jm	牙买加	牙买加	caribbean	caribbean	existing-curated-assignment
+jp	日本	日本	east-asia	east-asia	existing-curated-assignment
+kz	哈萨克斯坦	Kazakhstan	central-asia	central-asia	待审核
+jo	约旦	约旦	west-asia	west-asia	existing-curated-assignment
+ke	肯尼亚	Kenya	east-africa	east-africa	待审核
+kp	朝鲜	Democratic People's Republic of Korea	east-asia	east-asia	待审核
+kr	韩国	韩国	east-asia	east-asia	existing-curated-assignment
+kw	科威特	Kuwait	west-asia	west-asia	待审核
+kg	吉尔吉斯斯坦	Kyrgyzstan	central-asia	central-asia	待审核
+la	老挝	Lao People's Democratic Republic	southeast-asia	southeast-asia	待审核
+lb	黎巴嫩	黎巴嫩	west-asia	west-asia	existing-curated-assignment
+ls	莱索托	Lesotho	southern-africa	southern-africa	待审核
+lv	拉脱维亚	Latvia	northern-europe	northern-europe	待审核
+lr	利比里亚	Liberia	west-africa	west-africa	待审核
+ly	利比亚	Libya	north-africa	north-africa	待审核
+li	列支敦士登	Liechtenstein	central-europe	central-europe	待审核
+lt	立陶宛	Lithuania	northern-europe	northern-europe	待审核
+lu	卢森堡	Luxembourg	central-europe	central-europe	待审核
+mo	中国澳门特别行政区	China, Macao Special Administrative Region	east-asia	east-asia	待审核
+mg	马达加斯加	Madagascar	east-africa	east-africa	待审核
+mw	马拉维	Malawi	east-africa	east-africa	待审核
+my	马来西亚	Malaysia	southeast-asia	southeast-asia	待审核
+mv	马尔代夫	Maldives	south-asia	south-asia	待审核
+ml	马里	Mali	west-africa	west-africa	待审核
+mt	马耳他	Malta	southern-europe	southern-europe	待审核
+mq	马提尼克	Martinique	caribbean	caribbean	待审核
+mr	毛里塔尼亚	Mauritania	west-africa	west-africa	待审核
+mu	毛里求斯	Mauritius	east-africa	east-africa	待审核
+mx	墨西哥	墨西哥	mexico	mexico	owner-scope
+mc	摩纳哥	Monaco	western-europe	western-europe	待审核
+mn	蒙古	蒙古国	east-asia	east-asia	existing-curated-assignment
+md	摩尔多瓦	Republic of Moldova	eastern-europe	eastern-europe	待审核
+me	黑山	Montenegro	balkans	balkans	待审核
+ms	蒙特塞拉特	Montserrat	caribbean	caribbean	待审核
+ma	摩洛哥	摩洛哥	north-africa	north-africa	existing-curated-assignment
+mz	莫桑比克	Mozambique	east-africa	east-africa	待审核
+om	阿曼	Oman	west-asia	west-asia	待审核
+na	纳米比亚	Namibia	southern-africa	southern-africa	待审核
+nr	瑙鲁	Naoero	micronesia	micronesia	待审核
+np	尼泊尔	尼泊尔	south-asia	south-asia	existing-curated-assignment
+nl	荷兰	Netherlands (Kingdom of the)	western-europe	western-europe	待审核
+cw	库拉索	Curaçao	caribbean	caribbean	待审核
+aw	阿鲁巴	Aruba	caribbean	caribbean	待审核
+sx	荷属圣马丁	Sint Maarten (Dutch part)	caribbean	caribbean	待审核
+bq	荷属加勒比区	Bonaire, Sint Eustatius and Saba	caribbean	caribbean	待审核
+nc	新喀里多尼亚	New Caledonia	melanesia	melanesia	待审核
+vu	瓦努阿图	Vanuatu	melanesia	melanesia	待审核
+nz	新西兰	New Zealand	australia-new-zealand	australia-new-zealand	待审核
+ni	尼加拉瓜	Nicaragua	central-america	central-america	待审核
+ne	尼日尔	Niger	west-africa	west-africa	待审核
+ng	尼日利亚	尼日利亚	west-africa	west-africa	existing-curated-assignment
+nu	纽埃	Niue	polynesia	polynesia	待审核
+nf	诺福克岛	Norfolk Island	australia-new-zealand	australia-new-zealand	待审核
+no	挪威	Norway	northern-europe	northern-europe	待审核
+mp	北马里亚纳群岛	Northern Mariana Islands	micronesia	micronesia	待审核
+um	美国本土外小岛屿	United States Minor Outlying Islands	micronesia	micronesia	待审核
+fm	密克罗尼西亚	Micronesia (Federated States of)	micronesia	micronesia	待审核
+mh	马绍尔群岛	Marshall Islands	micronesia	micronesia	待审核
+pw	帕劳	Palau	micronesia	micronesia	待审核
+pk	巴基斯坦	Pakistan	south-asia	south-asia	待审核
+pa	巴拿马	Panama	central-america	central-america	待审核
+pg	巴布亚新几内亚	Papua New Guinea	melanesia	melanesia	待审核
+py	巴拉圭	Paraguay	southern-cone	southern-cone	owner-scope
+pe	秘鲁	秘鲁	andes	andes	owner-scope
+ph	菲律宾	Philippines	southeast-asia	southeast-asia	待审核
+pn	皮特凯恩群岛	Pitcairn	polynesia	polynesia	待审核
+pl	波兰	波兰	central-europe	central-europe	existing-curated-assignment
+pt	葡萄牙	葡萄牙	southern-europe	southern-europe	existing-curated-assignment
+gw	几内亚比绍	Guinea-Bissau	west-africa	west-africa	待审核
+tl	东帝汶	Timor-Leste	southeast-asia	southeast-asia	待审核
+pr	波多黎各	Puerto Rico	caribbean	caribbean	待审核
+qa	卡塔尔	Qatar	west-asia	west-asia	待审核
+re	留尼汪	Réunion	east-africa	east-africa	待审核
+ro	罗马尼亚	Romania	balkans	balkans	待审核
+ru	俄罗斯	俄罗斯	eastern-europe, north-asia	eastern-europe	owner-scope
+rw	卢旺达	Rwanda	east-africa	east-africa	待审核
+bl	圣巴泰勒米	Saint Barthélemy	caribbean	caribbean	待审核
+sh	圣赫勒拿	Saint Helena	west-africa	west-africa	待审核
+kn	圣基茨和尼维斯	Saint Kitts and Nevis	caribbean	caribbean	待审核
+ai	安圭拉	Anguilla	caribbean	caribbean	待审核
+lc	圣卢西亚	Saint Lucia	caribbean	caribbean	待审核
+mf	法属圣马丁	Saint Martin (French Part)	caribbean	caribbean	待审核
+pm	圣皮埃尔和密克隆群岛	Saint Pierre and Miquelon	未分配	不默认分配	待审核
+vc	圣文森特和格林纳丁斯	Saint Vincent and the Grenadines	caribbean	caribbean	待审核
+sm	圣马力诺	San Marino	southern-europe	southern-europe	待审核
+st	圣多美和普林西比	Sao Tome and Principe	central-africa	central-africa	待审核
+sa	沙特阿拉伯	Saudi Arabia	west-asia	west-asia	待审核
+sn	塞内加尔	Senegal	west-africa	west-africa	待审核
+rs	塞尔维亚	Serbia	balkans	balkans	待审核
+sc	塞舌尔	Seychelles	east-africa	east-africa	待审核
+sl	塞拉利昂	Sierra Leone	west-africa	west-africa	待审核
+sg	新加坡	新加坡	southeast-asia	southeast-asia	existing-curated-assignment
+sk	斯洛伐克	Slovakia	central-europe	central-europe	待审核
+vn	越南	越南	southeast-asia	southeast-asia	existing-curated-assignment
+si	斯洛文尼亚	Slovenia	balkans	balkans	待审核
+so	索马里	Somalia	east-africa	east-africa	待审核
+za	南非	South Africa	southern-africa	southern-africa	待审核
+zw	津巴布韦	Zimbabwe	east-africa	east-africa	待审核
+es	西班牙	西班牙	southern-europe	southern-europe	existing-curated-assignment
+ss	南苏丹	South Sudan	east-africa	east-africa	待审核
+sd	苏丹	Sudan	north-africa	north-africa	待审核
+eh	西撒哈拉	Western Sahara	north-africa	north-africa	待审核
+sr	苏里南	Suriname	guianas	guianas	owner-scope
+sj	斯瓦尔巴和扬马延	Svalbard and Jan Mayen Islands	northern-europe	northern-europe	待审核
+sz	斯威士兰	Eswatini	southern-africa	southern-africa	待审核
+se	瑞典	瑞典	northern-europe	northern-europe	existing-curated-assignment
+ch	瑞士	Switzerland	central-europe	central-europe	待审核
+sy	叙利亚	叙利亚	west-asia	west-asia	existing-curated-assignment
+tj	塔吉克斯坦	Tajikistan	central-asia	central-asia	待审核
+th	泰国	泰国	southeast-asia	southeast-asia	existing-curated-assignment
+tg	多哥	Togo	west-africa	west-africa	待审核
+tk	托克劳	Tokelau	polynesia	polynesia	待审核
+to	汤加	Tonga	polynesia	polynesia	待审核
+tt	特立尼达和多巴哥	Trinidad and Tobago	caribbean	caribbean	待审核
+ae	阿拉伯联合酋长国	United Arab Emirates	west-asia	west-asia	待审核
+tn	突尼斯	Tunisia	north-africa	north-africa	待审核
+tr	土耳其	土耳其	west-asia	west-asia	existing-curated-assignment
+tm	土库曼斯坦	Turkmenistan	central-asia	central-asia	待审核
+tc	特克斯和凯科斯群岛	Turks and Caicos Islands	caribbean	caribbean	待审核
+tv	图瓦卢	Tuvalu	polynesia	polynesia	待审核
+ug	乌干达	Uganda	east-africa	east-africa	待审核
+ua	乌克兰	乌克兰	eastern-europe	eastern-europe	existing-curated-assignment
+mk	北马其顿	North Macedonia	balkans	balkans	待审核
+eg	埃及	埃及	north-africa	north-africa	existing-curated-assignment
+gb	英国	United Kingdom of Great Britain and Northern Ireland	britain-ireland	britain-ireland	owner-scope
+gg	根西岛	Guernsey	northern-europe	northern-europe	待审核
+je	泽西岛	Jersey	northern-europe	northern-europe	待审核
+im	马恩岛	Isle of Man	northern-europe	northern-europe	待审核
+tz	坦桑尼亚	United Republic of Tanzania	east-africa	east-africa	待审核
+us	美国	美国	us-northeast-great-lakes, us-south, us-west-pacific	不默认分配	owner-scope
+vi	美属维尔京群岛	United States Virgin Islands	caribbean	caribbean	待审核
+bf	布基纳法索	Burkina Faso	west-africa	west-africa	待审核
+uy	乌拉圭	Uruguay	southern-cone	southern-cone	owner-scope
+uz	乌兹别克斯坦	乌兹别克斯坦	central-asia	central-asia	existing-curated-assignment
+ve	委内瑞拉	Venezuela (Bolivarian Republic of)	northern-south-america	northern-south-america	owner-scope
+wf	瓦利斯和富图纳	Wallis and Futuna Islands	polynesia	polynesia	待审核
+ws	萨摩亚	Samoa	polynesia	polynesia	待审核
+ye	也门	Yemen	west-asia	west-asia	待审核
+zm	赞比亚	Zambia	east-africa	east-africa	待审核
