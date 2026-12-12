@@ -454,7 +454,7 @@
             "commit": "9752a89",
             "fileCount": 120,
             "manifest": "rc6.19.2-files.json",
-            "deployment": "1def6a9e-23f3-4678-9e8f-6486a308d386",
+            "deployment": "054e18a4-dcba-4052-adab-0cca11c6ac92",
             "workerSha256": "547D1FF5A09F73925172CC79C57DCFDE61F53D933949861D50181F2CF7EE1015",
             "sourceBlobs": {
                 "app/account/controller.mjs": "d3a8dc7c01d1f3c72e4ece69cecd49571eaae0d4",
@@ -468,7 +468,8 @@
                 "app/i18n.mjs": "e2a39af228ef2d04476973cbfbde1bccbe220ca3",
                 "app/passport/themes.mjs": "1dcbf1cea3a705d2cba48af02f06328d3c767f6d",
                 "app/passport/artwork.mjs": "0b7ad782b970024ce5cc68bdc460cd6de140576d"
-            }
+            },
+            "previousDeployment": "ebecae37-1302-4b0c-9df1-f800c8375b04"
         }
     }
 }

@@ -1,6 +1,6 @@
 # Alpha Google 优先登录与账户入口调整
 
-状态：**RC6.19.2 已部署**。生产 `1def6a9e`；`ACCOUNT_EMAIL_UI_ENABLED` 保持 `true`。
+状态：**RC6.19.2 已部署**。生产 `054e18a4`；`ACCOUNT_EMAIL_UI_ENABLED=false`，普通邮箱入口已隐藏，恢复入口保留。
 
 > 账户现状（2026-12-12 核查）：163 账户已在 2026-12-11T17:05:01Z 被生产删除流程删除，UID 4865484397 已 retired；当前仅剩 Gmail 账户。该删除发生在本次部署之前，本次部署未删除账户。
 
@@ -74,7 +74,7 @@ Codex 新增 35 个地区纪念印章：
 | ZIP | `food-passport-alpha01-rc6.19.2-9752a89.zip` |
 | ZIP SHA-256 | `2E9ABEDC19AE43D073BE34B41D1966A2B048F8B85B1E1C0C64161BCCD2232551` |
 | `_worker.js` SHA-256 | `547D1FF5A09F73925172CC79C57DCFDE61F53D933949861D50181F2CF7EE1015` |
-| 部署 | `1def6a9e-23f3-4678-9e8f-6486a308d386` |
+| 部署 | `054e18a4-dcba-4052-adab-0cca11c6ac92` |
 
 ## 7. 启用步骤（Google 验收通过后）
 
