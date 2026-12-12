@@ -162,3 +162,15 @@ ZIP 体积较大，未提交到 Git；以文件本身和上述 SHA-256 作为回
 - 回滚基线：RC6.19 `8a76575b`、RC6.18 `72df4112`、RC6.17 `c88b977a`、RC6.16 `6e8f1c4f`。
 - **回滚注意**：163 账户已同步 7 个历史墓碑；不要恢复旧版 `fp_account_write`，否则后续写入会再次失败。应用可回滚，数据库函数保留新版。
 - 163 账户：密码、昵称 `hiyan`、UID `4865484397` 保留，不删除不重建。
+## 2026-12-12 RC6.19.2 Google 优先登录候选（未部署）
+
+- 分支：`feature/google-first-account`；Commit：`9752a89`（实现 `cbb4963`）。
+- Build：`24956c8c81595755e894`；Manifest：`2026-12-12-alpha-0.1-rc6.19.2`。
+- ZIP：`food-passport-alpha01-rc6.19.2-9752a89.zip`；SHA-256
+  `2E9ABEDC19AE43D073BE34B41D1966A2B048F8B85B1E1C0C64161BCCD2232551`；120 个文件。
+- `_worker.js` SHA-256：
+  `547D1FF5A09F73925172CC79C57DCFDE61F53D933949861D50181F2CF7EE1015`。
+- 内容：Google 优先 UI、邮箱恢复入口、删除“返回个人主页”按钮；
+  `ACCOUNT_EMAIL_UI_ENABLED=false` 时隐藏邮箱/注册入口。
+- 状态：未部署；生产仍为 RC6.19.1 `bdd985f7`。
+- 启用隐藏需 Google 真实验收通过后设置 Pages 环境变量并重新部署。
