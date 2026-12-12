@@ -5,7 +5,8 @@ import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, removeVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
-import { COLLECTION_TYPES, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
+import { COLLECTION_TYPES, GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
+import { JOURNEY_BEGINS_ARTWORK } from "./passport/artwork.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
@@ -277,6 +278,12 @@ function stampTitle(award) {
 function inStampCollection(award) {
   return award?.type !== COLLECTION_TYPES.localCuisine || localCuisineStampsEnabled(config);
 }
+function stampVisual(award) {
+  if (award.id === "journey:begins") return `<img class="stamp-welcome-art" src="${JOURNEY_BEGINS_ARTWORK}" alt="${esc(stampTitle(award))}">`;
+  const stamp = commemorativeStampByAwardId(award.id);
+  if (stamp?.artworkStatus === 'final-signoff') return artworkMask(stamp.artwork, 'stamp-formal-art');
+  return '<span>' + esc(stampTitle(award)) + '</span><small>' + esc(award.type === 'journey' ? 'FP' : award.subjectId.toUpperCase().slice(0,3)) + '</small>';
+}
 function renderPlacement(placement, interactive = false) {
   const award = user.awards.find((item) => item.id === placement.awardId);
   if (!award) return "";
@@ -284,7 +291,7 @@ function renderPlacement(placement, interactive = false) {
   const tag = canReprint ? "button" : "span";
   const control = canReprint ? `type="button" data-reprint-id="${esc(placement.id)}" aria-haspopup="dialog"` : "";
   const label = canReprint ? `${stampTitle(award)} · ${t("reprintStamp")}` : stampTitle(award);
-  return `<${tag} ${control} class="v02-stamp v02-stamp-placed" data-placement-id="${esc(placement.id)}" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(label)}"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></${tag}>`;
+  return `<${tag} ${control} class="v02-stamp v02-stamp-placed" data-placement-id="${esc(placement.id)}" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(label)}">${stampVisual(award)}</${tag}>`;
 }
 
 function themeStyle(id = "archive") {
@@ -442,7 +449,7 @@ async function chooseBook(volumeId) {
 
 function renderPendingSection(volume) {
   const pending = pendingAwards(user, volume).filter(inStampCollection);
-  const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong></div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
+  const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong></div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
   return pending.length ? `<details class="v02-pending"><summary>${esc(t("pendingStamps"))} · ${pending.length}</summary>${entries}</details>` : "";
 }
 
@@ -532,15 +539,16 @@ function openStampDrawer(volume) {
     ...regions.filter((region) => !awarded.has(`cuisine-region:${region.id}`))
       .map((region) => localizedTaxonomyLabel(user.locale, "cuisines", region.id, region.culinaryName || region.name, region))
   ];
-  const item = (award, extra = "") => `<article class="stamp-drawer-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(extra)}</small></div>${award.status === "pending" ?
+  const item = (award, extra = "") => `<article class="stamp-drawer-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(extra)}</small></div>${award.status === "pending" ?
     `<button class="v02-secondary" type="button" data-stamp-award="${esc(award.id)}">${esc(t("previewStamp"))}</button>` : ""}</article>`;
   const dialog = document.createElement("dialog");
   dialog.id = "v02-stamp-drawer";
   dialog.className = "v02-dialog-backdrop stamp-drawer";
   dialog.innerHTML = `<section class="v02-dialog"><header class="stamp-drawer-head"><div><h2>${esc(t("stampDrawerTitle"))}</h2><p>${esc(bookName(volume))} · ${esc(t("stampDrawerHint"))}</p></div><button class="v02-dialog-close" type="button" data-stamp-close aria-label="${esc(t("close"))}">×</button></header>
     <div class="stamp-drawer-body">
+      <details class="stamp-drawer-unearned"><summary>${esc(({"zh-CN":"地区纪念章目录 · 发放规则待定","ja-JP":"地域記念スタンプ · 配布条件未定","en-US":"Regional stamps · award policy pending"})[user.locale] || "Regional stamps")} · 35</summary><div class="regional-stamp-catalog">${GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.map(stamp => `<figure><div class="v02-stamp-preview">${stampVisual({ ...stamp, id: stamp.awardId })}</div><figcaption>${esc(commemorativeStampTitle(stamp, user.locale))}</figcaption></figure>`).join("")}</div></details>
       ${pending.length ? `<h3>${esc(t("stampPending"))}</h3>${pending.map((award) => item(award, t("stampPending"))).join("")}` : `<p class="v02-empty">${esc(t("stampNone"))}</p>`}
-      ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(t("stampPlaced"))} · ${esc(t("pageNumber", { page: placement.pageIndex + 1 }))}</small></div>${stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
+      ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(t("stampPlaced"))} · ${esc(t("pageNumber", { page: placement.pageIndex + 1 }))}</small></div>${stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
       ${unearned.length ? `<details class="stamp-drawer-unearned"><summary>${esc(t("stampUnobtained"))} · ${unearned.length}</summary><div>${unearned.map((name) => `<span>${esc(name)}</span>`).join("")}</div></details>` : ""}
     </div></section>`;
   document.body.append(dialog);
@@ -583,7 +591,7 @@ function openStampPreview(awardId, previous = null) {
     <div class="v02-paper-page v02-placement-paper" id="stamp-placement-paper" tabindex="0" aria-label="${esc(t("chooseStampPosition"))}">
       <span class="v02-page-number"></span><div class="v02-stamp-layer" id="stamp-existing-layer"></div>
       <span class="v02-stamp-preview v02-stamp-preview-on-paper" id="stamp-placement-preview" aria-hidden="true" hidden>
-        <span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small>
+        ${stampVisual(award)}
       </span>
     </div>
     <p class="stamp-placement-status" role="status"></p>

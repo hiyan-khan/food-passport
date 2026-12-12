@@ -2,6 +2,7 @@
 // constructing asset paths inline, so reviewed artwork can be replaced without
 // changing award IDs or user records.
 export const PASSPORT_ARTWORK_BASE = "./assets/passports";
+export const JOURNEY_BEGINS_ARTWORK = `${PASSPORT_ARTWORK_BASE}/stamps/journey-begins.png`;
 const CONTINENTS = new Set(["asia", "europe", "africa", "north-america", "south-america", "oceania", "antarctica"]);
 
 export function passportEmblemPath(continentId) {

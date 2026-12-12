@@ -34,7 +34,7 @@ export function validateManifest(manifest) {
   return { valid: errors.length === 0, errors };
 }
 
-export function validateCityCatalog(catalog, { expectedCityId, expectedVersion, countries = [], culturalRegions = [], cuisineRegions = [] } = {}) {
+export function validateCityCatalog(catalog, { expectedCityId, expectedVersion, countries = [], culturalRegions = [], cuisineRegions = [], geographicRegions = [] } = {}) {
   const errors = [];
   const rows = Array.isArray(catalog?.restaurants) ? catalog.restaurants : [];
   if (catalog?.schemaVersion !== "2.0.0") errors.push("catalog schemaVersion must be 2.0.0");
@@ -43,6 +43,7 @@ export function validateCityCatalog(catalog, { expectedCityId, expectedVersion, 
   if (!Array.isArray(catalog?.restaurants)) errors.push("catalog must contain a restaurants array");
   const countryIds = new Set(countries.map((x) => x.id));
   const areaIds = new Set(culturalRegions.map((region) => region.id));
+  const geographicIds = new Set(geographicRegions.map(region => region.id));
   const cuisineIds = new Map(cuisineRegions.map((x) => [x.id, x.countryId]));
   const ids = new Set();
   const legacyKeys = new Set();
@@ -59,6 +60,8 @@ export function validateCityCatalog(catalog, { expectedCityId, expectedVersion, 
     if (!SUPPORTED_STATUS.has(row.operating_status)) errors.push(`unsupported operating status on ${id}`);
     if (row.release_status && !["verified", "held", "memorial"].includes(row.release_status)) errors.push(`unsupported release status on ${id}`);
     const associations = [row.country_id, ...(row.cuisine_country_ids || [])].filter(Boolean);
+    if (row.geographic_region_ids !== undefined && (!Array.isArray(row.geographic_region_ids) ||
+        row.geographic_region_ids.some(id => !geographicIds.has(id)))) errors.push(`invalid geographic region on ${id}`);
     if ((!row.country_id && !row.cuisine_area_id) || (row.cuisine_area_id && !areaIds.has(row.cuisine_area_id))) errors.push(`missing or unknown cuisine origin on ${id}`);
     for (const countryId of associations) if (!countryIds.has(countryId)) errors.push(`unknown restaurant country id: ${countryId}`);
     for (const localId of row.cuisine_region_ids || []) if (!associations.includes(cuisineIds.get(localId))) errors.push(`invalid cuisine-region id for ${id}: ${localId}`);

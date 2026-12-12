@@ -110,7 +110,7 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
   const catalog = await read(`data/${city.catalogUrl}`);
   const result = validateCityCatalog(catalog, {
     expectedCityId: city.id, expectedVersion: city.dataVersion,
-    countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions
+    countries: geography.countries, culturalRegions: geography.culturalRegions, geographicRegions: geography.geographicRegions, cuisineRegions: cuisines.cuisineRegions
   });
   if (!result.valid) throw new Error(result.errors.join("; "));
   const restaurants = catalog.restaurants.filter((row) => isPublicRestaurant(row) || row.release_status === "memorial")

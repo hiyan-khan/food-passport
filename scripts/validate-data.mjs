@@ -15,7 +15,7 @@ for (const city of manifest.cities || []) {
   if (city.status !== "open" || !city.catalogUrl) continue;
   try {
     const catalog = await read(`data/${city.catalogUrl}`);
-    const result = validateCityCatalog(catalog, { expectedCityId: city.id, expectedVersion: city.dataVersion, countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions });
+    const result = validateCityCatalog(catalog, { expectedCityId: city.id, expectedVersion: city.dataVersion, countries: geography.countries, culturalRegions: geography.culturalRegions, geographicRegions: geography.geographicRegions, cuisineRegions: cuisines.cuisineRegions });
     errors.push(...result.errors.map((error) => `${city.id}: ${error}`));
     console.log(`${city.id}: ${result.uniqueRestaurantCount} unique stable IDs / ${result.restaurantCount} records`);
   } catch (error) {
