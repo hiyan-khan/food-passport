@@ -252,7 +252,7 @@ test("server renders one language and the correct purpose around a Supabase OTP"
   assert.match(ja.html, /123456/);
   assert.doesNotMatch(ja.html, /If you did not request|如果你没有/);
   const fallback = accountEmail("fr-FR", "login", "123456");
-  assert.equal(fallback.subject, "Food Passport | Sign-in code");
+  assert.equal(fallback.subject, "Culipassia | Sign-in code");
   assert.throws(() => accountEmail("en-US", "login", "12345"), /invalid_provider_otp/);
 });
 

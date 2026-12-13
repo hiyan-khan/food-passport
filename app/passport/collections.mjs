@@ -11,7 +11,7 @@
 import { GEOGRAPHIC_REGIONS } from "../geography/regions.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 import { starterContinents, themes } from "./themes.mjs";
-import { continentCommemorativePath, geographicRegionCommemorativePath, WORLD_EXPLORER_ARTWORK } from "./artwork.mjs";
+import { continentCommemorativePath, geographicRegionCommemorativePath, WORLD_EXPLORER_ARTWORK, WORLD_EXPLORER_GOLD_ARTWORK } from "./artwork.mjs";
 
 export const COLLECTION_TYPES = Object.freeze({
   country: "country",
@@ -47,16 +47,17 @@ export const CONTINENT_COMMEMORATIVE_STAMPS = Object.freeze(starterContinents.ma
   names: Object.freeze(Object.fromEntries(themes[continentId].names.map((name, index) =>
     [["zh-CN", "ja-JP", "en-US"][index], name]))),
   artwork: continentCommemorativePath(continentId),
-  artworkStatus: "candidate-review",
+  artworkStatus: "final-signoff",
   rarity: "epic",
-  approved: false
+  approved: true
 })));
 
 export const WORLD_EXPLORER_STAMP = Object.freeze({
   id: "world:explorer", awardId: "world:explorer", type: COLLECTION_TYPES.world,
   subjectId: "explorer", continentId: null,
   names: Object.freeze({ "zh-CN": "全球探索", "ja-JP": "世界探検", "en-US": "WORLD EXPLORER" }),
-  artwork: WORLD_EXPLORER_ARTWORK, artworkStatus: "candidate-review", rarity: "legendary", approved: false
+  artwork: WORLD_EXPLORER_ARTWORK, goldArtwork: WORLD_EXPLORER_GOLD_ARTWORK,
+  artworkStatus: "final-signoff", rarity: "legendary", approved: true
 });
 
 export const COMMEMORATIVE_STAMPS = Object.freeze([

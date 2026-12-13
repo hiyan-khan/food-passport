@@ -1,9 +1,7 @@
-# Epic and Legendary memorials · Alpha 0.1 candidate
+# Culipassia · Epic and Legendary stamps V1.0
 
-Seven new copperplate stamp designs are stored in `assets/passports/commemorative/continents/` and `world/`. Each has a 1024 × 1024 transparent PNG master and a transparent WebP site resource. `assets/passports/commemorative/epic-legendary-manifest.json` records the seven stable award IDs, trilingual names, rarity, candidate unlock rules, sizes, and SHA-256 hashes.
+The owner approved all seven redesigned title-region artworks. The final 1024 × 1024 transparent PNG and WebP files are in assets/passports/commemorative/continents/ and world/. Their SHA-256 values and stable award IDs are in epic-legendary-manifest.json. The black World Explorer master and antique-gold variant are both retained.
 
-The existing `continent-stamp:<id>` award namespace was retained because it is already registered and tested. The world award is `world:explorer`. All three memorial feature switches remain `false` in the shipped configuration. The collection and placement screenshots were captured from a local build with test-only switches enabled.
+The approved 1254 × 1254 source images and the complete 290-stamp checksum archive are stored locally in Culipassia-Stamps-V1.0-Final/. Earlier title versions are retained in local history and prior review packages. The seven current previews, 240/160/96 sheet, collection view and passport rendering are here.
 
-The collection UI and passport placement work locally. Local removal recalculates the memorial chain. Cloud sync accepts the new award type in the client schema, but the current account merge and database revocation guard preserve special awards after a qualifying visit is deleted. Production activation therefore requires an account-side revocation design and cross-device test. No account migration or production deployment is included in this branch.
-
-At 96 px, the silhouettes and main English titles remain distinguishable; Chinese subtitles and the long North/South America and World titles require larger display to read comfortably. `size-check.png` shows 240/160/96 px review sizes.
+The artwork is final. The IDs and thresholds are unchanged. Geographic-region, continent and world reward switches remain off while cross-device revocation and sync await positive integration tests. No production deployment was made.

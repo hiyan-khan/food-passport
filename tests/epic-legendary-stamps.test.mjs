@@ -13,6 +13,7 @@ test('seven stable memorial IDs and exact 60 percent thresholds', () => {
   assert.deepEqual(CONTINENT_REGION_THRESHOLDS, { asia: 5, europe: 5, africa: 3, 'north-america': 5, 'south-america': 3, oceania: 3 });
   assert.equal(WORLD_EXPLORER_STAMP.awardId, 'world:explorer');
   assert.equal(new Set([...CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP].map(s => s.awardId)).size, 7);
+  assert.ok([...CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP].every(s => s.artworkStatus === 'final-signoff' && s.approved));
 });
 
 test('continent and world awards issue only with candidate switches enabled', () => {
@@ -53,6 +54,7 @@ test('a region award earned by two countries is revoked after a qualifying visit
 test('assets exist with PNG and WebP signatures and production flags remain off', async () => {
   const manifest = JSON.parse(await readFile(new URL('../assets/passports/commemorative/epic-legendary-manifest.json', import.meta.url)));
   assert.equal(manifest.items.length, 7);
+  assert.equal(manifest.status, 'final-signoff');
   for (const item of manifest.items) {
     const path = `../assets/passports/commemorative/${item.id === 'world' ? 'world' : 'continents'}/${item.id}`;
     const png = await readFile(new URL(`${path}.png`, import.meta.url));
@@ -64,7 +66,13 @@ test('assets exist with PNG and WebP signatures and production flags remain off'
     assert.equal(createHash('sha256').update(png).digest('hex'), item.sha256);
     assert.equal(createHash('sha256').update(webp).digest('hex'), item.webpSha256);
     assert.equal(item.productionEnabled, false);
+    assert.equal(item.artworkStatus, 'final-signoff');
+    assert.equal(item.artworkText, 'english-only');
+    assert.ok(item.japanese && item.chinese && item.english);
   }
+  const gold = manifest.items.find(item => item.id === 'world').goldVariant;
+  assert.equal(createHash('sha256').update(await readFile(new URL('../assets/passports/commemorative/world/world-antique-gold.png', import.meta.url))).digest('hex'), gold.sha256);
+  assert.equal(createHash('sha256').update(await readFile(new URL('../assets/passports/commemorative/world/world-antique-gold.webp', import.meta.url))).digest('hex'), gold.webpSha256);
   const config = JSON.parse(await readFile(new URL('../app/passport/config.json', import.meta.url)));
   assert.equal(config.awards.continentCommemorativeStamps, false);
   assert.equal(config.awards.worldExplorationStamp, false);

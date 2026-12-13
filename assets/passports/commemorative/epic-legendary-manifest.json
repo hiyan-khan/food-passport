@@ -1,159 +1,180 @@
 {
-  "version": "alpha-0.1-candidate",
+  "version": "Culipassia Stamps V1.0",
   "items": [
     {
       "id": "asia",
       "english": "ASIA",
       "chinese": "亚洲",
-      "source": "exec-a0a27917-06c6-48ca-b645-720fbf36d105.png",
+      "source": "approved-title-concepts/asia-concept.png",
       "canvas": [
         1024,
         1024
       ],
-      "sha256": "3948d2a0c87431533263e80919a7b6c49cf477a34773d1b9f047f3c5396baa82",
-      "webpSha256": "82a02d49938b2773d02aee2fcc0173b3ee0f7bb6fbabcec7786a0958b18d4470",
+      "sha256": "1eaa6bdf7935900296cac9589eaec829ed152860d1f19bc8b66adcc6f969a940",
+      "webpSha256": "fdc8303c26ac03b6e7f40f91bfdd99819700d4b6d7eb71c759c085acfba38cc3",
       "bytes": {
-        "png": 778432,
-        "webp": 427170
+        "png": 723957,
+        "webp": 391516
       },
       "awardId": "continent-stamp:asia",
       "japanese": "アジア",
       "rarity": "epic",
       "unlock": "5-geographic-region-awards",
-      "artworkStatus": "candidate-review",
-      "productionEnabled": false
+      "artworkStatus": "final-signoff",
+      "productionEnabled": false,
+      "artworkText": "english-only",
+      "sourceSha256": "ab6757f6e4d05fa79e75cb51740a1c59ee7e0e1bbc56d52a77064cf501d6d48c"
     },
     {
       "id": "europe",
       "english": "EUROPE",
       "chinese": "欧洲",
-      "source": "exec-c3e14122-ff77-4560-8b82-035d65ec923d.png",
+      "source": "approved-title-concepts/europe-concept.png",
       "canvas": [
         1024,
         1024
       ],
-      "sha256": "2e273f565d9910860c1ab291c9353d4cc3c6f4d41670675070f380e6763ef417",
-      "webpSha256": "8e2ea391bf32f2987fe16b7780c0c681ab88eae78f92e9451b64a2b16ea7f303",
+      "sha256": "a1d0e3dd4954d5aeda0be52253463e7eecb5106bced69b7153629e6fc680a480",
+      "webpSha256": "16b678def50e82127fdb79bc29118c3bace2ac1f4434b803b5379a0ac1f3e0a7",
       "bytes": {
-        "png": 832579,
-        "webp": 460208
+        "png": 757450,
+        "webp": 419036
       },
       "awardId": "continent-stamp:europe",
       "japanese": "ヨーロッパ",
       "rarity": "epic",
       "unlock": "5-geographic-region-awards",
-      "artworkStatus": "candidate-review",
-      "productionEnabled": false
+      "artworkStatus": "final-signoff",
+      "productionEnabled": false,
+      "artworkText": "english-only",
+      "sourceSha256": "ec1d96dd5567ea54db6274ca30bc27e607d86e78e3b5573d6089fb86a50be5aa"
     },
     {
       "id": "africa",
       "english": "AFRICA",
       "chinese": "非洲",
-      "source": "exec-2cc928a2-7aeb-4ef6-b737-315ee38682ba.png",
+      "source": "approved-title-concepts/africa-concept.png",
       "canvas": [
         1024,
         1024
       ],
-      "sha256": "ca47721a5e351ef042ce797faac7f1e9ea7c6d00aa7447a733571702ce6292c4",
-      "webpSha256": "0d5de7dc2cd3cf783172a445549829d2d27220b98f20bf46390b4b74b798c549",
+      "sha256": "1916ce01afe175bc3478b9483545b99fa90f67c10b06bd3756d98ec4af3b0c34",
+      "webpSha256": "b0e358a00609f355c30fe9b322983f90b1e42cf79123c84bac0cdc12ec4b9edb",
       "bytes": {
-        "png": 642111,
-        "webp": 353010
+        "png": 623682,
+        "webp": 347272
       },
       "awardId": "continent-stamp:africa",
       "japanese": "アフリカ",
       "rarity": "epic",
       "unlock": "3-geographic-region-awards",
-      "artworkStatus": "candidate-review",
-      "productionEnabled": false
+      "artworkStatus": "final-signoff",
+      "productionEnabled": false,
+      "artworkText": "english-only",
+      "sourceSha256": "e72440c5bd5c4c221797f8e402f90b40b0b98f32b173c127946df250bf90c5cf"
     },
     {
       "id": "north-america",
       "english": "NORTH AMERICA",
       "chinese": "北美洲",
-      "source": "exec-be38da89-bf44-4ba2-bf1d-86051552f009.png",
+      "source": "approved-title-concepts/north-america-concept.png",
       "canvas": [
         1024,
         1024
       ],
-      "sha256": "d18200a8f66ebed2815a1e70bd216c1ac9e34c4b9850723d8dee918d356c08f2",
-      "webpSha256": "3d2fc9a8add1f623bc3913375930acefe1d45e76202fff6134e0c2195712b19a",
+      "sha256": "39342a6511a0468cd273e11d9656ca80dd966209859fe16db04a5e38e05b8df4",
+      "webpSha256": "88d5f23e026d35f6e83f3422268e48ad83525ca5941e83b01c2678670648027b",
       "bytes": {
-        "png": 858673,
-        "webp": 485536
+        "png": 747857,
+        "webp": 404546
       },
       "awardId": "continent-stamp:north-america",
       "japanese": "北アメリカ",
       "rarity": "epic",
       "unlock": "5-geographic-region-awards",
-      "artworkStatus": "candidate-review",
-      "productionEnabled": false
+      "artworkStatus": "final-signoff",
+      "productionEnabled": false,
+      "artworkText": "english-only",
+      "sourceSha256": "de2616a31a584b5c2c63077ee1677a60f86c047ff9848f5c697333c3e78608de"
     },
     {
       "id": "south-america",
       "english": "SOUTH AMERICA",
       "chinese": "南美洲",
-      "source": "exec-9bf76b9b-d162-478b-a04f-df6296a73b8d.png",
+      "source": "approved-title-concepts/south-america-concept.png",
       "canvas": [
         1024,
         1024
       ],
-      "sha256": "b0c09de7337601c7989836a5371d86fbab42def47b64e91769218dce2272fbc6",
-      "webpSha256": "b4c6959396720140e4e2bfeeaf612d89b2adcd56e16a019e4443d3d233e97229",
+      "sha256": "35598ff02e14337e8fe6ef3c0076fc37ea13aeecb144d2dfe5c7e5a6900f794f",
+      "webpSha256": "ead063fddb8966f1b908043389a2db3653f827bd8cec8034740d9adbc40cd613",
       "bytes": {
-        "png": 622597,
-        "webp": 349622
+        "png": 455597,
+        "webp": 229204
       },
       "awardId": "continent-stamp:south-america",
       "japanese": "南アメリカ",
       "rarity": "epic",
       "unlock": "3-geographic-region-awards",
-      "artworkStatus": "candidate-review",
-      "productionEnabled": false
+      "artworkStatus": "final-signoff",
+      "productionEnabled": false,
+      "artworkText": "english-only",
+      "sourceSha256": "21929eda055bada979c24140a51dc0bb153507611a582dcff3f1c34088873277"
     },
     {
       "id": "oceania",
       "english": "OCEANIA",
       "chinese": "大洋洲",
-      "source": "exec-a49a4e56-dc87-4029-a1f2-97a8ff40a415.png",
+      "source": "approved-title-concepts/oceania-concept.png",
       "canvas": [
         1024,
         1024
       ],
-      "sha256": "398ddb864586129da1b3eaef48c817cdfd350bf312759dce1f184eebcd991e94",
-      "webpSha256": "3b86c58a4b78022249c6c2157d9258a3f0053ec60680f304c559c81efa656b54",
+      "sha256": "408df81699744f1251fa99ca66946430a27b1f17cf9e47eccfe5405b42820ca6",
+      "webpSha256": "25d02debeb2fc367beb00b9cd6a5be191af849c5312f60aa3f6ce21733017bac",
       "bytes": {
-        "png": 623154,
-        "webp": 342674
+        "png": 557777,
+        "webp": 304330
       },
       "awardId": "continent-stamp:oceania",
       "japanese": "オセアニア",
       "rarity": "epic",
       "unlock": "3-geographic-region-awards",
-      "artworkStatus": "candidate-review",
-      "productionEnabled": false
+      "artworkStatus": "final-signoff",
+      "productionEnabled": false,
+      "artworkText": "english-only",
+      "sourceSha256": "360c5456004d3aad38974a7f516e5e3936280a72e8a9da68b6ba649bee66aefc"
     },
     {
       "id": "world",
       "english": "WORLD EXPLORER",
       "chinese": "全球探索",
-      "source": "exec-0d4d9b8c-aabc-4b3a-aa24-691863cb9b04.png",
+      "source": "approved-title-concepts/world-concept.png",
       "canvas": [
         1024,
         1024
       ],
-      "sha256": "c1e9a03363d869e8b494ab1700b19ed2745751f4905ecf58235ff89557f31697",
-      "webpSha256": "42af49ff1e4d9fcd8a1361b8ebf5228562d536cffb60ae70da54985aeafcb048",
+      "sha256": "aa5d95edffb2e966bd507ba7119e0d854cc3a6bce0c6eed7ca20e48b960226f2",
+      "webpSha256": "5f0b5235a78ce9cd6243cd3c095ba0859fa752808b1a04b1608d87adfe815e17",
       "bytes": {
-        "png": 958302,
-        "webp": 548622
+        "png": 710254,
+        "webp": 381932
       },
       "awardId": "world:explorer",
       "japanese": "世界探検",
       "rarity": "legendary",
       "unlock": "all-six-continent-awards",
-      "artworkStatus": "candidate-review",
-      "productionEnabled": false
+      "artworkStatus": "final-signoff",
+      "productionEnabled": false,
+      "artworkText": "english-only",
+      "goldVariant": {
+        "png": "world/world-antique-gold.png",
+        "webp": "world/world-antique-gold.webp",
+        "sha256": "6b67ab86f3d177486968cb2968a3e1cb3ba53cfa7a1f3f5b4f331d47ec333646",
+        "webpSha256": "594231c6e0fba7f40a9be2a04b0ab07b8149599de1aaa0449f219ce62ea9c785"
+      },
+      "sourceSha256": "f681b2f86ea3ccef80d115362e3f6cb4f5e0fd6c7670ce96d777426144fbe5b5"
     }
-  ]
+  ],
+  "status": "final-signoff"
 }

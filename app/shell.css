@@ -228,5 +228,27 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
 .regional-stamp-catalog .v02-stamp-preview:has(.stamp-formal-art) { width:140px; height:180px; }
 .epic-legendary-catalog figure[data-rarity="epic"] figcaption { color:#b9b0df; }
 .epic-legendary-catalog figure[data-rarity="legendary"] figcaption { color:#e7c985; }
+.epic-legendary-catalog .stamp-gold-art{display:block;width:100%;height:100%;object-fit:contain}
+.stamp-drawer-item[data-rarity="common"] .v02-stamp-preview,.v02-pending-item[data-rarity="common"] .v02-stamp-preview,.regional-stamp-catalog figure[data-unlocked="true"][data-rarity="common"] .v02-stamp-preview{color:#aeb7c0}
+.stamp-drawer-item[data-rarity="rare"] .v02-stamp-preview,.v02-pending-item[data-rarity="rare"] .v02-stamp-preview,.regional-stamp-catalog figure[data-unlocked="true"][data-rarity="rare"] .v02-stamp-preview{color:#6c9fc4}
+.stamp-drawer-item[data-rarity="epic"] .v02-stamp-preview,.v02-pending-item[data-rarity="epic"] .v02-stamp-preview,.regional-stamp-catalog figure[data-unlocked="true"][data-rarity="epic"] .v02-stamp-preview{color:#b4a1d6}
+.stamp-drawer-item[data-rarity="legendary"] .v02-stamp-preview,.v02-pending-item[data-rarity="legendary"] .v02-stamp-preview,.regional-stamp-catalog figure[data-unlocked="true"][data-rarity="legendary"] .v02-stamp-preview{color:#bf9650}
+.stamp-drawer-item[data-rarity="rare"]{border-left:2px solid #6c9fc47a;padding-left:8px}
+.stamp-drawer-item[data-rarity="epic"]{border-left:2px solid #b4a1d6;padding-left:8px;background:linear-gradient(90deg,#8b73b51b,transparent 60%)}
+.stamp-drawer-item[data-rarity="legendary"]{border-left:3px double #c59c57;padding-left:8px;background:linear-gradient(90deg,#b4874226,transparent 70%)}
+.regional-stamp-catalog figure[data-unlocked="false"] .v02-stamp-preview{color:#858a8a;filter:grayscale(1);opacity:.58}
+.regional-stamp-catalog figure[data-unlocked="false"] figcaption{color:#9da1a0}
+.regional-stamp-catalog figure[data-unlocked="true"][data-rarity="rare"]{border:1px solid #6c9fc45c;border-radius:8px;padding:6px;background:#6c9fc40b}
+.regional-stamp-catalog figure[data-unlocked="true"][data-rarity="epic"]{border:1px solid #a995cf9c;outline:1px solid #c6aa694e;outline-offset:3px;border-radius:10px;padding:6px;background:linear-gradient(140deg,#6d51852b,#b6924c15)}
+.regional-stamp-catalog figure[data-unlocked="true"][data-rarity="legendary"]{border:2px double #c59c57;outline:1px solid #c59c575c;outline-offset:4px;border-radius:10px;padding:6px;background:linear-gradient(145deg,#b487422b,#e3c8840d)}
+.v02-stamp.v02-stamp-placed[data-rarity="common"]:has(.stamp-formal-art),.v02-stamp-preview.v02-stamp-preview-on-paper[data-rarity="common"]:has(.stamp-formal-art){width:56px;height:56px}
+.v02-stamp.v02-stamp-placed[data-rarity="rare"]:has(.stamp-formal-art),.v02-stamp-preview.v02-stamp-preview-on-paper[data-rarity="rare"]:has(.stamp-formal-art){width:66px;height:66px}
+.v02-stamp.v02-stamp-placed[data-rarity="epic"]:has(.stamp-formal-art),.v02-stamp-preview.v02-stamp-preview-on-paper[data-rarity="epic"]:has(.stamp-formal-art){width:78px;height:78px}
+.v02-stamp.v02-stamp-placed[data-rarity="legendary"]:has(.stamp-formal-art),.v02-stamp-preview.v02-stamp-preview-on-paper[data-rarity="legendary"]:has(.stamp-formal-art){width:90px;height:90px}
+@keyframes stamp-arrive{from{opacity:0;transform:translate(-50%,-50%) scale(1.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.v02-stamp-placed.stamp-arrival[data-rarity="rare"]{animation:stamp-arrive .32s ease-out}
+.v02-stamp-placed.stamp-arrival[data-rarity="epic"]{animation:stamp-arrive .5s ease-out}
+.v02-stamp-placed.stamp-arrival[data-rarity="legendary"]{animation:stamp-arrive .72s ease-out}
+@media(prefers-reduced-motion:reduce){.v02-stamp-placed.stamp-arrival{animation:none!important}}
 .stamp-welcome-art { display:block; width:100%; height:100%; object-fit:contain; }
 .v02-stamp-preview:has(.stamp-welcome-art), .v02-stamp:has(.stamp-welcome-art) { width:110px; height:110px; border:0; border-radius:0; background:transparent; padding:0; }

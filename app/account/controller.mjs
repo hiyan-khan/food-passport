@@ -271,7 +271,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       // Never leave a modal open with no controls when a screen fails to render.
       console.error("account_render_error", error?.name || "Error");
       feedback = "账户暂时无法显示，请关闭后重试。";
-      let title = "Food Passport", closeLabel = "关闭", message = feedback;
+      let title = "Culipassia", closeLabel = "关闭", message = feedback;
       try {
         title = t.signIn || title;
         closeLabel = t.close || closeLabel;

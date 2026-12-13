@@ -1,4 +1,4 @@
-# Food Passport · 美食护照
+# Culipassia · 美食护照
 
 按料理原产地探索世界，发现当前城市的餐厅，收集美食印章。东京首都圈覆盖东京、神奈川、埼玉和千叶。大阪目前只显示开放状态。
 
@@ -42,4 +42,4 @@ python -m http.server 3000 --directory dist
 
 [独立审核库](https://github.com/hiyan-khan/tokyo-food-globe/blob/data/tokyo-catalog-2026-12-06/data/staging/tokyo-catalog.json) 由内容侧维护。发布核验后才把符合条件的记录更新到城市目录。发布仓库使用该源码构建的静态文件。
 
-使用 [官方 Food Passport Logo](assets/branding/food-passport-logo.png) 或等比例透明版。代码为 MIT，第三方素材和数据按其来源授权使用。地图见[署名](assets/maps/ATTRIBUTION.md)。
+当前界面品牌为 Culipassia（美食护照）。代码为 MIT，第三方素材和数据按其来源授权使用。地图见[署名](assets/maps/ATTRIBUTION.md)。

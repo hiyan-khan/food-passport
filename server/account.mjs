@@ -347,9 +347,9 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
     if (!profile?.nickname) {
       const raw = [user.user_metadata?.full_name, user.user_metadata?.name,
         user.user_metadata?.preferred_username, email.split("@")[0]]
-        .find((value) => typeof value === "string" && value.trim()) || "Food Passport";
+        .find((value) => typeof value === "string" && value.trim()) || "Culipassia";
       const clean = raw.replace(unsafeNickname, "").trim();
-      const name = [...clean].slice(0, 32).join("").trim() || "Food Passport";
+      const name = [...clean].slice(0, 32).join("").trim() || "Culipassia";
       stage = "oauth_nickname";
       const named = await upstreamRequest(fetcher, `${config.origin}/rest/v1/rpc/fp_account_nickname`, {
         method: "POST", redirect: "manual",
@@ -565,7 +565,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     stage = "resend";
     const delivered = await upstreamRequest(fetcher, "https://api.resend.com/emails", { method: "POST", redirect: "manual",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "Food Passport <noreply@foodpassport.net>", to: [email],
+      body: JSON.stringify({ from: "Culipassia <noreply@foodpassport.net>", to: [email],
         subject: message.subject, html: message.html, text: message.text }) }, "resend");
     if (!delivered.ok) throw new AccountFailure("resend", "upstream_rejected", delivered.status);
     stage = "delete_challenge";

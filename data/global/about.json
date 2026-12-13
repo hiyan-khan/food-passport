@@ -15,9 +15,9 @@
       "draftNotice": "产品审核草案 · 尚未生效",
       "sections": [
         {
-          "title": "关于 Food Passport",
+          "title": "关于 Culipassia",
           "paragraphs": [
-            "Food Passport 是以当地餐厅为入口、探索世界饮食文化的独立项目。餐厅目录按料理原产地和当前开放城市组织。电子护照及印章仅用于个人探索记录，不是政府证件、商家认证或真实到访证明。本项目不代表所列餐厅、政府或第三方平台，也不暗示其背书。",
+            "Culipassia 是以当地餐厅为入口、探索世界饮食文化的独立项目。餐厅目录按料理原产地和当前开放城市组织。电子护照及印章仅用于个人探索记录，不是政府证件、商家认证或真实到访证明。本项目不代表所列餐厅、政府或第三方平台，也不暗示其背书。",
             "护照收藏区分国家及地区章、地方特色料理章、地理分区纪念章和大洲纪念章。地方特色料理章目前暂停收藏入口；已获得的印章、已盖位置和既有记录继续保留。地理分区纪念章和大洲纪念章是独立收藏接口，正式规则启用前不会发放。"
           ]
         },
@@ -61,8 +61,8 @@
         "repository": "项目仓库",
         "issues": "公开问题跟踪",
         "mapTerms": "Natural Earth 地图许可",
-        "privacy": "Food Passport 隐私政策",
-        "terms": "Food Passport 使用条款",
+        "privacy": "Culipassia 隐私政策",
+        "terms": "Culipassia 使用条款",
         "githubPrivacy": "GitHub 隐私声明",
         "codeLicense": "MIT 代码许可"
       }
@@ -71,9 +71,9 @@
       "draftNotice": "確認用の草案 · 未発効",
       "sections": [
         {
-          "title": "Food Passport について",
+          "title": "Culipassia について",
           "paragraphs": [
-            "Food Passport は、各都市の飲食店を通じて世界の食文化を探索する独立したプロジェクトです。料理の由来と公開対象都市に基づいて店舗を整理しています。電子パスポートとスタンプは個人の探索記録であり、公的な旅券、店舗の認証、実際の訪問を証明するものではありません。掲載店舗、政府、外部サービスとの提携や推奨を示すものではありません。",
+            "Culipassia は、各都市の飲食店を通じて世界の食文化を探索する独立したプロジェクトです。料理の由来と公開対象都市に基づいて店舗を整理しています。電子パスポートとスタンプは個人の探索記録であり、公的な旅券、店舗の認証、実際の訪問を証明するものではありません。掲載店舗、政府、外部サービスとの提携や推奨を示すものではありません。",
             "パスポートコレクションは、国・地域スタンプ、地方料理スタンプ、地理分区記念スタンプ、大陸記念スタンプを区別します。地方料理スタンプは現在コレクション入口を一時停止しており、取得済みスタンプ、押印済み位置、既存記録は保持されます。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。"
           ]
         },
@@ -117,8 +117,8 @@
         "repository": "プロジェクトのリポジトリ",
         "issues": "公開の Issue トラッカー",
         "mapTerms": "Natural Earth の地図利用条件",
-        "privacy": "Food Passport プライバシーポリシー",
-        "terms": "Food Passport 利用規約",
+        "privacy": "Culipassia プライバシーポリシー",
+        "terms": "Culipassia 利用規約",
         "githubPrivacy": "GitHub のプライバシー声明",
         "codeLicense": "MIT コードライセンス"
       }
@@ -127,9 +127,9 @@
       "draftNotice": "Review draft · not in effect",
       "sections": [
         {
-          "title": "About Food Passport",
+          "title": "About Culipassia",
           "paragraphs": [
-            "Food Passport is an independent project for exploring world food cultures through restaurants in participating cities. Listings are organized by culinary origin and the selected city. The digital passport and stamps are personal exploration records, not government documents, merchant certifications or proof of a visit. Listing a business or service does not imply affiliation or endorsement.",
+            "Culipassia is an independent project for exploring world food cultures through restaurants in participating cities. Listings are organized by culinary origin and the selected city. The digital passport and stamps are personal exploration records, not government documents, merchant certifications or proof of a visit. Listing a business or service does not imply affiliation or endorsement.",
             "The passport collection distinguishes country/region stamps, local-cuisine stamps, geographic-region memorial stamps, and continent memorial stamps. Local-cuisine stamps are currently hidden from the collection entry; stamps already earned, positions already placed, and existing records remain. Geographic-region and continent memorial stamps are separate collection interfaces and are not issued before their formal rules are enabled."
           ]
         },
@@ -173,8 +173,8 @@
         "repository": "Project repository",
         "issues": "Public issue tracker",
         "mapTerms": "Natural Earth map terms",
-        "privacy": "Food Passport privacy policy",
-        "terms": "Food Passport terms of use",
+        "privacy": "Culipassia privacy policy",
+        "terms": "Culipassia terms of use",
         "githubPrivacy": "GitHub Privacy Statement",
         "codeLicense": "MIT code license"
       }

@@ -1,6 +1,6 @@
 {
-  "name": "Food Passport",
-  "short_name": "Food Passport",
+  "name": "Culipassia（美食护照）",
+  "short_name": "Culipassia",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
