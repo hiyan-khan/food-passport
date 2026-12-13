@@ -3,6 +3,10 @@
 // changing award IDs or user records.
 export const PASSPORT_ARTWORK_BASE = "./assets/passports";
 export const JOURNEY_BEGINS_ARTWORK = `${PASSPORT_ARTWORK_BASE}/stamps/journey-begins.png`;
+export function countryStampPath(countryId) {
+  return countryId !== "aq" && /^[a-z]{2}$/.test(countryId || "")
+    ? `${PASSPORT_ARTWORK_BASE}/stamps/countries/${countryId}.webp` : "";
+}
 const CONTINENTS = new Set(["asia", "europe", "africa", "north-america", "south-america", "oceania", "antarctica"]);
 
 export function passportEmblemPath(continentId) {

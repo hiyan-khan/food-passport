@@ -6,7 +6,7 @@ import { translate, localePreference, saveLocalePreference, localizedTaxonomyLab
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, removeVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
 import { COLLECTION_TYPES, GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
-import { JOURNEY_BEGINS_ARTWORK } from "./passport/artwork.mjs";
+import { JOURNEY_BEGINS_ARTWORK, countryStampPath } from "./passport/artwork.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
@@ -15,6 +15,33 @@ import { accountCopy } from "./account/copy.mjs";
 
 const q = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+const countryStampObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    revealCountryStamp(entry.target);
+    observer.unobserve(entry.target);
+  }
+}, { rootMargin: "240px" }) : null;
+const watchedCountryStamps = new WeakSet();
+function revealCountryStamp(art) {
+  art.style.setProperty("--passport-art", `url(${JSON.stringify(new URL(art.dataset.artSrc, document.baseURI).href)})`);
+  art.classList.add("is-loaded");
+}
+function watchCountryStamps(root) {
+  const stamps = root.matches?.(".country-stamp-art") ? [root] : root.querySelectorAll?.(".country-stamp-art");
+  for (const art of stamps || []) {
+    if (watchedCountryStamps.has(art)) continue;
+    watchedCountryStamps.add(art);
+    if (countryStampObserver) countryStampObserver.observe(art);
+    else revealCountryStamp(art);
+  }
+}
+new MutationObserver((records) => {
+  for (const record of records) for (const node of record.addedNodes) {
+    if (node.nodeType === 1) watchCountryStamps(node);
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+watchCountryStamps(document);
 const guestStore = createUserStore({ namespace: acceptanceNamespace });
 let store = guestStore, accountController;
 const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
@@ -280,6 +307,10 @@ function inStampCollection(award) {
 }
 function stampVisual(award) {
   if (award.id === "journey:begins") return `<img class="stamp-welcome-art" src="${JOURNEY_BEGINS_ARTWORK}" alt="${esc(stampTitle(award))}">`;
+  if (award.type === COLLECTION_TYPES.country) {
+    const path = countryStampPath(award.subjectId);
+    if (path) return `<span class="stamp-formal-art passport-art-mask country-stamp-art" data-art-src="${path}" aria-hidden="true"></span>`;
+  }
   const stamp = commemorativeStampByAwardId(award.id);
   if (stamp?.artworkStatus === 'final-signoff') return artworkMask(stamp.artwork, 'stamp-formal-art');
   return '<span>' + esc(stampTitle(award)) + '</span><small>' + esc(award.type === 'journey' ? 'FP' : award.subjectId.toUpperCase().slice(0,3)) + '</small>';

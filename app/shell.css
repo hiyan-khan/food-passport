@@ -218,6 +218,7 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
 .app-version{margin:8px 0 0;color:var(--muted);font-size:9px;letter-spacing:.04em;text-align:right}
 
 .stamp-formal-art { display:block; width:100%; height:100%; background:currentColor; mask:var(--passport-art) center / contain no-repeat; -webkit-mask:var(--passport-art) center / contain no-repeat; }
+.country-stamp-art:not(.is-loaded) { background:transparent; mask:none; -webkit-mask:none; }
 .v02-stamp-preview:has(.stamp-formal-art), .v02-stamp:has(.stamp-formal-art) { border:0; background:transparent; padding:0; }
 .regional-stamp-catalog { display:grid!important; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:16px; }
 .regional-stamp-catalog figure { margin:0; text-align:center; }
