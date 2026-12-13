@@ -62,7 +62,9 @@ const publishedFields = [
 await rm(pending, { recursive: true, force: true });
 await mkdir(pending, { recursive: true });
 for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
-  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) => acceptance || basename(source) !== "acceptance.mjs" });
+  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) =>
+    (acceptance || basename(source) !== "acceptance.mjs") &&
+    !/[\\/]commemorative[\\/](?:continents|world)[\\/][^\\/]+\.png$/i.test(source) });
 }
 if (acceptance || offline || accountPilot) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");

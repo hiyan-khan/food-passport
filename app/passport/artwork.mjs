@@ -40,3 +40,5 @@ export function continentCommemorativePath(continentId) {
   return CONTINENTS.has(continentId)
     ? `${PASSPORT_ARTWORK_BASE}/commemorative/continents/${continentId}.webp` : "";
 }
+
+export const WORLD_EXPLORER_ARTWORK = `${PASSPORT_ARTWORK_BASE}/commemorative/world/world.webp`;

@@ -5,7 +5,7 @@ import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, removeVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
-import { COLLECTION_TYPES, GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
+import { COLLECTION_TYPES, GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS, CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
 import { JOURNEY_BEGINS_ARTWORK, countryStampPath } from "./passport/artwork.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
@@ -45,7 +45,7 @@ watchCountryStamps(document);
 const guestStore = createUserStore({ namespace: acceptanceNamespace });
 let store = guestStore, accountController;
 const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
-let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: false, geographicRegionCommemorativeStamps: false, continentCommemorativeStamps: false } };
+let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: false, geographicRegionCommemorativeStamps: false, continentCommemorativeStamps: false, worldExplorationStamp: false } };
 const [initialUser, suppliedConfig, acceptance] = await Promise.all([
   store.getState(),
   fetch(new URL("./passport/config.json", import.meta.url)).then((response) => response.ok ? response.json() : null).catch(() => null),
@@ -292,12 +292,17 @@ function stampTitle(award) {
     const name=localizedTaxonomyLabel(user.locale,"country",country?.id||award.subjectId,country?.name||award.title||award.subjectId,country);
     return user.locale==="en-US"?name+" cuisine":name+"料理";
   }
-  if (award.type === COLLECTION_TYPES.geographicRegion || award.type === COLLECTION_TYPES.continent) {
+  if (award.type === COLLECTION_TYPES.geographicRegion || award.type === COLLECTION_TYPES.continent || award.type === COLLECTION_TYPES.world) {
     const stamp = commemorativeStampByAwardId(award.id);
     if (stamp) return commemorativeStampTitle(stamp, user.locale);
   }
   const region=(window.__FOOD_TAXONOMY?.cuisineRegions||[]).find(item=>item.id===award.subjectId);
   return localizedTaxonomyLabel(user.locale,"cuisines",award.subjectId,region?.culinaryName||region?.name||award.title||award.subjectId,region);
+}
+function stampRarity(award) {
+  if (award.type === COLLECTION_TYPES.world) return ({ "zh-CN": "传说", "ja-JP": "レジェンド", "en-US": "Legendary" })[user.locale];
+  if (award.type === COLLECTION_TYPES.continent) return ({ "zh-CN": "史诗", "ja-JP": "エピック", "en-US": "Epic" })[user.locale];
+  return "";
 }
 
 // Local-cuisine stamps are paused. Existing awards and placements stay in the
@@ -312,7 +317,7 @@ function stampVisual(award) {
     if (path) return `<span class="stamp-formal-art passport-art-mask country-stamp-art" data-art-src="${path}" aria-hidden="true"></span>`;
   }
   const stamp = commemorativeStampByAwardId(award.id);
-  if (stamp?.artworkStatus === 'final-signoff') return artworkMask(stamp.artwork, 'stamp-formal-art');
+  if (stamp && ['final-signoff', 'candidate-review'].includes(stamp.artworkStatus)) return artworkMask(stamp.artwork, 'stamp-formal-art');
   return '<span>' + esc(stampTitle(award)) + '</span><small>' + esc(award.type === 'journey' ? 'FP' : award.subjectId.toUpperCase().slice(0,3)) + '</small>';
 }
 function renderPlacement(placement, interactive = false) {
@@ -480,7 +485,7 @@ async function chooseBook(volumeId) {
 
 function renderPendingSection(volume) {
   const pending = pendingAwards(user, volume).filter(inStampCollection);
-  const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong></div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
+  const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong>${stampRarity(award) ? `<small>${esc(stampRarity(award))}</small>` : ""}</div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
   return pending.length ? `<details class="v02-pending"><summary>${esc(t("pendingStamps"))} · ${pending.length}</summary>${entries}</details>` : "";
 }
 
@@ -570,7 +575,7 @@ function openStampDrawer(volume) {
     ...regions.filter((region) => !awarded.has(`cuisine-region:${region.id}`))
       .map((region) => localizedTaxonomyLabel(user.locale, "cuisines", region.id, region.culinaryName || region.name, region))
   ];
-  const item = (award, extra = "") => `<article class="stamp-drawer-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(extra)}</small></div>${award.status === "pending" ?
+  const item = (award, extra = "") => `<article class="stamp-drawer-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc([stampRarity(award), extra].filter(Boolean).join(" · "))}</small></div>${award.status === "pending" ?
     `<button class="v02-secondary" type="button" data-stamp-award="${esc(award.id)}">${esc(t("previewStamp"))}</button>` : ""}</article>`;
   const dialog = document.createElement("dialog");
   dialog.id = "v02-stamp-drawer";
@@ -578,6 +583,7 @@ function openStampDrawer(volume) {
   dialog.innerHTML = `<section class="v02-dialog"><header class="stamp-drawer-head"><div><h2>${esc(t("stampDrawerTitle"))}</h2><p>${esc(bookName(volume))} · ${esc(t("stampDrawerHint"))}</p></div><button class="v02-dialog-close" type="button" data-stamp-close aria-label="${esc(t("close"))}">×</button></header>
     <div class="stamp-drawer-body">
       <details class="stamp-drawer-unearned"><summary>${esc(({"zh-CN":"地区纪念章目录 · 发放规则待定","ja-JP":"地域記念スタンプ · 配布条件未定","en-US":"Regional stamps · award policy pending"})[user.locale] || "Regional stamps")} · 35</summary><div class="regional-stamp-catalog">${GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.map(stamp => `<figure><div class="v02-stamp-preview">${stampVisual({ ...stamp, id: stamp.awardId })}</div><figcaption>${esc(commemorativeStampTitle(stamp, user.locale))}</figcaption></figure>`).join("")}</div></details>
+      ${(config.awards.continentCommemorativeStamps || config.awards.worldExplorationStamp) ? `<details class="stamp-drawer-unearned"><summary>${esc(({"zh-CN":"史诗与传说纪念章","ja-JP":"エピックとレジェンド記念スタンプ","en-US":"Epic and legendary stamps"})[user.locale])} · 7</summary><div class="regional-stamp-catalog epic-legendary-catalog">${[...CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP].map(stamp => `<figure data-rarity="${stamp.rarity}"><div class="v02-stamp-preview">${stampVisual(stamp)}</div><figcaption>${esc(commemorativeStampTitle(stamp, user.locale))} · ${esc(stampRarity(stamp))}</figcaption></figure>`).join("")}</div></details>` : ""}
       ${pending.length ? `<h3>${esc(t("stampPending"))}</h3>${pending.map((award) => item(award, t("stampPending"))).join("")}` : `<p class="v02-empty">${esc(t("stampNone"))}</p>`}
       ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(t("stampPlaced"))} · ${esc(t("pageNumber", { page: placement.pageIndex + 1 }))}</small></div>${stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
       ${unearned.length ? `<details class="stamp-drawer-unearned"><summary>${esc(t("stampUnobtained"))} · ${unearned.length}</summary><div>${unearned.map((name) => `<span>${esc(name)}</span>`).join("")}</div></details>` : ""}
@@ -607,7 +613,7 @@ function openStampPreview(awardId, previous = null) {
   const award = user.awards.find((item) => item.id === awardId), volume = displayedVolume();
   if (!award || !volume || q("#v02-stamp-dialog")) return;
   if (previous ? previous.volumeId !== volume.id || !stampReprintAvailable(user, previous)
-    : award.status !== "pending" || !volume.continentId || award.continentId !== volume.continentId) return;
+    : award.status !== "pending" || !volume.continentId || (award.type !== COLLECTION_TYPES.world && award.continentId !== volume.continentId)) return;
   const initialPage = previous?.pageIndex ?? volume.activePage;
   const options = Array.from({ length: volume.pageCount }, (_, index) => `<option value="${index}" ${index === initialPage ? "selected" : ""}>${esc(t("pageNumber", { page: index + 1 }))}</option>`).join("");
   const label = t(previous ? "reprintStamp" : "previewStamp");
@@ -746,7 +752,7 @@ function addDetailTools() {
     if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
     try {
       if (target !== store) throw new Error("profile_changed");
-      const result = recordVisit(user, row, { visitedOn: date, note, photoData }, { config, taxonomy: window.__FOOD_TAXONOMY });
+      const result = recordVisit(user, row, { visitedOn: date, note, photoData }, { config, taxonomy: window.__FOOD_TAXONOMY, rows: restaurantRows });
       if (acceptance) acceptance.markTestVisit(result.visit, row, acceptanceNamespace, config);
       await persist(result.state);
       renderPassportIfVisible();
