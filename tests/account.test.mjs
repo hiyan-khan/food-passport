@@ -189,14 +189,15 @@ const env = { ACCOUNT_ENABLED: "true", ACCOUNT_RATE_SECRET: "isolated-test-key-n
   SUPABASE_SERVICE_ROLE_KEY: "test-service-only", ACCOUNT_EMAIL_DELIVERY: "resend-api",
   ACCOUNT_AUTH_MAIL_HOOK_READY: "true", RESEND_API_KEY: "test-resend-key" };
 
-function post(name, value, cookie = "", origin = url) {
-  return new Request(`${url}/api/account/${name}`, { method: "POST",
+function post(name, value, cookie = "", origin = url, site = url) {
+  return new Request(`${site}/api/account/${name}`, { method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin, Cookie: cookie, "CF-Connecting-IP": "192.0.2.8" },
     body: JSON.stringify(value) });
 }
 
-async function startOAuth(feature, fetcher) {
-  const response = await handleAccount(post("oauth-start", {}), feature, "oauth-start", fetcher);
+async function startOAuth(feature, fetcher, site = url) {
+  const request = post("oauth-start", {}, "", site, site);
+  const response = await handleAccount(request, feature, "oauth-start", fetcher);
   const body = await response.json();
   const target = new URL(body.url);
   const redirect = new URL(target.searchParams.get("redirect_to"));
@@ -252,7 +253,7 @@ test("server renders one language and the correct purpose around a Supabase OTP"
   assert.match(ja.html, /123456/);
   assert.doesNotMatch(ja.html, /If you did not request|如果你没有/);
   const fallback = accountEmail("fr-FR", "login", "123456");
-  assert.equal(fallback.subject, "Food Passport | Sign-in code");
+  assert.equal(fallback.subject, "Culipassia | Sign-in code");
   assert.throws(() => accountEmail("en-US", "login", "12345"), /invalid_provider_otp/);
 });
 
@@ -1181,7 +1182,8 @@ test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", a
     if (new URL(target).pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     throw new Error("unexpected upstream");
   };
-  const started = await startOAuth(feature, fetcher);
+  const site = "https://culipassia.com";
+  const started = await startOAuth(feature, fetcher, site);
   assert.equal(started.response.status, 200);
   assert.equal(started.target.pathname, "/auth/v1/authorize");
   assert.equal(started.target.searchParams.get("provider"), "google");
@@ -1189,11 +1191,15 @@ test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", a
   assert.equal(started.target.searchParams.get("code_challenge").length, 43);
   assert.equal(started.target.searchParams.get("scopes"), "openid email profile");
   assert.equal(started.target.searchParams.get("state"), null);
+  assert.equal(started.target.origin, env.SUPABASE_URL);
+  assert.equal(started.redirect.origin, site);
   assert.equal(started.redirect.pathname, "/api/account/oauth-callback");
   assert.equal(started.state.length, 64);
   const oauthHeader = started.response.headers.getSetCookie()
     .find((value) => value.startsWith("__Host-fp-oauth="));
   assert.match(oauthHeader, /SameSite=Lax/);
+  assert.match(oauthHeader, /Secure/);
+  assert.doesNotMatch(oauthHeader, /Domain=/i);
   assert.match(oauthHeader, /Max-Age=600/);
   const status = await (await handleAccount(new Request(`${url}/api/account/status`), feature,
     "status", fetcher)).json();
@@ -1290,6 +1296,10 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
   let nicknameWrites = 0, adminWrites = 0;
   const consumed = new Set();
+  const site = "https://culipassia.com";
+  const snapshot = { ...createUserState(), favorites: [{ restaurantId: "existing-favorite" }],
+    visitTombstones: ["existing-deleted-visit"] };
+  const existing = { nickname: "Existing Alice", uid: "1234567890", snapshot, revision: 4 };
   const user = { id: memberId, email: member, email_confirmed_at: "2026-12-09T00:00:00Z",
     app_metadata: { provider: "email", food_passport_registration: "complete",
       food_passport_password_set: true },
@@ -1311,17 +1321,24 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
     if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json(user);
     if (targetUrl.pathname.includes("/admin/users/")) { adminWrites++; return Response.json({}); }
     if (targetUrl.pathname.endsWith("/fp_account_read"))
-      return Response.json({ nickname: "Existing Alice",
-        uid: "1234567890", snapshot: { visits: [{}] }, revision: 4 });
+      return Response.json(existing);
     if (targetUrl.pathname.endsWith("/fp_account_nickname")) { nicknameWrites++; return Response.json("wrong"); }
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
-  const started = await startOAuth(feature, fetcher);
+  const started = await startOAuth(feature, fetcher, site);
   const callback = await handleOAuthCallback(new Request(
-    `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
+    `${site}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
     { headers: { Cookie: started.cookie } }), feature, fetcher);
   assert.equal(callback.status, 302);
   assert.ok(callback.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=existing-access")));
+  const cookie = "__Host-fp-access=existing-access";
+  for (const origin of [url, site]) {
+    const request = new Request(`${origin}/api/account/state`, { headers: { Cookie: cookie } });
+    const read = await handleAccount(request, feature, "state", fetcher);
+    assert.equal(read.status, 200);
+    const data = await read.json();
+    for (const key of ["uid", "nickname", "snapshot", "revision"]) assert.deepEqual(data[key], existing[key]);
+  }
   assert.equal(nicknameWrites, 0);
   assert.equal(adminWrites, 0);
 });

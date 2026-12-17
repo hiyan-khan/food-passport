@@ -1,0 +1,18 @@
+# Culipassia 域名迁移
+
+2026-12-17 外部探测在 food-passport-dyk.pages.dev/version.json 读到现网 RC6.19.2，构建号 24956c8c81595755e894。仓库发布记录对应部署 054e18a4-dcba-4052-adab-0cca11c6ac92。候选分支基于 feature/google-first-account 的 39493b3。RC6.20/RC6.20.1 邀请自动化、邮件外发和其他未合并分支保持独立。
+
+## 独立验收
+
+1. 在现有 Pages 项目 food-passport 使用独立 Preview 部署。先启用 Preview 的 Cloudflare Access，授予内测名单访问权限，再上传经过校验的构建包。验收匿名访问预览别名与固定部署 URL 均会触发 Access。真实登录验收仅使用已受邀的测试账号。继续使用现有 Supabase 实例、Google OAuth 客户端和邮件发送域。保持 ACCOUNT_EMAIL_UI_ENABLED=false、邀请名单及 Supabase 邀请 Hook 生效。地理区、大洲及地方料理纪念章开关维持关闭。
+2. 在 Supabase Auth Redirect URLs 保留 `https://foodpassport.net/api/account/oauth-callback*`，添加 `https://culipassia.com/api/account/oauth-callback*` 和实际验收所用预览主机的同一路径。尾部通配符用于携带 state。验收期间 Site URL 维持 `https://foodpassport.net`。用 `node scripts/remote-preflight.mjs --migration-preview` 检查。Google 的 Authorized redirect URI 继续用 `https://ntlovpzuiurbhfnxgbql.supabase.co/auth/v1/callback`。如 Google 的应用名称、主页、隐私政策或条款要改为新域，先完成域名验证和授权域名配置。
+3. 在旧站用现有受邀 Google 测试账号记录 Auth user ID、应用 UID、昵称、同步版本和收藏、打卡、护照及印章摘要。用同一账号在独立预览重新登录，比较字段和记录，并核对非受邀账号无法开户。新域需要重新登录、重新安装 PWA。账户照片仅保存在原设备浏览器。若需迁移照片，先在旧站账户中心导出账户备份，在新站以游客身份导入，再登录同一账号并确认合并。核对照片、备注和记录后再移除旧设备副本。
+4. 游客从原设备、原浏览器打开 [旧站](https://foodpassport.net/)，在「我的」导出 JSON，在新站「我的」导入。文件只在浏览器读取，可能含照片和备注。重复导入不应产生重复记录。冲突时保留两端资料及备份文件，解决冲突后继续。保持旧站可访问，给游客及旧 PWA 用户留出迁移时间。
+5. 核对新域和预览的 offline-worker.js 为 no-cache、version.json 和 HTML 为 no-store，构建号一致，PWA 缓存无账户接口响应。新域部署时在 Cloudflare 复制旧区的两条元数据缓存路径规则并尊重源站 TTL，确认缓存规则避开 HTML、账户接口和 Access。
+
+## 域名接入与正式切换
+
+1. 保留原 DNS、Access、规则和部署记录。公开 DNS 中两主域均由 Cloudflare 权威解析，www.culipassia.com 另行委派给 dns1.onamae.com 和 dns2.onamae.com。先核实委派区的现用途，再移除对应 NS 委派，为 www 设置代理记录及独立的 HTTPS 302 规则，目标为 `https://culipassia.com`，保留路径和查询参数。
+2. 先为新主域配置 Cloudflare Access，再通过现有 Pages 项目的 Custom domains 接入新主域并检查证书状态。验证两个域的匿名入口、静态资产和账户 API。检查 pages.dev 生产别名和候选固定部署 URL 的保护，防止通过 Pages 入口绕过内测限制。正式候选部署前，核对新旧域都在 Pages 项目中。用 `node scripts/cloudflare-config-check.mjs --migration` 检查。
+3. 独立验收通过后申请发布。获批后按既有已校验 ZIP 流程更新 Production，调整 Supabase Site URL 至 `https://culipassia.com`，两条站点回调继续保留。对两个主机做前后对照，用 `node scripts/remote-preflight.mjs --migration-live` 检查。两区 Access、域名、HTTPS、www 跳转和游客/PWA 测试通过后，另行确认旧站导出窗口和 301 启用时间。
+4. 回滚时撤下新设跳转规则，恢复旧站原有指向和 Access。在 Pages 回滚到已记录的生产部署，在 Supabase 恢复旧 Site URL 并保留两个域的回调。保留同一个 Supabase 实例与发布后产生的记录。

@@ -42,9 +42,9 @@ function legalPage(kind) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>Food Passport · ${titles[kind]}</title>
+    <title>Culipassia · ${titles[kind]}</title>
     <style>body{max-width:760px;margin:0 auto;padding:32px 20px;font:16px/1.7 system-ui,sans-serif;color:#1f2937;background:#faf8f2}section{margin:0 0 32px;padding:20px;background:#fff;border:1px solid #e5e0d5;border-radius:12px}h1,h2{line-height:1.3}.draft{color:#8a5a00;font-weight:600}a{color:#075985}</style>
-    </head><body><h1>Food Passport</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
+    </head><body><h1>Culipassia</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
 }
 
 const publishedFields = [

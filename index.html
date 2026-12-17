@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05090f">
   <meta name="food-passport-build" content="build-placeholder">
-  <meta name="description" content="Food Passport：从地球，找到下一餐。">
-  <title>Food Passport</title>
+  <meta name="description" content="Culipassia：从地球，找到下一餐。">
+  <meta name="apple-mobile-web-app-title" content="Culipassia">
+  <title>Culipassia</title>
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
@@ -16,9 +17,9 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Food Passport">
-        <img class="brand-logo" src="./assets/branding/food-passport-mark.png" alt="Food Passport 官方护照标志">
-        <span class="brand-name">Food Passport</span>
+      <a class="brand" href="./" aria-label="Culipassia">
+        <img class="brand-logo" src="./assets/branding/food-passport-mark.png" alt="Culipassia 官方护照标志">
+        <span class="brand-name">Culipassia</span>
       </a>
       <div class="city-tools">
         <label class="sr-only" for="city-select">当前城市</label>
@@ -29,16 +30,16 @@
     </header>
     <div id="global-menu-backdrop" class="global-menu-backdrop" hidden>
       <section id="global-menu" class="global-menu" role="dialog" aria-modal="true" aria-labelledby="global-menu-title" tabindex="-1">
-        <header class="global-menu-head"><div><span class="v02-kicker">FOOD PASSPORT</span><h2 id="global-menu-title">全局菜单</h2></div><button id="global-menu-close" class="icon-button" type="button" aria-label="关闭菜单">×</button></header>
+        <header class="global-menu-head"><div><span class="v02-kicker">CULIPASSIA</span><h2 id="global-menu-title">全局菜单</h2></div><button id="global-menu-close" class="icon-button" type="button" aria-label="关闭菜单">×</button></header>
         <p id="app-version" class="app-version" aria-live="polite"></p>
         <label class="global-menu-language" for="global-language"><span id="global-language-label">界面语言</span><select id="global-language"><option value="zh-CN">简体中文</option><option value="ja-JP">日本語</option><option value="en-US">English</option></select></label>
         <section class="global-menu-section"><h3 id="global-diet-title">饮食筛选</h3><label class="global-menu-toggle"><span><strong id="global-halal-label">整店清真</strong><small id="global-halal-help">只显示有可靠资料支持整店清真的餐厅</small></span><input id="global-halal" type="checkbox"></label><label class="global-menu-toggle"><span><strong id="global-vegetarian-label">素食友好</strong><small id="global-vegetarian-help">只显示有核验菜单证据的素食友好餐厅</small></span><input id="global-vegetarian" type="checkbox"></label><div id="global-filter-status" class="global-filter-status" aria-live="polite"></div><button id="global-filter-clear" class="v02-quiet" type="button" hidden>清除饮食筛选</button></section>
-        <section class="global-menu-section global-menu-actions"><button id="global-locate" class="global-menu-action" type="button"><span id="global-locate-label">使用当前位置</span><small id="global-locate-help">仅在你点击后申请定位权限</small></button><button id="global-reset-globe" class="global-menu-action" type="button"><span id="global-reset-label">重置地球仪</span><small id="global-reset-help">返回世界视角，保留城市和个人记录</small></button><button id="global-about-open" class="global-menu-action" type="button" aria-haspopup="dialog"><span id="global-about-label">关于 Food Passport</span><small id="global-about-help">使用条款、隐私与来源</small></button></section>
+        <section class="global-menu-section global-menu-actions"><button id="global-locate" class="global-menu-action" type="button"><span id="global-locate-label">使用当前位置</span><small id="global-locate-help">仅在你点击后申请定位权限</small></button><button id="global-reset-globe" class="global-menu-action" type="button"><span id="global-reset-label">重置地球仪</span><small id="global-reset-help">返回世界视角，保留城市和个人记录</small></button><button id="global-about-open" class="global-menu-action" type="button" aria-haspopup="dialog"><span id="global-about-label">关于 Culipassia</span><small id="global-about-help">使用条款、隐私与来源</small></button></section>
       </section>
     </div>
     <dialog id="about-page" class="about-page" aria-labelledby="about-title">
       <header class="about-header">
-        <h1 id="about-title">关于 Food Passport</h1>
+        <h1 id="about-title">关于 Culipassia</h1>
         <button id="about-close" class="icon-button" type="button" aria-label="关闭" autofocus>×</button>
       </header>
       <div class="about-body">
@@ -78,7 +79,7 @@
         <div id="all-restaurants" class="restaurant-feed"></div>
       </section>
       <section id="placeholder-view" class="view placeholder-view" hidden>
-        <div class="placeholder-card"><img class="placeholder-logo" src="./assets/icons/pwa-192.png" alt="Food Passport 官方标志" loading="lazy" decoding="async"><span class="eyebrow" id="placeholder-kicker">FOOD PASSPORT</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p></div>
+        <div class="placeholder-card"><img class="placeholder-logo" src="./assets/icons/pwa-192.png" alt="Culipassia 官方标志" loading="lazy" decoding="async"><span class="eyebrow" id="placeholder-kicker">CULIPASSIA</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p></div>
       </section>
     </main>
     <nav class="bottom-nav" inert aria-label="主导航">

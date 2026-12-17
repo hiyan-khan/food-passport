@@ -26,7 +26,11 @@ const strict = env.REMOTE_STRICT === "true";
 const projectRef = env.SUPABASE_PROJECT_REF || "ntlovpzuiurbhfnxgbql";
 const token = env.SUPABASE_ACCESS_TOKEN;
 const dbUrl = env.SUPABASE_DB_URL;
-const expectedSite = "https://foodpassport.net";
+const legacySite = "https://foodpassport.net";
+const newSite = "https://culipassia.com";
+const stage = process.argv.includes("--migration-live") ? "live" :
+  process.argv.includes("--migration-preview") ? "preview" : null;
+const expectedSite = stage === "live" ? newSite : legacySite;
 
 const checks = [];
 function check(name, status, detail = "") {
@@ -61,6 +65,14 @@ if (!token) {
       String(config.security_captcha_provider || "").toLowerCase() === "turnstile",
       `provider=${config.security_captcha_provider}`);
     expect("auth.site_url", config.site_url, config.site_url === expectedSite, `site_url=${config.site_url}`);
+    if (stage) {
+      const redirects = new Set(String(config.uri_allow_list || "").split(",").map((url) => url.trim()));
+      for (const origin of [legacySite, newSite]) {
+        const callback = `${origin}/api/account/oauth-callback`;
+        const present = redirects.has(`${callback}?state=*`) || redirects.has(`${callback}*`);
+        expect("auth.oauth_callback", callback, present, `${callback} (state parameter required)`);
+      }
+    }
     expect("auth.current_password", config.security_update_password_require_current_password,
       config.security_update_password_require_current_password === true,
       `require_current_password=${config.security_update_password_require_current_password}`);

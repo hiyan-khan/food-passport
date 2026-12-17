@@ -1,4 +1,4 @@
-# Food Passport 用户协议草案（三语）
+# Culipassia 用户协议草案（三语）
 
 状态：**Alpha 0.1 RC6.4 审核草案，不生效**。  
 日本語：**Alpha 0.1 RC6.4 確認用草案、未発効**。  
@@ -12,7 +12,7 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 1. 接受与资格
 
-访问或使用 Food Passport 即表示你同意本协议和隐私政策草案。Alpha 0.1 账户仅向受邀测试邮箱开放；未受邀者可继续以游客身份使用。你应具备所在司法辖区要求的民事行为能力。若代表组织使用，应确保有权代表该组织接受本协议。
+访问或使用 Culipassia 即表示你同意本协议和隐私政策草案。Alpha 0.1 账户仅向受邀测试邮箱开放；未受邀者可继续以游客身份使用。你应具备所在司法辖区要求的民事行为能力。若代表组织使用，应确保有权代表该组织接受本协议。
 
 ### 2. 账户、密码与安全
 
@@ -52,7 +52,7 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 8. 知识产权与反馈
 
-Food Passport 的名称、标识、独立文案和视觉资产的权利归其权利人所有。你保留自己记录和照片的权利，并授权我们在提供服务所必需的最小范围内处理。自愿反馈可被用于改进产品，但不包含你未获授权披露的机密或个人信息。
+Culipassia 的名称、标识、独立文案和视觉资产的权利归其权利人所有。你保留自己记录和照片的权利，并授权我们在提供服务所必需的最小范围内处理。自愿反馈可被用于改进产品，但不包含你未获授权披露的机密或个人信息。
 
 ### 9. 争议、变更与联系
 
@@ -64,7 +64,7 @@ Food Passport 的名称、标识、独立文案和视觉资产的权利归其权
 
 ### 1. 同意と資格
 
-Food Passport を利用すると、本規約およびプライバシーポリシー草案に同意したものとみなされます。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。招待されていない方はゲストとして利用できます。所属司法管轄区で必要な行為能力を有している必要があります。組織を代表する場合は、その権限を確認してください。
+Culipassia を利用すると、本規約およびプライバシーポリシー草案に同意したものとみなされます。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。招待されていない方はゲストとして利用できます。所属司法管轄区で必要な行為能力を有している必要があります。組織を代表する場合は、その権限を確認してください。
 
 ### 2. アカウント、パスワード、安全
 
@@ -104,7 +104,7 @@ Food Passport を利用すると、本規約およびプライバシーポリシ
 
 ### 8. 知的財産とフィードバック
 
-Food Passport の名称、ロゴ、独自文章、視覚資産の権利は各権利者に帰属します。利用者は自身の記録と写真の権利を保持し、サービス提供に必要な最小範囲での処理を許諾します。任意のフィードバックは製品改善に利用される場合がありますが、開示権限のない機密情報や個人情報を含めないでください。
+Culipassia の名称、ロゴ、独自文章、視覚資産の権利は各権利者に帰属します。利用者は自身の記録と写真の権利を保持し、サービス提供に必要な最小範囲での処理を許諾します。任意のフィードバックは製品改善に利用される場合がありますが、開示権限のない機密情報や個人情報を含めないでください。
 
 ### 9. 紛争、変更、連絡先
 
@@ -116,7 +116,7 @@ Food Passport の名称、ロゴ、独自文章、視覚資産の権利は各権
 
 ### 1. Acceptance and eligibility
 
-By accessing or using Food Passport, you agree to these draft terms and the draft privacy policy. Alpha 0.1 accounts are limited to invited test email addresses; others may continue as guests. You must have the legal capacity required in your jurisdiction. If you use the service for an organization, you must be authorized to accept these terms for it.
+By accessing or using Culipassia, you agree to these draft terms and the draft privacy policy. Alpha 0.1 accounts are limited to invited test email addresses; others may continue as guests. You must have the legal capacity required in your jurisdiction. If you use the service for an organization, you must be authorized to accept these terms for it.
 
 ### 2. Accounts, passwords, and security
 
@@ -156,7 +156,7 @@ The service is provided “as is” and “as available.” We work to keep info
 
 ### 8. Intellectual property and feedback
 
-Rights in the Food Passport name, marks, original writing, and visual assets belong to their respective owners. You retain rights in your records and photos and grant us the minimal processing needed to provide the service. Voluntary feedback may be used to improve the product, but must not contain confidential information or personal data you are not authorized to disclose.
+Rights in the Culipassia name, marks, original writing, and visual assets belong to their respective owners. You retain rights in your records and photos and grant us the minimal processing needed to provide the service. Voluntary feedback may be used to improve the product, but must not contain confidential information or personal data you are not authorized to disclose.
 
 ### 9. Disputes, changes, and contact
 

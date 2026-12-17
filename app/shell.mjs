@@ -144,7 +144,7 @@ function renderAbout() {
 
 function prepareFeedback() {
   const version = window.foodPassportData.getManifest()?.manifestVersion || aboutCopy?.version || t("unknown");
-  const subject = `[Food Passport ${version}] ${t("bugReport")}`;
+  const subject = `[Culipassia ${version}] ${t("bugReport")}`;
   const draft = q("#feedback-template");
   const emailLink = q("#feedback-email");
   q("#feedback-title").textContent = t("bugReport");
@@ -321,7 +321,7 @@ function updatePassportNav() {
 }
 function coverArtwork(volume) {
   const name = themeName(volume.continentId, user.locale, { cover: true }) || bookName(volume);
-  return `<span class="passport-cover-brand">FOOD PASSPORT</span><span class="passport-emblem">${bookIcon(volume)}</span>
+  return `<span class="passport-cover-brand">CULIPASSIA</span><span class="passport-emblem">${bookIcon(volume)}</span>
     <span class="passport-cover-name">${esc(name)}</span>
     ${volume.continentId ? '<span class="passport-collector-mark passport-art-mask" aria-hidden="true"></span>' : ""}`;
 }
@@ -759,7 +759,19 @@ function renderMine(reopenVisits = false) {
       enterPassport("mine", volume.continentId ? null : volume.id);
     });
   }
-  if (q(".v02-backup p")) q(".v02-backup p").textContent = t(acceptance ? "backupPreviewHelp" : "backupSiteHelp");
+  const backupHelp = q(".v02-backup p");
+  if (backupHelp) {
+    const onNewDomain = location.hostname === "culipassia.com";
+    backupHelp.textContent = t(acceptance ? "backupPreviewHelp" : onNewDomain ? "backupDomainHelp" : "backupSiteHelp");
+    if (!acceptance && onNewDomain) {
+      const oldSite = document.createElement("a");
+      oldSite.href = "https://foodpassport.net/";
+      oldSite.target = "_blank";
+      oldSite.rel = "noopener noreferrer";
+      oldSite.textContent = t("backupOldSite");
+      backupHelp.after(oldSite);
+    }
+  }
   q("#backup-export")?.addEventListener("click", exportBackup);
   if (q("#backup-import-button")) {
     q("#backup-import-button").hidden = store !== guestStore;
@@ -857,7 +869,7 @@ function renderV02Screen(tab) {
   showOnly(tab); const token = ++renderToken;
   if (tab === "passport") renderPassport();
   else if (tab === "mine") renderMine();
-  else q("#placeholder-view").innerHTML = `<div class="v02-screen v02-community"><span class="v02-kicker">FOOD PASSPORT</span><h1>${esc(t("community"))}</h1><p>${esc(t("communityUnavailable"))}</p></div>`;
+  else q("#placeholder-view").innerHTML = `<div class="v02-screen v02-community"><span class="v02-kicker">CULIPASSIA</span><h1>${esc(t("community"))}</h1><p>${esc(t("communityUnavailable"))}</p></div>`;
   if (token !== renderToken) return;
 }
 function renderPassportIfVisible() { if (activeTab === "passport") renderPassport(); if (activeTab === "mine") renderMine(); }
