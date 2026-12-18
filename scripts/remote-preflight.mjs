@@ -43,6 +43,18 @@ function warn(name, detail) { check(name, "warn", detail); }
 function fail(name, detail) { check(name, "fail", detail); }
 function skip(name, detail) { check(name, "skip", detail); }
 
+const callbackOrigins = [legacySite, newSite];
+if (stage === "preview") {
+  const previewOrigin = env.MIGRATION_PREVIEW_ORIGIN?.replace(/\/$/, "");
+  const preview = URL.canParse(previewOrigin) ? new URL(previewOrigin) : null;
+  if (preview?.protocol === "https:" && preview.origin === previewOrigin &&
+      !callbackOrigins.includes(preview.origin)) {
+    callbackOrigins.push(preview.origin);
+  } else {
+    fail("migration.preview_origin", "Set MIGRATION_PREVIEW_ORIGIN to the independent HTTPS preview origin");
+  }
+}
+
 if (!token) {
   skip("Supabase Auth config", "SUPABASE_ACCESS_TOKEN not set");
 } else {
@@ -67,7 +79,7 @@ if (!token) {
     expect("auth.site_url", config.site_url, config.site_url === expectedSite, `site_url=${config.site_url}`);
     if (stage) {
       const redirects = new Set(String(config.uri_allow_list || "").split(",").map((url) => url.trim()));
-      for (const origin of [legacySite, newSite]) {
+      for (const origin of callbackOrigins) {
         const callback = `${origin}/api/account/oauth-callback`;
         const present = redirects.has(`${callback}?state=*`) || redirects.has(`${callback}*`);
         expect("auth.oauth_callback", callback, present, `${callback} (state parameter required)`);

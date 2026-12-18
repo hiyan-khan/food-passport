@@ -5,7 +5,7 @@
 ## 独立验收
 
 1. 在现有 Pages 项目 food-passport 使用独立 Preview 部署。先启用 Preview 的 Cloudflare Access，授予内测名单访问权限，再上传经过校验的构建包。验收匿名访问预览别名与固定部署 URL 均会触发 Access。真实登录验收仅使用已受邀的测试账号。继续使用现有 Supabase 实例、Google OAuth 客户端和邮件发送域。保持 ACCOUNT_EMAIL_UI_ENABLED=false、邀请名单及 Supabase 邀请 Hook 生效。地理区、大洲及地方料理纪念章开关维持关闭。
-2. 在 Supabase Auth Redirect URLs 保留 `https://foodpassport.net/api/account/oauth-callback*`，添加 `https://culipassia.com/api/account/oauth-callback*` 和实际验收所用预览主机的同一路径。尾部通配符用于携带 state。验收期间 Site URL 维持 `https://foodpassport.net`。用 `node scripts/remote-preflight.mjs --migration-preview` 检查。Google 的 Authorized redirect URI 继续用 `https://ntlovpzuiurbhfnxgbql.supabase.co/auth/v1/callback`。如 Google 的应用名称、主页、隐私政策或条款要改为新域，先完成域名验证和授权域名配置。
+2. 在 Supabase Auth Redirect URLs 保留 `https://foodpassport.net/api/account/oauth-callback*`，添加 `https://culipassia.com/api/account/oauth-callback*` 和实际验收所用预览主机的同一路径。尾部通配符用于携带 state。验收期间 Site URL 维持 `https://foodpassport.net`。将 `MIGRATION_PREVIEW_ORIGIN` 设为实际用于登录验收的 HTTPS 预览源，再运行 `REMOTE_STRICT=true node scripts/remote-preflight.mjs --migration-preview`。预检会核对三个源的回调。Google 的 Authorized redirect URI 继续用 `https://ntlovpzuiurbhfnxgbql.supabase.co/auth/v1/callback`。如 Google 的应用名称、主页、隐私政策或条款要改为新域，先完成域名验证和授权域名配置。
 3. 在旧站用现有受邀 Google 测试账号记录 Auth user ID、应用 UID、昵称、同步版本和收藏、打卡、护照及印章摘要。用同一账号在独立预览重新登录，比较字段和记录，并核对非受邀账号无法开户。新域需要重新登录、重新安装 PWA。账户照片仅保存在原设备浏览器。若需迁移照片，先在旧站账户中心导出账户备份，在新站以游客身份导入，再登录同一账号并确认合并。核对照片、备注和记录后再移除旧设备副本。
 4. 游客从原设备、原浏览器打开 [旧站](https://foodpassport.net/)，在「我的」导出 JSON，在新站「我的」导入。文件只在浏览器读取，可能含照片和备注。重复导入不应产生重复记录。冲突时保留两端资料及备份文件，解决冲突后继续。保持旧站可访问，给游客及旧 PWA 用户留出迁移时间。
 5. 核对新域和预览的 offline-worker.js 为 no-cache、version.json 和 HTML 为 no-store，构建号一致，PWA 缓存无账户接口响应。新域部署时在 Cloudflare 复制旧区的两条元数据缓存路径规则并尊重源站 TTL，确认缓存规则避开 HTML、账户接口和 Access。
