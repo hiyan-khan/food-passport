@@ -5,6 +5,18 @@
   "login": { "subject": "Culipassia | Sign-in code", "intro": "Enter this code in Culipassia to sign in to your account." },
   "reset": { "subject": "Culipassia | Password reset code", "intro": "Enter this code in Culipassia to reset your password." },
   "delete": { "subject": "Culipassia | Account deletion code", "intro": "Enter this code in Culipassia to confirm deletion of your account and cloud records. This cannot be undone." },
+  "invite": {
+    "subject": "Culipassia | Alpha 0.1 test invitation",
+    "intro": "You are invited to the Culipassia Alpha 0.1 test. Culipassia is a digital passport for collecting and remembering food from around the world.",
+    "steps": [
+      "Open {{site}}",
+      "Register with the email address that received this message",
+      "Enter the email code, then set your nickname and password",
+      "Start saving restaurants, collecting stamps, and building your food passport"
+    ],
+    "alpha": "This is the Alpha 0.1 test build. Features and content are still being improved. Please do not enter sensitive personal information during the test.",
+    "feedback": "Questions and feedback: {{feedback}}"
+  },
   "expiry": "The code expires in 10 minutes and can be used only once.",
   "security": "If you did not request this action, ignore this email. Do not share the code. Culipassia will never ask you to disclose it."
 }

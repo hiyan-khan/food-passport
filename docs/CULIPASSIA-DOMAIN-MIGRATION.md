@@ -16,3 +16,9 @@
 2. 先为新主域配置 Cloudflare Access，再通过现有 Pages 项目的 Custom domains 接入新主域并检查证书状态。验证两个域的匿名入口、静态资产和账户 API。检查 pages.dev 生产别名和候选固定部署 URL 的保护，防止通过 Pages 入口绕过内测限制。正式候选部署前，核对新旧域都在 Pages 项目中。用 `node scripts/cloudflare-config-check.mjs --migration` 检查。
 3. 独立验收通过后申请发布。获批后按既有已校验 ZIP 流程更新 Production，调整 Supabase Site URL 至 `https://culipassia.com`，两条站点回调继续保留。对两个主机做前后对照，用 `node scripts/remote-preflight.mjs --migration-live` 检查。两区 Access、域名、HTTPS、www 跳转和游客/PWA 测试通过后，另行确认旧站导出窗口和 301 启用时间。
 4. 回滚时撤下新设跳转规则，恢复旧站原有指向和 Access。在 Pages 回滚到已记录的生产部署，在 Supabase 恢复旧 Site URL 并保留两个域的回调。保留同一个 Supabase 实例与发布后产生的记录。
+
+## 整合候选的运行条件
+
+原账户 hiyan（UID 1796157129）在新域真实 Google 登录后，与迁移前备份一致，已同步。备份及线上快照均为空，非空账户数据及原设备游客备份仍需实际验收。
+
+地理目录、247 国家、35 地区、Welcome、6 Epic、1 Legendary 素材和餐厅标准 V1 已合入候选。纪念章及地方料理奖励保持关闭。RC6.20 邀请管理代码与迁移保留，生产数据库当前缺少 `fp_account_invite_check`，所以 `ACCOUNT_INVITE_DB_ENABLED` 默认为关闭，继续按原服务器邀请名单检查登录。仅在数据库迁移、权限、发信额度及真实登录独立验收后方可为指定环境启用。邀请管理 API 在该开关关闭时仍受一般管理边界约束，调度器未部署。

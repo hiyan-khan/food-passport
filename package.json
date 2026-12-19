@@ -17,7 +17,8 @@
     "release:check-version": "node scripts/release-version-check.mjs",
     "cloudflare:token": "node scripts/cloudflare-token-intake.mjs",
     "cloudflare:check": "node scripts/cloudflare-config-check.mjs",
-    "test:postgres": "node --test tests/first-write-postgres.mjs"
+    "test:postgres": "node --test tests/first-write-postgres.mjs",
+    "test:admin-ui": "node tests/admin-ui/run.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -29,6 +30,7 @@
     "embedded-postgres": "19.0.0-beta.20",
     "esbuild": "0.25.12",
     "pg": "8.23.1",
+    "playwright": "1.56.1",
     "vitest": "4.1.12",
     "wrangler": "4.172.0"
   }
