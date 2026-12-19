@@ -43,6 +43,7 @@ function provider() {
     const url = new URL(target);
     const body = options.body && typeof options.body === "string" ? JSON.parse(options.body) : null;
     calls.push({ path: url.pathname, search: url.search, method: options.method || "GET", body });
+    if (url.pathname.endsWith("fp_account_invite_check")) return Response.json(JSON.parse(options.body).p_email === member);
     if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     if (url.pathname.endsWith("/admin/users") && (options.method || "GET") === "GET")
       return Response.json({ users: deleted ? [] : [{ id: memberId, email: member }] });
@@ -200,7 +201,8 @@ describe("password account flows in the Cloudflare Workers runtime", () => {
       });
       if (url.pathname.endsWith("/fp_account_read"))
         return Response.json({ nickname: "Alice", uid: "1234567890", snapshot: null, revision: 1 });
-      if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+      if (url.pathname.endsWith("fp_account_invite_check")) return Response.json(JSON.parse(options.body).p_email === member);
+    if (url.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
       throw new Error(`unexpected upstream ${url.pathname}`);
     };
     const session = await handleAccount(get("session", "__Host-fp-access=google"), env, "session", fetcher);

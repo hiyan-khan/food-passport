@@ -155,10 +155,10 @@ function localizedCity(){const locale=window.__FOOD_PASSPORT_LOCALE||"zh-CN";ret
 function countryMetaForName(name){return (TAXONOMY.countries||[]).find(item=>item.id===name||item.name===name||(item.aliases||[]).includes(name))||null}
 function localizedCategory(type,id,name,meta=null){return window.__FOOD_PASSPORT_LOCALIZE_CATEGORY?.(type,id,name,meta)||name}
 function localizedCountryCuisine(meta){if(!meta)return "";const custom=localizedCategory("countryCuisines",meta.id,"__missing__",TAXONOMY.countryCuisines?.[meta.id]);if(custom!=="__missing__")return custom;const name=localizedCategory("country",meta.id,meta.name,meta),locale=window.__FOOD_PASSPORT_LOCALE||"zh-CN";return locale==="en-US"?name+" cuisine":name+(locale==="zh-CN"?"料理":"料理")}
-function globeDisplayName(group){if(group.kind==="continent")return localizedCategory("continent",group.id,group.name,{names:TAXONOMY.continentNames?.[group.id]});if(group.kind==="region")return localizedCategory("region",group.id,group.name,(TAXONOMY.culturalRegions||[]).find(item=>item.id===group.id));if(group.kind==="country"){const meta=countryMetaForName(group.id)||countryMetaForName(group.name);return localizedCategory("country",meta?.id||group.id,group.name,meta)}if(group.kind==="local")return localizedCategory("geography",group.id,group.geographyName||group.name,taxonomyRegions.get(group.id));return group.name}
+function globeDisplayName(group){if(group.kind==="continent")return localizedCategory("continent",group.id,group.name,{names:TAXONOMY.continentNames?.[group.id]});if(group.kind==="region")return localizedCategory("region",group.id,group.name,(TAXONOMY.geographicRegions||TAXONOMY.culturalRegions||[]).find(item=>item.id===group.id));if(group.kind==="country"){const meta=countryMetaForName(group.id)||countryMetaForName(group.name);return localizedCategory("country",meta?.id||group.id,group.name,meta)}if(group.kind==="local")return localizedCategory("geography",group.id,group.geographyName||group.name,taxonomyRegions.get(group.id));return group.name}
 function visibleLandAnchors(viewport, stage, level) {
   const byNode = new Map();
-  if (!ownership || level === "local") return byNode;
+  if (!ownership || level === "local" || level === "region") return byNode;
   const radius = R * camera.zoom;
   const step = Math.max(16, stage.width / 27);
   for (let y = viewport.top + step / 2; y < viewport.bottom; y += step) {
@@ -220,6 +220,7 @@ function renderLabels() {
     }
     button.group = group;
     button.dataset.kind = group.kind;
+    button.classList.toggle("is-uncovered", group.rows.length === 0);
     button.dataset.nodeId = group.id;
     const caption = `${globeDisplayName(group)} · ${group.rows.length}`;
     if (button.textContent !== caption) {
@@ -361,7 +362,7 @@ const t = (key, vars) => translate(locale(), key, vars) || key;
 const dishName = (dish) => dish.names?.[locale()] || dish.label;
 const restaurantArea = (row) => locale() === "zh-CN" ? row.area : row.address || row.area;
 function regionName(id) {
-  const region = TAXONOMY.culturalRegions?.find((item) => item.id === id);
+  const region = (TAXONOMY.geographicRegions || TAXONOMY.culturalRegions)?.find((item) => item.id === id);
   return localizedTaxonomyLabel(locale(), "region", id, region?.name || id, region);
 }
 function countryName(name) {
@@ -430,7 +431,20 @@ function renderRestaurantGroups(host,rows,{directory=false,groups=groupRestauran
   }
 }
 
-function listRegions(){return restaurantRegions(currentData(),state.city)}
+function listRegions(){
+  const nodes = index().entities("region");
+  const covered = new Set(nodes.flatMap(node => node.rows.map(row => row.id)));
+  const unassigned = restaurantsForCity(currentData(), state.city).filter(row => !covered.has(row.id));
+  if (unassigned.length) nodes.push({ name: ({"zh-CN":"地区待确认","ja-JP":"地域確認待ち","en-US":"Region unassigned"})[locale()], rows: unassigned });
+  return nodes.map(node => {
+    const countries = new Map();
+    for (const row of node.rows) {
+      if (!countries.has(row.cuisine)) countries.set(row.cuisine, new Map());
+      countries.get(row.cuisine).set(row.id, row);
+    }
+    return { name: node.id ? globeDisplayName(node) : node.name, countries: [...countries].map(([country, rows]) => ({country, restaurants: [...rows.values()]})) };
+  });
+}
 function openDetail(row,{random=false}={}){state.detail={...row};window.__FOOD_ACTIVE_RESTAURANT=state.detail;state.randomMode=random;renderDetail(row);const overlay=$("#detail-overlay");overlay.hidden=false;history.pushState({foodPassportDetail:true},"","#restaurant-detail");$("#detail-close").focus({preventScroll:true})}
 function renderDetail(row){$("#detail-content").innerHTML=detailMarkup(row,state.randomMode);const reroll=$("#detail-reroll");if(reroll)reroll.addEventListener("click",rerollRandomRestaurant)}
 function rerollRandomRestaurant(){const chosen=chooseRandomRestaurant(state.randomPool,state.lastRandomRestaurant);if(!chosen)return;state.lastRandomRestaurant=chosen.id||chosen.name;state.detail={...chosen};window.__FOOD_ACTIVE_RESTAURANT=state.detail;renderDetail(chosen);$("#detail-overlay").scrollTop=0}
@@ -659,7 +673,7 @@ function renderPanel(){
   const scope = listScope;
   const local = scope.kind === "local" ? taxonomyRegions.get(scope.id) : null;
   const country = scope.kind === "country" ? countryMetaForName(scope.id) : null;
-  const profile = local || country || TAXONOMY.culturalRegions?.find((region) => region.id === scope.id);
+  const profile = local || country || (TAXONOMY.geographicRegions || TAXONOMY.culturalRegions)?.find((region) => region.id === scope.id);
   const title = local ? localizedCategory("cuisines", local.id, local.culinaryName || local.name, local) :
     country ? localizedCountryCuisine(country) : globeDisplayName(scope);
   $("#focus-title").textContent = title;
@@ -676,6 +690,19 @@ function renderPanel(){
   const content = $("#panel-content"), old = state.scrollTop;
   const wasExpanded = Boolean($("#focus-local-shortcuts")?.open);
   content.replaceChildren();
+  if (scope.kind === "continent") {
+    const regions = document.createElement("div");
+    regions.className = "region-shortcuts";
+    for (const region of index().entities("region", { continent: scope.id })) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "v02-quiet";
+      button.textContent = `${globeDisplayName(region)} · ${region.rows.length}`;
+      button.onclick = () => selectGroup(region);
+      regions.append(button);
+    }
+    content.append(regions);
+  }
   if (country) renderLocalShortcuts(content, country.id, wasExpanded);
   if(selectedDish){renderRestaurantGroups(content,sortRestaurants(matchingRows,"recommended"));if(!matchingRows.length)content.innerHTML=`<div class="empty-state">${esc(t("emptyDish"))}</div>`}
   else{
@@ -685,6 +712,12 @@ function renderPanel(){
       empty.className = "empty-state";
       empty.textContent = t("emptyScope");
       content.append(empty);
+      const recommend = document.createElement("button");
+      recommend.type = "button";
+      recommend.className = "v02-secondary";
+      recommend.textContent = ({"zh-CN":"推荐相关餐厅","ja-JP":"レストランを推薦","en-US":"Suggest a restaurant"})[locale()];
+      recommend.onclick = () => $("#global-about-open").click();
+      content.append(recommend);
     }
     else renderRestaurantGroups(content,sortRestaurants(found,"recommended"));
     if (scope.kind === "country") {

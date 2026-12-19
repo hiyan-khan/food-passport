@@ -1,10 +1,10 @@
-# Food Passport 隐私政策草案（三语）
+# Culipassia 隐私政策草案（三语）
 
 状态：**Alpha 0.1 RC6.4 审核草案，不生效**。  
 日本語：**Alpha 0.1 RC6.4 確認用草案、未発効**。  
 English: **Alpha 0.1 RC6.4 review draft, not in effect**.  
 运营主体、正式生效日期、保留期限及数据处理地点仍需负责人和法务确认。  
-适用站点：`https://foodpassport.net/`。联系方式：`privacy@foodpassport.net`。
+适用站点：`https://culipassia.com/`。联系方式：`privacy@foodpassport.net`。
 
 ---
 
@@ -12,7 +12,7 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 1. 适用范围
 
-本政策说明 Food Passport 在游客模式、受邀账户、邮箱验证码登录、可选的邮箱密码登录、护照同步、离线缓存和问题反馈中如何处理信息。Alpha 0.1 账户仅向受邀测试邮箱开放。
+本政策说明 Culipassia 在游客模式、受邀账户、邮箱验证码登录、可选的邮箱密码登录、护照同步、离线缓存和问题反馈中如何处理信息。Alpha 0.1 账户仅向受邀测试邮箱开放。
 
 ### 2. 本机保存的信息
 
@@ -37,7 +37,7 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 - 同步的护照、国家及地区章、地方特色料理章，以及启用后的地理分区/大洲纪念章记录、收藏、到访日期、餐厅标识、备注和偏好；
 - 永久 UID，例如 `FP-XXXXXXXX`；
 - 限流所需的、使用服务端密钥哈希后的邮箱和 IP 标识；
-- 可选密码的认证结果。密码由 Supabase Auth 处理；Food Passport 的 Pages 服务端不保存明文密码，也不自建密码哈希。
+- 可选密码的认证结果。密码由 Supabase Auth 处理；Culipassia 的 Pages 服务端不保存明文密码，也不自建密码哈希。
 
 地方特色料理章目前暂停收藏入口；此前已获得的印章、已盖入护照的位置及其记录继续保留，不因暂停删除。地理分区纪念章和大洲纪念章仍是独立收藏接口，正式规则启用前不会发放。
 
@@ -88,7 +88,7 @@ Alpha 0.1 不面向儿童单独设计，也不主动收集儿童数据。服务�
 
 ### 1. 適用範囲
 
-本ポリシーは、Food Passport のゲスト利用、招待アカウント、メール確認コード、任意のメールパスワード、パスポート同期、オフラインキャッシュ、フィードバックにおける情報の取扱いを説明します。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。
+本ポリシーは、Culipassia のゲスト利用、招待アカウント、メール確認コード、任意のメールパスワード、パスポート同期、オフラインキャッシュ、フィードバックにおける情報の取扱いを説明します。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。
 
 ### 2. 端末内に保存される情報
 
@@ -113,7 +113,7 @@ Alpha 0.1 不面向儿童单独设计，也不主动收集儿童数据。服务�
 - 同期されたパスポート、国・地域スタンプ、地方料理スタンプ、有効化後の地理分区・大陸記念スタンプ記録、お気に入り、訪問日、店舗 ID、メモ、設定
 - 永久 UID（例：`FP-XXXXXXXX`）
 - レート制限のための、サーバー鍵でハッシュ化したメールアドレスと IP 識別子
-- 任意パスワードの認証結果。パスワードは Supabase Auth が処理し、Food Passport の Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。
+- 任意パスワードの認証結果。パスワードは Supabase Auth が処理し、Culipassia の Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。
 
 地方料理スタンプは現在コレクション入口を一時停止しています。既に取得したスタンプ、パスポートに押印済みの位置および記録は保持され、停止によって削除されません。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。
 
@@ -164,7 +164,7 @@ Alpha 0.1 は児童向けに設計されておらず、児童データを積極�
 
 ### 1. Scope
 
-This policy explains how Food Passport handles information in guest mode, invited accounts, email-code sign-in, optional email/password sign-in, passport sync, offline caching, and feedback. Alpha 0.1 accounts are limited to invited test email addresses.
+This policy explains how Culipassia handles information in guest mode, invited accounts, email-code sign-in, optional email/password sign-in, passport sync, offline caching, and feedback. Alpha 0.1 accounts are limited to invited test email addresses.
 
 ### 2. Information stored on your device
 
@@ -189,7 +189,7 @@ For invited accounts we may process:
 - synced passports, country/region stamps, local-cuisine stamps, and, once enabled, geographic-region/continent memorial records; favorites, visit dates, restaurant identifiers, notes, and preferences;
 - a permanent UID such as `FP-XXXXXXXX`;
 - keyed hashes of email and IP identifiers used for short-lived rate limiting;
-- the result of optional password authentication. Supabase Auth processes passwords. The Food Passport Pages server does not store plaintext passwords or maintain its own password hashes.
+- the result of optional password authentication. Supabase Auth processes passwords. The Culipassia Pages server does not store plaintext passwords or maintain its own password hashes.
 
 Local-cuisine stamps are currently hidden from the collection entry. Stamps already earned, positions already placed in a passport, and their records remain and are not deleted because of the pause. Geographic-region and continent memorial stamps remain separate collection interfaces and are not issued before their formal rules are enabled.
 

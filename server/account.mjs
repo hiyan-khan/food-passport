@@ -210,12 +210,14 @@ function liveConfig(env) {
     // never silently fall back to an unprotected login.
     const captchaRequired = env.TURNSTILE_ENABLED === "true";
     if (captchaRequired && (!env.TURNSTILE_SITE_KEY || !env.TURNSTILE_SECRET_KEY)) return null;
+    const databaseInvites = env.ACCOUNT_INVITE_DB_ENABLED === "true";
     const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
-    return users.size ? { origin: origin.origin, users, captchaRequired,
+    if (!databaseInvites && !users.size) return null;
+    return { origin: origin.origin, users, databaseInvites, captchaRequired,
       captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "",
       passwordEnabled: env.ACCOUNT_PASSWORD_ENABLED === "true",
       googleEnabled: env.ACCOUNT_GOOGLE_ENABLED === "true",
-      emailUiEnabled: env.ACCOUNT_EMAIL_UI_ENABLED !== "false" } : null;
+      emailUiEnabled: env.ACCOUNT_EMAIL_UI_ENABLED !== "false" };
   } catch { return null; }
 }
 
@@ -243,6 +245,23 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
   let stage = "oauth_callback";
   const config = liveConfig(env);
   const fail = () => oauthFailure();
+  async function inviteCheck(email) {
+    if (!config.databaseInvites) return config.users.has(email);
+    try {
+      const response = await upstreamRequest(fetcher, `${config.origin}/rest/v1/rpc/fp_account_invite_check`, {
+        method: "POST", redirect: "manual",
+        headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json",
+          Accept: "application/json",
+          ...(env.SUPABASE_SERVICE_ROLE_KEY.startsWith("eyJ") ?
+            { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } : {}) },
+        body: JSON.stringify({ p_email: email })
+      }, "allowlist");
+      if (!response.ok) return false;
+      return await response.json() === true;
+    } catch {
+      return false;
+    }
+  }
   try {
     if (request.method !== "GET") return new Response("Method not allowed", { status: 405,
       headers: { "Cache-Control": "no-store", Allow: "GET" } });
@@ -301,7 +320,7 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
     const google = user.app_metadata?.provider === "google" ||
       identities.some((identity) => identity?.provider === "google");
     const verified = Boolean(user.email_confirmed_at || user.confirmed_at);
-    if (!google || !verified || !emailPattern.test(email) || !config.users.has(email)) {
+    if (!google || !verified || !emailPattern.test(email) || !(await inviteCheck(email))) {
       stage = "oauth_revoke";
       await upstreamRequest(fetcher, `${config.origin}/auth/v1/logout?scope=global`, {
         method: "POST", redirect: "manual",
@@ -347,9 +366,9 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
     if (!profile?.nickname) {
       const raw = [user.user_metadata?.full_name, user.user_metadata?.name,
         user.user_metadata?.preferred_username, email.split("@")[0]]
-        .find((value) => typeof value === "string" && value.trim()) || "Food Passport";
+        .find((value) => typeof value === "string" && value.trim()) || "Culipassia";
       const clean = raw.replace(unsafeNickname, "").trim();
-      const name = [...clean].slice(0, 32).join("").trim() || "Food Passport";
+      const name = [...clean].slice(0, 32).join("").trim() || "Culipassia";
       stage = "oauth_nickname";
       const named = await upstreamRequest(fetcher, `${config.origin}/rest/v1/rpc/fp_account_nickname`, {
         method: "POST", redirect: "manual",
@@ -450,6 +469,20 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       throw new AccountFailure(requestStage, "invalid_json", response.status);
     }
   }
+  // Fail closed: a lookup error denies the request instead of opening signups.
+  async function inviteLookup(email) {
+    if (!config.databaseInvites) return config.users.has(email);
+    const response = await upstream("/rest/v1/rpc/fp_account_invite_check",
+      { admin: true, requestStage: "allowlist", body: { p_email: email } });
+    if (!response.ok) throw new AccountFailure("allowlist", "upstream_rejected", response.status);
+    let value;
+    try {
+      value = await response.json();
+    } catch {
+      throw new AccountFailure("allowlist", "invalid_json", response.status);
+    }
+    return value === true;
+  }
   const address = request.headers.get("CF-Connecting-IP") || "unavailable";
   // Cloudflare Turnstile protects the email-sending entry point only. Other
   // authenticated actions keep their existing rate limits and session checks.
@@ -486,13 +519,20 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   }
   async function issueOtp(email, createUser, locale, purpose = "login", userId = "", sessionToken = "") {
     // Always acknowledge a syntactically valid request using the same shape.
-    // The pilot allowlist is kept on the server.
+    // The authoritative invite list lives in Supabase; lookup failures deny.
     stage = "rate_limit_ip";
     const allowed = await take([["otp_ip", address]], 10, 12, "rate_limit_ip");
     stage = "rate_limit_email";
     const cooldown = await take([["otp_email", email]], 1, 1, "rate_limit_email");
+    stage = "allowlist";
+    let permitted = false;
+    try {
+      permitted = await inviteLookup(email);
+    } catch (error) {
+      reportFailure(error, "allowlist");
+    }
     stage = "rate_limit_budget";
-    if (!(allowed && cooldown && config.users.has(email) &&
+    if (!(allowed && cooldown && permitted &&
         await take([["otp_hour", "pilot"]], 60, 20, "rate_limit_hour") &&
         await take([["otp_day", "pilot"]], 1440, 90, "rate_limit_day"))) {
       return respond({ accepted: true, retryAfter: 60 }, 202);
@@ -565,7 +605,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     stage = "resend";
     const delivered = await upstreamRequest(fetcher, "https://api.resend.com/emails", { method: "POST", redirect: "manual",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "Food Passport <noreply@foodpassport.net>", to: [email],
+      body: JSON.stringify({ from: "Culipassia <noreply@foodpassport.net>", to: [email],
         subject: message.subject, html: message.html, text: message.text }) }, "resend");
     if (!delivered.ok) throw new AccountFailure("resend", "upstream_rejected", delivered.status);
     stage = "delete_challenge";
@@ -579,7 +619,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   async function verifyOtp(email, code, type = "email") {
     stage = "verify";
     if (!await take([["verify_ip", address], ["verify_email", email]], 10, 8, "verify_rate_limit") ||
-        !config.users.has(email)) return null;
+        !(await inviteLookup(email))) return null;
     const response = await upstream("/auth/v1/verify", { requestStage: "verify",
       body: { email, token: code, type } });
     if (response.status >= 500) throw new AccountFailure("verify", "auth_unavailable", response.status);
@@ -626,7 +666,9 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       throw new AccountFailure("session", "invalid_json", result.status);
     }
     const email = allowedEmail(user.email);
-    if (!uuidPattern.test(user.id || "") || !config.users.has(email)) return null;
+    // Session reads stay available during a Supabase outage; revoked invites
+    // are stopped by the token hook and the account RPC invite guard.
+    if (!uuidPattern.test(user.id || "") || (!config.databaseInvites && !config.users.has(email))) return null;
     const google = isGoogleUser(user);
     const hasPassword = hasRealPassword(user);
     let passwordRequired = config.passwordEnabled && !hasPassword && !google;
@@ -740,7 +782,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       }
       const sessionEmail = allowedEmail(session.user?.email) || email;
       if (!session.access_token || !session.refresh_token || !uuidPattern.test(session.user?.id || "") ||
-          !config.users.has(sessionEmail)) return respond({ error: "authentication_required" }, 401, clearCookies());
+          !(await inviteLookup(sessionEmail))) return respond({ error: "authentication_required" }, 401, clearCookies());
       return respond({ authenticated: true }, 200, sessionCookies(session));
     }
     const user = await actor();

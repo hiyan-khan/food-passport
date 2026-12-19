@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { activeVolume, claimPassport, completePassportMigration, createUserState, pendingAwards, placeAward,
-  recordVisit, selectPassportVolume, setActivePage, validateUserState } from "../app/passport/model.mjs";
-import { createUserStore, migrateUserState, parseBackup } from "../app/passport/store.mjs";
+  recordVisit, toggleFavorite, selectPassportVolume, setActivePage, validateUserState } from "../app/passport/model.mjs";
+import { createBackupEnvelope, createUserStore, migrateUserState, parseBackup } from "../app/passport/store.mjs";
 import { paperCurlGeometry } from "../app/passport/paper-turn.mjs";
 import { createHash } from "node:crypto";
 import { continents, emblemPath, starterContinents, themeName, watermarkPath } from "../app/passport/themes.mjs";
@@ -135,4 +135,27 @@ test("one continuous paper curl responds to a two-dimensional drag from all four
       assert.equal(settled.flatPath, "M 0 0 Z");
     }
   }
+});
+
+test("guest transfer retains deleted-visit markers and rejects a conflicting restore without changing either copy", async () => {
+  const storage = () => {
+    const data = new Map();
+    return { getItem: (key) => data.get(key), setItem: (key, value) => data.set(key, value) };
+  };
+  const oldSite = createUserStore({ localStorage: storage() });
+  const newSite = createUserStore({ localStorage: storage() });
+  const previous = recordVisit(createUserState(), brazil, {}, makeOptions()).state;
+  const deleted = previous.visits[0].id;
+  await oldSite.saveState({ ...createUserState(), visitTombstones: [deleted] });
+  await newSite.saveState(toggleFavorite(createUserState(), brazil.id));
+  const file = await oldSite.exportJson();
+  assert.equal((await newSite.importJson(file, { merge: true })).imported, true);
+  const migrated = await newSite.getState();
+  assert.deepEqual(migrated.visitTombstones, [deleted]);
+  assert.deepEqual(migrated.favorites.map((item) => item.restaurantId), [brazil.id]);
+  const conflict = await newSite.importJson(createBackupEnvelope(previous), { merge: true });
+  assert.equal(conflict.imported, false);
+  assert.deepEqual(conflict.errors, ["backup_conflict"]);
+  assert.deepEqual(await newSite.getState(), migrated);
+  assert.deepEqual((await oldSite.getState()).visitTombstones, [deleted]);
 });

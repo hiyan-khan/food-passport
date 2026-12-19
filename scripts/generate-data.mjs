@@ -42,9 +42,9 @@ function legalPage(kind) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>Food Passport · ${titles[kind]}</title>
+    <title>Culipassia · ${titles[kind]}</title>
     <style>body{max-width:760px;margin:0 auto;padding:32px 20px;font:16px/1.7 system-ui,sans-serif;color:#1f2937;background:#faf8f2}section{margin:0 0 32px;padding:20px;background:#fff;border:1px solid #e5e0d5;border-radius:12px}h1,h2{line-height:1.3}.draft{color:#8a5a00;font-weight:600}a{color:#075985}</style>
-    </head><body><h1>Food Passport</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
+    </head><body><h1>Culipassia</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
 }
 
 const publishedFields = [
@@ -62,7 +62,9 @@ const publishedFields = [
 await rm(pending, { recursive: true, force: true });
 await mkdir(pending, { recursive: true });
 for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
-  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) => acceptance || basename(source) !== "acceptance.mjs" });
+  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) =>
+    (acceptance || basename(source) !== "acceptance.mjs") &&
+    !/[\\/]commemorative[\\/](?:continents|world)[\\/][^\\/]+\.png$/i.test(source) });
 }
 if (acceptance || offline || accountPilot) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
@@ -110,7 +112,7 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
   const catalog = await read(`data/${city.catalogUrl}`);
   const result = validateCityCatalog(catalog, {
     expectedCityId: city.id, expectedVersion: city.dataVersion,
-    countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions
+    countries: geography.countries, culturalRegions: geography.culturalRegions, geographicRegions: geography.geographicRegions, cuisineRegions: cuisines.cuisineRegions
   });
   if (!result.valid) throw new Error(result.errors.join("; "));
   const restaurants = catalog.restaurants.filter((row) => isPublicRestaurant(row) || row.release_status === "memorial")

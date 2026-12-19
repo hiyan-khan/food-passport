@@ -1,0 +1,2808 @@
+{
+  "legacyAliases": {
+    "东亚": [
+      "east-asia"
+    ],
+    "东南亚": [
+      "southeast-asia"
+    ],
+    "南亚": [
+      "south-asia"
+    ],
+    "中亚": [
+      "central-asia"
+    ],
+    "中东": [
+      "west-asia"
+    ],
+    "高加索": [
+      "caucasus"
+    ],
+    "东欧": [
+      "eastern-europe"
+    ],
+    "西欧": [
+      "western-europe"
+    ],
+    "中欧": [
+      "central-europe"
+    ],
+    "北欧": [
+      "northern-europe",
+      "britain-ireland"
+    ],
+    "南欧": [
+      "southern-europe"
+    ],
+    "巴尔干": [
+      "balkans"
+    ],
+    "北美": [
+      "canada",
+      "us-northeast-great-lakes",
+      "us-south",
+      "us-west-pacific",
+      "mexico"
+    ],
+    "中美洲": [
+      "central-america"
+    ],
+    "加勒比": [
+      "caribbean"
+    ],
+    "南美": [
+      "northern-south-america",
+      "andes",
+      "eastern-south-america",
+      "guianas",
+      "southern-cone"
+    ],
+    "北非": [
+      "north-africa"
+    ],
+    "东非": [
+      "east-africa"
+    ],
+    "西非": [
+      "west-africa"
+    ],
+    "中非": [
+      "central-africa"
+    ],
+    "南部非洲": [
+      "southern-africa"
+    ],
+    "澳新": [
+      "australia-new-zealand"
+    ],
+    "美拉尼西亚": [
+      "melanesia"
+    ],
+    "密克罗尼西亚": [
+      "micronesia"
+    ],
+    "波利尼西亚": [
+      "polynesia"
+    ]
+  },
+  "countries": [
+    {
+      "countryId": "af",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "al",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "aq",
+      "regionIds": [],
+      "restaurantRegionIds": [],
+      "status": "not_applicable",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "dz",
+      "regionIds": [
+        "north-africa"
+      ],
+      "restaurantRegionIds": [
+        "north-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "as",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ad",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ao",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ag",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "az",
+      "regionIds": [
+        "caucasus"
+      ],
+      "restaurantRegionIds": [
+        "caucasus"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ar",
+      "regionIds": [
+        "southern-cone"
+      ],
+      "restaurantRegionIds": [
+        "southern-cone"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "au",
+      "regionIds": [
+        "australia-new-zealand"
+      ],
+      "restaurantRegionIds": [
+        "australia-new-zealand"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "at",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "bs",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bh",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bd",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "am",
+      "regionIds": [
+        "caucasus"
+      ],
+      "restaurantRegionIds": [
+        "caucasus"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "bb",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "be",
+      "regionIds": [
+        "western-europe"
+      ],
+      "restaurantRegionIds": [
+        "western-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bm",
+      "regionIds": [],
+      "restaurantRegionIds": [],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bt",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "bo",
+      "regionIds": [
+        "andes"
+      ],
+      "restaurantRegionIds": [
+        "andes"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ba",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bw",
+      "regionIds": [
+        "southern-africa"
+      ],
+      "restaurantRegionIds": [
+        "southern-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bv",
+      "regionIds": [],
+      "restaurantRegionIds": [],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "br",
+      "regionIds": [
+        "eastern-south-america"
+      ],
+      "restaurantRegionIds": [
+        "eastern-south-america"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "bz",
+      "regionIds": [
+        "central-america"
+      ],
+      "restaurantRegionIds": [
+        "central-america"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "io",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sb",
+      "regionIds": [
+        "melanesia"
+      ],
+      "restaurantRegionIds": [
+        "melanesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "vg",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bn",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bg",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mm",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "bi",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "by",
+      "regionIds": [
+        "eastern-europe"
+      ],
+      "restaurantRegionIds": [
+        "eastern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "kh",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "cm",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ca",
+      "regionIds": [
+        "canada"
+      ],
+      "restaurantRegionIds": [
+        "canada"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "cv",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ky",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cf",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "lk",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "td",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cl",
+      "regionIds": [
+        "southern-cone"
+      ],
+      "restaurantRegionIds": [
+        "southern-cone"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "cn",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "cx",
+      "regionIds": [
+        "australia-new-zealand"
+      ],
+      "restaurantRegionIds": [
+        "australia-new-zealand"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cc",
+      "regionIds": [
+        "australia-new-zealand"
+      ],
+      "restaurantRegionIds": [
+        "australia-new-zealand"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "co",
+      "regionIds": [
+        "northern-south-america"
+      ],
+      "restaurantRegionIds": [
+        "northern-south-america"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "km",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "yt",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cg",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cd",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ck",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cr",
+      "regionIds": [
+        "central-america"
+      ],
+      "restaurantRegionIds": [
+        "central-america"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "hr",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "cu",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cy",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cz",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bj",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "dk",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "dm",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "do",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ec",
+      "regionIds": [
+        "andes"
+      ],
+      "restaurantRegionIds": [
+        "andes"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "sv",
+      "regionIds": [
+        "central-america"
+      ],
+      "restaurantRegionIds": [
+        "central-america"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gq",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "et",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "er",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ee",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "fo",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "fk",
+      "regionIds": [],
+      "restaurantRegionIds": [],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gs",
+      "regionIds": [],
+      "restaurantRegionIds": [],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "fj",
+      "regionIds": [
+        "melanesia"
+      ],
+      "restaurantRegionIds": [
+        "melanesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "fi",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ax",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "fr",
+      "regionIds": [
+        "western-europe"
+      ],
+      "restaurantRegionIds": [
+        "western-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "gf",
+      "regionIds": [
+        "guianas"
+      ],
+      "restaurantRegionIds": [
+        "guianas"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "pf",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tf",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "dj",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ga",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ge",
+      "regionIds": [
+        "caucasus"
+      ],
+      "restaurantRegionIds": [
+        "caucasus"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "gm",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ps",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "de",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "gh",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gi",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ki",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gr",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "gl",
+      "regionIds": [],
+      "restaurantRegionIds": [],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gd",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gp",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gu",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gt",
+      "regionIds": [
+        "central-america"
+      ],
+      "restaurantRegionIds": [
+        "central-america"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gn",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "gy",
+      "regionIds": [
+        "guianas"
+      ],
+      "restaurantRegionIds": [
+        "guianas"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ht",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "hm",
+      "regionIds": [
+        "australia-new-zealand"
+      ],
+      "restaurantRegionIds": [
+        "australia-new-zealand"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "va",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "hn",
+      "regionIds": [
+        "central-america"
+      ],
+      "restaurantRegionIds": [
+        "central-america"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "hk",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "hu",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "is",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "in",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "id",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ir",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "iq",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ie",
+      "regionIds": [
+        "britain-ireland"
+      ],
+      "restaurantRegionIds": [
+        "britain-ireland"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "il",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "it",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ci",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "jm",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "jp",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "kz",
+      "regionIds": [
+        "central-asia"
+      ],
+      "restaurantRegionIds": [
+        "central-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "jo",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ke",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "kp",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "kr",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "kw",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "kg",
+      "regionIds": [
+        "central-asia"
+      ],
+      "restaurantRegionIds": [
+        "central-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "la",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "lb",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ls",
+      "regionIds": [
+        "southern-africa"
+      ],
+      "restaurantRegionIds": [
+        "southern-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "lv",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "lr",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ly",
+      "regionIds": [
+        "north-africa"
+      ],
+      "restaurantRegionIds": [
+        "north-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "li",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "lt",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "lu",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mo",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mg",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mw",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "my",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mv",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ml",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mt",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mq",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mr",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mu",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mx",
+      "regionIds": [
+        "mexico"
+      ],
+      "restaurantRegionIds": [
+        "mexico"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "mc",
+      "regionIds": [
+        "western-europe"
+      ],
+      "restaurantRegionIds": [
+        "western-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mn",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "md",
+      "regionIds": [
+        "eastern-europe"
+      ],
+      "restaurantRegionIds": [
+        "eastern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "me",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ms",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ma",
+      "regionIds": [
+        "north-africa"
+      ],
+      "restaurantRegionIds": [
+        "north-africa"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "mz",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "om",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "na",
+      "regionIds": [
+        "southern-africa"
+      ],
+      "restaurantRegionIds": [
+        "southern-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "nr",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "np",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "nl",
+      "regionIds": [
+        "western-europe"
+      ],
+      "restaurantRegionIds": [
+        "western-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "cw",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "aw",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sx",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bq",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "nc",
+      "regionIds": [
+        "melanesia"
+      ],
+      "restaurantRegionIds": [
+        "melanesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "vu",
+      "regionIds": [
+        "melanesia"
+      ],
+      "restaurantRegionIds": [
+        "melanesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "nz",
+      "regionIds": [
+        "australia-new-zealand"
+      ],
+      "restaurantRegionIds": [
+        "australia-new-zealand"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ni",
+      "regionIds": [
+        "central-america"
+      ],
+      "restaurantRegionIds": [
+        "central-america"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ne",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ng",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "nu",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "nf",
+      "regionIds": [
+        "australia-new-zealand"
+      ],
+      "restaurantRegionIds": [
+        "australia-new-zealand"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "no",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mp",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "um",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "fm",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mh",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pw",
+      "regionIds": [
+        "micronesia"
+      ],
+      "restaurantRegionIds": [
+        "micronesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pk",
+      "regionIds": [
+        "south-asia"
+      ],
+      "restaurantRegionIds": [
+        "south-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pa",
+      "regionIds": [
+        "central-america"
+      ],
+      "restaurantRegionIds": [
+        "central-america"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pg",
+      "regionIds": [
+        "melanesia"
+      ],
+      "restaurantRegionIds": [
+        "melanesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "py",
+      "regionIds": [
+        "southern-cone"
+      ],
+      "restaurantRegionIds": [
+        "southern-cone"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "pe",
+      "regionIds": [
+        "andes"
+      ],
+      "restaurantRegionIds": [
+        "andes"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ph",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pn",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pl",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "pt",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "gw",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tl",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pr",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "qa",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "re",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ro",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ru",
+      "regionIds": [
+        "eastern-europe",
+        "north-asia"
+      ],
+      "restaurantRegionIds": [
+        "eastern-europe"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "rw",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bl",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sh",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "kn",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ai",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "lc",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "mf",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "pm",
+      "regionIds": [],
+      "restaurantRegionIds": [],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "vc",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sm",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "st",
+      "regionIds": [
+        "central-africa"
+      ],
+      "restaurantRegionIds": [
+        "central-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sa",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sn",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "rs",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sc",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sl",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sg",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "sk",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "vn",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "si",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "so",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "za",
+      "regionIds": [
+        "southern-africa"
+      ],
+      "restaurantRegionIds": [
+        "southern-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "zw",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "es",
+      "regionIds": [
+        "southern-europe"
+      ],
+      "restaurantRegionIds": [
+        "southern-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ss",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sd",
+      "regionIds": [
+        "north-africa"
+      ],
+      "restaurantRegionIds": [
+        "north-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "eh",
+      "regionIds": [
+        "north-africa"
+      ],
+      "restaurantRegionIds": [
+        "north-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sr",
+      "regionIds": [
+        "guianas"
+      ],
+      "restaurantRegionIds": [
+        "guianas"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "sj",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sz",
+      "regionIds": [
+        "southern-africa"
+      ],
+      "restaurantRegionIds": [
+        "southern-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "se",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ch",
+      "regionIds": [
+        "central-europe"
+      ],
+      "restaurantRegionIds": [
+        "central-europe"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "sy",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "tj",
+      "regionIds": [
+        "central-asia"
+      ],
+      "restaurantRegionIds": [
+        "central-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "th",
+      "regionIds": [
+        "southeast-asia"
+      ],
+      "restaurantRegionIds": [
+        "southeast-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "tg",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tk",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "to",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tt",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ae",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tn",
+      "regionIds": [
+        "north-africa"
+      ],
+      "restaurantRegionIds": [
+        "north-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tr",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "tm",
+      "regionIds": [
+        "central-asia"
+      ],
+      "restaurantRegionIds": [
+        "central-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tc",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tv",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ug",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ua",
+      "regionIds": [
+        "eastern-europe"
+      ],
+      "restaurantRegionIds": [
+        "eastern-europe"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "mk",
+      "regionIds": [
+        "balkans"
+      ],
+      "restaurantRegionIds": [
+        "balkans"
+      ],
+      "status": "curated-region-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "eg",
+      "regionIds": [
+        "north-africa"
+      ],
+      "restaurantRegionIds": [
+        "north-africa"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "gb",
+      "regionIds": [
+        "britain-ireland"
+      ],
+      "restaurantRegionIds": [
+        "britain-ireland"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "gg",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "je",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "im",
+      "regionIds": [
+        "northern-europe"
+      ],
+      "restaurantRegionIds": [
+        "northern-europe"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "tz",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "us",
+      "regionIds": [
+        "us-northeast-great-lakes",
+        "us-south",
+        "us-west-pacific"
+      ],
+      "restaurantRegionIds": [],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "vi",
+      "regionIds": [
+        "caribbean"
+      ],
+      "restaurantRegionIds": [
+        "caribbean"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "bf",
+      "regionIds": [
+        "west-africa"
+      ],
+      "restaurantRegionIds": [
+        "west-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "uy",
+      "regionIds": [
+        "southern-cone"
+      ],
+      "restaurantRegionIds": [
+        "southern-cone"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "uz",
+      "regionIds": [
+        "central-asia"
+      ],
+      "restaurantRegionIds": [
+        "central-asia"
+      ],
+      "status": "existing-curated-assignment",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "ve",
+      "regionIds": [
+        "northern-south-america"
+      ],
+      "restaurantRegionIds": [
+        "northern-south-america"
+      ],
+      "status": "owner-scope",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "wf",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ws",
+      "regionIds": [
+        "polynesia"
+      ],
+      "restaurantRegionIds": [
+        "polynesia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "ye",
+      "regionIds": [
+        "west-asia"
+      ],
+      "restaurantRegionIds": [
+        "west-asia"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    },
+    {
+      "countryId": "zm",
+      "regionIds": [
+        "east-africa"
+      ],
+      "restaurantRegionIds": [
+        "east-africa"
+      ],
+      "status": "m49-default-needs-cuisine-review",
+      "reviewRequired": true
+    }
+  ],
+  "internalRegions": {
+    "us": {
+      "policy": "Explicit reviewed geographic_region_ids only; no state or cuisine inference",
+      "regions": [
+        "us-northeast-great-lakes",
+        "us-south",
+        "us-west-pacific"
+      ]
+    },
+    "ru": {
+      "policy": "Retain existing European restaurant attribution; explicit north-asia attribution supported",
+      "regions": [
+        "eastern-europe",
+        "north-asia"
+      ]
+    }
+  }
+}

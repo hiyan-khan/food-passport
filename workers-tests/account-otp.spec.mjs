@@ -31,6 +31,7 @@ function provider(calls) {
   return async (target, options) => {
     calls.push({ target, redirect: options.redirect });
     const path = new URL(target).pathname;
+    if (path.endsWith("/fp_account_invite_check")) return Response.json(JSON.parse(options.body).p_email === member);
     if (path.endsWith("/fp_account_take_limit")) return Response.json(true);
     if (path.endsWith("/admin/users")) return Response.json({ users: [{ id: "aaaa0000-0000-0000-0000-000000000001", email: member }] });
     if (path.endsWith("/admin/generate_link")) return Response.json({

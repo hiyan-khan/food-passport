@@ -1,0 +1,168 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Food Passport Invite Tools",
+    "version": "1.0.0",
+    "description": "Scoped invite management for Food Passport Alpha. The token must be an Agent token; it cannot export lists, revoke invites or read the full audit log."
+  },
+  "servers": [{ "url": "https://foodpassport.net" }],
+  "security": [{ "bearerAuth": [] }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" }
+    },
+    "schemas": {
+      "Item": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "locale": { "type": "string", "enum": ["zh-CN", "ja-JP", "en-US"] }
+        }
+      },
+      "PreviewRequest": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "Mixed text, one or more emails per line. Optional 'email | ja-JP' suffix." },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } },
+          "locale": { "type": "string", "enum": ["zh-CN", "ja-JP", "en-US"], "default": "zh-CN" }
+        }
+      },
+      "PreviewResponse": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } },
+          "valid": { "type": "array", "items": { "type": "string" } },
+          "invalid": { "type": "array", "items": { "type": "string" } },
+          "duplicates": { "type": "array", "items": { "type": "string" } },
+          "total": { "type": "integer" }
+        }
+      },
+      "CreateRequest": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } },
+          "emails": { "type": "array", "items": { "type": "string" } },
+          "locale": { "type": "string", "enum": ["zh-CN", "ja-JP", "en-US"], "default": "zh-CN" },
+          "sendEmail": { "type": "boolean", "default": true },
+          "source": { "type": "string", "enum": ["api", "import"], "default": "api" }
+        }
+      },
+      "CreateResponse": {
+        "type": "object",
+        "properties": {
+          "requestId": { "type": "string" },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer" },
+              "added": { "type": "integer" },
+              "existing": { "type": "integer" },
+              "invalid": { "type": "integer" },
+              "emailSent": { "type": "integer" },
+              "emailQueued": { "type": "integer" },
+              "emailFailed": { "type": "integer" }
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": { "type": "string" },
+                "outcome": { "type": "string", "enum": ["added", "existing", "invalid"] },
+                "emailStatus": { "type": "string" },
+                "reason": { "type": ["string", "null"] },
+                "locale": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "ResultResponse": {
+        "type": "object",
+        "properties": {
+          "state": { "type": "string", "enum": ["processing", "done", "missing"] },
+          "response": {
+            "type": "object",
+            "properties": {
+              "status": { "type": "integer" },
+              "body": { "$ref": "#/components/schemas/CreateResponse" }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } }
+      }
+    }
+  },
+  "paths": {
+    "/api/admin/invites/preview": {
+      "post": {
+        "operationId": "preview_invites",
+        "summary": "Parse and validate invite emails without writing",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PreviewRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Parsed result",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PreviewResponse" } } }
+          },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "Rate limited", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/admin/invites": {
+      "post": {
+        "operationId": "create_invites",
+        "summary": "Add invite eligibility and optionally send the official invitation email",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "minLength": 8, "maxLength": 128 },
+            "description": "Reuse the same value when retrying the same batch."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Per-address results",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateResponse" } } }
+          },
+          "400": { "description": "Invalid input", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "description": "Same idempotency key still processing", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "Rate or budget limited", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/admin/invites/result": {
+      "get": {
+        "operationId": "get_invite_result",
+        "summary": "Read the stored result of an earlier invite request",
+        "parameters": [
+          { "name": "key", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResultResponse" } } }
+          },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "Unknown request id", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    }
+  }
+}
