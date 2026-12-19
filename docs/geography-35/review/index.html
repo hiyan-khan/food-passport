@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food Passport · 独立测试</title><style>body{max-width:680px;margin:40px auto;padding:0 24px;font:18px/1.65 system-ui;color:#25372f;background:#faf5ea}a,button{display:block;padding:14px 18px;margin:14px 0;background:#234b3d;color:#fff;border:0;border-radius:12px;text-decoration:none;font:inherit}small{display:block;color:#66716a}img{width:100%;height:auto}button{cursor:pointer}</style><h1>Food Passport · 独立测试</h1><p>35分区、欢迎章及地区章验收。此站只保存独立的本机测试数据，不连接生产账户。地区奖励自动发放仍关闭。</p><a href="../">打开 iPhone 测试站</a><a href="mapping-35.html">完整35分区映射表</a><a href="stamps-overview.png">欢迎章 + 35枚地区章渲染总览</a><button id="sample">载入36枚测试样本（重置本站测试记录）</button><small>可选：载入后进入护照，点击盖章。切换各洲护照可测试对应地区章；不会发放生产奖励。</small><p id="status" role="status"></p><script type="module">
+import {acceptanceNamespace,accountPilot} from '../app/release-mode.mjs';
+import {createUserStore} from '../app/passport/store.mjs';
+import {createUserState,claimPassport,completePassportMigration} from '../app/passport/model.mjs';
+import {GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS} from '../app/passport/collections.mjs';
+document.querySelector('#sample').onclick=async()=>{
+ const button=document.querySelector('#sample'),status=document.querySelector('#status');button.disabled=true;
+ try{if(!acceptanceNamespace||accountPilot)throw Error('此入口只允许独立验收构建');
+ const config=await fetch('../app/passport/config.json').then(r=>r.json());
+ if(config.awards.geographicRegionCommemorativeStamps!==false)throw Error('地区奖励必须关闭');
+ const now=new Date().toISOString();let state=claimPassport(createUserState(),{continentId:'asia',config,now});
+ state.awards.push(...GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.map(s=>({id:s.awardId,type:s.type,subjectId:s.subjectId,continentId:s.continentId,title:s.names['zh-CN'],status:'pending',awardedAt:now,sourceVisitId:null,ruleVersion:0})));
+ const manifest=await fetch('../data/manifest.json').then(r=>r.json());const taxonomy=await fetch(new URL('../data/'+manifest.global.geographyUrl,location.href)).then(r=>r.json());
+ state=completePassportMigration(state,taxonomy,{config,now});await createUserStore({namespace:acceptanceNamespace}).replaceState(state);status.textContent='36枚本地测试样本已载入，点击上方打开测试站。';
+ }catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+};</script></html>

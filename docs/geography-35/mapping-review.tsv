@@ -1,0 +1,188 @@
+countryId	name	candidateRegions	reason
+af	Afghanistan	south-asia	m49-default-needs-cuisine-review
+al	Albania	balkans	curated-region-needs-cuisine-review
+aq	Antarctica		not_applicable
+dz	Algeria	north-africa	m49-default-needs-cuisine-review
+as	American Samoa	polynesia	m49-default-needs-cuisine-review
+ad	Andorra	southern-europe	m49-default-needs-cuisine-review
+ao	Angola	central-africa	m49-default-needs-cuisine-review
+ag	Antigua and Barbuda	caribbean	m49-default-needs-cuisine-review
+bs	Bahamas	caribbean	m49-default-needs-cuisine-review
+bh	Bahrain	west-asia	m49-default-needs-cuisine-review
+bb	Barbados	caribbean	m49-default-needs-cuisine-review
+be	Belgium	western-europe	m49-default-needs-cuisine-review
+bm	Bermuda		m49-default-needs-cuisine-review
+ba	Bosnia and Herzegovina	balkans	curated-region-needs-cuisine-review
+bw	Botswana	southern-africa	m49-default-needs-cuisine-review
+bv	Bouvet Island		m49-default-needs-cuisine-review
+bz	Belize	central-america	m49-default-needs-cuisine-review
+io	British Indian Ocean Territory	east-africa	m49-default-needs-cuisine-review
+sb	Solomon Islands	melanesia	m49-default-needs-cuisine-review
+vg	British Virgin Islands	caribbean	m49-default-needs-cuisine-review
+bn	Brunei Darussalam	southeast-asia	m49-default-needs-cuisine-review
+bg	Bulgaria	balkans	curated-region-needs-cuisine-review
+bi	Burundi	east-africa	m49-default-needs-cuisine-review
+by	Belarus	eastern-europe	m49-default-needs-cuisine-review
+cm	Cameroon	central-africa	m49-default-needs-cuisine-review
+cv	Cabo Verde	west-africa	m49-default-needs-cuisine-review
+ky	Cayman Islands	caribbean	m49-default-needs-cuisine-review
+cf	Central African Republic	central-africa	m49-default-needs-cuisine-review
+td	Chad	central-africa	m49-default-needs-cuisine-review
+cx	Christmas Island	australia-new-zealand	m49-default-needs-cuisine-review
+cc	Cocos (Keeling) Islands	australia-new-zealand	m49-default-needs-cuisine-review
+km	Comoros	east-africa	m49-default-needs-cuisine-review
+yt	Mayotte	east-africa	m49-default-needs-cuisine-review
+cg	Congo	central-africa	m49-default-needs-cuisine-review
+cd	Democratic Republic of the Congo	central-africa	m49-default-needs-cuisine-review
+ck	Cook Islands	polynesia	m49-default-needs-cuisine-review
+cr	Costa Rica	central-america	m49-default-needs-cuisine-review
+cu	Cuba	caribbean	m49-default-needs-cuisine-review
+cy	Cyprus	west-asia	m49-default-needs-cuisine-review
+cz	Czechia	central-europe	curated-region-needs-cuisine-review
+bj	Benin	west-africa	m49-default-needs-cuisine-review
+dk	Denmark	northern-europe	m49-default-needs-cuisine-review
+dm	Dominica	caribbean	m49-default-needs-cuisine-review
+do	Dominican Republic	caribbean	m49-default-needs-cuisine-review
+sv	El Salvador	central-america	m49-default-needs-cuisine-review
+gq	Equatorial Guinea	central-africa	m49-default-needs-cuisine-review
+er	Eritrea	east-africa	m49-default-needs-cuisine-review
+ee	Estonia	northern-europe	m49-default-needs-cuisine-review
+fo	Faroe Islands	northern-europe	m49-default-needs-cuisine-review
+fk	Falkland Islands (Malvinas)		m49-default-needs-cuisine-review
+gs	South Georgia and the South Sandwich Islands		m49-default-needs-cuisine-review
+fj	Fiji	melanesia	m49-default-needs-cuisine-review
+fi	Finland	northern-europe	m49-default-needs-cuisine-review
+ax	Åland Islands	northern-europe	m49-default-needs-cuisine-review
+pf	French Polynesia	polynesia	m49-default-needs-cuisine-review
+tf	French Southern Territories	east-africa	m49-default-needs-cuisine-review
+dj	Djibouti	east-africa	m49-default-needs-cuisine-review
+ga	Gabon	central-africa	m49-default-needs-cuisine-review
+gm	Gambia	west-africa	m49-default-needs-cuisine-review
+ps	State of Palestine	west-asia	m49-default-needs-cuisine-review
+gh	Ghana	west-africa	m49-default-needs-cuisine-review
+gi	Gibraltar	southern-europe	m49-default-needs-cuisine-review
+ki	Kiribati	micronesia	m49-default-needs-cuisine-review
+gl	Greenland		m49-default-needs-cuisine-review
+gd	Grenada	caribbean	m49-default-needs-cuisine-review
+gp	Guadeloupe	caribbean	m49-default-needs-cuisine-review
+gu	Guam	micronesia	m49-default-needs-cuisine-review
+gt	Guatemala	central-america	m49-default-needs-cuisine-review
+gn	Guinea	west-africa	m49-default-needs-cuisine-review
+ht	Haiti	caribbean	m49-default-needs-cuisine-review
+hm	Heard Island and McDonald Islands	australia-new-zealand	m49-default-needs-cuisine-review
+va	Holy See	southern-europe	m49-default-needs-cuisine-review
+hn	Honduras	central-america	m49-default-needs-cuisine-review
+hk	China, Hong Kong Special Administrative Region	east-asia	m49-default-needs-cuisine-review
+is	Iceland	northern-europe	m49-default-needs-cuisine-review
+iq	Iraq	west-asia	m49-default-needs-cuisine-review
+il	Israel	west-asia	m49-default-needs-cuisine-review
+ci	Côte d’Ivoire	west-africa	m49-default-needs-cuisine-review
+kz	Kazakhstan	central-asia	m49-default-needs-cuisine-review
+ke	Kenya	east-africa	m49-default-needs-cuisine-review
+kp	Democratic People's Republic of Korea	east-asia	m49-default-needs-cuisine-review
+kw	Kuwait	west-asia	m49-default-needs-cuisine-review
+kg	Kyrgyzstan	central-asia	m49-default-needs-cuisine-review
+la	Lao People's Democratic Republic	southeast-asia	m49-default-needs-cuisine-review
+ls	Lesotho	southern-africa	m49-default-needs-cuisine-review
+lv	Latvia	northern-europe	m49-default-needs-cuisine-review
+lr	Liberia	west-africa	m49-default-needs-cuisine-review
+ly	Libya	north-africa	m49-default-needs-cuisine-review
+li	Liechtenstein	central-europe	curated-region-needs-cuisine-review
+lt	Lithuania	northern-europe	m49-default-needs-cuisine-review
+lu	Luxembourg	central-europe	curated-region-needs-cuisine-review
+mo	China, Macao Special Administrative Region	east-asia	m49-default-needs-cuisine-review
+mg	Madagascar	east-africa	m49-default-needs-cuisine-review
+mw	Malawi	east-africa	m49-default-needs-cuisine-review
+my	Malaysia	southeast-asia	m49-default-needs-cuisine-review
+mv	Maldives	south-asia	m49-default-needs-cuisine-review
+ml	Mali	west-africa	m49-default-needs-cuisine-review
+mt	Malta	southern-europe	m49-default-needs-cuisine-review
+mq	Martinique	caribbean	m49-default-needs-cuisine-review
+mr	Mauritania	west-africa	m49-default-needs-cuisine-review
+mu	Mauritius	east-africa	m49-default-needs-cuisine-review
+mc	Monaco	western-europe	m49-default-needs-cuisine-review
+md	Republic of Moldova	eastern-europe	m49-default-needs-cuisine-review
+me	Montenegro	balkans	curated-region-needs-cuisine-review
+ms	Montserrat	caribbean	m49-default-needs-cuisine-review
+mz	Mozambique	east-africa	m49-default-needs-cuisine-review
+om	Oman	west-asia	m49-default-needs-cuisine-review
+na	Namibia	southern-africa	m49-default-needs-cuisine-review
+nr	Naoero	micronesia	m49-default-needs-cuisine-review
+nl	Netherlands (Kingdom of the)	western-europe	m49-default-needs-cuisine-review
+cw	Curaçao	caribbean	m49-default-needs-cuisine-review
+aw	Aruba	caribbean	m49-default-needs-cuisine-review
+sx	Sint Maarten (Dutch part)	caribbean	m49-default-needs-cuisine-review
+bq	Bonaire, Sint Eustatius and Saba	caribbean	m49-default-needs-cuisine-review
+nc	New Caledonia	melanesia	m49-default-needs-cuisine-review
+vu	Vanuatu	melanesia	m49-default-needs-cuisine-review
+nz	New Zealand	australia-new-zealand	m49-default-needs-cuisine-review
+ni	Nicaragua	central-america	m49-default-needs-cuisine-review
+ne	Niger	west-africa	m49-default-needs-cuisine-review
+nu	Niue	polynesia	m49-default-needs-cuisine-review
+nf	Norfolk Island	australia-new-zealand	m49-default-needs-cuisine-review
+no	Norway	northern-europe	m49-default-needs-cuisine-review
+mp	Northern Mariana Islands	micronesia	m49-default-needs-cuisine-review
+um	United States Minor Outlying Islands	micronesia	m49-default-needs-cuisine-review
+fm	Micronesia (Federated States of)	micronesia	m49-default-needs-cuisine-review
+mh	Marshall Islands	micronesia	m49-default-needs-cuisine-review
+pw	Palau	micronesia	m49-default-needs-cuisine-review
+pk	Pakistan	south-asia	m49-default-needs-cuisine-review
+pa	Panama	central-america	m49-default-needs-cuisine-review
+pg	Papua New Guinea	melanesia	m49-default-needs-cuisine-review
+ph	Philippines	southeast-asia	m49-default-needs-cuisine-review
+pn	Pitcairn	polynesia	m49-default-needs-cuisine-review
+gw	Guinea-Bissau	west-africa	m49-default-needs-cuisine-review
+tl	Timor-Leste	southeast-asia	m49-default-needs-cuisine-review
+pr	Puerto Rico	caribbean	m49-default-needs-cuisine-review
+qa	Qatar	west-asia	m49-default-needs-cuisine-review
+re	Réunion	east-africa	m49-default-needs-cuisine-review
+ro	Romania	balkans	curated-region-needs-cuisine-review
+rw	Rwanda	east-africa	m49-default-needs-cuisine-review
+bl	Saint Barthélemy	caribbean	m49-default-needs-cuisine-review
+sh	Saint Helena	west-africa	m49-default-needs-cuisine-review
+kn	Saint Kitts and Nevis	caribbean	m49-default-needs-cuisine-review
+ai	Anguilla	caribbean	m49-default-needs-cuisine-review
+lc	Saint Lucia	caribbean	m49-default-needs-cuisine-review
+mf	Saint Martin (French Part)	caribbean	m49-default-needs-cuisine-review
+pm	Saint Pierre and Miquelon		m49-default-needs-cuisine-review
+vc	Saint Vincent and the Grenadines	caribbean	m49-default-needs-cuisine-review
+sm	San Marino	southern-europe	m49-default-needs-cuisine-review
+st	Sao Tome and Principe	central-africa	m49-default-needs-cuisine-review
+sa	Saudi Arabia	west-asia	m49-default-needs-cuisine-review
+sn	Senegal	west-africa	m49-default-needs-cuisine-review
+rs	Serbia	balkans	curated-region-needs-cuisine-review
+sc	Seychelles	east-africa	m49-default-needs-cuisine-review
+sl	Sierra Leone	west-africa	m49-default-needs-cuisine-review
+sk	Slovakia	central-europe	curated-region-needs-cuisine-review
+si	Slovenia	balkans	curated-region-needs-cuisine-review
+so	Somalia	east-africa	m49-default-needs-cuisine-review
+za	South Africa	southern-africa	m49-default-needs-cuisine-review
+zw	Zimbabwe	east-africa	m49-default-needs-cuisine-review
+ss	South Sudan	east-africa	m49-default-needs-cuisine-review
+sd	Sudan	north-africa	m49-default-needs-cuisine-review
+eh	Western Sahara	north-africa	m49-default-needs-cuisine-review
+sj	Svalbard and Jan Mayen Islands	northern-europe	m49-default-needs-cuisine-review
+sz	Eswatini	southern-africa	m49-default-needs-cuisine-review
+ch	Switzerland	central-europe	curated-region-needs-cuisine-review
+tj	Tajikistan	central-asia	m49-default-needs-cuisine-review
+tg	Togo	west-africa	m49-default-needs-cuisine-review
+tk	Tokelau	polynesia	m49-default-needs-cuisine-review
+to	Tonga	polynesia	m49-default-needs-cuisine-review
+tt	Trinidad and Tobago	caribbean	m49-default-needs-cuisine-review
+ae	United Arab Emirates	west-asia	m49-default-needs-cuisine-review
+tn	Tunisia	north-africa	m49-default-needs-cuisine-review
+tm	Turkmenistan	central-asia	m49-default-needs-cuisine-review
+tc	Turks and Caicos Islands	caribbean	m49-default-needs-cuisine-review
+tv	Tuvalu	polynesia	m49-default-needs-cuisine-review
+ug	Uganda	east-africa	m49-default-needs-cuisine-review
+mk	North Macedonia	balkans	curated-region-needs-cuisine-review
+gg	Guernsey	northern-europe	m49-default-needs-cuisine-review
+je	Jersey	northern-europe	m49-default-needs-cuisine-review
+im	Isle of Man	northern-europe	m49-default-needs-cuisine-review
+tz	United Republic of Tanzania	east-africa	m49-default-needs-cuisine-review
+vi	United States Virgin Islands	caribbean	m49-default-needs-cuisine-review
+bf	Burkina Faso	west-africa	m49-default-needs-cuisine-review
+wf	Wallis and Futuna Islands	polynesia	m49-default-needs-cuisine-review
+ws	Samoa	polynesia	m49-default-needs-cuisine-review
+ye	Yemen	west-asia	m49-default-needs-cuisine-review
+zm	Zambia	east-africa	m49-default-needs-cuisine-review

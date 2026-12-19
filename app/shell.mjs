@@ -5,7 +5,8 @@ import { localizedRestaurantField } from "./catalog/details.mjs";
 import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, removeVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
-import { COLLECTION_TYPES, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
+import { COLLECTION_TYPES, GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS, CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
+import { JOURNEY_BEGINS_ARTWORK, countryStampPath } from "./passport/artwork.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
@@ -14,10 +15,37 @@ import { accountCopy } from "./account/copy.mjs";
 
 const q = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+const countryStampObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    revealCountryStamp(entry.target);
+    observer.unobserve(entry.target);
+  }
+}, { rootMargin: "240px" }) : null;
+const watchedCountryStamps = new WeakSet();
+function revealCountryStamp(art) {
+  art.style.setProperty("--passport-art", `url(${JSON.stringify(new URL(art.dataset.artSrc, document.baseURI).href)})`);
+  art.classList.add("is-loaded");
+}
+function watchCountryStamps(root) {
+  const stamps = root.matches?.(".country-stamp-art") ? [root] : root.querySelectorAll?.(".country-stamp-art");
+  for (const art of stamps || []) {
+    if (watchedCountryStamps.has(art)) continue;
+    watchedCountryStamps.add(art);
+    if (countryStampObserver) countryStampObserver.observe(art);
+    else revealCountryStamp(art);
+  }
+}
+new MutationObserver((records) => {
+  for (const record of records) for (const node of record.addedNodes) {
+    if (node.nodeType === 1) watchCountryStamps(node);
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+watchCountryStamps(document);
 const guestStore = createUserStore({ namespace: acceptanceNamespace });
 let store = guestStore, accountController;
 const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
-let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: false, geographicRegionCommemorativeStamps: false, continentCommemorativeStamps: false } };
+let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: false, geographicRegionCommemorativeStamps: false, continentCommemorativeStamps: false, worldExplorationStamp: false } };
 const [initialUser, suppliedConfig, acceptance] = await Promise.all([
   store.getState(),
   fetch(new URL("./passport/config.json", import.meta.url)).then((response) => response.ok ? response.json() : null).catch(() => null),
@@ -264,18 +292,44 @@ function stampTitle(award) {
     const name=localizedTaxonomyLabel(user.locale,"country",country?.id||award.subjectId,country?.name||award.title||award.subjectId,country);
     return user.locale==="en-US"?name+" cuisine":name+"料理";
   }
-  if (award.type === COLLECTION_TYPES.geographicRegion || award.type === COLLECTION_TYPES.continent) {
+  if (award.type === COLLECTION_TYPES.geographicRegion || award.type === COLLECTION_TYPES.continent || award.type === COLLECTION_TYPES.world) {
     const stamp = commemorativeStampByAwardId(award.id);
     if (stamp) return commemorativeStampTitle(stamp, user.locale);
   }
   const region=(window.__FOOD_TAXONOMY?.cuisineRegions||[]).find(item=>item.id===award.subjectId);
   return localizedTaxonomyLabel(user.locale,"cuisines",award.subjectId,region?.culinaryName||region?.name||award.title||award.subjectId,region);
 }
+function stampRarity(award) {
+  const names = {
+    common: { "zh-CN": "普通", "ja-JP": "コモン", "en-US": "Common" },
+    rare: { "zh-CN": "稀有", "ja-JP": "レア", "en-US": "Rare" },
+    epic: { "zh-CN": "史诗", "ja-JP": "エピック", "en-US": "Epic" },
+    legendary: { "zh-CN": "传说", "ja-JP": "レジェンド", "en-US": "Legendary" }
+  };
+  return names[stampRarityKey(award)]?.[user.locale] || "";
+}
+function stampRarityKey(award) {
+  if (award.type === COLLECTION_TYPES.country) return "common";
+  if ([COLLECTION_TYPES.geographicRegion, COLLECTION_TYPES.localCuisine].includes(award.type)) return "rare";
+  if (award.type === COLLECTION_TYPES.continent) return "epic";
+  if (award.type === COLLECTION_TYPES.world) return "legendary";
+  return "";
+}
 
 // Local-cuisine stamps are paused. Existing awards and placements stay in the
 // stored state; only the collection entry is hidden until the flag is enabled.
 function inStampCollection(award) {
   return award?.type !== COLLECTION_TYPES.localCuisine || localCuisineStampsEnabled(config);
+}
+function stampVisual(award) {
+  if (award.id === "journey:begins") return `<img class="stamp-welcome-art" src="${JOURNEY_BEGINS_ARTWORK}" alt="${esc(stampTitle(award))}">`;
+  if (award.type === COLLECTION_TYPES.country) {
+    const path = countryStampPath(award.subjectId);
+    if (path) return `<span class="stamp-formal-art passport-art-mask country-stamp-art" data-art-src="${path}" aria-hidden="true"></span>`;
+  }
+  const stamp = commemorativeStampByAwardId(award.id);
+  if (stamp && ['final-signoff', 'candidate-review'].includes(stamp.artworkStatus)) return artworkMask(stamp.artwork, 'stamp-formal-art');
+  return '<span>' + esc(stampTitle(award)) + '</span><small>' + esc(award.type === 'journey' ? 'FP' : award.subjectId.toUpperCase().slice(0,3)) + '</small>';
 }
 function renderPlacement(placement, interactive = false) {
   const award = user.awards.find((item) => item.id === placement.awardId);
@@ -284,7 +338,7 @@ function renderPlacement(placement, interactive = false) {
   const tag = canReprint ? "button" : "span";
   const control = canReprint ? `type="button" data-reprint-id="${esc(placement.id)}" aria-haspopup="dialog"` : "";
   const label = canReprint ? `${stampTitle(award)} · ${t("reprintStamp")}` : stampTitle(award);
-  return `<${tag} ${control} class="v02-stamp v02-stamp-placed" data-placement-id="${esc(placement.id)}" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(label)}"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></${tag}>`;
+  return `<${tag} ${control} class="v02-stamp v02-stamp-placed" data-rarity="${stampRarityKey(award)}" data-placement-id="${esc(placement.id)}" style="left:${placement.x * 100}%;top:${placement.y * 100}%" aria-label="${esc(label)}">${stampVisual(award)}</${tag}>`;
 }
 
 function themeStyle(id = "archive") {
@@ -442,7 +496,7 @@ async function chooseBook(volumeId) {
 
 function renderPendingSection(volume) {
   const pending = pendingAwards(user, volume).filter(inStampCollection);
-  const entries = pending.map((award) => `<article class="v02-pending-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong></div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
+  const entries = pending.map((award) => `<article class="v02-pending-item" data-rarity="${stampRarityKey(award)}"><div class="v02-stamp-preview">${stampVisual(award)}</div><div class="v02-pending-copy"><strong>${esc(stampTitle(award))}</strong>${stampRarity(award) ? `<small>${esc(stampRarity(award))}</small>` : ""}</div><button class="v02-secondary" data-preview-award="${esc(award.id)}" type="button">${esc(t("previewStamp"))}</button></article>`).join("");
   return pending.length ? `<details class="v02-pending"><summary>${esc(t("pendingStamps"))} · ${pending.length}</summary>${entries}</details>` : "";
 }
 
@@ -532,15 +586,17 @@ function openStampDrawer(volume) {
     ...regions.filter((region) => !awarded.has(`cuisine-region:${region.id}`))
       .map((region) => localizedTaxonomyLabel(user.locale, "cuisines", region.id, region.culinaryName || region.name, region))
   ];
-  const item = (award, extra = "") => `<article class="stamp-drawer-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(extra)}</small></div>${award.status === "pending" ?
+  const item = (award, extra = "") => `<article class="stamp-drawer-item" data-rarity="${stampRarityKey(award)}"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc([stampRarity(award), extra].filter(Boolean).join(" · "))}</small></div>${award.status === "pending" ?
     `<button class="v02-secondary" type="button" data-stamp-award="${esc(award.id)}">${esc(t("previewStamp"))}</button>` : ""}</article>`;
   const dialog = document.createElement("dialog");
   dialog.id = "v02-stamp-drawer";
   dialog.className = "v02-dialog-backdrop stamp-drawer";
   dialog.innerHTML = `<section class="v02-dialog"><header class="stamp-drawer-head"><div><h2>${esc(t("stampDrawerTitle"))}</h2><p>${esc(bookName(volume))} · ${esc(t("stampDrawerHint"))}</p></div><button class="v02-dialog-close" type="button" data-stamp-close aria-label="${esc(t("close"))}">×</button></header>
     <div class="stamp-drawer-body">
+      <details class="stamp-drawer-unearned"><summary>${esc(({"zh-CN":"地区纪念章目录 · 发放规则待定","ja-JP":"地域記念スタンプ · 配布条件未定","en-US":"Regional stamps · award policy pending"})[user.locale] || "Regional stamps")} · 35</summary><div class="regional-stamp-catalog">${GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.map(stamp => `<figure data-rarity="rare" data-unlocked="${awarded.has(stamp.awardId)}"><div class="v02-stamp-preview">${stampVisual({ ...stamp, id: stamp.awardId })}</div><figcaption>${esc(commemorativeStampTitle(stamp, user.locale))}</figcaption></figure>`).join("")}</div></details>
+      <details class="stamp-drawer-unearned"><summary>${esc(({"zh-CN":"史诗与传说纪念章","ja-JP":"エピックとレジェンド記念スタンプ","en-US":"Epic and legendary stamps"})[user.locale])} · 7</summary><div class="regional-stamp-catalog epic-legendary-catalog">${[...CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP].map(stamp => `<figure data-rarity="${stamp.rarity}" data-unlocked="${awarded.has(stamp.awardId)}"><div class="v02-stamp-preview">${stamp.goldArtwork ? `<img class="stamp-gold-art" src="${esc(stamp.goldArtwork)}" alt="">` : stampVisual(stamp)}</div><figcaption>${esc(commemorativeStampTitle(stamp, user.locale))} · ${esc(stampRarity(stamp))}</figcaption></figure>`).join("")}</div></details>
       ${pending.length ? `<h3>${esc(t("stampPending"))}</h3>${pending.map((award) => item(award, t("stampPending"))).join("")}` : `<p class="v02-empty">${esc(t("stampNone"))}</p>`}
-      ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item"><div class="v02-stamp-preview"><span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small></div><div><strong>${esc(stampTitle(award))}</strong><small>${esc(t("stampPlaced"))} · ${esc(t("pageNumber", { page: placement.pageIndex + 1 }))}</small></div>${stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
+      ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item" data-rarity="${stampRarityKey(award)}"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc([stampRarity(award), t("stampPlaced"), t("pageNumber", { page: placement.pageIndex + 1 })].filter(Boolean).join(" · "))}</small></div>${stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
       ${unearned.length ? `<details class="stamp-drawer-unearned"><summary>${esc(t("stampUnobtained"))} · ${unearned.length}</summary><div>${unearned.map((name) => `<span>${esc(name)}</span>`).join("")}</div></details>` : ""}
     </div></section>`;
   document.body.append(dialog);
@@ -568,7 +624,7 @@ function openStampPreview(awardId, previous = null) {
   const award = user.awards.find((item) => item.id === awardId), volume = displayedVolume();
   if (!award || !volume || q("#v02-stamp-dialog")) return;
   if (previous ? previous.volumeId !== volume.id || !stampReprintAvailable(user, previous)
-    : award.status !== "pending" || !volume.continentId || award.continentId !== volume.continentId) return;
+    : award.status !== "pending" || !volume.continentId || (award.type !== COLLECTION_TYPES.world && award.continentId !== volume.continentId)) return;
   const initialPage = previous?.pageIndex ?? volume.activePage;
   const options = Array.from({ length: volume.pageCount }, (_, index) => `<option value="${index}" ${index === initialPage ? "selected" : ""}>${esc(t("pageNumber", { page: index + 1 }))}</option>`).join("");
   const label = t(previous ? "reprintStamp" : "previewStamp");
@@ -582,8 +638,8 @@ function openStampPreview(awardId, previous = null) {
     <label>${esc(t("selectPage"))}<select id="stamp-target-page">${options}</select></label>
     <div class="v02-paper-page v02-placement-paper" id="stamp-placement-paper" tabindex="0" aria-label="${esc(t("chooseStampPosition"))}">
       <span class="v02-page-number"></span><div class="v02-stamp-layer" id="stamp-existing-layer"></div>
-      <span class="v02-stamp-preview v02-stamp-preview-on-paper" id="stamp-placement-preview" aria-hidden="true" hidden>
-        <span>${esc(stampTitle(award))}</span><small>${esc(award.type === "journey" ? "FP" : award.subjectId.toUpperCase().slice(0, 3))}</small>
+      <span class="v02-stamp-preview v02-stamp-preview-on-paper" id="stamp-placement-preview" data-rarity="${stampRarityKey(award)}" aria-hidden="true" hidden>
+        ${stampVisual(award)}
       </span>
     </div>
     <p class="stamp-placement-status" role="status"></p>
@@ -651,6 +707,7 @@ function openStampPreview(awardId, previous = null) {
   confirm.addEventListener("click", async () => {
     if (!draft || saving) return;
     saving = confirm.disabled = true;
+    let newPlacementId = null;
     try {
       const target = { awardId, volumeId: volume.id, pageIndex: Number(pages.value), ...draft };
       if (previous) {
@@ -662,12 +719,16 @@ function openStampPreview(awardId, previous = null) {
       } else {
         const result = placeAward(user, target, { config });
         if (!result.placed) throw new Error("placement_unavailable");
+        newPlacementId = result.placement.id;
         await persist(result.state);
       }
       saving = false;
       close();
       passportOpen = true;
       renderPassport();
+      if (newPlacementId) document.querySelectorAll("[data-placement-id]").forEach((stamp) => {
+        if (stamp.dataset.placementId === newPlacementId) stamp.classList.add("stamp-arrival");
+      });
       q(".v02-single-page")?.focus({ preventScroll: true });
       toast(t(previous ? "reprintSaved" : "stampPlaced"));
     } catch {
@@ -707,7 +768,7 @@ function addDetailTools() {
     if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
     try {
       if (target !== store) throw new Error("profile_changed");
-      const result = recordVisit(user, row, { visitedOn: date, note, photoData }, { config, taxonomy: window.__FOOD_TAXONOMY });
+      const result = recordVisit(user, row, { visitedOn: date, note, photoData }, { config, taxonomy: window.__FOOD_TAXONOMY, rows: restaurantRows });
       if (acceptance) acceptance.markTestVisit(result.visit, row, acceptanceNamespace, config);
       await persist(result.state);
       renderPassportIfVisible();

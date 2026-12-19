@@ -1,0 +1,48 @@
+✔ memorial collections use IDs independent from country and local-cuisine stamps (1.1438ms)
+✔ the signed directory registers 35 artworks without approving production award policy (0.1932ms)
+✔ memorial artwork paths are separate from local-cuisine and continent passport artwork (0.2889ms)
+✔ memorial award rules stay disabled until the owner supplies an approved predicate (1.8835ms)
+✔ the user-data schema reserves both memorial award types (0.091ms)
+✔ Directory stays connected to the complete canonical data file (1.5663ms)
+✔ official restaurant additions retain their verified origins and hierarchical taxonomy (0.286ms)
+✔ continent centroids ignore unknown zero coordinates (0.3772ms)
+✔ cultural regions classify Jamaica and the Caucasus consistently (0.1923ms)
+✔ 25-region product taxonomy keeps M49 geography separate and migrations complete (0.3197ms)
+✔ directory region order is fixed and South American baseline entries remain findable (0.9332ms)
+✔ regional category totals use the supported city and do not invent other cities (0.6805ms)
+✔ region ordering has a stable cultural sequence independent of restaurant counts (0.1104ms)
+✔ zoom hysteresis and country projection allow reversible semantic levels (0.2349ms)
+✔ map labels stay at one level and their grouped rows cover all active store IDs (7.7904ms)
+✔ origin map anchors are labeled as representative, sourced centers and never replace shop addresses (0.5439ms)
+✔ distance sorting requires authorized location and restaurant coordinates (0.4339ms)
+✔ rating and price sort stably, keep missing values last, and never compare ratings across sources (7.3791ms)
+✔ newest sort uses only explicit collection dates and recommendation uses source quality (0.1539ms)
+✔ representative flavors and area choices come only from project records (1.2322ms)
+✔ random restaurant stays inside confirmed filtered results and avoids an immediate repeat (0.2139ms)
+✔ prices, rating provenance, and missing values remain explicit (6.3263ms)
+✔ location resolution only recognizes the supported city and does not save coordinates (0.0928ms)
+✔ dish filters require current menu evidence and only return confirmed-open restaurants (0.4846ms)
+✔ dish descriptions, restaurant menu evidence, and local cuisine copy are source-backed (1.4004ms)
+✔ restaurant search covers restaurant names, cuisine aliases, verified dishes, and double-tap zoom steps (3.6131ms)
+✔ normal restaurant cards omit verification notices and preserve the memorial state (4.7543ms)
+✔ explore layout uses the full dynamic stage and its dish tags are real controls (0.9522ms)
+✔ round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom (2.1597ms)
+✔ map uses the same projection and selected-country ownership for raster boundaries (1.0965ms)
+✔ directory random opens a filtered restaurant detail immediately and rerolls without repeats (0.5859ms)
+✔ official source image is used for all branding contexts (66.7041ms)
+✔ map labels depend on eligible city coverage at every level and rebuild for new catalogs (3.0136ms)
+✔ country focus keeps a small country without local labels in context (0.1799ms)
+✔ long map labels stay inside the safe area and near their geographic anchors (1.3426ms)
+✔ approved welcome master is archived unchanged and display has real transparent pixels (23.3626ms)
+✔ 35 independent anchors, six continents, signed bytes and original stable country catalog (30.3003ms)
+✔ empty city retains all 35 regions; US unspecified stays unassigned; duplicates count once (2.8744ms)
+✔ test-only awards survive placement, sync, backups and repeated issuance without changing welcome history (3.8256ms)
+✔ real catalog counts deduplicate every country and geographic region (9.838ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 284.5649

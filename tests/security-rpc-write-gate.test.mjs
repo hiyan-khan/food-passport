@@ -105,6 +105,19 @@ test("a revoked award may remove its restored stamp, but an existing award may n
   }
 });
 
+test("diagnostic: cloud write gate rejects a revoked memorial even with a visit tombstone", async () => {
+  const db = await database();
+  const visit = { id: "visit-1", restaurantId: "aa-1", visitedOn: "2026-01-01", createdAt: "2026-01-01T00:00:00Z" };
+  const memorial = { id: "geo-region:east-asia", type: "geographic-region", subjectId: "east-asia",
+    continentId: "asia", sourceVisitId: "visit-1", status: "pending", awardedAt: "2026-01-01T00:00:00Z" };
+  try {
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    await asUser(db, "select public.fp_account_write(0,$1::jsonb)", [JSON.stringify({ ...snapshot, visits: [visit], awards: [memorial] })]);
+    await assert.rejects(asUser(db, "select public.fp_account_write(1,$1::jsonb)",
+      [JSON.stringify({ ...snapshot, visitTombstones: ["visit-1"] })]), /invalid award revocation/);
+  } finally { await db.close(); }
+});
+
 test("write gate helper is not executable by API roles", async () => {
   const db = await database();
   try {

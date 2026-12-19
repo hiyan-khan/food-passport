@@ -21,7 +21,7 @@ function blocked(message, status) {
     "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": noIndex,
     "X-Food-Passport-Build": BUILD
   };
-  if (status === 401) headers["WWW-Authenticate"] = 'Basic realm="Food Passport private acceptance", charset="UTF-8"';
+  if (status === 401) headers["WWW-Authenticate"] = 'Basic realm="Culipassia private acceptance", charset="UTF-8"';
   return new Response(message, { status, headers });
 }
 
@@ -39,10 +39,10 @@ export default {
     // diagnostic paths keep the separate Basic Auth boundary.
     if (managementPath(url.pathname)) {
       if (typeof password !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(password)) {
-        return blocked("Food Passport management interface is not configured.", 503);
+        return blocked("Culipassia management interface is not configured.", 503);
       }
       if (!await permitted(request.headers.get("Authorization"), password)) {
-        return blocked("Food Passport management interface requires sign-in.", 401);
+        return blocked("Culipassia management interface requires sign-in.", 401);
       }
       return blocked("Not found.", 404);
     }

@@ -137,7 +137,7 @@ test("map labels stay at one level and their grouped rows cover all active store
   const southeast = globeEntities(data,taxonomy,"tokyo","country",{regionId:"东南亚"});
   const china = globeEntities(data,taxonomy,"tokyo","local",{countryId:"cn"});
   assert.ok(world.every((item) => item.kind === "continent"));
-  assert.ok(asia.some((item) => item.id === "东亚" && item.kind === "region"));
+  assert.ok(asia.some((item) => item.id === "east-asia" && item.kind === "region"));
   for (const id of ["mm","vn","la"]) assert.ok(southeast.some((item) => item.id === id && item.kind === "country"));
   assert.ok(china.some((item) => item.id === "cn.shaanxi" && item.geographyName === "陕西"));
   assert.ok(china.every((item) => item.countryId === "cn" && item.kind === "local"));
@@ -281,7 +281,7 @@ test("map labels depend on eligible city coverage at every level and rebuild for
   const { explorationCatalog } = await import("../app/catalog/queries.mjs");
   const index = explorationCatalog(data, taxonomy, "tokyo");
   const asia = index.labels("world").find((item) => item.id === "亚洲");
-  const east = index.labels("region").find((item) => item.id === "东亚");
+  const east = index.labels("region").find((item) => item.id === "east-asia");
   const country = index.labels("country");
   for (const id of ["cn", "jp", "mn", "mm", "us", "mx", "ca"]) assert.ok(country.some((item) => item.id === id));
   for (const id of ["kp", "tj", "kz"]) {
@@ -294,7 +294,8 @@ test("map labels depend on eligible city coverage at every level and rebuild for
   const group = { country_id: "kp", country: "朝鲜", restaurants: [fixture, fixture, { ...fixture, id: "closed", operating_status: "permanently_closed" }] };
   const added = explorationCatalog([...data, group], taxonomy, "fixture");
   assert.deepEqual(added.labels("country").map((item) => [item.id, item.rows.length]), [["kp", 1]]);
-  assert.deepEqual(added.labels("region").map((item) => [item.id, item.rows.length]), [[east.id, 1]]);
+  assert.equal(added.labels("region").length, 35);
+  assert.deepEqual(added.labels("region").filter(item => item.rows.length).map((item) => [item.id, item.rows.length]), [[east.id, 1]]);
   assert.deepEqual(added.labels("world").map((item) => [item.id, item.rows.length]), [[asia.id, 1]]);
   assert.equal(explorationCatalog(data, taxonomy, "fixture").labels("country").length, 0);
 });

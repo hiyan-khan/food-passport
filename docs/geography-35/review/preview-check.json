@@ -1,0 +1,17 @@
+{
+  "overview": {
+    "cards": 36,
+    "source": "Actual collection drawer DOM, arranged for overview",
+    "errors": []
+  },
+  "mobileWebKit": {
+    "passed": true,
+    "namespace": "food-passport-acceptance-geography35-rc6192",
+    "accountPilot": false,
+    "awards": 36,
+    "regionsEnabled": false,
+    "errors": []
+  },
+  "url": "https://monetary-spot-spectacular-member.trycloudflare.com",
+  "checkedAt": "2026-12-12T16:58:43.203Z"
+}

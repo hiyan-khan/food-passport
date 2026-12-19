@@ -21,6 +21,7 @@
     "localCuisineStampsEnabled": false,
     "geographicRegionCommemorativeStamps": false,
     "continentCommemorativeStamps": false,
+    "worldExplorationStamp": false,
     "repeatVisitsCreateVisitHistoryOnly": true,
     "fusionCuisineMode": "explicit-product-mapping-only",
     "merchantVerifiedStampEnabled": false

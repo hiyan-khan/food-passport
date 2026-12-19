@@ -29,7 +29,8 @@ test("memorial collections use IDs independent from country and local-cuisine st
   assert.equal(commemorativeStampByAwardId("cuisine-region:cn.sichuan"), null);
 });
 
-test("the planning table keeps South America, Oceania and Caucasus draft mappings isolated", () => {
+test("the signed directory registers 35 artworks without approving production award policy", () => {
+  assert.equal(GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.length, 35);
   const byId = new Map(GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.map((stamp) => [stamp.id, stamp]));
   assert.deepEqual(byId.get("northern-south-america").countryIds, ["co", "ve"]);
   assert.deepEqual(byId.get("andes").countryIds, ["ec", "pe", "bo"]);
@@ -41,7 +42,8 @@ test("the planning table keeps South America, Oceania and Caucasus draft mapping
   }
   for (const stamp of GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS) {
     assert.equal(stamp.approved, false);
-    assert.ok(["owner-list-pending", "draft-owner-plan"].includes(stamp.mappingStatus));
+    assert.equal(stamp.mappingStatus, "directory-registered");
+    assert.equal(stamp.artworkStatus, "final-signoff");
   }
   // Existing country and cuisine region data must not be imported here.
   assert.ok(!Object.hasOwn(byId, "jp-kansai"));
