@@ -1,6 +1,7 @@
+import { validateReview } from "./alpha-review.mjs";
 import { accountSnapshot } from "../app/account/sync.mjs";
 import { accountEmailLocale } from "./account-locale.mjs";
-import { accountEmail } from "./account-email.mjs";
+import { accountEmail, accountMailProfile } from "./account-email.mjs";
 
 const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", setup: "__Host-fp-setup", reset: "__Host-fp-reset", oauth: "__Host-fp-oauth" };
 const DAY = 86400;
@@ -398,7 +399,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     return respond({ error: "account_unavailable" }, 503);
   }
   const mutations = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login", "password-code", "password-set",
-    "oauth-start", "nickname", "locale", "state", "logout", "delete-code", "delete"]);
+    "oauth-start", "nickname", "locale", "state", "logout", "delete-code", "delete", "review"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
   if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
   if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
@@ -605,7 +606,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     stage = "resend";
     const delivered = await upstreamRequest(fetcher, "https://api.resend.com/emails", { method: "POST", redirect: "manual",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "Culipassia <noreply@foodpassport.net>", to: [email],
+      body: JSON.stringify({ from: accountMailProfile(env).from, to: [email],
         subject: message.subject, html: message.html, text: message.text }) }, "resend");
     if (!delivered.ok) throw new AccountFailure("resend", "upstream_rejected", delivered.status);
     stage = "delete_challenge";
@@ -686,7 +687,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   }
   try {
     stage = "body";
-    const input = read ? {} : await jsonBody(request, action === "state" ? 272000 : 4096);
+    const input = read ? {} : await jsonBody(request, action === "state" ? 272000 : action === "review" ? 10000 : 4096);
     if (action === "oauth-start") {
       if (!config.googleEnabled) return respond({ error: "oauth_unavailable" }, 403);
       stage = "oauth_start_rate_limit";
@@ -792,6 +793,20 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (action === "state" &&
         (["pending", "password_set"].includes(user.registration) || user.passwordRequired))
       return respond({ error: "registration_incomplete" }, 403, user.cookies);
+    if (action === "review") {
+      if (env.ALPHA_REVIEW_DB_ENABLED !== "true") return respond({ error: "unavailable" }, 503, user.cookies);
+      if (["pending", "password_set"].includes(user.registration) || user.passwordRequired || !await inviteLookup(user.email))
+        return respond({ error: "registration_incomplete" }, 403, user.cookies);
+      const review = validateReview(input);
+      if (!review) return respond({ error: "invalid_request" }, 400, user.cookies);
+      if (!await take([["alpha_review", user.id]], 60, 10, "review_rate_limit"))
+        return respond({ error: "rate_limited" }, 429, user.cookies);
+      const response = await rpc("fp_alpha_submit_review", { p_request_id: review.requestId, p_account_id: user.id,
+        p_kind: review.kind, p_restaurant_id: review.restaurantId, p_message: review.message }, { admin: true, requestStage: "review_submit" });
+      if (!response.ok) return respond({ error: "upstream_failed" }, 502, user.cookies);
+      const result = await response.json();
+      return respond(result, result?.error ? 409 : 200, user.cookies);
+    }
     if (action === "password-code") {
       if (!config.passwordEnabled) return respond({ error: "password_unavailable" }, 403, user.cookies);
       const captcha = await verifyCaptcha(input.captchaToken);

@@ -1,3 +1,5 @@
+import { bindDirectories, loadUsers, loadCatalogue } from "./directories.mjs";
+import { bindReviews, loadReviews } from "./reviews.mjs";
 const state = {
   query: "",
   status: "all",
@@ -81,6 +83,9 @@ function setTab(name) {
   if (name === "invites") loadInvites();
   if (name === "queue") loadQueue();
   if (name === "audit") loadAudit();
+  if (name === "reviews") loadReviews();
+  if (name === "users") loadUsers();
+  if (name === "catalogue") loadCatalogue();
 }
 
 function setBusy(button, busy, label) {
@@ -113,7 +118,10 @@ async function loadInvites() {
     $("exportLink").href = `/api/admin/invites/export.csv?${new URLSearchParams({ query: state.query, status: state.status })}`;
     $("authStatus").textContent = "已连接 · 管理权限有效";
   } catch (error) {
-    $("authStatus").textContent = error.status === 401 ? "未授权" : "连接异常";
+    try {
+      await api("/api/admin/reviews?status=pending&offset=0");
+      $("authStatus").textContent = "已连接 · 人工审核可用";
+    } catch { $("authStatus").textContent = error.status === 401 ? "未授权" : "连接异常"; }
     toast(error.status === 401 ? "需要管理员登录" : `加载失败：${error.message}`, true);
   }
 }
@@ -554,11 +562,13 @@ async function probe() {
 }
 
 bind();
+bindReviews();
+bindDirectories();
 const initialTab = location.hash.replace("#", "");
 probe();
-if (["invites", "add", "queue", "audit"].includes(initialTab)) setTab(initialTab);
+if (["invites", "add", "queue", "audit", "reviews", "users", "catalogue"].includes(initialTab)) setTab(initialTab);
 else loadInvites();
 window.addEventListener("hashchange", () => {
   const name = location.hash.replace("#", "");
-  if (["invites", "add", "queue", "audit"].includes(name)) setTab(name);
+  if (["invites", "add", "queue", "audit", "reviews", "users", "catalogue"].includes(name)) setTab(name);
 });

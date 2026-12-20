@@ -1,10 +1,10 @@
 # Culipassia 用户协议草案（三语）
 
-状态：**Alpha 0.1 RC6.4 审核草案，不生效**。  
-日本語：**Alpha 0.1 RC6.4 確認用草案、未発効**。  
-English: **Alpha 0.1 RC6.4 review draft, not in effect**.  
+状态：**Alpha 0.1 RC6.21 审核草案，不生效**。\
+日本語：**Alpha 0.1 RC6.21 確認用草案、未発効**。\
+English: **Alpha 0.1 RC6.21 review draft, not in effect**.\
 运营主体、准据法、管辖、责任限制及正式生效日期仍需负责人和法务确认。  
-联系方式：`feedback@foodpassport.net`；隐私请求：`privacy@foodpassport.net`。
+联系方式：`feedback@culipassia.com`；隐私请求：`support@culipassia.com`。
 
 ---
 
@@ -16,9 +16,9 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 2. 账户、密码与安全
 
-你应提供可正常收信的邮箱，妥善保管验证码、密码和会话设备，不得共享测试账户或冒用他人身份。启用密码登录后，密码至少 12 个字符；请使用密码管理器并避免复用。发现未授权访问应立即退出、重置密码并通过 `privacy@foodpassport.net` 联系。因你未妥善保管凭据造成的损失由你承担，法律另有规定的除外。
+你应提供可正常收信的邮箱，妥善保管验证码、密码和会话设备，不得共享测试账户或冒用他人身份。启用密码登录后，密码至少 12 个字符；请使用密码管理器并避免复用。发现未授权访问应立即退出、重置密码并通过 `support@culipassia.com` 联系。因你未妥善保管凭据造成的损失由你承担，法律另有规定的除外。
 
-永久 UID（如 `FP-XXXXXXXX`）仅用于识别账户，不可转让、买卖或要求更换为特定字符串。账户删除后 UID 进入退休注册表，不再关联邮箱，也不会主动重新分配。
+永久 UID（如 `1234567890`）仅用于识别账户，不可转让、买卖或要求更换为特定字符串。账户删除后 UID 进入退休注册表，不再关联邮箱，也不会主动重新分配。
 
 ### 3. 可接受使用
 
@@ -56,7 +56,7 @@ Culipassia 的名称、标识、独立文案和视觉资产的权利归其权利
 
 ### 9. 争议、变更与联系
 
-正式准据法和管辖法院待确认。协议变更将在站点公布；重大变更会在合理范围内提示。继续使用即表示接受更新后的协议，法律另有规定的除外。联系 `feedback@foodpassport.net`；隐私请求联系 `privacy@foodpassport.net`。本草案不构成最终法律意见。
+正式准据法和管辖法院待确认。协议变更将在站点公布；重大变更会在合理范围内提示。继续使用即表示接受更新后的协议，法律另有规定的除外。联系 `feedback@culipassia.com`；隐私请求联系 `support@culipassia.com`。本草案不构成最终法律意见。
 
 ---
 
@@ -68,9 +68,9 @@ Culipassia を利用すると、本規約およびプライバシーポリシー
 
 ### 2. アカウント、パスワード、安全
 
-受信可能なメールアドレスを提供し、確認コード、パスワード、セッション端末を適切に管理してください。テストアカウントの共有やなりすましは禁止です。パスワードログインを有効にした場合、パスワードは12文字以上とし、パスワードマネージャーを使用し、使い回しを避けてください。不正アクセスに気づいた場合は、ログアウト、パスワード再設定、`privacy@foodpassport.net` への連絡を行ってください。法令に別段の定めがない限り、認証情報の管理不備による損害は利用者が負担します。
+受信可能なメールアドレスを提供し、確認コード、パスワード、セッション端末を適切に管理してください。テストアカウントの共有やなりすましは禁止です。パスワードログインを有効にした場合、パスワードは12文字以上とし、パスワードマネージャーを使用し、使い回しを避けてください。不正アクセスに気づいた場合は、ログアウト、パスワード再設定、`support@culipassia.com` への連絡を行ってください。法令に別段の定めがない限り、認証情報の管理不備による損害は利用者が負担します。
 
-永久 UID（例：`FP-XXXXXXXX`）はアカウント識別用であり、譲渡、売買、特定文字列への変更はできません。アカウント削除後、UID は退職レジストリに保持され、メールアドレスとは紐付けず、積極的な再割当ても行いません。
+永久 UID（例：`1234567890`）はアカウント識別用であり、譲渡、売買、特定文字列への変更はできません。アカウント削除後、UID は退職レジストリに保持され、メールアドレスとは紐付けず、積極的な再割当ても行いません。
 
 ### 3. 許容される利用
 
@@ -108,7 +108,7 @@ Culipassia の名称、ロゴ、独自文章、視覚資産の権利は各権利
 
 ### 9. 紛争、変更、連絡先
 
-正式な準拠法と管轄裁判所は確認中です。変更はサイトで公表し、重要変更は合理的な範囲で通知します。法令に別段の定めがない限り、継続利用により更新後の規約に同意したものとみなされます。連絡先は `feedback@foodpassport.net`、プライバシーは `privacy@foodpassport.net`。本草案は最終的な法的助言ではありません。
+正式な準拠法と管轄裁判所は確認中です。変更はサイトで公表し、重要変更は合理的な範囲で通知します。法令に別段の定めがない限り、継続利用により更新後の規約に同意したものとみなされます。連絡先は `feedback@culipassia.com`、プライバシーは `support@culipassia.com`。本草案は最終的な法的助言ではありません。
 
 ---
 
@@ -120,9 +120,9 @@ By accessing or using Culipassia, you agree to these draft terms and the draft p
 
 ### 2. Accounts, passwords, and security
 
-Provide an email address that can receive mail, and protect your codes, password, and signed-in devices. Do not share test accounts or impersonate others. If password sign-in is enabled, use at least 12 characters, a password manager, and a unique password. If you suspect unauthorized access, sign out, reset the password, and contact `privacy@foodpassport.net`. Except where law provides otherwise, you are responsible for losses caused by your failure to protect credentials.
+Provide an email address that can receive mail, and protect your codes, password, and signed-in devices. Do not share test accounts or impersonate others. If password sign-in is enabled, use at least 12 characters, a password manager, and a unique password. If you suspect unauthorized access, sign out, reset the password, and contact `support@culipassia.com`. Except where law provides otherwise, you are responsible for losses caused by your failure to protect credentials.
 
-A permanent UID such as `FP-XXXXXXXX` identifies the account. It is not transferable, sellable, or changeable to a chosen string. After account deletion, the UID remains in a retired registry without email linkage and is not actively reassigned.
+A permanent UID such as `1234567890` identifies the account. It is not transferable, sellable, or changeable to a chosen string. After account deletion, the UID remains in a retired registry without email linkage and is not actively reassigned.
 
 ### 3. Acceptable use
 
@@ -160,4 +160,4 @@ Rights in the Culipassia name, marks, original writing, and visual assets belong
 
 ### 9. Disputes, changes, and contact
 
-The final governing law and courts remain to be confirmed. Changes will be posted on the site, with reasonable notice for material changes. Continued use accepts the updated terms unless law provides otherwise. Contact `feedback@foodpassport.net`; for privacy, `privacy@foodpassport.net`. This draft is not final legal advice.
+The final governing law and courts remain to be confirmed. Changes will be posted on the site, with reasonable notice for material changes. Continued use accepts the updated terms unless law provides otherwise. Contact `feedback@culipassia.com`; for privacy, `support@culipassia.com`. This draft is not final legal advice.

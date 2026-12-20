@@ -64,6 +64,32 @@ try {
   await waitForText(page, "#authStatus", "已连接");
   pass("Basic Auth 鉴权", "授权后加载管理页");
 
+  // Alpha review queue: show untrusted evidence as text and decide manually.
+  await page.locator('.tab[data-tab="reviews"]').click();
+  await waitForText(page, "#reviewRows", "Merchant evidence");
+  assert.equal(await page.locator("#reviewRows img").count(), 0);
+  await page.locator("#reviewRows textarea").fill("Verified public restaurant evidence");
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#reviewRows").getByRole("button", { name: "通过" }).click();
+  await waitForText(page, "#reviewStatus", "没有审核记录");
+  await page.locator("#reviewFilter").selectOption("accepted");
+  await waitForText(page, "#reviewRows", "Verified public restaurant evidence");
+  assert.equal(await page.locator("#reviewRows button").count(), 0);
+  pass("人工审核", "安全呈现内容，人工记录决定并防止重复审核");
+
+  await page.locator('.tab[data-tab="users"]').click();
+  await waitForText(page, "#userDirectoryRows", "1234567890");
+  assert.match(await page.locator("#userDirectoryRows").innerText(), /Fixture Account/);
+  pass("只读账户目录", "UID、昵称、注册、名单状态");
+  await page.locator('.tab[data-tab="catalogue"]').click();
+  await waitForText(page, "#catalogueRows", "Fixture Restaurant");
+  assert.match(await page.locator("#catalogueRows").innerText(), /坐标/);
+  await page.locator("#catalogueQuery").fill("no match");
+  await waitForText(page, "#catalogueStatus", "显示 0 条");
+  await page.locator("#catalogueQuery").fill("tokyo-fixture-alpha");
+  await waitForText(page, "#catalogueRows", "Fixture Restaurant");
+  pass("已发布餐厅审计", "稳定 ID、缺失字段、筛选搜索");
+
   // Preview and add with per-address language.
   await page.locator('.tab[data-tab="add"]').click();
   await page.locator("#emailInput").fill(

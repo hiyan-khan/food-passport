@@ -15,7 +15,7 @@ test("manifest separates shared taxonomy from city catalogs and disables Osaka w
 });
 
 test("published Tokyo catalog uses unique stable IDs and existing taxonomy references", () => {
-  const result = validateCityCatalog(tokyo, { expectedCityId: "tokyo", countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions });
+  const result = validateCityCatalog(tokyo, { expectedCityId: "tokyo", countries: geography.countries, culturalRegions: geography.culturalRegions, geographicRegions: geography.geographicRegions, cuisineRegions: cuisines.cuisineRegions });
   assert.equal(result.valid, true, result.errors.join("\n"));
   assert.equal(result.restaurantCount, tokyo.restaurants.length);
   assert.equal(result.uniqueRestaurantCount, tokyo.restaurants.length);
@@ -45,7 +45,7 @@ test("city catalog rejects a mismatched ID and duplicate stable restaurant IDs",
   const duplicated = structuredClone(tokyo);
   duplicated.cityId = "osaka";
   duplicated.restaurants[1].id = duplicated.restaurants[0].id;
-  const result = validateCityCatalog(duplicated, { expectedCityId: "tokyo", countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions });
+  const result = validateCityCatalog(duplicated, { expectedCityId: "tokyo", countries: geography.countries, culturalRegions: geography.culturalRegions, geographicRegions: geography.geographicRegions, cuisineRegions: cuisines.cuisineRegions });
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((error) => error.includes("cityId")));
   assert.ok(result.errors.some((error) => error.includes("duplicate stable restaurant id")));
@@ -76,4 +76,15 @@ test("a second city catalog changes availability and counts independently of geo
   assert.equal(restaurantsForCity(groups, fixture.cityId).length, 1);
   assert.equal(restaurantsForCity(groups, city.id).length, 0);
   assert.throws(() => prepareCityCatalog(fixture, { id: fixture.cityId, dataVersion: "wrong-version" }, geography, cuisines), /dataVersion/);
+});
+
+test("explicit reviewed geography is preserved by the publication allowlist and runtime", async () => {
+  const build = await readFile(new URL("../scripts/generate-data.mjs", import.meta.url), "utf8");
+  assert.match(build.match(/const publishedFields = \[([\s\S]*?)\];/)[1], /"geographic_region_ids"/);
+  const row = tokyo.restaurants.find((item) => item.country_id === "us" && item.release_status === "verified");
+  const fixture = { cityId: city.id, dataVersion: city.dataVersion, schemaVersion: "2.0.0", restaurants: [{ ...row, geographic_region_ids: ["us-south"] }] };
+  const groups = prepareCityCatalog(fixture, city, geography, cuisines);
+  assert.deepEqual(restaurantsForCity(groups, city.id)[0].geographic_region_ids, ["us-south"]);
+  fixture.restaurants[0].geographic_region_ids = ["not-a-region"];
+  assert.throws(() => prepareCityCatalog(fixture, city, geography, cuisines), /invalid geographic region/);
 });

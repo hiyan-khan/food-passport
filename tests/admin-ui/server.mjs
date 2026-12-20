@@ -22,6 +22,7 @@ invites.set("queued@example.com", { at: "2026-12-11T06:50:00Z", locale: "ja-JP",
 const audit = [
   { id: 1, email: "shulunfu@163.com", action: "invite", actor: "basic", result: "added", at: "2026-12-11T06:42:13Z" }
 ];
+const reviewRows = [{ request_id: "61bff847-1267-4a55-a9df-dc35216087a1", account_id: "2b26d309-8290-44bf-8457-ea96f211bb92", kind: "merchant", restaurant_id: "tokyo-fixture", message: "<img src=x onerror=alert(1)> Merchant evidence", created_at: "2026-12-20T00:00:00Z", status: "pending", review_note: null }];
 const requests = new Map();
 let nextId = 10;
 
@@ -55,6 +56,17 @@ const server = createServer(async (req, res) => {
     }
   }
   try {
+    if (url.pathname === "/api/admin/account-directory" && req.method === "GET") return json(res, 200, {rows:[{uid:"1234567890",nickname:"Fixture Account",registeredAt:"2026-12-20T00:00:00Z",registration:"complete",allowed:true}],hasMore:false});
+    if (url.pathname === "/data/manifest.json") return json(res, 200, {cities:[{id:"tokyo",status:"open",catalogUrl:"cities/tokyo/fixture.json"}]});
+    if (url.pathname === "/data/cities/tokyo/fixture.json") return json(res, 200, {cityId:"tokyo",restaurants:[{id:"tokyo-fixture-alpha",name:"Fixture Restaurant",country_id:"jp",operating_status:"confirmed_open"}]});
+    if (url.pathname === "/api/admin/reviews" && req.method === "GET") return json(res, 200, { rows: reviewRows.filter(row => row.status === url.searchParams.get("status")), hasMore: false });
+    if (url.pathname === "/api/admin/reviews" && req.method === "POST") {
+      const body = await readBody(req);
+      const row = reviewRows.find(row => row.request_id === body.requestId && row.status === "pending");
+      if (!row) return json(res, 409, { error: "already_reviewed" });
+      row.status = body.status; row.review_note = body.note;
+      return json(res, 200, { requestId: row.request_id, status: row.status });
+    }
     if (url.pathname === "/api/admin/invites" && req.method === "GET") {
       const query = (url.searchParams.get("query") || "").toLowerCase();
       const status = url.searchParams.get("status") || "all";

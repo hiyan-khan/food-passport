@@ -50,7 +50,7 @@ function legalPage(kind) {
 const publishedFields = [
   "id", "name", "name_original", "name_localized", "branch_name", "brand_id", "brand_name", "brand_name_localized",
   "city", "prefecture_id", "prefectureId", "municipality", "area", "address", "address_localized", "station_names", "venue_services",
-  "country_id", "cuisine_area_id", "cuisine_country_ids", "cuisine_region_ids", "cuisine_region_status",
+  "country_id", "cuisine_area_id", "cuisine_country_ids", "cuisine_region_ids", "cuisine_region_status", "geographic_region_ids",
   "passport_award_country_id", "passport_award_cuisine_region_ids", "description_localized", "dish", "verified_menu_items",
   "min", "max", "collected_on", "lat", "lon", "price_source", "hours", "closed_days", "seat_count", "english_menu",
   "halal_status", "halal_applicable_scope", "halal_scope", "halal_source_url", "halal_checked_on", "halal_conflict",
@@ -71,7 +71,7 @@ if (acceptance || offline || accountPilot) {
   await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`)
     .replace("offlineEnabled = false", `offlineEnabled = ${offline}`)
     .replace("accountPilot = false", `accountPilot = ${accountPilot}`)
-    .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@foodpassport.net" : "")}`));
+    .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@culipassia.com" : "")}`));
 }
 if (accountPilot) {
   await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
@@ -134,6 +134,7 @@ const versionHashes = await Promise.all(versionPaths.map(async (path) => createH
   .update(await readFile(fromBuild(path))).digest("hex")));
 const worker = offline ? await readFile(fromSource("scripts/offline-worker.js"), "utf8") : "";
 const build = createHash("sha256").update(worker).update(versionHashes.join(""))
+  .update(accountPilot ? process.env.FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH || "" : "")
   .digest("hex").slice(0, 20);
 let home = await readFile(fromBuild("index.html"), "utf8");
 home = home.replace('content="build-placeholder"', `content="${build}"`)

@@ -1,4 +1,6 @@
 import { createUserState, validateUserState } from "../passport/model.mjs";
+import { isRevokedMemorial, mergeMemorialRevocations, validMemorialRevocation } from "../passport/memorial-revocations.mjs";
+import { reconcileMemorialEligibility } from "./memorial-reconciliation.mjs";
 
 const fields = {
   passport: ["id", "claimedAt", "activeVolumeId", "starterContinentId"],
@@ -43,7 +45,7 @@ export function hasAccountData(snapshot) {
   const volumes = (snapshot.volumes || []).filter((volume) => volume.sourceVisitId || (volume.unlockReason && volume.unlockReason !== "starter"));
   return Boolean(snapshot.visits?.length || snapshot.favorites?.length ||
     snapshot.placements?.length || awards.length || volumes.length ||
-    snapshot.visitTombstones?.length || snapshot.favoriteTombstones?.length);
+    snapshot.visitTombstones?.length || snapshot.favoriteTombstones?.length || snapshot.memorialRevocations?.length);
 }
 
 export function accountSnapshot(state) {
@@ -64,6 +66,10 @@ export function accountSnapshot(state) {
     .filter((id) => typeof id === "string" && id.length > 0 && id.length <= 140))].sort();
   projection.visitTombstones = [...new Set((state.visitTombstones || [])
     .filter((id) => typeof id === "string" && id.length > 0 && id.length <= 140))].sort();
+  if (state.memorialRevocations !== undefined) {
+    if (!Array.isArray(state.memorialRevocations) || state.memorialRevocations.some(record => !validMemorialRevocation(record, projection.visitTombstones))) throw new Error("invalid_snapshot");
+    projection.memorialRevocations = mergeMemorialRevocations(state.memorialRevocations);
+  }
   if (!validateUserState(projection).valid) throw new Error("invalid_snapshot");
   return projection;
 }
@@ -84,7 +90,7 @@ function combineRows(base, local, remote, key, { allowDeletion = false } = {}) {
   return [...current.values()];
 }
 
-export function reconcileAccount(base, local, remote) {
+export function reconcileAccount(base, local, remote, context) {
   const volumeMapping = new Map();
   const remoteBooks = new Map(remote.volumes.filter((volume) => volume.continentId)
     .map((volume) => [`${volume.continentId}/${volume.number}/${volume.pageCount}`, volume]));
@@ -110,9 +116,24 @@ export function reconcileAccount(base, local, remote) {
   }
   const favorites = combineRows(base.favorites, local.favorites, remote.favorites, "restaurantId", { allowDeletion: true })
     .filter((row) => !favoriteTombstones.has(row.restaurantId));
-  const awards = combineRows(base.awards, local.awards, remote.awards, "id");
-  const selected = rowMap(remote.placements, "awardId");
-  for (const placement of local.placements) {
+  const memorialRevocations = mergeMemorialRevocations(base.memorialRevocations || [], local.memorialRevocations || [], remote.memorialRevocations || []);
+  const activeAwards = state => state.awards.filter(award =>
+    !isRevokedMemorial(award, memorialRevocations) &&
+    (!(award.type === "country" || award.type === "cuisine-region") ||
+      !visitTombstones.has(award.sourceVisitId) ||
+      (local.awards.some(a => a.id === award.id && a.sourceVisitId === award.sourceVisitId) &&
+      remote.awards.some(a => a.id === award.id && a.sourceVisitId === award.sourceVisitId))));
+  const localAwards = activeAwards(local), remoteAwards = activeAwards(remote);
+  const awards = combineRows(activeAwards(base), localAwards, remoteAwards, "id");
+  const chosenAwards = rowMap(awards, "id");
+  const placementMatchesAward = (placement, stateAwards) => {
+    const earned = stateAwards.find(award => award.id === placement.awardId);
+    const chosen = chosenAwards.get(placement.awardId);
+    return earned && chosen && (earned.sourceVisitId ?? null) === (chosen.sourceVisitId ?? null) &&
+      (earned.awardedAt ?? null) === (chosen.awardedAt ?? null);
+  };
+  const selected = rowMap(remote.placements.filter(placement => placementMatchesAward(placement, remoteAwards)), "awardId");
+  for (const placement of local.placements.filter(placement => placementMatchesAward(placement, localAwards))) {
     const mapped = volumeMapping.get(placement.volumeId);
     const item = mapped ? { ...placement, volumeId: mapped.id, pageId: mapped.pageIds[placement.pageIndex] } : placement;
     const other = selected.get(item.awardId);
@@ -135,8 +156,10 @@ export function reconcileAccount(base, local, remote) {
   const locale = base.locale === local.locale ? remote.locale : local.locale;
   const result = { ...remote, passport, volumes, visits, favorites, favoriteTombstones: [...favoriteTombstones].sort(),
     visitTombstones: [...visitTombstones].sort(), awards: syncedAwards, placements, settings, locale };
-  if (!validateUserState(result).valid) throw new Error("invalid_merge");
-  return result;
+  if (memorialRevocations.length) result.memorialRevocations = memorialRevocations;
+  const reconciled = reconcileMemorialEligibility(result, remote, context);
+  if (!validateUserState(reconciled).valid) throw new Error("invalid_merge");
+  return reconciled;
 }
 
 // Account records arrive without local-only photos. Retain photos for matching
@@ -148,7 +171,7 @@ export function attachLocalPhotos(snapshot, ...localStates) {
     ? { ...visit, photoData: photos.get(visit.id) } : visit) };
 }
 
-export function mergeGuestIntoAccount(guest, account) {
+export function mergeGuestIntoAccount(guest, account, context) {
   const existingVisits = rowMap(account.visits, "id");
   const existingPlacements = rowMap(account.placements, "awardId");
   const specialAwards = new Set(account.awards
@@ -163,17 +186,17 @@ export function mergeGuestIntoAccount(guest, account) {
         return existing && ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
           .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
       })) throw new Error("guest_merge_conflict");
-  return reconcileAccount(accountSnapshot(createUserState()), guest, account);
+  return reconcileAccount(accountSnapshot(createUserState()), guest, account, context);
 }
 
-export async function syncAccount(read, write, local, baseline, { attempts = 4, guest = null } = {}) {
+export async function syncAccount(read, write, local, baseline, { attempts = 4, guest = null, context } = {}) {
   const projected = accountSnapshot(local);
   const guestProjection = guest ? accountSnapshot(guest) : null;
   for (let attempt = 0; attempt < attempts; attempt++) {
     const remote = await read();
     const remoteState = remote.snapshot || accountSnapshot(createUserState());
-    const current = reconcileAccount(baseline, projected, remoteState);
-    const snapshot = guestProjection ? mergeGuestIntoAccount(guestProjection, current) : current;
+    const current = reconcileAccount(baseline, projected, remoteState, context);
+    const snapshot = guestProjection ? mergeGuestIntoAccount(guestProjection, current, context) : current;
     if (equal(snapshot, remoteState)) return { state: attachLocalPhotos(remoteState, local), baseline: remoteState };
     const result = await write({ expectedRevision: remote.revision, snapshot });
     if (!result.conflict) return { state: attachLocalPhotos(snapshot, local, ...(guest ? [guest] : [])), baseline: snapshot };
@@ -201,12 +224,13 @@ export function replaceAccountWithGuest(remote, guest) {
   for (const volume of guest.volumes) if (!volumes.has(volume.id)) volumes.set(volume.id, volume);
   const passport = guest.passport && volumes.has(guest.passport.activeVolumeId) ? guest.passport : remote.passport;
 
+  const memorialRevocations = mergeMemorialRevocations(remote.memorialRevocations || [], guest.memorialRevocations || []);
   const ordinary = new Set(["country", "cuisine-region"]);
   const awards = new Map();
   const specialIds = new Set();
-  for (const award of remote.awards) if (!ordinary.has(award.type)) { awards.set(award.id, award); specialIds.add(award.id); }
+  for (const award of remote.awards) if (!ordinary.has(award.type) && !isRevokedMemorial(award, memorialRevocations)) { awards.set(award.id, award); specialIds.add(award.id); }
   for (const award of guest.awards) {
-    if (specialIds.has(award.id)) continue;
+    if (specialIds.has(award.id) || isRevokedMemorial(award, memorialRevocations)) continue;
     if (award.sourceVisitId && visitTombstones.has(award.sourceVisitId)) continue;
     awards.set(award.id, award);
   }
@@ -236,6 +260,7 @@ export function replaceAccountWithGuest(remote, guest) {
     favoriteTombstones: [...favoriteTombstones].sort(),
     settings: guest.settings || remote.settings, locale: guest.locale || remote.locale
   };
+  if (memorialRevocations.length) result.memorialRevocations = memorialRevocations;
   if (!validateUserState(result).valid) throw new Error("invalid_merge");
   return result;
 }

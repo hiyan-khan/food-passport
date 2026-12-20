@@ -275,12 +275,12 @@ export function globeEntities(data, taxonomy, city, level, scope = {}) {
 }
 function hasMapCoordinates(item) { return Number.isFinite(item?.lat) && Number.isFinite(item?.lon) && !(item.lat === 0 && item.lon === 0); }
 export function distanceKm(a, b) {
-  if (!a || !b || ![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite)) return null;
+  if (!Number.isFinite(a?.lat) || !Number.isFinite(a?.lon) || Math.abs(a.lat)>90 || Math.abs(a.lon)>180 || !hasCoordinates(b)) return null;
   const rad = Math.PI / 180, p1=a.lat*rad,p2=b.lat*rad,dp=(b.lat-a.lat)*rad,dl=(b.lon-a.lon)*rad;
   const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
 }
-function hasCoordinates(row) { return Number.isFinite(row.lat)&&Number.isFinite(row.lon)&&!(row.lat===0&&row.lon===0); }
+function hasCoordinates(row) { return Number.isFinite(row?.lat)&&Number.isFinite(row?.lon)&&Math.abs(row.lat)<=90&&Math.abs(row.lon)<=180&&!(row.lat===0&&row.lon===0); }
 function effectiveScoreSource(row) { return row.scoreSource||row.source||""; }
 export function sortAvailability(rows, userLocation = null) {
   return {

@@ -26,7 +26,7 @@ async function database() {
   for (const file of ["20261208002000_account_pilot.sql", "20261209002000_invited_auth_users.sql",
     "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql",
     "20261210000000_public_id.sql", "20261210001000_rpc_write_gate.sql",
-    "20261211000000_visit_revocation.sql", "20261212010000_first_write_tombstones.sql"]) {
+    "20261211000000_visit_revocation.sql", "20261212010000_first_write_tombstones.sql", "20261220000000_memorial_revocation.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await db.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
@@ -105,7 +105,7 @@ test("a revoked award may remove its restored stamp, but an existing award may n
   }
 });
 
-test("diagnostic: cloud write gate rejects a revoked memorial even with a visit tombstone", async () => {
+test("cloud write gate requires an explicit memorial generation revocation and rejects its resurrection", async () => {
   const db = await database();
   const visit = { id: "visit-1", restaurantId: "aa-1", visitedOn: "2026-01-01", createdAt: "2026-01-01T00:00:00Z" };
   const memorial = { id: "geo-region:east-asia", type: "geographic-region", subjectId: "east-asia",
@@ -115,6 +115,11 @@ test("diagnostic: cloud write gate rejects a revoked memorial even with a visit 
     await asUser(db, "select public.fp_account_write(0,$1::jsonb)", [JSON.stringify({ ...snapshot, visits: [visit], awards: [memorial] })]);
     await assert.rejects(asUser(db, "select public.fp_account_write(1,$1::jsonb)",
       [JSON.stringify({ ...snapshot, visitTombstones: ["visit-1"] })]), /invalid award revocation/);
+    const record = { awardId: memorial.id, sourceVisitId: memorial.sourceVisitId, awardedAt: memorial.awardedAt, visitId: visit.id, ruleVersion: 1 };
+    const revoked = { ...snapshot, visitTombstones: [visit.id], memorialRevocations: [record] };
+    await assert.rejects(asUser(db, "select public.fp_account_write(1,$1::jsonb)", [JSON.stringify({ ...revoked, memorialRevocations: [{ ...record, awardId: "journey:begins" }] })]), /invalid memorial revocation/);
+    assert.equal((await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify(revoked)])).rows[0].result.conflict, false);
+    await assert.rejects(asUser(db, "select public.fp_account_write(2,$1::jsonb)", [JSON.stringify({ ...revoked, awards: [memorial] })]), /invalid memorial revocation/);
   } finally { await db.close(); }
 });
 
@@ -379,4 +384,18 @@ test("rolling back the old function after tombstones sync would reject later wri
   } finally {
     await db.close();
   }
+});
+
+test("old production write RPC accepts candidate snapshots without active memorial revocations", async () => {
+  const db = await database();
+  try {
+    await db.exec(await readFile(new URL("../supabase/migrations/20261212010000_first_write_tombstones.sql", import.meta.url), "utf8"));
+    await metadata(db, { food_passport_registration: "complete", food_passport_password_required: false });
+    const first = await asUser(db, "select public.fp_account_write(0,$1::jsonb) result", [JSON.stringify(snapshot)]);
+    assert.equal(first.rows[0].result.revision, 1);
+    const second = await asUser(db, "select public.fp_account_write(1,$1::jsonb) result", [JSON.stringify({ ...snapshot, memorialRevocations: [] })]);
+    assert.equal(second.rows[0].result.revision, 2);
+    const third = await asUser(db, "select public.fp_account_write(2,$1::jsonb) result", [JSON.stringify({ ...snapshot, memorialRevocations: [], locale: "en-US" })]);
+    assert.equal(third.rows[0].result.revision, 3);
+  } finally { await db.close(); }
 });

@@ -1,4 +1,5 @@
-import { inviteEmail, INVITE_FEEDBACK_EMAIL, INVITE_SITE_URL } from "./invite-email.mjs";
+import { inviteEmail } from "./invite-email.mjs";
+import { accountMailProfile } from "./account-email.mjs";
 
 const PROJECT_HOST = "ntlovpzuiurbhfnxgbql.supabase.co";
 const LOCALES = ["zh-CN", "ja-JP", "en-US"];
@@ -282,7 +283,8 @@ async function complete(env, fetcher, id, status, messageId = null, error = null
 
 async function sendWithResend(env, fetcher, item) {
   if (!env.RESEND_API_KEY) return { status: "queued", error: "resend_not_configured", retry: true };
-  const mail = inviteEmail(item.locale);
+  const profile = accountMailProfile(env);
+  const mail = inviteEmail(item.locale, profile);
   let response;
   try {
     response = await fetcher("https://api.resend.com/emails", {
@@ -293,9 +295,9 @@ async function sendWithResend(env, fetcher, item) {
         "Idempotency-Key": item.dedupeKey
       },
       body: JSON.stringify({
-        from: "Food Passport <noreply@foodpassport.net>",
+        from: profile.from,
         to: [item.email],
-        reply_to: INVITE_FEEDBACK_EMAIL,
+        reply_to: profile.feedbackEmail,
         subject: mail.subject,
         html: mail.html,
         text: mail.text

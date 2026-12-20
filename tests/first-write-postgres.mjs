@@ -51,7 +51,7 @@ test("real PostgreSQL accepts first-write guest tombstones and persists them", {
       "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql",
       "20261210000000_public_id.sql", "20261210001000_rpc_write_gate.sql",
       "20261211000000_visit_revocation.sql", "20261212000000_uid_numeric.sql",
-      "20261212010000_first_write_tombstones.sql"]) {
+      "20261212010000_first_write_tombstones.sql", "20261220000000_memorial_revocation.sql"]) {
       await client.query(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
     }
     await client.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
@@ -75,6 +75,24 @@ test("real PostgreSQL accepts first-write guest tombstones and persists them", {
         [JSON.stringify({ ...first, visitTombstones: ["visit-never-existed"] })]),
       /invalid visit tombstone/
     );
+    const visit = { id: "visit-1", restaurantId: "restaurant-1" };
+    const award = { id: "geo-region:east-asia", type: "geographic-region", subjectId: "east-asia",
+      awardedAt: "2026-12-19T00:00:00Z", sourceVisitId: visit.id, status: "pending" };
+    const earned = { ...first, visits: [visit], awards: [award] };
+    const ready = await client.query("select public.fp_account_write(2, $1::jsonb) v", [JSON.stringify(earned)]);
+    assert.equal(ready.rows[0].v.revision, 3);
+    const record = { awardId: award.id, sourceVisitId: award.sourceVisitId,
+      awardedAt: award.awardedAt, visitId: visit.id, ruleVersion: 1 };
+    const revoked = { ...first, visitTombstones: [...first.visitTombstones, visit.id], memorialRevocations: [record] };
+    await assert.rejects(client.query("select public.fp_account_write(3, $1::jsonb)", [JSON.stringify({ ...revoked, memorialRevocations: [] })]), /invalid award revocation/);
+    const removed = await client.query("select public.fp_account_write(3, $1::jsonb) v", [JSON.stringify(revoked)]);
+    assert.equal(removed.rows[0].v.revision, 4);
+    await assert.rejects(client.query("select public.fp_account_write(4, $1::jsonb)", [JSON.stringify({ ...revoked, awards: [award] })]), /invalid memorial revocation/);
+    const stale = await client.query("select public.fp_account_write(3, $1::jsonb) v", [JSON.stringify(earned)]);
+    assert.deepEqual(stale.rows[0].v, { conflict: true, revision: 4 });
+    const later = { ...award, sourceVisitId: "visit-new", awardedAt: "2026-12-20T00:00:00Z" };
+    const reearned = { ...revoked, visits: [{ id: "visit-new", restaurantId: "restaurant-2" }], awards: [later] };
+    assert.equal((await client.query("select public.fp_account_write(4, $1::jsonb) v", [JSON.stringify(reearned)])).rows[0].v.revision, 5);
   } finally {
     if (client) await client.end().catch(() => {});
     await pg.stop().catch(() => {});

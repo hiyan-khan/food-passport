@@ -21,12 +21,12 @@ export function inviteEmail(locale, options = {}) {
   const alpha = fill(part.alpha);
   const feedbackLine = fill(part.feedback);
   const text = [intro, "", ...steps.map((step, index) => `${index + 1}. ${step}`), "",
-    alpha, "", feedbackLine, "", "Food Passport"].join("\n");
+    alpha, "", feedbackLine, "", "Culipassia"].join("\n");
   const html = `<!doctype html><html lang="${key}"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
     `<body style="margin:0;background:#eef2f5;color:#172b3a;font-family:Arial,sans-serif">` +
     `<main style="max-width:520px;margin:24px auto;background:#fff;border:1px solid #cbd5dc;padding:24px">` +
-    `<h1 style="color:#102635">Food Passport</h1>` +
+    `<h1 style="color:#102635">Culipassia</h1>` +
     `<p>${escapeHtml(intro)}</p>` +
     `<ol>${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` +
     `<p style="color:#405463">${escapeHtml(alpha)}</p>` +

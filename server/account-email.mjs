@@ -7,6 +7,16 @@ const messages = Object.freeze({ "zh-CN": zh, "ja-JP": ja, "en-US": en });
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
+// Opt in to the verified sending domain only in the intended environment.
+export function accountMailProfile(env = {}) {
+  const domain = env.ACCOUNT_EMAIL_FROM_DOMAIN === "culipassia.com" ? "culipassia.com" : "foodpassport.net";
+  return {
+    from: `Culipassia <noreply@${domain}>`,
+    siteUrl: `https://${domain}/`,
+    feedbackEmail: `feedback@${domain}`
+  };
+}
+
 export function accountEmail(locale, purpose, token) {
   if (!/^\d{6}$/.test(token)) throw new Error("invalid_provider_otp");
   const copy = messages[accountEmailLocale(locale)];

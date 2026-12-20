@@ -26,8 +26,8 @@ test("the trilingual privacy and terms drafts are clearly non-final and cover re
     assert.match(document, /不生效/);
     assert.match(document, /未発効/);
     assert.match(document, /not in effect/i);
-    assert.match(document, /privacy@foodpassport\.net/);
-    assert.match(document, /feedback@foodpassport\.net/);
+    assert.match(document, /support@culipassia\.com/);
+    assert.match(document, /feedback@culipassia\.com/);
   }
   assert.match(privacy, /uid_registry/);
   assert.match(privacy, /600 秒/);

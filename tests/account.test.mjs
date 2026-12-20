@@ -17,7 +17,16 @@ import { accountMergePlan, accountStoreFor, hasGuestData } from "../app/account/
 import { accountCopy } from "../app/account/copy.mjs";
 import { handleAccount, handleOAuthCallback, validNickname } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
-import { accountEmail } from "../server/account-email.mjs";
+import { accountEmail, accountMailProfile } from "../server/account-email.mjs";
+
+test("new-domain sender is opt-in with matching reply and site addresses", () => {
+  assert.equal(accountMailProfile().from, "Culipassia <noreply@foodpassport.net>");
+  assert.equal(accountMailProfile({ ACCOUNT_EMAIL_FROM_DOMAIN: "unverified.example" }).from, accountMailProfile().from);
+  assert.deepEqual(accountMailProfile({ ACCOUNT_EMAIL_FROM_DOMAIN: "culipassia.com" }), {
+    from: "Culipassia <noreply@culipassia.com>",
+    siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
+  });
+});
 import restrictedPages from "../server/restricted-pages.mjs";
 
 // RC6.20 moved the invite check to Supabase. Tests keep the allowlist in

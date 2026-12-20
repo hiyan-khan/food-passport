@@ -3,6 +3,7 @@ import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
 import { continents, starterContinents } from "./themes.mjs";
 import { COLLECTION_TYPES, evaluateCommemorativeAwards } from "./collections.mjs";
+import { memorialRevocation, mergeMemorialRevocations, validMemorialRevocation } from "./memorial-revocations.mjs";
 
 export const USER_SCHEMA_VERSION = 3;
 
@@ -197,17 +198,21 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
     (award.sourceVisitId === visitId || !unresolvedVisit));
   const removedAwardIds = new Set(removedAwards.map((award) => award.id));
   next.awards = next.awards.filter((award) => !removedAwardIds.has(award.id));
-  if (!unresolvedVisit && taxonomy && ["geographicRegionCommemorativeStamps", "continentCommemorativeStamps", "worldExplorationStamp"].some((key) => config?.awards?.[key] === true)) {
+  const mappings = new Set((taxonomy?.geographicCountryMappings || []).filter(item => item.regionIds?.length).map(item => item.countryId));
+  const completeMemorialCatalog = !unresolvedVisit && rowsById.has(visit.restaurantId) && current.awards.filter(award => award.type === "country").every(award => mappings.has(award.subjectId));
+  if (completeMemorialCatalog && taxonomy?.geographicCountryMappings?.length && ["geographicRegionCommemorativeStamps", "continentCommemorativeStamps", "worldExplorationStamp"].some((key) => config?.awards?.[key] === true)) {
     const memorialTypes = new Set([COLLECTION_TYPES.geographicRegion, COLLECTION_TYPES.continent, COLLECTION_TYPES.world]);
     const base = { ...next, awards: next.awards.filter((award) => !memorialTypes.has(award.type)) };
+    const allMemorials = { ...config, awards: { ...config.awards, geographicRegionCommemorativeStamps: true, continentCommemorativeStamps: true, worldExplorationStamp: true } };
     for (let stage = 0; stage < 3; stage++) {
-      const additions = evaluateCommemorativeAwards(base, { config, taxonomy, rows });
+      const additions = evaluateCommemorativeAwards(base, { config: allMemorials, taxonomy, rows });
       if (!additions.length) break;
       base.awards.push(...additions);
     }
     const valid = new Set(base.awards.map((award) => award.id));
     for (const award of next.awards.filter((award) => memorialTypes.has(award.type) && !valid.has(award.id))) {
       removedAwards.push(award);
+      next.memorialRevocations = mergeMemorialRevocations(next.memorialRevocations || [], [memorialRevocation(award, visitId)]);
       removedAwardIds.add(award.id);
     }
     next.awards = next.awards.filter((award) => !removedAwardIds.has(award.id));
@@ -324,6 +329,8 @@ export function validateUserState(value) {
   for (const key of ["volumes", "visits", "awards", "placements", "favorites"]) if (!Array.isArray(value[key])) errors.push(`invalid_${key}`);
   if (value.visitTombstones !== undefined && (!Array.isArray(value.visitTombstones) ||
       value.visitTombstones.some((id) => typeof id !== "string" || !id || id.length > 140))) errors.push("invalid_visit_tombstones");
+  if (value.memorialRevocations !== undefined && (!Array.isArray(value.memorialRevocations) ||
+      value.memorialRevocations.some(record => !validMemorialRevocation(record, value.visitTombstones || [])))) errors.push("invalid_memorial_revocations");
   if (errors.length) return { valid: false, errors };
   const volumes = new Map(value.volumes.map((item) => [item?.id, item]));
   if (volumes.size !== value.volumes.length || volumes.has(undefined)) errors.push("invalid_volume_ids");

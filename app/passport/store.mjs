@@ -1,5 +1,6 @@
 import { clone } from "../catalog/domain.mjs";
 import { USER_SCHEMA_VERSION, createUserState, reprintStamp, validateUserState } from "./model.mjs";
+import { isRevokedMemorial, mergeMemorialRevocations } from "./memorial-revocations.mjs";
 
 export const USER_DB_NAME = "food-passport-private";
 export const USER_DB_VERSION = 2;
@@ -127,6 +128,11 @@ function mergeProfiles(current, incoming) {
       return null;
     }
     next[key] = [...records.values()];
+  }
+  const memorialRevocations = mergeMemorialRevocations(current.memorialRevocations || [], incoming.memorialRevocations || []);
+  if (memorialRevocations.length) {
+    if (next.awards.some(award => isRevokedMemorial(award, memorialRevocations))) return null;
+    next.memorialRevocations = memorialRevocations;
   }
   return next;
 }

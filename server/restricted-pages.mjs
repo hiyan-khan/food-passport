@@ -1,3 +1,5 @@
+import { accountDirectory } from "./alpha-admin-directory.mjs";
+import { adminReview } from "./alpha-review.mjs";
 import { handleAccount, handleOAuthCallback } from "./account.mjs";
 import { handleInvites } from "./invites.mjs";
 
@@ -63,6 +65,8 @@ export default {
       if (!await permitted(request.headers.get("Authorization"), password)) {
         return blocked("Culipassia management interface requires sign-in.", 401);
       }
+      if (url.pathname === "/api/admin/reviews") return adminReview(request, env);
+      if (url.pathname === "/api/admin/account-directory") return accountDirectory(request, env);
       return blocked("Not found.", 404);
     }
     // Update metadata is public so an installed PWA can discover a new worker.

@@ -1,3 +1,4 @@
+import { openReviewDialog } from "./catalog/review.mjs";
 import { MAX_ZOOM, GLOBE_STOPS, unproject, projectUnit, projectedCountry, countryCoverage, countryFocusZoom, semanticLevel } from "./globe/camera.mjs";
 import { placeGlobeLabel } from "./globe/labels.mjs";
 import { createPixelGlobe, loadOwnership, sampleOwnership } from "./globe/pixels.mjs";
@@ -390,6 +391,7 @@ function localizeControls() {
     const labelText = select?.parentElement.firstChild;
     if (labelText?.nodeType === Node.TEXT_NODE) labelText.nodeValue = t(key);
   }
+  $("#directory-nearby").textContent = t("nearbyFood");
   $("#filter-budget").options[0].textContent = t("anyBudget");
   for (const option of $("#filter-distance").options) option.textContent = option.value ? t("withinKm", { km: option.value }) : t("anyDistance");
 }
@@ -446,7 +448,7 @@ function listRegions(){
   });
 }
 function openDetail(row,{random=false}={}){state.detail={...row};window.__FOOD_ACTIVE_RESTAURANT=state.detail;state.randomMode=random;renderDetail(row);const overlay=$("#detail-overlay");overlay.hidden=false;history.pushState({foodPassportDetail:true},"","#restaurant-detail");$("#detail-close").focus({preventScroll:true})}
-function renderDetail(row){$("#detail-content").innerHTML=detailMarkup(row,state.randomMode);const reroll=$("#detail-reroll");if(reroll)reroll.addEventListener("click",rerollRandomRestaurant)}
+function renderDetail(row){$("#detail-content").innerHTML=detailMarkup(row,state.randomMode);const reroll=$("#detail-reroll");if(reroll)reroll.addEventListener("click",rerollRandomRestaurant);$("#detail-correction")?.addEventListener("click",()=>openReviewDialog("correction", row));$("#detail-merchant")?.addEventListener("click",()=>openReviewDialog("merchant", row))}
 function rerollRandomRestaurant(){const chosen=chooseRandomRestaurant(state.randomPool,state.lastRandomRestaurant);if(!chosen)return;state.lastRandomRestaurant=chosen.id||chosen.name;state.detail={...chosen};window.__FOOD_ACTIVE_RESTAURANT=state.detail;renderDetail(chosen);$("#detail-overlay").scrollTop=0}
 function detailMarkup(row, randomMode = false) {
   const language = locale();
@@ -461,6 +463,7 @@ function detailMarkup(row, randomMode = false) {
     ${description ? `<section class="detail-section"><h2>${esc(t("aboutCuisine"))}</h2><p>${esc(description)}</p></section>` : ""}
     ${facts.length ? `<dl class="detail-facts">${facts.map(([label, value]) => `<div><dt>${esc(t(label))}</dt><dd>${esc(Array.isArray(value) ? value.join(" · ") : value)}</dd></div>`).join("")}</dl>` : ""}
     ${primary.length ? `<div class="detail-links">${primary.map(([label, href]) => link(href, t(label))).join("")}</div>` : ""}
+    <div class="detail-review-actions"><button type="button" class="v02-secondary" id="detail-correction">${esc(t("reviewCorrection"))}</button><button type="button" class="v02-secondary" id="detail-merchant">${esc(t("reviewMerchant"))}</button></div>
     <details class="detail-sources"><summary>${esc(t("aboutSources"))}</summary><p>${esc(t("verifyAtVenue"))}</p>
     ${sources.length ? `<ul>${sources.map((url) => `<li>${link(url.href, url.hostname.replace(/^www\./, ""))}</li>`).join("")}</ul>` : ""}</details>`;
 }
@@ -758,7 +761,7 @@ function renderPanel(){
   if(state.directoryLocal)filtered=filtered.filter(r=>(r.cuisine_region_ids||[]).includes(state.directoryLocal));
   if(state.directoryDish)filtered=filtered.filter(r=>(r.verified_menu_items||[]).some(x=>x.id===state.directoryDish));
   const budget=Number(state.directoryBudget);if(budget)filtered=filtered.filter(r=>Number.isFinite(r.min)&&r.min<=budget);
-  const radius=Number(state.directoryDistance);if(radius){if(!state.userLocation){state.directoryDistance="";$("#filter-distance").value="";toast(t("geoPermissionNeeded"))}else filtered=filtered.filter(r=>Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&distanceKm(state.userLocation,r)<=radius)}
+  const radius=Number(state.directoryDistance);if(radius){if(!state.userLocation){state.directoryDistance="";$("#filter-distance").value="";toast(t("geoPermissionNeeded"))}else filtered=filtered.filter(r=>Number.isFinite(distanceKm(state.userLocation,r))&&distanceKm(state.userLocation,r)<=radius)}
   const search = directorySearchResults(filtered, state.directoryQuery, TAXONOMY);
   filtered = search.rows;
   const note = $("#directory-search-status");
@@ -785,7 +788,7 @@ function renderPanel(){
   state.directoryCounts = { total: allRows.length, verified, shown, brands };
   const ordered=sortRestaurants(filtered,state.sort,{userLocation:state.userLocation});state.directoryRows = search.suggestions ? [] : ordered;
   renderRestaurantGroups(feed, ordered, { directory: true, groups: groupRestaurantsByBrand(ordered) });
-  if(!ordered.length)feed.innerHTML='<div class="empty-state">'+esc(t(state.directoryQuery.trim() ? "emptySearch" : state.dietaryFilters.halal || state.dietaryFilters.vegetarian ? "noDietResults" : "emptyDirectory"))+'</div>';
+  if(!ordered.length)feed.innerHTML='<div class="empty-state">'+esc(t(state.userLocation && state.directoryDistance && !geo.some(row => Number.isFinite(distanceKm(state.userLocation, row))) ? "locationDataPending" : state.directoryQuery.trim() ? "emptySearch" : state.dietaryFilters.halal || state.dietaryFilters.vegetarian ? "noDietResults" : "emptyDirectory"))+'</div>';
   if(state.randomRestaurant){const picked=feed.querySelector(`[data-restaurant-id="${CSS.escape(state.randomRestaurant)}"]`);if(picked){picked.classList.add("is-random-picked");state.randomRestaurant=null}}
 }
 function closeFocusPanel(){if(!state.focusOpen)return;state.focusOpen=false;state.dishFilter=null;$(".explore-view").classList.remove("has-focus");$("#focus-panel").hidden=true;schedule()}
@@ -834,7 +837,22 @@ function crumbs() {
     host.append(separator, button);
   }
 }
-function locate(){if(!navigator.geolocation){toast(t("locationUnavailable"));return}navigator.geolocation.getCurrentPosition(pos=>{state.userLocation={lat:pos.coords.latitude,lon:pos.coords.longitude};const city=resolveCityFromCoordinates(pos.coords.latitude,pos.coords.longitude);if(city)setCity(city);else{toast(t("locationOutside"));renderDirectory()}},()=>toast(t("locationDenied")),{maximumAge:60000,timeout:8000})}
+function locate({ nearby = false } = {}) {
+  if (!navigator.geolocation) { toast(t("locationUnavailable")); return; }
+  navigator.geolocation.getCurrentPosition(async pos => {
+    state.userLocation = {lat: pos.coords.latitude, lon: pos.coords.longitude};
+    const city = resolveCityFromCoordinates(pos.coords.latitude, pos.coords.longitude);
+    if (nearby) {
+      state.sort = "recent";
+      state.directoryDistance = "5";
+      $("#filter-distance").value = "5";
+    }
+    if (city && city !== state.city) await setCity(city);
+    else if (!city) toast(t("locationOutside"));
+    if (state.activeTab === "restaurants") renderDirectory();
+    if (state.detail) renderDetail(state.detail);
+  }, () => toast(t("locationDenied")), {maximumAge: 60000, timeout: 8000});
+}
 async function refreshCanonicalDirectory(){
   if (!(await window.foodPassportData.refresh())) throw new Error("manifest refresh failed");
 }
@@ -870,5 +888,6 @@ $("#filter-local").addEventListener("change",e=>{state.directoryLocal=e.target.v
 $("#filter-dish").addEventListener("change",e=>{state.directoryDish=e.target.value;state.randomRestaurant=null;renderDirectory()});
 $("#filter-budget").addEventListener("change",e=>{state.directoryBudget=e.target.value;state.randomRestaurant=null;renderDirectory()});
 $("#filter-distance").addEventListener("change",e=>{state.directoryDistance=e.target.value;state.randomRestaurant=null;renderDirectory()});
+  $("#directory-nearby").addEventListener("click", () => locate({ nearby: true }));
   $("#directory-random").addEventListener("click",()=>{const pool=state.directoryRows,chosen=chooseRandomRestaurant(pool,state.lastRandomRestaurant);if(!chosen){toast(t("noRandom"));return}state.lastRandomRestaurant=chosen.id||chosen.name;state.randomPool=[...pool];openDetail(chosen,{random:true})});
 window.foodPassportExplore=Object.freeze({setDietaryFilters(preferences={}){state.dietaryFilters={halal:preferences.halal===true,vegetarian:preferences.vegetarian===true};catalogIndex=null;renderPanel();if(state.activeTab==="restaurants")renderDirectory();updateCamera();return {...state.dietaryFilters}},getDietaryFilters(){return {...state.dietaryFilters}},getDirectoryCounts(){return {...state.directoryCounts}},locate(){locate()},resetGlobe(){resetWorld()},cancelGlobeMotion(){lastExploreTap=null;stopCameraMotion()},getCurrentCity(){return state.city},setLocale(){localizeControls();renderPanel();if(state.activeTab==="restaurants")renderDirectory();if(state.detail)renderDetail(state.detail);schedule();return true},showDataWarning(){toast("餐厅目录读取失败；当前显示最近一次可用数据")},setExplorationAwards(awards=[]){state.explorationAwards=Array.isArray(awards)?awards.filter(a=>a&&["country","cuisine-region"].includes(a.type)):[];schedule();return state.explorationAwards.length}});

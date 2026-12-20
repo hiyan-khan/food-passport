@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium, webkit, devices } from 'playwright';
-const root=path.resolve('dist'), out=path.resolve('docs/geography-35/screenshots');
+const root=path.resolve('dist'), out=path.resolve(process.env.FP_GEOGRAPHY_QA_OUT || 'docs/geography-35/screenshots');
 await fs.mkdir(out,{recursive:true});
 const mime={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
@@ -29,8 +29,22 @@ try {
    const context=await browser.newContext(engine==='desktop-edge'?{viewport:{width:1440,height:1000},reducedMotion:'reduce'}:{...devices['iPhone 13'],reducedMotion:'reduce'});
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
+   const start=Date.now();
    await page.goto(url);
    await page.waitForFunction(()=>!!window.__geographyTest);
+   const coldReadyMs=Date.now()-start;
+   const timing=await page.evaluate(()=>({
+    resourceCount:performance.getEntriesByType('resource').length,
+    transferredBytes:performance.getEntriesByType('resource').reduce((bytes,entry)=>bytes+(entry.transferSize||0),0),
+    horizontalOverflow:document.documentElement.scrollWidth>window.innerWidth
+   }));
+   assert.equal(timing.horizontalOverflow,false);
+   await page.locator('#global-menu-button').click();
+   for(const language of ['en-US','ja-JP','zh-CN']){
+    await page.locator('#global-language').selectOption(language);
+    await page.waitForFunction(locale=>document.documentElement.lang===locale,language);
+   }
+   await page.locator('#global-menu-close').click();
    // Seed only this fresh isolated browser profile with test awards.
    await page.evaluate(async()=>{
     const {createUserStore}=await import('/app/passport/store.mjs');
@@ -61,7 +75,8 @@ try {
    await page.locator('#passport-cover-toggle').click();
    await page.locator('#passport-stamp-open').click();
    await page.locator('.stamp-drawer-unearned summary').first().click();
-   assert.equal(await page.locator('.regional-stamp-catalog .stamp-formal-art').count(),35);
+   assert.equal(await page.locator('.regional-stamp-catalog:not(.epic-legendary-catalog) .stamp-formal-art').count(),35);
+   assert.equal(await page.locator('.epic-legendary-catalog figure').count(),7);
    await page.screenshot({path:path.join(out,`${engine}-catalog.png`)});
    await page.locator('[data-stamp-award="geo-region:east-asia"]').click();
    await page.locator('#stamp-placement-paper').click({position:{x:110,y:140}});
@@ -107,11 +122,11 @@ try {
    assert.ok(await freshPage.locator('.stamp-drawer-item .stamp-welcome-art').isVisible());
    await fresh.close();
    assert.deepEqual(errors,[]);
-   results.push({engine,status:'passed',errors,realIPhone:false});
+   results.push({engine,status:'passed',errors,realIPhone:false,localColdReadyMs:coldReadyMs,...timing,locales:['zh-CN','en-US','ja-JP']});
   }catch(error){results.push({engine,status:'failed',error:String(error)});}
   finally{await browser?.close();}
  }
 }finally{server.close();}
-await fs.writeFile('docs/geography-35/browser-results.json',JSON.stringify(results,null,2));
+await fs.writeFile(process.env.FP_GEOGRAPHY_QA_OUT ? path.join(out,'browser-results.json') : 'docs/geography-35/browser-results.json',JSON.stringify(results,null,2));
 console.log(JSON.stringify(results,null,2));
 if(results.some(r=>r.status!=='passed'))process.exitCode=1;

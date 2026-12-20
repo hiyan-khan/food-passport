@@ -58,6 +58,14 @@ test("metro catalog keeps four prefectures distinct from culinary origin", () =>
   assert.deepEqual(restaurantsForMetro(rows, { prefectureId: "jp-13" }).map((row) => row.id), ["tokyo"]);
 });
 
+test("metro normalization preserves existing station names in both supported forms", () => {
+  const rows = [
+    { id: "legacy-station", city: "Tokyo", operating_status: "confirmed_open", station_names: "学芸大学駅 徒歩7分" },
+    { id: "array-stations", city: "Tokyo", operating_status: "confirmed_open", station_names: ["渋谷駅", "渋谷駅", null, ""] }
+  ];
+  assert.deepEqual(restaurantsForMetro(rows).map((row) => row.station_names), [["学芸大学駅 徒歩7分"], ["渋谷駅"]]);
+});
+
 test("explicitly unresolved candidates are hidden from discovery, dietary filters, and check-ins", () => {
   const unresolved = { id: "unresolved", city: "Tokyo", operating_status: "confirmed_open", status: "旧目录待复核", verification_note: "候选记录：尚未完成当前营业状态、店址及菜系来源核查，不计入已核查数量。" };
   assert.equal(isPublicRestaurant(unresolved), false);
