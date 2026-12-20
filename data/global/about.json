@@ -1,5 +1,5 @@
 {
-  "version": "Alpha 0.1 RC6.21",
+  "version": "Alpha 0.1 RC6.22",
   "status": "draft",
   "links": {
     "repository": "https://github.com/hiyan-khan/food-passport",
@@ -8,7 +8,9 @@
     "privacy": "./privacy.html",
     "terms": "./terms.html",
     "githubPrivacy": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
-    "codeLicense": "https://github.com/hiyan-khan/food-passport/blob/main/LICENSE"
+    "codeLicense": "https://github.com/hiyan-khan/food-passport/blob/main/LICENSE",
+    "abrSource": "https://dataset.address-br.digital.go.jp/",
+    "abrTerms": "https://www.digital.go.jp/policies/base_registry_address_tos"
   },
   "locales": {
     "zh-CN": {
@@ -48,7 +50,8 @@
         {
           "title": "版权、地图及数据来源",
           "paragraphs": [
-            "本项目代码按仓库 MIT 许可提供；品牌标识、独立撰写内容及第三方材料的权利应分别判断，不因代码许可而自动开放。地图采用 Natural Earth 1:50m Admin 0 Countries v5.1.2（公共领域），地图边界用于地理探索，与料理归类相互独立，不表达政治立场。餐厅介绍以可核实来源为基础独立撰写；第三方链接、评分和照片分别受相关服务条款及权利约束。未获许可时仅链接来源，不复制第三方评分、评论或照片。如发现错误或权利问题，请通过已公布的纠错渠道联系维护者。"
+            "本项目代码按仓库 MIT 许可提供；品牌标识、独立撰写内容及第三方材料的权利应分别判断，不因代码许可而自动开放。地图采用 Natural Earth 1:50m Admin 0 Countries v5.1.2（公共领域），地图边界用于地理探索，与料理归类相互独立，不表达政治立场。餐厅介绍以可核实来源为基础独立撰写；第三方链接、评分和照片分别受相关服务条款及权利约束。未获许可时仅链接来源，不复制第三方评分、评论或照片。如发现错误或权利问题，请通过已公布的纠错渠道联系维护者。",
+            "附近美食使用数字厅《アドレス・ベース・レジストリ》（地址基础登记簿）的住居地址代表点。依据公共数据许可 PDL1.0，由 Culipassia 进行地址匹配与加工。该级别数据暂为试验公开版，距离是基于代表点的近似直线距离；不能保证餐厅入口、楼层或步行路线的准确性。没有可靠匹配的餐厅不参加距离筛选。"
           ]
         }
       ],
@@ -65,7 +68,9 @@
         "privacy": "Culipassia 隐私政策",
         "terms": "Culipassia 使用条款",
         "githubPrivacy": "GitHub 隐私声明",
-        "codeLicense": "MIT 代码许可"
+        "codeLicense": "MIT 代码许可",
+        "abrSource": "数字厅地址基础登记簿",
+        "abrTerms": "地址基础登记簿使用条款（PDL1.0）"
       }
     },
     "ja-JP": {
@@ -105,7 +110,8 @@
         {
           "title": "著作権・地図・情報源",
           "paragraphs": [
-            "コードにはリポジトリの MIT ライセンスが適用されます。ブランドロゴ、独自の文章、第三者の資料の権利は個別に扱います。地図は Natural Earth 1:50m Admin 0 Countries v5.1.2（パブリックドメイン）を使用し、地理的な探索のための境界を表します。料理の分類とは独立しており、政治的立場を示すものではありません。店舗の説明は確認可能な資料をもとに独自に作成し、外部リンク、評価、写真にはそれぞれの利用条件と権利が適用されます。許可のない評価、口コミ、写真は転載せず、情報源へのリンクを提供します。誤りや権利に関する問題は公表された窓口へご連絡ください。"
+            "コードにはリポジトリの MIT ライセンスが適用されます。ブランドロゴ、独自の文章、第三者の資料の権利は個別に扱います。地図は Natural Earth 1:50m Admin 0 Countries v5.1.2（パブリックドメイン）を使用し、地理的な探索のための境界を表します。料理の分類とは独立しており、政治的立場を示すものではありません。店舗の説明は確認可能な資料をもとに独自に作成し、外部リンク、評価、写真にはそれぞれの利用条件と権利が適用されます。許可のない評価、口コミ、写真は転載せず、情報源へのリンクを提供します。誤りや権利に関する問題は公表された窓口へご連絡ください。",
+            "近くのグルメではデジタル庁「アドレス・ベース・レジストリ」の住居代表点を利用します。公共データ利用規約（PDL1.0）に基づき、Culipassia が住所との照合・加工を実施しています。この階層のデータは試験公開版であり、距離は代表点に基づく直線距離の概算です。店舗入口・階数・徒歩経路の正確性を保証するものではありません。確実に照合できない店舗は距離絞り込みの対象外です。"
           ]
         }
       ],
@@ -122,7 +128,9 @@
         "privacy": "Culipassia プライバシーポリシー",
         "terms": "Culipassia 利用規約",
         "githubPrivacy": "GitHub のプライバシー声明",
-        "codeLicense": "MIT コードライセンス"
+        "codeLicense": "MIT コードライセンス",
+        "abrSource": "デジタル庁アドレス・ベース・レジストリ",
+        "abrTerms": "アドレス・ベース・レジストリ利用規約（PDL1.0）"
       }
     },
     "en-US": {
@@ -162,7 +170,8 @@
         {
           "title": "Copyright, maps and sources",
           "paragraphs": [
-            "The repository's MIT license applies to the code. Rights in branding, original content and third-party materials must be assessed separately. The map uses Natural Earth 1:50m Admin 0 Countries v5.1.2 (public domain); boundaries are for geographic exploration, separate from cuisine classifications and do not express a political position. Restaurant summaries are independently written from verifiable sources. External links, ratings and photos remain subject to their respective terms and rights. Where permission is not available, link to sources instead of reproducing third-party ratings, reviews or photographs. Report errors or rights concerns through the published contact channel."
+            "The repository's MIT license applies to the code. Rights in branding, original content and third-party materials must be assessed separately. The map uses Natural Earth 1:50m Admin 0 Countries v5.1.2 (public domain); boundaries are for geographic exploration, separate from cuisine classifications and do not express a political position. Restaurant summaries are independently written from verifiable sources. External links, ratings and photos remain subject to their respective terms and rights. Where permission is not available, link to sources instead of reproducing third-party ratings, reviews or photographs. Report errors or rights concerns through the published contact channel.",
+            "Nearby Food uses residential address representative points from the Digital Agency Address Base Registry. Culipassia matches and processes the data under Public Data License 1.0 (PDL1.0). This detail-level dataset is a trial release; values are approximate straight-line distances based on representative points and do not guarantee an accurate storefront entrance, floor or walking route. Restaurants without a reliable match are excluded from distance filters."
           ]
         }
       ],
@@ -179,7 +188,9 @@
         "privacy": "Culipassia privacy policy",
         "terms": "Culipassia terms of use",
         "githubPrivacy": "GitHub Privacy Statement",
-        "codeLicense": "MIT code license"
+        "codeLicense": "MIT code license",
+        "abrSource": "Digital Agency Address Base Registry",
+        "abrTerms": "Address Base Registry terms (PDL1.0)"
       }
     }
   }

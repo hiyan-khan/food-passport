@@ -52,7 +52,7 @@ const publishedFields = [
   "city", "prefecture_id", "prefectureId", "municipality", "area", "address", "address_localized", "station_names", "venue_services",
   "country_id", "cuisine_area_id", "cuisine_country_ids", "cuisine_region_ids", "cuisine_region_status", "geographic_region_ids",
   "passport_award_country_id", "passport_award_cuisine_region_ids", "description_localized", "dish", "verified_menu_items",
-  "min", "max", "collected_on", "lat", "lon", "price_source", "hours", "closed_days", "seat_count", "english_menu",
+  "min", "max", "collected_on", "lat", "lon", "coordinate_provenance", "price_source", "hours", "closed_days", "seat_count", "english_menu",
   "halal_status", "halal_applicable_scope", "halal_scope", "halal_source_url", "halal_checked_on", "halal_conflict",
   "vegetarian_status", "vegetarian_applicable_scope", "vegetarian_scope", "vegetarian_source_url", "vegetarian_checked_on",
   "vegetarian_vegan_options", "source", "official_source", "source_links", "operating_status",

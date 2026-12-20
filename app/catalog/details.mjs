@@ -53,7 +53,7 @@ export function restaurantDetails(row, locale, userLocation) {
     ["address", field("address")], ["nearestStation", field("station_names")],
     ["budget", Number.isFinite(row.min) ? formatPrice(row, locale) : ""],
     ["hours", field("hours")], ["closedDays", field("closed_days")],
-    ["distance", Number.isFinite(distance) ? `${distance.toLocaleString(locale, { maximumFractionDigits: 1 })} km` : ""],
+    ["distance", Number.isFinite(distance) ? translate(locale, "approximateDistance", { km: distance.toLocaleString(locale, { maximumFractionDigits: 1 }) }) : ""],
     ["dietaryInformation", dietary.join(" · ")]
   ].filter(([, value]) => Array.isArray(value) ? value.some(Boolean) : Boolean(value));
   const venues = (row.venue_services || []).map((key) => translate(locale, `venue.${key}`)).filter(Boolean);

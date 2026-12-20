@@ -403,8 +403,11 @@ function restaurantButton(row, directory = false){
     card.className = "feed-card";
     card.dataset.restaurantId = row.id || "";
     const budget = Number.isFinite(row.min) ? `<p>${esc(formatPrice(row, locale()))}</p>` : "";
+    const distance = distanceKm(state.userLocation, row);
+    const distanceInfo = state.userLocation && (state.directoryDistance || state.sort === "recent")
+      ? `<p>${esc(Number.isFinite(distance) ? t("approximateDistance", { km: distance.toLocaleString(locale(), { maximumFractionDigits: 1 }) }) : t("distanceUnknown"))}</p>` : "";
     card.innerHTML = `<span class="feed-art">${esc(row.emoji || "🍽️")}</span><span><h2>${esc(row.branch_name || row.name)}</h2>
-      <p>${esc(row.flag)} ${esc(restaurantCuisine(row))} · ${esc(restaurantArea(row))}</p>${budget}</span><span class="feed-arrow">›</span>`;
+      <p>${esc(row.flag)} ${esc(restaurantCuisine(row))} · ${esc(restaurantArea(row))}</p>${budget}${distanceInfo}</span><span class="feed-arrow">›</span>`;
     card.onclick = () => openDetail(row);
     return card;
   }
@@ -781,7 +784,9 @@ function renderPanel(){
     button.onclick = () => { state.sort = id; renderDirectory(); };
     sortHost.append(button);
   }
-  $("#sort-note").textContent = t("sortRule" + sortNames[state.sort]);
+  const distanceNote = state.userLocation && (state.directoryDistance || state.sort === "recent")
+    ? t("nearbyCoverage", { available: geo.filter(row => Number.isFinite(distanceKm(state.userLocation, row))).length, total: geo.length }) : "";
+  $("#sort-note").textContent = [t("sortRule" + sortNames[state.sort]), distanceNote].filter(Boolean).join(" ");
   const verified = allRows.filter(row => row.operating_status === "confirmed_open").length;
   const brands = groupRestaurantsByBrand(filtered).length;
   const shown = filtered.length;

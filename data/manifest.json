@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "manifestVersion": "2026-12-20-alpha-0.1-rc6.21-candidate",
+  "manifestVersion": "2026-12-20-alpha-0.1-rc6.22-candidate",
   "taxonomyVersion": 3,
-  "dataVersion": "tokyo-2026-12-10-r1",
+  "dataVersion": "tokyo-2026-12-20-r2",
   "global": {
     "geographyUrl": "global/geography.json",
     "cuisinesUrl": "global/cuisines.json",
@@ -17,7 +17,7 @@
         "en-US": "Tokyo"
       },
       "status": "open",
-      "dataVersion": "tokyo-2026-12-10-r1",
+      "dataVersion": "tokyo-2026-12-20-r2",
       "catalogUrl": "cities/tokyo/restaurants.json"
     },
     {

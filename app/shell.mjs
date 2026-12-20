@@ -162,13 +162,13 @@ function renderAbout() {
   retry.textContent = t("aboutRetry");
   if (!aboutCopy) return;
   const copy = aboutCopy.locales[user.locale];
-  const links = (keys) => `<ul>${keys.map((key) => `<li><a href="${esc(aboutCopy.links[key])}" target="_blank" rel="noopener noreferrer">${esc(copy.linkLabels[key])}</a></li>`).join("")}</ul>`;
+  const links = (keys) => `<ul>${keys.filter((key) => aboutCopy.links[key] && copy.linkLabels[key]).map((key) => `<li><a href="${esc(aboutCopy.links[key])}" target="_blank" rel="noopener noreferrer">${esc(copy.linkLabels[key])}</a></li>`).join("")}</ul>`;
   const paragraphs = (section) => section.paragraphs.map((text) => `<p>${esc(text)}</p>`).join("");
   const section = (item, extras = "") => `<section><h2>${esc(item.title)}</h2>${paragraphs(item)}${extras}</section>`;
   const [intro, terms, privacy, dining, credits] = copy.sections;
   q("#about-copy").innerHTML = `<p class="about-draft">${esc(t("version"))} ${esc(aboutCopy.version)} · ${esc(copy.draftNotice)}</p>
     ${paragraphs(intro)}${section(terms)}${section(privacy, links(["privacy", "terms", "githubPrivacy"]))}${section(dining)}
-    ${section(credits, links(["mapTerms", "codeLicense"]))}${section(copy.contact, links(["repository", "issues"]))}`;
+    ${section(credits, links(["mapTerms", "codeLicense", "abrSource", "abrTerms"]))}${section(copy.contact, links(["repository", "issues"]))}`;
 }
 
 function prepareFeedback() {

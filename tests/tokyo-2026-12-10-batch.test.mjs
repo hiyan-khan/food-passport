@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 import { validateCityCatalog } from "../app/catalog/validation.mjs";
+import { distanceKm, sortRestaurants } from "../app/catalog/queries.mjs";
 
 const read = async (path) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
 const catalog = await read("data/cities/tokyo/restaurants.json");
@@ -18,7 +19,7 @@ const heldNames = [
 ];
 
 test("the 2026-12-10 Tokyo batch adds 82 verified stores with complete publication evidence", () => {
-  assert.equal(catalog.dataVersion, "tokyo-2026-12-10-r1");
+  assert.equal(catalog.dataVersion, "tokyo-2026-12-20-r2");
   assert.equal(manifest.dataVersion, catalog.dataVersion);
   assert.equal(catalog.publishedRecordCount, catalog.restaurants.length);
   assert.equal(imported.length, 82);
@@ -42,6 +43,40 @@ test("the 2026-12-10 Tokyo batch adds 82 verified stores with complete publicati
     countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions
   });
   assert.deepEqual(result.errors, []);
+});
+
+test("existing approved restaurants use only exact sourced residential representative points for nearby distance", () => {
+  const live = catalog.restaurants.filter(isPublicRestaurant);
+  const located = live.filter(row => row.coordinate_provenance);
+  assert.equal(located.length, 159);
+  assert.equal(live.length - located.length, 73);
+  for (const row of located) {
+    assert.equal(row.coordinate_provenance.match_level, "residential_detail");
+    assert.equal(row.coordinate_provenance.coordinate_level, "residential_detail");
+    assert.equal(row.coordinate_provenance.catalog_address, row.address);
+    assert.equal(row.coordinate_provenance.license, "PDL1.0");
+  }
+  assert.ok(catalog.restaurants.filter(row => !isPublicRestaurant(row)).every(row => !row.coordinate_provenance));
+  const tokyoStation = { lat: 35.6812, lon: 139.7671 };
+  const within5km = live.filter(row => {
+    const distance = distanceKm(tokyoStation, row);
+    return Number.isFinite(distance) && distance <= 5;
+  });
+  assert.ok(within5km.length > 20);
+  const sorted = sortRestaurants(live, "recent", { userLocation: tokyoStation });
+  const distances = sorted.slice(0, located.length).map(row => distanceKm(tokyoStation, row));
+  assert.equal(distances.length, 159);
+  assert.ok(distances.every((distance, index) => Number.isFinite(distance) && (!index || distance >= distances[index - 1])));
+  assert.ok(sorted.slice(located.length).every(row => distanceKm(tokyoStation, row) === null));
+
+  const changed = structuredClone(catalog);
+  const sample = changed.restaurants.find(row => row.coordinate_provenance);
+  sample.coordinate_provenance.coordinate_level = "machiaza";
+  const validation = validateCityCatalog(changed, {
+    expectedCityId: "tokyo", expectedVersion: manifest.dataVersion,
+    countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions
+  });
+  assert.ok(validation.errors.some(error => error.includes("invalid address coordinate provenance")));
 });
 
 test("the batch keeps ambiguous or closed candidates out of the public catalog", () => {

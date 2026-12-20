@@ -1,8 +1,8 @@
 # Culipassia 用户协议草案（三语）
 
-状态：**Alpha 0.1 RC6.21 审核草案，不生效**。\
-日本語：**Alpha 0.1 RC6.21 確認用草案、未発効**。\
-English: **Alpha 0.1 RC6.21 review draft, not in effect**.\
+状态：**Alpha 0.1 RC6.22 审核草案，不生效**。\
+日本語：**Alpha 0.1 RC6.22 確認用草案、未発効**。\
+English: **Alpha 0.1 RC6.22 review draft, not in effect**.\
 运营主体、准据法、管辖、责任限制及正式生效日期仍需负责人和法务确认。  
 联系方式：`feedback@culipassia.com`；隐私请求：`support@culipassia.com`。
 

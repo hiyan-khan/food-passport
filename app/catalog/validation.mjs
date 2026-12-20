@@ -1,12 +1,34 @@
 const SUPPORTED_STATUS = new Set(["confirmed_open", "relocated", "unknown", "permanently_closed"]);
 const WEB_PROTOCOLS = new Set(["https:", "http:"]);
 
+function validAddressCoordinates(row) {
+  const provenance = row.coordinate_provenance;
+  if (row.lat == null && row.lon == null && provenance == null) return true;
+  const date = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  if (!Number.isFinite(row.lat) || !Number.isFinite(row.lon) || Math.abs(row.lat) > 90 ||
+      Math.abs(row.lon) > 180 || (row.lat === 0 && row.lon === 0)) return false;
+  if (!provenance || typeof row.address !== "string" || provenance.source !== "digital-agency-address-base-registry" ||
+      provenance.license !== "PDL1.0" || provenance.license_url !== "https://www.digital.go.jp/policies/base_registry_address_tos" ||
+      provenance.datum !== "EPSG:6668" || provenance.match_level !== "residential_detail" ||
+      provenance.coordinate_level !== "residential_detail" || provenance.catalog_address !== row.address ||
+      typeof provenance.matched_address !== "string" || !provenance.matched_address.trim() ||
+      typeof provenance.residential_record_id !== "string" || !/^\d{6}\|\d+\|\d+\|\d+\|\d*$/.test(provenance.residential_record_id) ||
+      !date(provenance.acquired_on) || !date(provenance.source_modified_on) || !date(provenance.maintained_on)) return false;
+  const matchedInput = row.address.normalize("NFKC").replace(/[‐‑‒–—−ー－]/g, "-").trim().split(/\s+/)[0];
+  if (matchedInput !== provenance.matched_address) return false;
+  const pref = provenance.residential_record_id.slice(0, 2);
+  return provenance.source_url === `https://data.address-br.digital.go.jp/mt_rsdtdsp_rsdt_pos/pref/mt_rsdtdsp_rsdt_pos_pref${pref}.csv.zip` &&
+    provenance.address_master_url === `https://data.address-br.digital.go.jp/mt_rsdtdsp_rsdt/pref/mt_rsdtdsp_rsdt_pref${pref}.csv.zip`;
+}
+
 export function validateAbout(about) {
   if (!about?.version || about.status !== "draft") return false;
   const text = (value) => typeof value === "string" && Boolean(value.trim());
   const paragraphs = (section) => text(section?.title) && Array.isArray(section.paragraphs) &&
     section.paragraphs.length > 0 && section.paragraphs.every(text);
   const keys = ["repository", "issues", "mapTerms", "githubPrivacy", "codeLicense"];
+  if (about.links?.abrSource || about.links?.abrTerms) keys.push("abrSource", "abrTerms");
   return keys.every((key) => /^https:\/\//.test(about.links?.[key] || "")) &&
     ["zh-CN", "ja-JP", "en-US"].every((locale) => {
       const copy = about.locales?.[locale];
@@ -57,6 +79,7 @@ export function validateCityCatalog(catalog, { expectedCityId, expectedVersion, 
     }
     if (!row.name || typeof row.name !== "string") errors.push(`restaurant ${id} is missing name`);
     if (row.address !== undefined && typeof row.address !== "string") errors.push(`restaurant ${id} has an invalid address`);
+    if (!validAddressCoordinates(row)) errors.push(`invalid address coordinate provenance on ${id}`);
     if (!SUPPORTED_STATUS.has(row.operating_status)) errors.push(`unsupported operating status on ${id}`);
     if (row.release_status && !["verified", "held", "memorial"].includes(row.release_status)) errors.push(`unsupported release status on ${id}`);
     const associations = [row.country_id, ...(row.cuisine_country_ids || [])].filter(Boolean);

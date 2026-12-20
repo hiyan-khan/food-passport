@@ -28,10 +28,9 @@ const server = createServer(async (req, res) => {
     const file = path.resolve(root, "." + decodeURIComponent(requestPath));
     if (!file.startsWith(root + path.sep)) { res.writeHead(404); res.end(); return; }
     let data = await readFile(file);
-    if (requestPath.startsWith("/data/cities/tokyo/") && file.endsWith(".json")) {
+    if (!fixtureCoordinates && requestPath.startsWith("/data/cities/tokyo/") && file.endsWith(".json")) {
       const catalog = JSON.parse(data);
-      for (const row of catalog.restaurants) { row.lat = null; row.lon = null; }
-      if (fixtureCoordinates) { const row = catalog.restaurants.find(item => item.operating_status === "confirmed_open"); row.lat = 35.6812; row.lon = 139.7671; }
+      for (const row of catalog.restaurants) { delete row.lat; delete row.lon; delete row.coordinate_provenance; }
       data = Buffer.from(JSON.stringify(catalog));
     }
     res.writeHead(200, { "Content-Type": mime[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
@@ -59,6 +58,9 @@ try {
   await page.locator('[data-tab="restaurants"]').click();
   await page.locator("#directory-nearby").click();
   await page.waitForFunction(() => document.querySelector("#sort-tabs .is-selected")?.textContent.includes("距离最近"), { timeout: 5000 });
+  assert.match(await page.locator("#sort-note").innerText(), /159\/232.*近似直线距离/);
+  assert.ok(await page.locator("#all-restaurants .feed-card").count() > 0);
+  assert.match(await page.locator("#all-restaurants").innerText(), /约 [\d.]+ km（直线）/);
   await page.locator("#directory-advanced summary").click();
   await page.locator("#filter-distance").selectOption("");
   await page.locator("#directory-random").click();
