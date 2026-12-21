@@ -1,7 +1,8 @@
 {
     "project": "food-passport",
-    "domain": "foodpassport.net",
+    "domain": "culipassia.com",
     "expectedDomains": [
+        "culipassia.com",
         "foodpassport.net"
     ],
     "accountIdEnv": "CLOUDFLARE_ACCOUNT_ID",
@@ -478,7 +479,18 @@
             "fileCount": 428,
             "manifest": "rc6.22-files.json",
             "build": "6851692da484f8c8ecde",
-            "previousDeployment": "054e18a4-dcba-4052-adab-0cca11c6ac92"
+            "previousDeployment": "054e18a4-dcba-4052-adab-0cca11c6ac92",
+            "deployment": "4368ca4f-fcf9-45b4-adf5-2af6dc91ab79"
+        },
+        "rc6.22-migration": {
+            "zip": "../culipassia-alpha01-rc6.22-a5e5d93-migration.zip",
+            "sha256": "43CDBA079DA83B04B6C8E5D3367C63CD5569EDBAB4E94617E8CDD570C8F7488A",
+            "commit": "a5e5d93",
+            "fileCount": 431,
+            "manifest": "rc6.22-migration-files.json",
+            "build": "a03e121497523d374f30",
+            "previousDeployment": "4368ca4f-fcf9-45b4-adf5-2af6dc91ab79",
+            "deployment": "e214af73-ba6c-483a-9a0c-e84453897006"
         }
     }
 }

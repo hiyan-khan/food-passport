@@ -1,5 +1,14 @@
 # Culipassia 域名迁移
 
+## 2026-12-21 正式收尾
+
+- 唯一正式内测网址：https://culipassia.com/，版本 Alpha 0.1 RC6.22。生产部署 e214af73-ba6c-483a-9a0c-e84453897006，构建 a03e121497523d374f30。
+- 旧域 Cloudflare 单一重定向规则 7feb68da7f794f128c895ae699c98d43，将 GET/HEAD 的首页、index.html、privacy、privacy.html、terms、terms.html 以 301 跳转到新域同路径，保留查询字符串。旧域移动端游客导出 https://foodpassport.net/legacy-migration 保留原域、Access 保护及本机数据；API、OAuth 回调、PWA 资源保留。
+- 同一个 Cloudflare Pages food-passport 项目是唯一生产发布渠道。默认 Pages、固定部署、独立 Git 预览继续受 Access 保护，保留作为测试和回滚来源。旧 GitHub Pages 采用冻结分支 archive/legacy-pages-redirect，首页提供迁移提示及浏览器跳转，旧收藏导出路径保留。GitHub Pages 本身无法配置 HTTP 301。
+- 回滚：停用上述单一重定向规则；使用 Cloudflare Pages 原生产部署 4368ca4f-fcf9-45b4-adf5-2af6dc91ab79 或经过校验的 rc6.22 ZIP；数据库备份、原 UID、素材、旧 DNS 和证书保留。不得恢复覆盖生产数据库。
+
+## 历史验收记录
+
 2026-12-17 外部探测在 food-passport-dyk.pages.dev/version.json 读到现网 RC6.19.2，构建号 24956c8c81595755e894。仓库发布记录对应部署 054e18a4-dcba-4052-adab-0cca11c6ac92。候选分支基于 feature/google-first-account 的 39493b3。RC6.20/RC6.20.1 邀请自动化、邮件外发和其他未合并分支保持独立。
 
 ## 独立验收
