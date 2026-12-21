@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { accountSnapshot, reconcileAccount, syncAccount } from "../app/account/sync.mjs";
-import { completePassportMigration, createUserState, placeAward, recordVisit } from "../app/passport/model.mjs";
+import { completePassportMigration, claimPassport, createUserState, placeAward, recordVisit, reprintStamp } from "../app/passport/model.mjs";
 
 const geography = JSON.parse(await readFile(new URL("../data/global/geography.json", import.meta.url), "utf8"));
 const cuisines = JSON.parse(await readFile(new URL("../data/global/cuisines.json", import.meta.url), "utf8"));
@@ -107,3 +107,23 @@ test("two devices stamping different awards preserve both placements", () => {
 });
 
 
+
+ test("concurrent same-country awards retain a placed stable stamp and cross-passport reprint", () => {
+  let sequence = 0; const options = { config, taxonomy, rows, now: at, idFactory: kind => kind + "-" + ++sequence };
+  const starter = claimPassport(createUserState(), { ...options, continentId: "antarctica" });
+  const baseState = claimPassport(starter, { ...options, continentId: "europe" });
+  const left = recordVisit(baseState, regionRow, {}, options).state;
+  const right = recordVisit(baseState, regionRow, {}, { ...options, now: "2026-12-09T05:01:00Z" }).state;
+  const award = left.awards.find(a => a.type === "country");
+  const placed = placeAward(left, { awardId: award.id, pageIndex: 0, x: .2, y: .2 }, options).state;
+  const combined = reconcileAccount(accountSnapshot(baseState), accountSnapshot(placed), accountSnapshot(right));
+  assert.equal(combined.visits.length, 2);
+  assert.equal(combined.placements.length, 1);
+  assert.equal(combined.awards.find(a => a.id === award.id).status, "placed");
+  const another = combined.volumes.find(book => book.id !== combined.placements[0].volumeId);
+  assert.ok(another, "a second owned passport is required");
+  const moved = reprintStamp(combined, { placementId: combined.placements[0].id, volumeId: another.id, pageIndex: 0, x: .6, y: .6, reprintId: "move-book" }).state;
+  const synced = reconcileAccount(accountSnapshot(combined), accountSnapshot(moved), accountSnapshot(combined));
+  assert.equal(synced.placements[0].volumeId, another.id);
+  assert.equal(synced.placements[0].reprintId, "move-book");
+});

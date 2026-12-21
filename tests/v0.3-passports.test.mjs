@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { activeVolume, claimPassport, completePassportMigration, createUserState, pendingAwards, placeAward,
+import { activeVolume, claimPassport, completePassportMigration, createUserState, pendingAwards, placeAward, reprintStamp,
   recordVisit, toggleFavorite, selectPassportVolume, setActivePage, validateUserState } from "../app/passport/model.mjs";
 import { createBackupEnvelope, createUserStore, migrateUserState, parseBackup } from "../app/passport/store.mjs";
 import { paperCurlGeometry } from "../app/passport/paper-turn.mjs";
@@ -16,7 +16,7 @@ const makeOptions = () => {
 };
 const brazil = tokyo.restaurants.find((row) => row.cuisine_region_ids?.includes("br.south"));
 
-test("first passport can be Europe, Brazil auto-unlocks South America, and awards belong to the correct volume", () => {
+test("country awards are visible globally and may be placed or reprinted in any owned passport", () => {
   const options = makeOptions();
   const first = claimPassport(createUserState(), { ...options, continentId: "europe" });
   const activeId = first.passport.activeVolumeId;
@@ -27,12 +27,16 @@ test("first passport can be Europe, Brazil auto-unlocks South America, and award
   assert.equal(repeat.newAwards.length, 0);
   assert.equal(repeat.state.passport.activeVolumeId, activeId);
   const volume = pass.unlocked[0];
-  assert.deepEqual(pendingAwards(repeat.state, volume).map((award) => award.id), ["country:br"]);
-  assert.equal(placeAward(repeat.state, { awardId: "country:br", pageIndex: 0, x: .4, y: .5 }, options).placed, false);
-  const next = selectPassportVolume(repeat.state, volume.id);
-  const placed = placeAward(next, { awardId: "country:br", pageIndex: 2, x: .4, y: .5 }, options);
-  assert.equal(placed.placement.pageId, volume.pageIds[2]);
-  const returned = selectPassportVolume(placed.state, activeId);
+  assert.deepEqual(pendingAwards(repeat.state, volume).map(award => award.id), ["journey:begins", "country:br"]);
+  const placed = placeAward(repeat.state, { awardId: "country:br", pageIndex: 0, x: .4, y: .5 }, options);
+  assert.equal(placed.placed, true);
+  assert.equal(placed.placement.volumeId, activeId);
+  const moved = reprintStamp(placed.state, { placementId: placed.placement.id, volumeId: volume.id, pageIndex: 2, x: .4, y: .5, reprintId: "cross-book" });
+  assert.equal(moved.placed, true);
+  assert.equal(moved.placement.id, placed.placement.id);
+  assert.equal(moved.placement.pageId, volume.pageIds[2]);
+  assert.equal(reprintStamp(moved.state, { placementId: moved.placement.id, volumeId: activeId, pageIndex: 0, x: .5, y: .5, reprintId: "spent" }).placed, false);
+  const returned = selectPassportVolume(moved.state, activeId);
   assert.equal(activeVolume(returned).activePage, 0);
   assert.equal(activeVolume(selectPassportVolume(returned, volume.id)).activePage, 2);
 });
@@ -158,4 +162,19 @@ test("guest transfer retains deleted-visit markers and rejects a conflicting res
   assert.deepEqual(conflict.errors, ["backup_conflict"]);
   assert.deepEqual(await newSite.getState(), migrated);
   assert.deepEqual((await oldSite.getState()).visitTombstones, [deleted]);
+});
+
+ test("rapid check-ins preserve both country awards and the complete visit history", async () => {
+  const values = new Map();
+  const localStorage = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) };
+  const store = createUserStore({ indexedDB: null, localStorage });
+  const options = makeOptions();
+  const first = claimPassport(createUserState(), { ...options, continentId: "europe" });
+  await store.saveState(first);
+  const japan = tokyo.restaurants.find(row => row.country_id === "jp" && row.release_status === "verified");
+  await Promise.all([brazil, japan, brazil].map(row => store.mutateState(current => recordVisit(current, row, {}, options).state)));
+  const saved = await store.getState();
+  assert.equal(saved.visits.length, 3);
+  assert.deepEqual(saved.awards.filter(award => award.type === "country").map(award => award.id).sort(), ["country:br", "country:jp"]);
+  assert.equal(pendingAwards(saved).length, 3);
 });

@@ -129,8 +129,8 @@ export function reconcileAccount(base, local, remote, context) {
   const placementMatchesAward = (placement, stateAwards) => {
     const earned = stateAwards.find(award => award.id === placement.awardId);
     const chosen = chosenAwards.get(placement.awardId);
-    return earned && chosen && (earned.sourceVisitId ?? null) === (chosen.sourceVisitId ?? null) &&
-      (earned.awardedAt ?? null) === (chosen.awardedAt ?? null);
+    return earned && chosen && (["country", "cuisine-region", "journey"].includes(chosen.type) ||
+      ((earned.sourceVisitId ?? null) === (chosen.sourceVisitId ?? null) && (earned.awardedAt ?? null) === (chosen.awardedAt ?? null)));
   };
   const selected = rowMap(remote.placements.filter(placement => placementMatchesAward(placement, remoteAwards)), "awardId");
   for (const placement of local.placements.filter(placement => placementMatchesAward(placement, localAwards))) {
@@ -138,14 +138,19 @@ export function reconcileAccount(base, local, remote, context) {
     const item = mapped ? { ...placement, volumeId: mapped.id, pageId: mapped.pageIds[placement.pageIndex] } : placement;
     const other = selected.get(item.awardId);
     if (!other) selected.set(item.awardId, item);
-    else if (!other.reprintId && item.reprintId && other.volumeId === item.volumeId) {
+    else if (!other.reprintId && item.reprintId && volumes.some(volume => volume.id === item.volumeId)) {
       selected.set(item.awardId, { ...item, id: other.id, placedAt: other.placedAt });
     }
   }
   const placements = [...selected.values()];
   const syncedAwards = awards.map((award) => {
     const item = selected.get(award.id);
-    return item ? { ...award, status: "placed", placementId: item.id } : award;
+    if (item) return { ...award, status: "placed", placementId: item.id };
+    if (award.status === "placed") {
+      const { placementId, ...pending } = award;
+      return { ...pending, status: "pending" };
+    }
+    return award;
   });
   const settings = {};
   for (const key of ["reminders", "dietaryPreferences"]) {
@@ -171,6 +176,16 @@ export function attachLocalPhotos(snapshot, ...localStates) {
     ? { ...visit, photoData: photos.get(visit.id) } : visit) };
 }
 
+function placementPositionDiffers(guestPlacement, accountPlacement, guest, account) {
+  const guestBook = guest.volumes.find(volume => volume.id === guestPlacement.volumeId);
+  const accountBook = account.volumes.find(volume => volume.id === accountPlacement.volumeId);
+  const sameBook = guestBook && accountBook
+    ? guestBook.continentId === accountBook.continentId && guestBook.number === accountBook.number && guestBook.pageCount === accountBook.pageCount
+    : guestPlacement.volumeId === accountPlacement.volumeId;
+  return !sameBook || ["pageIndex", "x", "y", "reprintId", "reprintedAt"].some(
+    field => (accountPlacement[field] ?? null) !== (guestPlacement[field] ?? null));
+}
+
 export function mergeGuestIntoAccount(guest, account, context) {
   const existingVisits = rowMap(account.visits, "id");
   const existingPlacements = rowMap(account.placements, "awardId");
@@ -183,8 +198,7 @@ export function mergeGuestIntoAccount(guest, account, context) {
       guest.placements.some((placement) => {
         if (specialAwards.has(placement.awardId)) return false;
         const existing = existingPlacements.get(placement.awardId);
-        return existing && ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
-          .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
+        return existing && placementPositionDiffers(placement, existing, guest, account);
       })) throw new Error("guest_merge_conflict");
   return reconcileAccount(accountSnapshot(createUserState()), guest, account, context);
 }
@@ -275,8 +289,7 @@ export function guestMergeConflicts(guest, account) {
   const placements = rowMap(account.placements, "awardId");
   for (const placement of guest.placements) {
     const existing = placements.get(placement.awardId);
-    if (existing && ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
-      .some((field) => (existing[field] ?? null) !== (placement[field] ?? null))) {
+    if (existing && placementPositionDiffers(placement, existing, guest, account)) {
       conflicts.push({ kind: "placement", key: `placement:${placement.awardId}`, id: placement.awardId,
         label: placement.awardId, locked: Boolean(existing.reprintId) });
     }
@@ -336,14 +349,17 @@ export function resolveGuestMerge(guest, account, choices = {}) {
   for (const placement of [...nextGuest.placements]) {
     const existing = accountPlacements.get(placement.awardId);
     if (!existing) continue;
-    const differs = ["pageIndex", "x", "y", "reprintId", "reprintedAt"]
-      .some((field) => (existing[field] ?? null) !== (placement[field] ?? null));
+    const differs = placementPositionDiffers(placement, existing, nextGuest, nextAccount);
     if (!differs || specialAwards.has(placement.awardId) || existing.reprintId) { guestPlacements.delete(placement.awardId); continue; }
-    const target = mappedVolume(placement.volumeId) || accountVolumes.get(existing.volumeId);
+    const target = mappedVolume(placement.volumeId) || guestVolumes.get(placement.volumeId) || accountVolumes.get(existing.volumeId);
     if (choices[`placement:${placement.awardId}`] === "local" && target &&
         Number.isInteger(placement.pageIndex) && placement.pageIndex >= 0 &&
         placement.pageIndex < target.pageCount) {
-      const replacement = { ...placement, id: existing.id, volumeId: existing.volumeId,
+      if (!accountVolumes.has(target.id)) {
+        nextAccount.volumes.push(target);
+        accountVolumes.set(target.id, target);
+      }
+      const replacement = { ...placement, id: existing.id, volumeId: target.id,
         pageId: target.pageIds[placement.pageIndex], placedAt: existing.placedAt,
         reprintId: placement.reprintId || `resolve-${placement.awardId}`,
         reprintedAt: placement.reprintedAt || new Date().toISOString() };

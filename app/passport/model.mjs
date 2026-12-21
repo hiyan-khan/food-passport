@@ -222,7 +222,7 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
   const removableReasons = new Set(["visit", "legacy", "backfill", "commemorative"]);
   const removedVolumes = next.volumes.filter((volume) =>
     volume.unlockReason !== "starter" && removableReasons.has(volume.unlockReason) &&
-    !neededContinents.has(volume.continentId));
+    !neededContinents.has(volume.continentId) && !next.placements.some(placement => placement.volumeId === volume.id));
   const keptVolumes = next.volumes.filter((volume) => !removedVolumes.includes(volume));
   const keptVolumeIds = new Set(keptVolumes.map((volume) => volume.id));
   next.volumes = keptVolumes;
@@ -232,9 +232,8 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
   return { state: next, removed: true, removedAwards, removedVolumes };
 }
 
-export function pendingAwards(state, volume) {
-  return (state?.awards || []).filter((award) => award.status === "pending" &&
-    (!volume || (volume.continentId && (award.continentId === volume.continentId || award.type === COLLECTION_TYPES.world))));
+export function pendingAwards(state) {
+  return (state?.awards || []).filter(award => award.status === "pending");
 }
 export function activeVolume(state) { return (state?.volumes || []).find((volume) => volume.id === state?.passport?.activeVolumeId) || null; }
 
@@ -254,7 +253,7 @@ export function setActivePage(state, pageIndex, volumeId = state?.passport?.acti
 
 export function placeAward(state, { awardId: id, volumeId = state?.passport?.activeVolumeId, pageIndex, x = .5, y = .5 }, { now = new Date().toISOString(), idFactory = defaultId } = {}) {
   const next = clone(state), award = next.awards.find((item) => item.id === id), volume = next.volumes.find((item) => item.id === volumeId);
-  if (!award || award.status !== "pending" || !volume?.continentId || (award.type !== COLLECTION_TYPES.world && award.continentId !== volume.continentId) || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount) return { state: next, placement: null, placed: false };
+  if (!award || award.status !== "pending" || !volume?.continentId || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount) return { state: next, placement: null, placed: false };
   const placement = { id: idFactory("placement"), awardId: award.id, volumeId, pageId: volume.pageIds[pageIndex], pageIndex, x: bounded(x), y: bounded(y), placedAt: now };
   next.placements.push(placement);
   award.status = "placed";
@@ -276,13 +275,13 @@ export function reprintStamp(state, { placementId, volumeId, pageIndex, x, y, re
     return { state, placement: previous, placed: previous.reprintId === reprintId };
   }
   const volume = state.volumes.find((item) => item.id === volumeId);
-  if (!stampReprintAvailable(state, previous) || !volume || previous.volumeId !== volumeId ||
+  if (!stampReprintAvailable(state, previous) || !volume?.continentId ||
       !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount ||
       ![x, y].every((point) => Number.isFinite(point) && point >= 0 && point <= 1) ||
       typeof reprintId !== "string" || !reprintId || reprintId.length > 100) {
     return { state, placement: null, placed: false };
   }
-  const placement = { ...previous, pageIndex, pageId: volume.pageIds[pageIndex], x, y, reprintId, reprintedAt: now };
+  const placement = { ...previous, volumeId, pageIndex, pageId: volume.pageIds[pageIndex], x, y, reprintId, reprintedAt: now };
   const next = {
     ...state,
     placements: state.placements.map((item) => item === previous ? placement : item),

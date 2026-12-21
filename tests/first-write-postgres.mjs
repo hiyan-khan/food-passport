@@ -51,7 +51,8 @@ test("real PostgreSQL accepts first-write guest tombstones and persists them", {
       "20261209004000_public_uid.sql", "20261209005000_account_rpc_allowlist.sql",
       "20261210000000_public_id.sql", "20261210001000_rpc_write_gate.sql",
       "20261211000000_visit_revocation.sql", "20261212000000_uid_numeric.sql",
-      "20261212010000_first_write_tombstones.sql", "20261220000000_memorial_revocation.sql"]) {
+      "20261212010000_first_write_tombstones.sql", "20261220000000_memorial_revocation.sql",
+      "20261221000000_cross_passport_reprint.sql"]) {
       await client.query(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
     }
     await client.query("insert into fp_account.invited_emails(email) values ('alice@example.invalid')");
@@ -93,6 +94,15 @@ test("real PostgreSQL accepts first-write guest tombstones and persists them", {
     const later = { ...award, sourceVisitId: "visit-new", awardedAt: "2026-12-20T00:00:00Z" };
     const reearned = { ...revoked, visits: [{ id: "visit-new", restaurantId: "restaurant-2" }], awards: [later] };
     assert.equal((await client.query("select public.fp_account_write(4, $1::jsonb) v", [JSON.stringify(reearned)])).rows[0].v.revision, 5);
+    const book1 = { id: "book1", continentId: "asia", pageIds: ["p1"] };
+    const book2 = { id: "book2", continentId: "europe", pageIds: ["p2"] };
+    const placement = { id: "placement1", awardId: later.id, volumeId: book1.id, pageIndex: 0, pageId: "p1", x: .5, y: .5, placedAt: "2026-12-20T01:00:00Z" };
+    const placed = { ...reearned, volumes: [book1, book2], awards: [{ ...later, status: "placed", placementId: placement.id }], placements: [placement] };
+    assert.equal((await client.query("select public.fp_account_write(5, $1::jsonb) v", [JSON.stringify(placed)])).rows[0].v.revision, 6);
+    const moved = { ...placement, volumeId: book2.id, pageId: "p2", reprintId: "cross-book", reprintedAt: "2026-12-21T01:00:00Z" };
+    await assert.rejects(client.query("select public.fp_account_write(6, $1::jsonb)", [JSON.stringify({ ...placed, placements: [{ ...moved, pageId: "invalid" }] })]), /invalid stamp reconciliation/);
+    assert.equal((await client.query("select public.fp_account_write(6, $1::jsonb) v", [JSON.stringify({ ...placed, placements: [moved] })])).rows[0].v.revision, 7);
+    await assert.rejects(client.query("select public.fp_account_write(7, $1::jsonb)", [JSON.stringify({ ...placed, placements: [{ ...moved, reprintId: "second" }] })]), /invalid stamp reconciliation/);
   } finally {
     if (client) await client.end().catch(() => {});
     await pg.stop().catch(() => {});

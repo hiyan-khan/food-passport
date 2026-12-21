@@ -349,7 +349,7 @@ test("passport experience has a closed cover, one paper page, and no default sta
   assert.match(scripts, /v02-single-page/);
   assert.match(scripts, /stamp-placement-paper/);
   assert.match(scripts, /const target = \{ awardId, volumeId: volume\.id, pageIndex: Number\(pages\.value\), \.\.\.draft \}/);
-  assert.match(scripts, /placeAward\(user, target, \{ config \}\)/);
+  assert.match(scripts, /placeAward\(current, target, \{ config \}\)/);
   assert.doesNotMatch(scripts, /v02-book-spread/);
   assert.match(styles, /passport-cover-open/);
   assert.match(styles, /passport-immersive/);

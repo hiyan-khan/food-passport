@@ -292,6 +292,6 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
       return { imported: false, errors: [conflict ? "backup_conflict" : "storage_write_failed"], error };
     }
   }
-  return { ready, getState, saveState: putState, replaceState, exportJson, importJson,
+  return { ready, getState, saveState: putState, mutateState: updateState, replaceState, exportJson, importJson,
     commitReprint, saveAccountState, clearAccountState, namespace };
 }
