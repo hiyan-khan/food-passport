@@ -213,3 +213,20 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
 
 
 
+
+ test("retired-origin navigation passes through and protected official navigation preserves opaque redirects", async () => {
+  const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
+    .replace("/* offline-files */ []", JSON.stringify(["app/boot.mjs"])).replace("/* noindex */ false", "true");
+  const redirect = { type: "opaqueredirect", status: 0 };
+  for (const root of ["https://foodpassport.net/", "https://www.foodpassport.net/", "https://culipassia.com/"]) {
+    const listeners = new Map();
+    vm.runInNewContext(worker, { URL, Request, Response, Headers, fetch: async () => redirect,
+      caches: { open: () => { assert.fail("a redirect must not fall back to cached HTML"); } },
+      self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
+        clients: { claim() {}, matchAll: async () => [] }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
+    let pending;
+    listeners.get("fetch")({ request: { url: root + "?migration=alpha", method: "GET", headers: new Headers(), mode: "navigate" }, respondWith: value => { pending = value; } });
+    if (root.includes("foodpassport.net")) assert.equal(pending, undefined);
+    else assert.equal(await pending, redirect);
+  }
+});

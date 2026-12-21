@@ -7,6 +7,7 @@ const prefix = `food-passport-public:${encodeURIComponent(root.href)}:`;
 const cacheName = `${prefix}${BUILD}`;
 const entryPath = new URL("index.html", root).pathname;
 const PRIVATE_PREFIX = /^(?:api|auth|private|backups|staging)(?:\/|$)/;
+const LEGACY_ORIGIN = ["foodpassport.net", "www.foodpassport.net"].includes(root.hostname);
 const publicUrls = new Set(PUBLIC_FILES
   .filter((path) => !PRIVATE_PREFIX.test(path) && path !== "version.json" &&
     path !== "offline-worker.js" && !path.split("/").includes(".."))
@@ -67,6 +68,8 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
     // WebKit can keep an SVG symbol fragment in the worker request URL.
     url.hash = "";
     if (request.mode === "navigate") {
+      // Old installed PWAs must allow the edge 301 to reach the browser.
+      if (LEGACY_ORIGIN) return;
       if (url.pathname === root.pathname || url.pathname === entryPath) {
         // Network-first for navigations: never hide a new deployment behind
         // an old HTML shell. Preserve 401/403 challenges; cached HTML is only
@@ -74,7 +77,7 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
         event.respondWith((async () => {
           try {
             const response = await fetch(request);
-            if (response.status !== 0 && response.status < 500) return response;
+            if (response.type === "opaqueredirect" || (response.status !== 0 && response.status < 500)) return response;
           } catch { /* offline */ }
           // Restricted acceptance must not serve HTML that was protected by
           // Basic Auth after authorization expires. Guest IndexedDB/photos are

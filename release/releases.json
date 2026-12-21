@@ -491,6 +491,16 @@
             "build": "a03e121497523d374f30",
             "previousDeployment": "4368ca4f-fcf9-45b4-adf5-2af6dc91ab79",
             "deployment": "e214af73-ba6c-483a-9a0c-e84453897006"
+        },
+        "rc6.22-stamp-fix": {
+            "zip": "../culipassia-alpha01-rc6.22-ced19a2-stamps.zip",
+            "sha256": "358D250F2C5942C15A30E54D07571EACDE1AE71FB435AE497688315320E86D2D",
+            "commit": "ced19a2",
+            "fileCount": 431,
+            "manifest": "rc6.22-stamp-fix-files.json",
+            "build": "de8c7eb1d473de52198a",
+            "previousDeployment": "e214af73-ba6c-483a-9a0c-e84453897006",
+            "deployment": "d5263ff3-f165-401f-9a91-8d47d86e7a28"
         }
     }
 }

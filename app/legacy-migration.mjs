@@ -20,6 +20,7 @@ async function loadFavoriteIndex() {
 if (!legacyHosts.has(location.hostname)) {
   result.textContent = "请在原旧域浏览器中导出。 / Open this page on your original old domain.";
 } else {
+  navigator.serviceWorker?.getRegistration().then(registration => registration?.update()).catch(() => {});
   button.disabled = false;
   button.onclick = async () => {
     button.disabled = true;
