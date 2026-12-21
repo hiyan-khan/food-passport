@@ -470,6 +470,15 @@
                 "app/passport/artwork.mjs": "0b7ad782b970024ce5cc68bdc460cd6de140576d"
             },
             "previousDeployment": "ebecae37-1302-4b0c-9df1-f800c8375b04"
+        },
+        "rc6.22": {
+            "zip": "../culipassia-alpha01-rc6.22-8b235d0.zip",
+            "sha256": "B272BBD854BF9B2E90EAD137554BEB710AF001A1EDE2321E06B234E87CFD6852",
+            "commit": "8b235d0",
+            "fileCount": 428,
+            "manifest": "rc6.22-files.json",
+            "build": "6851692da484f8c8ecde",
+            "previousDeployment": "054e18a4-dcba-4052-adab-0cca11c6ac92"
         }
     }
 }
