@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Culipassia · 历史收藏导出</title></head><body><main><h1>历史收藏导出 / Export old favorites</h1><p>使用原浏览器下载 JSON，再到正式站「我的」导入。旧数据保留在原浏览器。</p><button id="export">下载 JSON / Download JSON</button><p id="status" role="status"></p><p><a href="https://culipassia.com/">打开正式站 / Official website</a></p></main><script>
+document.querySelector("#export").onclick=async()=>{
+  const status=document.querySelector("#status");
+  try {
+    const legacyFavoriteKeys=JSON.parse(localStorage.getItem("tokyo-food-fav")||"[]");
+    if(!Array.isArray(legacyFavoriteKeys))throw Error("Invalid favorites");
+    const response=await fetch("./legacy-favorites.json");if(!response.ok)throw Error("Mapping unavailable");
+    const mapping=await response.json(), favorites=[], ids=new Set();
+    for(const key of legacyFavoriteKeys){if(typeof key!=="string"||!Object.hasOwn(mapping,key)||ids.has(mapping[key]))continue;ids.add(mapping[key]);favorites.push({restaurantId:mapping[key],legacyName:key.split("|")[0]});}
+    const backup={format:"food-passport-user-backup",schemaVersion:3,exportedAt:new Date().toISOString(),legacyFavoriteKeys,data:{schemaVersion:3,locale:"zh-CN",passport:null,volumes:[],visits:[],awards:[],placements:[],favorites,visitTombstones:[],settings:{reminders:false}}};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="culipassia-historical-favorites.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    status.textContent="备份已生成 / Backup ready";
+  }catch{status.textContent="无法导出，请保留原数据 / Export failed; keep your original data";}
+};
+</script></body></html>
