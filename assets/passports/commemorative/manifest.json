@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "status": "final-signoff",
+  "stamps": [
+    {
+      "id": "east-asia",
+      "continentId": "asia",
+      "names": {
+        "zh-CN": "东亚",
+        "ja-JP": "東アジア",
+        "en-US": "EAST ASIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/WebP/01-EAST-ASIA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/PNG/01-EAST-ASIA.png",
+      "originalMasterSha256": "803368b41d19a0cfd6ea3e9ceaedac9e5972353aa50747407236b1e1837be553",
+      "displayResource": "assets/passports/commemorative/regions/east-asia.webp",
+      "sha256": "3f60455fe228e5643dac27040334cd3b273ec3c00ae9179469f342984dbf6bfe",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "southeast-asia",
+      "continentId": "asia",
+      "names": {
+        "zh-CN": "东南亚",
+        "ja-JP": "東南アジア",
+        "en-US": "SOUTHEAST ASIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/WebP/02-SOUTHEAST-ASIA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/PNG/02-SOUTHEAST-ASIA.png",
+      "originalMasterSha256": "f32ba0db794d0cd369008e1cd405573fda8743c153e0860dc29b993a2720a76b",
+      "displayResource": "assets/passports/commemorative/regions/southeast-asia.webp",
+      "sha256": "9d0b949db55835a6760c191e4d05e753b7c2590f19025e1c6aa393fc92e5935e",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "south-asia",
+      "continentId": "asia",
+      "names": {
+        "zh-CN": "南亚",
+        "ja-JP": "南アジア",
+        "en-US": "SOUTH ASIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/WebP/03-SOUTH-ASIA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/PNG/03-SOUTH-ASIA.png",
+      "originalMasterSha256": "4f97945b55f8e54cf0e5f4e40b35aece2cd32719f1b0f88ce4765ef60d812e1d",
+      "displayResource": "assets/passports/commemorative/regions/south-asia.webp",
+      "sha256": "5a4203c766a63e19972037900d9d26ca622df62a50c0578260755f096c28526f",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "central-asia",
+      "continentId": "asia",
+      "names": {
+        "zh-CN": "中亚",
+        "ja-JP": "中央アジア",
+        "en-US": "CENTRAL ASIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/WebP/04-CENTRAL-ASIA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/PNG/04-CENTRAL-ASIA.png",
+      "originalMasterSha256": "0a7507009c81fd9101edc0ccaf5fb05025c2acd0e2591b0c6bcca3d44b0919d3",
+      "displayResource": "assets/passports/commemorative/regions/central-asia.webp",
+      "sha256": "537188666f8ecdb7bd80fd6fbb599b80f08e2ef4c62679088d7dca75dd10d0c3",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "west-asia",
+      "continentId": "asia",
+      "names": {
+        "zh-CN": "西亚",
+        "ja-JP": "西アジア",
+        "en-US": "WEST ASIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/WebP/05-WEST-ASIA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/PNG/05-WEST-ASIA.png",
+      "originalMasterSha256": "3f477677498ea602b1b6baab4cb65cbee66920383377d8b4590e2cea781afc69",
+      "displayResource": "assets/passports/commemorative/regions/west-asia.webp",
+      "sha256": "8a5678626d7b6eaede037b1f65ee9423390a2718574739d5cb24e6b4a06a1932",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "north-asia",
+      "continentId": "asia",
+      "names": {
+        "zh-CN": "北亚",
+        "ja-JP": "北アジア",
+        "en-US": "NORTH ASIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/WebP/06-NORTH-ASIA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/PNG/06-NORTH-ASIA.png",
+      "originalMasterSha256": "8fb166d07f67580d2ffc5e5d09facb9d1fb712b8566f4122b6bc8850d9a9b5fc",
+      "displayResource": "assets/passports/commemorative/regions/north-asia.webp",
+      "sha256": "47b6c423f2c1720168e3bbe25b614fa1add5dc37e9634c7ed32d3d93e2162965",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "caucasus",
+      "continentId": "asia",
+      "names": {
+        "zh-CN": "高加索",
+        "ja-JP": "コーカサス",
+        "en-US": "CAUCASUS"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/WebP/07-CAUCASUS.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/01-Asia/PNG/07-CAUCASUS.png",
+      "originalMasterSha256": "36a1c15180af95ea0c9c89698804cdcead86e32b81d330788ace85d69fe640f2",
+      "displayResource": "assets/passports/commemorative/regions/caucasus.webp",
+      "sha256": "310eba98eace211bbe444071adb7b6b8b946e8b512d373a5aef4dcbc7cbca811",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "north-africa",
+      "continentId": "africa",
+      "names": {
+        "zh-CN": "北非",
+        "ja-JP": "北アフリカ",
+        "en-US": "NORTH AFRICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/WebP/01-NORTH-AFRICA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/PNG/01-NORTH-AFRICA.png",
+      "originalMasterSha256": "654c9f69a30daab23b1fe442d5540e04ac42464be08571d4f0e43a7ded7242a1",
+      "displayResource": "assets/passports/commemorative/regions/north-africa.webp",
+      "sha256": "426b005e5cb197f6f099799e80d0a82c43b8ad68df9a6dd71688e0caf6a889e2",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "west-africa",
+      "continentId": "africa",
+      "names": {
+        "zh-CN": "西非",
+        "ja-JP": "西アフリカ",
+        "en-US": "WEST AFRICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/WebP/02-WEST-AFRICA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/PNG/02-WEST-AFRICA.png",
+      "originalMasterSha256": "38d7211e6258bfc450fed53c10926c16c65f222532db18154a7150d6e3799ab2",
+      "displayResource": "assets/passports/commemorative/regions/west-africa.webp",
+      "sha256": "e8bee301d4b820f73175ce630e7589f4658d73e5e5824a41a8f5e9254dc46490",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "central-africa",
+      "continentId": "africa",
+      "names": {
+        "zh-CN": "中非",
+        "ja-JP": "中央アフリカ",
+        "en-US": "CENTRAL AFRICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/WebP/03-CENTRAL-AFRICA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/PNG/03-CENTRAL-AFRICA.png",
+      "originalMasterSha256": "d7e501c8662d0b8f589c9a446064f24950338e9e62a5de6db37df2c49f710257",
+      "displayResource": "assets/passports/commemorative/regions/central-africa.webp",
+      "sha256": "fd48719b11ab8291e88fab5806f029f188d449389bebb8cab6fe224b285d0cc0",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "east-africa",
+      "continentId": "africa",
+      "names": {
+        "zh-CN": "东非",
+        "ja-JP": "東アフリカ",
+        "en-US": "EAST AFRICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/WebP/04-EAST-AFRICA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/PNG/04-EAST-AFRICA.png",
+      "originalMasterSha256": "2501aa1d4da780b200077f290a0ed53a827b7c1cf3e7a7dffec5dad619cfc9c6",
+      "displayResource": "assets/passports/commemorative/regions/east-africa.webp",
+      "sha256": "1fbc1a80efdbf46cc6d895cb274da61765f137b9479179a4dd910e493259ba78",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "southern-africa",
+      "continentId": "africa",
+      "names": {
+        "zh-CN": "南部非洲",
+        "ja-JP": "南部アフリカ",
+        "en-US": "SOUTHERN AFRICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/WebP/05-SOUTHERN-AFRICA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/02-Africa/PNG/05-SOUTHERN-AFRICA.png",
+      "originalMasterSha256": "ed134c19ca5ca7aeae01ffbb3f63df5d5d1e41101a9ef337954ea74304f7f7c0",
+      "displayResource": "assets/passports/commemorative/regions/southern-africa.webp",
+      "sha256": "9e0d688830b75024598e24c02fa6dd57f9ac892f44d1eb5618a062d918683278",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "western-europe",
+      "continentId": "europe",
+      "names": {
+        "zh-CN": "西欧",
+        "ja-JP": "西ヨーロッパ",
+        "en-US": "WESTERN EUROPE"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/WebP/01_Western_Europe.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/PNG/01_Western_Europe.png",
+      "originalMasterSha256": "98bd62d54f49f7c425bd02d23ef65159c1fdd9c31fddc455b73ff6c73bb89fc1",
+      "displayResource": "assets/passports/commemorative/regions/western-europe.webp",
+      "sha256": "ce7198be4fcd31c090e33502c9ddac44aaf1bd4577d9afcea7484a4f763f4634",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "central-europe",
+      "continentId": "europe",
+      "names": {
+        "zh-CN": "中欧",
+        "ja-JP": "中央ヨーロッパ",
+        "en-US": "CENTRAL EUROPE"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/WebP/02_Central_Europe.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/PNG/02_Central_Europe.png",
+      "originalMasterSha256": "b78aeef89293f317dc02397c04acb2cb1470ecdad1a5f806ebbae1ccaeb6a356",
+      "displayResource": "assets/passports/commemorative/regions/central-europe.webp",
+      "sha256": "cecde1a0a68d63d42d58fba968806fac1619e89829126e3d2a9d0f2bfd948c30",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "northern-europe",
+      "continentId": "europe",
+      "names": {
+        "zh-CN": "北欧",
+        "ja-JP": "北ヨーロッパ",
+        "en-US": "NORTHERN EUROPE"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/WebP/03_Northern_Europe.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/PNG/03_Northern_Europe.png",
+      "originalMasterSha256": "8be4053e75ba730e0036f56f0e61da468b84dc22f60a10f420e762502dda34d8",
+      "displayResource": "assets/passports/commemorative/regions/northern-europe.webp",
+      "sha256": "d8749913482c0697ed911a22bc5ac787159118d509ee53f06e682541f74f4e58",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "eastern-europe",
+      "continentId": "europe",
+      "names": {
+        "zh-CN": "东欧",
+        "ja-JP": "東ヨーロッパ",
+        "en-US": "EASTERN EUROPE"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/WebP/04_Eastern_Europe.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/PNG/04_Eastern_Europe.png",
+      "originalMasterSha256": "02030d7173e59a56904f73d1e16f2b6658e4d744f103ffbf672d08f9c23aab84",
+      "displayResource": "assets/passports/commemorative/regions/eastern-europe.webp",
+      "sha256": "f420e5edc8a603ad2d5c86ef0620e3fba98ec0c95434568c9648e92fb2dd3cc8",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "southern-europe",
+      "continentId": "europe",
+      "names": {
+        "zh-CN": "南欧",
+        "ja-JP": "南ヨーロッパ",
+        "en-US": "SOUTHERN EUROPE"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/WebP/05_Southern_Europe.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/PNG/05_Southern_Europe.png",
+      "originalMasterSha256": "4e83f4be03a18b61f20ff21cb6e61f4fac459e688f187fed384868945c305e92",
+      "displayResource": "assets/passports/commemorative/regions/southern-europe.webp",
+      "sha256": "b9378497883de1a9a320b4ede416ebff62d72cc30dcedf5c497a582d5dedba09",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "balkans",
+      "continentId": "europe",
+      "names": {
+        "zh-CN": "巴尔干",
+        "ja-JP": "バルカン",
+        "en-US": "BALKANS"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/WebP/06_Balkans.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/PNG/06_Balkans.png",
+      "originalMasterSha256": "014ecbdb39d6988bdc274183b1c6d23468a34298a23aedb2044b6ff73fb79949",
+      "displayResource": "assets/passports/commemorative/regions/balkans.webp",
+      "sha256": "bc5ae021487ecd091fd7cf575cbf9306b0cfbca1400824c599ca5b689ee8e8c7",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "britain-ireland",
+      "continentId": "europe",
+      "names": {
+        "zh-CN": "不列颠与爱尔兰",
+        "ja-JP": "ブリテン・アイルランド",
+        "en-US": "BRITAIN & IRELAND"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/WebP/07_Britain_and_Ireland.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/03-Europe/PNG/07_Britain_and_Ireland.png",
+      "originalMasterSha256": "d2117e759dfe438a8c8718896091bd18caa81499d72541c86e9f93b852b80759",
+      "displayResource": "assets/passports/commemorative/regions/britain-ireland.webp",
+      "sha256": "71b3999d275c25e16501245ed6cf208232265c7bb0d2bbd7abd7694313acfe7a",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "canada",
+      "continentId": "north-america",
+      "names": {
+        "zh-CN": "加拿大",
+        "ja-JP": "カナダ",
+        "en-US": "CANADA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/WebP/01_Canada.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/PNG/01_Canada.png",
+      "originalMasterSha256": "2fedca66d44e26c14050db5db2864bca4967768fe809f6730b75b205da326dca",
+      "displayResource": "assets/passports/commemorative/regions/canada.webp",
+      "sha256": "5865ddac838c8e2771cbf37b42946533ecd106a769348a7cb5bb526917fbe882",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "us-northeast-great-lakes",
+      "continentId": "north-america",
+      "names": {
+        "zh-CN": "美国东北部与五大湖",
+        "ja-JP": "米国北東部・五大湖",
+        "en-US": "NORTHEAST & GREAT LAKES"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/WebP/02_Northeast_and_Great_Lakes.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/PNG/02_Northeast_and_Great_Lakes.png",
+      "originalMasterSha256": "9982d12d1603b991ce1b1a9ce00519d65459bfffa100908c7e95eca4377cca2a",
+      "displayResource": "assets/passports/commemorative/regions/us-northeast-great-lakes.webp",
+      "sha256": "f9da0c20ad1a17498225d62ee7a7bdd3eee7952bcc2204b82a618e2bc5884a15",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "us-south",
+      "continentId": "north-america",
+      "names": {
+        "zh-CN": "美国南部",
+        "ja-JP": "米国南部",
+        "en-US": "SOUTHERN USA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/WebP/03_Southern_USA.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/PNG/03_Southern_USA.png",
+      "originalMasterSha256": "980439a9b187ed01be4b80b3ee6e3b97e14d57c35e8ecdaced58fe008273950e",
+      "displayResource": "assets/passports/commemorative/regions/us-south.webp",
+      "sha256": "51f796145f202fdf333fccfe686a4011d9f062892aefecfde6496c61d29e0989",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "us-west-pacific",
+      "continentId": "north-america",
+      "names": {
+        "zh-CN": "美国西部与太平洋沿岸",
+        "ja-JP": "米国西部・太平洋沿岸",
+        "en-US": "WESTERN USA & PACIFIC COAST"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/WebP/04_Western_USA_and_Pacific_Coast.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/PNG/04_Western_USA_and_Pacific_Coast.png",
+      "originalMasterSha256": "d6d4401a8013c8bdeab78f29c7dfba57ca9819b8bd4ca0b7d564af14f3867068",
+      "displayResource": "assets/passports/commemorative/regions/us-west-pacific.webp",
+      "sha256": "e35944e136a9d4d13f3f6ce98a92479c46fbae733d5eef15e59d7363abf334dc",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "mexico",
+      "continentId": "north-america",
+      "names": {
+        "zh-CN": "墨西哥",
+        "ja-JP": "メキシコ",
+        "en-US": "MEXICO"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/WebP/05_Mexico.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/PNG/05_Mexico.png",
+      "originalMasterSha256": "98c49f3574cb7e326afd6e6878883d1781f4f421b627aba863b559e05c2f6349",
+      "displayResource": "assets/passports/commemorative/regions/mexico.webp",
+      "sha256": "21bedde34e43c9e5f5ba97a5fbe491bb34672962f243fbee353e817b1d4c49b6",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "central-america",
+      "continentId": "north-america",
+      "names": {
+        "zh-CN": "中美洲",
+        "ja-JP": "中央アメリカ",
+        "en-US": "CENTRAL AMERICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/WebP/06_Central_America.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/PNG/06_Central_America.png",
+      "originalMasterSha256": "6ae8bc5189a15c3dd37f9a8338dade8d29e54debbc2df5c0fa87dc722519be3e",
+      "displayResource": "assets/passports/commemorative/regions/central-america.webp",
+      "sha256": "e9948553471b2feac67c4a0d475a107a9c807e82e8ecc775749ff1796fe3b5ce",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "caribbean",
+      "continentId": "north-america",
+      "names": {
+        "zh-CN": "加勒比海",
+        "ja-JP": "カリブ海",
+        "en-US": "CARIBBEAN"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/WebP/07_Caribbean.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/04-North-America/PNG/07_Caribbean.png",
+      "originalMasterSha256": "d20c1232b008b97cfc290c873b0f744146d9709de8ebf4c14961fdad5457d562",
+      "displayResource": "assets/passports/commemorative/regions/caribbean.webp",
+      "sha256": "396c2199a899b80b9cadf483d66d381535fd1566208b8b5cb8b43c21f17fc2e3",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "northern-south-america",
+      "continentId": "south-america",
+      "names": {
+        "zh-CN": "北部南美",
+        "ja-JP": "南米北部",
+        "en-US": "NORTHERN SOUTH AMERICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/WebP/01_Northern_South_America.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/PNG/01_Northern_South_America.png",
+      "originalMasterSha256": "c2a763df96a252b9312ba6fce535dc5e34ab05996c207a96be508229989d8175",
+      "displayResource": "assets/passports/commemorative/regions/northern-south-america.webp",
+      "sha256": "70a2608ec97141f72c989aa4a309e25706b5f4e7931e4852ca9ea545cf90b8e9",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "andes",
+      "continentId": "south-america",
+      "names": {
+        "zh-CN": "安第斯地区",
+        "ja-JP": "アンデス",
+        "en-US": "ANDEAN REGION"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/WebP/02_Andean_Region.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/PNG/02_Andean_Region.png",
+      "originalMasterSha256": "5264a4688cd7a1711e7a9d6c2fbb0bc66e642aad7c4c16b44a74708eaecd97e0",
+      "displayResource": "assets/passports/commemorative/regions/andes.webp",
+      "sha256": "d008b579a1e8345a5ab809a07d6f2a514510628cd532ae388a88132739fdbe2c",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "eastern-south-america",
+      "continentId": "south-america",
+      "names": {
+        "zh-CN": "东部南美",
+        "ja-JP": "南米東部",
+        "en-US": "EASTERN SOUTH AMERICA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/WebP/03_Eastern_South_America.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/PNG/03_Eastern_South_America.png",
+      "originalMasterSha256": "4bb5c1677f2a783ba71f30030782d569588adb1d9cb580a9eba8587d1f8cedf2",
+      "displayResource": "assets/passports/commemorative/regions/eastern-south-america.webp",
+      "sha256": "b62926de6f8ef1983a14d3909110554d6e40b01d20ba4c342949a75c0dab4f6a",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "guianas",
+      "continentId": "south-america",
+      "names": {
+        "zh-CN": "圭亚那地区",
+        "ja-JP": "ギアナ",
+        "en-US": "THE GUIANAS"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/WebP/04_The_Guianas.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/PNG/04_The_Guianas.png",
+      "originalMasterSha256": "62659849c3ed7d43315b6b0385e039d230dd3a5d3fab41c5b7f8165513da361f",
+      "displayResource": "assets/passports/commemorative/regions/guianas.webp",
+      "sha256": "be5276724cc6c42e2b5c7ce121cdcabcc68252c612130a299cf749585ee79205",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "southern-cone",
+      "continentId": "south-america",
+      "names": {
+        "zh-CN": "南锥体",
+        "ja-JP": "南コーン",
+        "en-US": "SOUTHERN CONE"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/WebP/05_Southern_Cone.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/05-South-America/PNG/05_Southern_Cone.png",
+      "originalMasterSha256": "92ca1259da9ff839f8cc397236a4bd36636d45b6b5dece6959ca6abc8cbffbaf",
+      "displayResource": "assets/passports/commemorative/regions/southern-cone.webp",
+      "sha256": "afeb29d7d5152c897dec6a7c9caaa2677d09ff92bf09b5327c5a629dc10484d0",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "australia-new-zealand",
+      "continentId": "oceania",
+      "names": {
+        "zh-CN": "澳新",
+        "ja-JP": "豪州・ニュージーランド",
+        "en-US": "AUSTRALIA & NEW ZEALAND"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/WebP/01_Australia_and_New_Zealand.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/PNG/01_Australia_and_New_Zealand.png",
+      "originalMasterSha256": "47052baacfe221f36b9d1a20bde197ac63e845af217a35514792ad0d8ab1d7ab",
+      "displayResource": "assets/passports/commemorative/regions/australia-new-zealand.webp",
+      "sha256": "797dd2ec6a165b4d1ffc3e2b150581506b5b2a1011e1a64e5975cc4ec32f9d1e",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "melanesia",
+      "continentId": "oceania",
+      "names": {
+        "zh-CN": "美拉尼西亚",
+        "ja-JP": "メラネシア",
+        "en-US": "MELANESIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/WebP/02_Melanesia.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/PNG/02_Melanesia.png",
+      "originalMasterSha256": "fc1b85ece8cbc46148386172aae0a2cee58399f340b8d5d055e7069dc90e5bfa",
+      "displayResource": "assets/passports/commemorative/regions/melanesia.webp",
+      "sha256": "591bff1ba8756b74ac650a82f40bb152e827efad69d24df57d48668a9fed9f52",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "micronesia",
+      "continentId": "oceania",
+      "names": {
+        "zh-CN": "密克罗尼西亚",
+        "ja-JP": "ミクロネシア",
+        "en-US": "MICRONESIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/WebP/03_Micronesia.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/PNG/03_Micronesia.png",
+      "originalMasterSha256": "7a1a844674556bf23754a2740a22c22883ab037a00e4e70e3b0619643c49dafd",
+      "displayResource": "assets/passports/commemorative/regions/micronesia.webp",
+      "sha256": "8815bd64cda9d4e7928db6121f9782bc45bef49e4153a74bdc9a0bf145c492b2",
+      "reviewStatus": "final-signoff"
+    },
+    {
+      "id": "polynesia",
+      "continentId": "oceania",
+      "names": {
+        "zh-CN": "波利尼西亚",
+        "ja-JP": "ポリネシア",
+        "en-US": "POLYNESIA"
+      },
+      "originalSource": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/WebP/04_Polynesia.webp",
+      "originalMaster": "../Food-Passport-Regional-Stamps-Final-v2.0/Signoff-Delivery/Food-Passport-Regional-Stamps-Final-v2.0/06-Oceania/PNG/04_Polynesia.png",
+      "originalMasterSha256": "51b7e92ca5c11156377c46704553ad0ddc91746a18384287da7f11af5e115c27",
+      "displayResource": "assets/passports/commemorative/regions/polynesia.webp",
+      "sha256": "529af384f03c1121aca9594452f9b4c8f1013fc581fdf51fad331c98da9202c2",
+      "reviewStatus": "final-signoff"
+    }
+  ]
+}

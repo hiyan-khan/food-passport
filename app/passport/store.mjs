@@ -1,5 +1,6 @@
 import { clone } from "../catalog/domain.mjs";
 import { USER_SCHEMA_VERSION, createUserState, reprintStamp, validateUserState } from "./model.mjs";
+import { isRevokedMemorial, mergeMemorialRevocations } from "./memorial-revocations.mjs";
 
 export const USER_DB_NAME = "food-passport-private";
 export const USER_DB_VERSION = 2;
@@ -93,12 +94,17 @@ function sameValue(left, right) {
 }
 
 function hasRecords(state) {
-  return Boolean(state.passport) || Object.keys(profileLists).some((key) => state[key].length);
+  return Boolean(state.passport) || state.visitTombstones.length > 0 ||
+    Object.keys(profileLists).some((key) => state[key].length);
 }
 
 function mergeProfiles(current, incoming) {
+  const visitTombstones = new Set([...current.visitTombstones, ...incoming.visitTombstones]);
+  if (current.visits.some(({ id }) => visitTombstones.has(id)) ||
+      incoming.visits.some(({ id }) => visitTombstones.has(id))) return null;
   if (!hasRecords(current)) return incoming;
-  const next = { ...current, passport: current.passport || incoming.passport };
+  const next = { ...current, passport: current.passport || incoming.passport,
+    visitTombstones: [...visitTombstones].sort() };
   for (const [key, identity] of Object.entries(profileLists)) {
     const records = new Map(current[key].map((record) => [record?.[identity], record]));
     if (records.size !== current[key].length || records.has(undefined)) return null;
@@ -122,6 +128,11 @@ function mergeProfiles(current, incoming) {
       return null;
     }
     next[key] = [...records.values()];
+  }
+  const memorialRevocations = mergeMemorialRevocations(current.memorialRevocations || [], incoming.memorialRevocations || []);
+  if (memorialRevocations.length) {
+    if (next.awards.some(award => isRevokedMemorial(award, memorialRevocations))) return null;
+    next.memorialRevocations = memorialRevocations;
   }
   return next;
 }

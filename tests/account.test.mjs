@@ -17,8 +17,38 @@ import { accountMergePlan, accountStoreFor, hasGuestData } from "../app/account/
 import { accountCopy } from "../app/account/copy.mjs";
 import { handleAccount, handleOAuthCallback, validNickname } from "../server/account.mjs";
 import { accountEmailLocale } from "../server/account-locale.mjs";
-import { accountEmail } from "../server/account-email.mjs";
+import { accountEmail, accountMailProfile } from "../server/account-email.mjs";
+
+test("new-domain sender is opt-in with matching reply and site addresses", () => {
+  assert.equal(accountMailProfile().from, "Culipassia <noreply@foodpassport.net>");
+  assert.equal(accountMailProfile({ ACCOUNT_EMAIL_FROM_DOMAIN: "unverified.example" }).from, accountMailProfile().from);
+  assert.deepEqual(accountMailProfile({ ACCOUNT_EMAIL_FROM_DOMAIN: "culipassia.com" }), {
+    from: "Culipassia <noreply@culipassia.com>",
+    siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
+  });
+});
 import restrictedPages from "../server/restricted-pages.mjs";
+
+// RC6.20 moved the invite check to Supabase. Tests keep the allowlist in
+// ACCOUNT_PILOT_EMAILS, so this adapter answers the lookup and forwards
+// everything else to each test's fetcher.
+function inviteAware(fetcher, env) {
+  const allow = new Set(String(env?.ACCOUNT_PILOT_EMAILS || "").split(",")
+    .map((value) => value.trim().toLowerCase()).filter(Boolean));
+  return async (target, options) => {
+    let path = "";
+    try { path = new URL(target).pathname; } catch { return fetcher(target, options); }
+    if (path.endsWith("fp_account_invite_check")) {
+      const input = options?.body ? JSON.parse(options.body) : {};
+      return Response.json(allow.has(String(input.p_email || "").trim().toLowerCase()));
+    }
+    return fetcher(target, options);
+  };
+}
+const handleAccountWithInvites = (request, env, action, fetcher) =>
+  handleAccount(request, { ...env, ACCOUNT_INVITE_DB_ENABLED: "true" }, action, inviteAware(fetcher, env));
+const handleOAuthWithInvites = (request, env, fetcher) =>
+  handleOAuthCallback(request, { ...env, ACCOUNT_INVITE_DB_ENABLED: "true" }, inviteAware(fetcher, env));
 
 test("nickname validation blocks bidi and invisible format controls", () => {
   assert.equal(validNickname("Alice"), true);
@@ -189,14 +219,15 @@ const env = { ACCOUNT_ENABLED: "true", ACCOUNT_RATE_SECRET: "isolated-test-key-n
   SUPABASE_SERVICE_ROLE_KEY: "test-service-only", ACCOUNT_EMAIL_DELIVERY: "resend-api",
   ACCOUNT_AUTH_MAIL_HOOK_READY: "true", RESEND_API_KEY: "test-resend-key" };
 
-function post(name, value, cookie = "", origin = url) {
-  return new Request(`${url}/api/account/${name}`, { method: "POST",
+function post(name, value, cookie = "", origin = url, site = url) {
+  return new Request(`${site}/api/account/${name}`, { method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin, Cookie: cookie, "CF-Connecting-IP": "192.0.2.8" },
     body: JSON.stringify(value) });
 }
 
-async function startOAuth(feature, fetcher) {
-  const response = await handleAccount(post("oauth-start", {}), feature, "oauth-start", fetcher);
+async function startOAuth(feature, fetcher, site = url) {
+  const request = post("oauth-start", {}, "", site, site);
+  const response = await handleAccountWithInvites(request, feature, "oauth-start", fetcher);
   const body = await response.json();
   const target = new URL(body.url);
   const redirect = new URL(target.searchParams.get("redirect_to"));
@@ -208,12 +239,12 @@ async function startOAuth(feature, fetcher) {
 test("disabled and cross-origin pilot paths never reach a mail or account provider", async () => {
   let calls = 0;
   const fetcher = async () => { calls++; throw new Error("unexpected"); };
-  assert.equal((await handleAccount(post("otp", { email: member }), {}, "otp", fetcher)).status, 503);
-  assert.equal((await handleAccount(post("otp", { email: member }),
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member }), {}, "otp", fetcher)).status, 503);
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member }),
     { ...env, SUPABASE_URL: "https://wrong-project.supabase.co" }, "otp", fetcher)).status, 503);
-  assert.equal((await handleAccount(post("otp", { email: member }),
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member }),
     { ...env, ACCOUNT_AUTH_MAIL_HOOK_READY: "false" }, "otp", fetcher)).status, 503);
-  assert.equal((await handleAccount(post("otp", { email: member }, "", "https://other.example.invalid"), env, "otp", fetcher)).status, 403);
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member }, "", "https://other.example.invalid"), env, "otp", fetcher)).status, 403);
   assert.equal(calls, 0);
 });
 
@@ -252,7 +283,7 @@ test("server renders one language and the correct purpose around a Supabase OTP"
   assert.match(ja.html, /123456/);
   assert.doesNotMatch(ja.html, /If you did not request|如果你没有/);
   const fallback = accountEmail("fr-FR", "login", "123456");
-  assert.equal(fallback.subject, "Food Passport | Sign-in code");
+  assert.equal(fallback.subject, "Culipassia | Sign-in code");
   assert.throws(() => accountEmail("en-US", "login", "12345"), /invalid_provider_otp/);
 });
 
@@ -279,15 +310,15 @@ test("OTP proxy accepts only the pilot, handles expiry and replay, and supplies 
     }
     throw new Error("unexpected");
   };
-  const outside = await handleAccount(post("otp", { email: "outside@example.invalid" }), env, "otp", fetcher);
-  const inside = await handleAccount(post("otp", { email: member, locale: "ja-JP" }), env, "otp", fetcher);
+  const outside = await handleAccountWithInvites(post("otp", { email: "outside@example.invalid" }), env, "otp", fetcher);
+  const inside = await handleAccountWithInvites(post("otp", { email: member, locale: "ja-JP" }), env, "otp", fetcher);
   assert.deepEqual(await outside.json(), await inside.json());
   assert.equal(paths.filter((path) => path.endsWith("/admin/generate_link")).length, 1);
-  assert.equal((await handleAccount(post("verify", { email: member, code: "999999" }), env, "verify", fetcher)).status, 400);
-  const success = await handleAccount(post("verify", { email: member, code: "123456" }), env, "verify", fetcher);
+  assert.equal((await handleAccountWithInvites(post("verify", { email: member, code: "999999" }), env, "verify", fetcher)).status, 400);
+  const success = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), env, "verify", fetcher);
   assert.deepEqual(await success.json(), { authenticated: true });
   for (const cookie of success.headers.getSetCookie()) assert.match(cookie, /Path=\/; Secure; HttpOnly; SameSite=Strict/);
-  assert.equal((await handleAccount(post("verify", { email: member, code: "123456" }), env, "verify", fetcher)).status, 400);
+  assert.equal((await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), env, "verify", fetcher)).status, 400);
 });
 
 test("ordinary email-code login never creates an Auth user", async () => {
@@ -300,7 +331,7 @@ test("ordinary email-code login never creates an Auth user", async () => {
     if (url.host === "api.resend.com") { mails++; return Response.json({ id: "mail" }); }
     throw new Error("unexpected upstream");
   };
-  const response = await handleAccount(post("otp", { email: member }), env, "otp", fetcher);
+  const response = await handleAccountWithInvites(post("otp", { email: member }), env, "otp", fetcher);
   assert.equal(response.status, 202);
   assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
   assert.equal(mails, 0);
@@ -336,7 +367,7 @@ test("deleted invited email can re-register through the normal OTP entry and fin
     if (url.pathname.endsWith("/fp_account_nickname")) return Response.json("New Name");
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const sent = await handleAccount(post("otp", { email: member }), feature, "otp", fetcher);
+  const sent = await handleAccountWithInvites(post("otp", { email: member }), feature, "otp", fetcher);
   assert.equal(sent.status, 202);
   assert.equal(signupCalls, 1);
   assert.equal(mails, 1);
@@ -350,22 +381,22 @@ test("deleted invited email can re-register through the normal OTP entry and fin
   assert.equal(appMetadata.food_passport_registration, "pending");
   assert.equal(appMetadata.food_passport_passwordless, true);
 
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
   assert.equal(verified.status, 200);
-  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   const sessionBody = await session.json();
   assert.equal(sessionBody.registration, "pending");
   assert.equal(sessionBody.hasPassword, false);
 
-  const nickname = await handleAccount(post("nickname", { nickname: "New Name" }, "__Host-fp-access=actor"),
+  const nickname = await handleAccountWithInvites(post("nickname", { nickname: "New Name" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
   assert.equal(nickname.status, 200);
   assert.equal(appMetadata.food_passport_registration, "complete");
   assert.equal(appMetadata.food_passport_passwordless, true);
   assert.equal(appMetadata.food_passport_password_set, undefined);
 
-  const finished = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+  const finished = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   const finishedBody = await finished.json();
   assert.equal(finishedBody.registration, "complete");
@@ -393,7 +424,7 @@ test("each new signup gets an independent strong placeholder password that is ne
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
   for (const email of [member, bob]) {
-    const response = await handleAccount(post("register", { email }), feature, "register", fetcher);
+    const response = await handleAccountWithInvites(post("register", { email }), feature, "register", fetcher);
     assert.equal(response.status, 202);
     assert.equal((await response.clone().text()).includes(passwords.at(-1)), false);
     assert.equal(response.headers.getSetCookie().length, 0);
@@ -424,7 +455,7 @@ test("signup passwords are not logged when account creation fails", async () => 
       }
       throw new Error(`unexpected upstream ${targetUrl.pathname}`);
     };
-    const response = await handleAccount(post("register", { email: member }), env, "register", fetcher);
+    const response = await handleAccountWithInvites(post("register", { email: member }), env, "register", fetcher);
     assert.equal(response.status, 503);
     assert.equal((await response.text()).includes(password), false);
   } finally {
@@ -464,7 +495,7 @@ test("duplicate registration falls back to login without resetting the placehold
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const response = await handleAccount(post("register", { email: member }), env, "register", fetcher);
+    const response = await handleAccountWithInvites(post("register", { email: member }), env, "register", fetcher);
     assert.equal(response.status, 202);
   }
   assert.equal(passwords.length, 2);
@@ -481,10 +512,10 @@ test("uninvited registration never calls generate_link or sends mail", async () 
     providers += 1;
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
-  const response = await handleAccount(post("register", { email: "outside@example.invalid" }), env, "register", fetcher);
+  const response = await handleAccountWithInvites(post("register", { email: "outside@example.invalid" }), env, "register", fetcher);
   assert.equal(response.status, 202);
   assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
-  const verified = await handleAccount(post("verify", { email: "outside@example.invalid", code: "123456" }),
+  const verified = await handleAccountWithInvites(post("verify", { email: "outside@example.invalid", code: "123456" }),
     env, "verify", fetcher);
   assert.equal(verified.status, 400);
   assert.equal(providers, 0);
@@ -511,7 +542,7 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
     throw new Error("unexpected upstream");
   };
 
-  const status = await (await handleAccount(new Request(`${url}/api/account/status`), gated, "status", fetcher)).json();
+  const status = await (await handleAccountWithInvites(new Request(`${url}/api/account/status`), gated, "status", fetcher)).json();
   assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key",
     passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
   assert.equal(JSON.stringify(status).includes("private-secret-key"), false);
@@ -519,16 +550,16 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
     { ...gated, ACCOUNT_EMAIL_UI_ENABLED: "false" }, "status", fetcher)).json();
   assert.equal(hiddenUi.emailUiEnabled, false);
 
-  const missing = await handleAccount(post("otp", { email: member }), gated, "otp", fetcher);
+  const missing = await handleAccountWithInvites(post("otp", { email: member }), gated, "otp", fetcher);
   assert.equal(missing.status, 403);
   assert.deepEqual(await missing.json(), { error: "captcha_required" });
-  const short = await handleAccount(post("otp", { email: member, captchaToken: "short" }), gated, "otp", fetcher);
+  const short = await handleAccountWithInvites(post("otp", { email: member, captchaToken: "short" }), gated, "otp", fetcher);
   assert.equal(short.status, 403);
   assert.equal(captchaCalls.length, 0);
   assert.equal(mails, 0);
 
   captchaOutcome = "fail";
-  const rejected = await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
+  const rejected = await handleAccountWithInvites(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
   assert.equal(rejected.status, 403);
   assert.equal(mails, 0);
   assert.equal(captchaCalls.at(-1).secret, "private-secret-key");
@@ -536,33 +567,33 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   assert.equal(captchaCalls.at(-1).remoteip, "192.0.2.8");
 
   captchaOutcome = "network";
-  const offline = await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
+  const offline = await handleAccountWithInvites(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
   assert.equal(offline.status, 503);
   assert.deepEqual(await offline.json(), { error: "captcha_unavailable" });
   captchaOutcome = "error";
-  assert.equal((await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher)).status, 503);
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher)).status, 503);
   assert.equal(mails, 0);
 
   captchaOutcome = "pass";
-  const accepted = await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
+  const accepted = await handleAccountWithInvites(post("otp", { email: member, captchaToken: "token-from-widget" }), gated, "otp", fetcher);
   assert.equal(accepted.status, 202);
   assert.equal(mails, 1);
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), gated, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), gated, "verify", fetcher);
   assert.equal(verified.status, 200);
   assert.equal(captchaCalls.length, 4);
 
   // Half-configured Turnstile fails closed instead of silently disabling it.
   const broken = { ...env, TURNSTILE_ENABLED: "true" };
-  const brokenStatus = await (await handleAccount(new Request(`${url}/api/account/status`), broken, "status", fetcher)).json();
+  const brokenStatus = await (await handleAccountWithInvites(new Request(`${url}/api/account/status`), broken, "status", fetcher)).json();
   assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "",
     passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
-  assert.equal((await handleAccount(post("otp", { email: member, captchaToken: "token-from-widget" }), broken, "otp", fetcher)).status, 503);
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member, captchaToken: "token-from-widget" }), broken, "otp", fetcher)).status, 503);
 
   // When Turnstile is not enabled the original OTP request path is unchanged.
-  const plainStatus = await (await handleAccount(new Request(`${url}/api/account/status`), env, "status", fetcher)).json();
+  const plainStatus = await (await handleAccountWithInvites(new Request(`${url}/api/account/status`), env, "status", fetcher)).json();
   assert.equal(plainStatus.captchaRequired, false);
   captchaOutcome = "pass";
-  assert.equal((await handleAccount(post("otp", { email: member }), env, "otp", fetcher)).status, 202);
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member }), env, "otp", fetcher)).status, 202);
   assert.equal(captchaCalls.length, 4);
 });
 
@@ -605,24 +636,24 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
 
-  const status = await (await handleAccount(new Request(`${url}/api/account/status`), feature, "status", fetcher)).json();
+  const status = await (await handleAccountWithInvites(new Request(`${url}/api/account/status`), feature, "status", fetcher)).json();
   assert.equal(status.passwordEnabled, true);
-  assert.equal((await handleAccount(post("password-login", { email: member, password }), env, "password-login", fetcher)).status, 403);
+  assert.equal((await handleAccountWithInvites(post("password-login", { email: member, password }), env, "password-login", fetcher)).status, 403);
 
-  assert.equal((await handleAccount(post("password-login", { email: member, password: "wrong password" }), feature,
+  assert.equal((await handleAccountWithInvites(post("password-login", { email: member, password: "wrong password" }), feature,
     "password-login", fetcher)).status, 400);
-  const login = await handleAccount(post("password-login", { email: member, password }), feature, "password-login", fetcher);
+  const login = await handleAccountWithInvites(post("password-login", { email: member, password }), feature, "password-login", fetcher);
   assert.equal(login.status, 200);
   assert.deepEqual(await login.json(), { authenticated: true });
   for (const cookie of login.headers.getSetCookie()) assert.match(cookie, /Path=\/; Secure; HttpOnly; SameSite=Strict/);
   const tokenCall = calls.find((call) => call.path.endsWith("/token") && call.search.includes("password"));
   assert.equal(tokenCall.body.gotrue_meta_security, undefined);
 
-  const weak = await handleAccount(post("password-set", { password: "short" }, "__Host-fp-access=actor"),
+  const weak = await handleAccountWithInvites(post("password-set", { password: "short" }, "__Host-fp-access=actor"),
     feature, "password-set", fetcher);
   assert.equal(weak.status, 400);
   assert.deepEqual(await weak.json(), { error: "weak_password" });
-  const changed = await handleAccount(post("password-set", { password: "new correct horse battery",
+  const changed = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     currentPassword: password }, "__Host-fp-access=actor"), feature, "password-set", fetcher);
   assert.equal(changed.status, 200);
   const puts = calls.filter((call) => call.path.endsWith("/user") && call.method === "PUT");
@@ -632,18 +663,18 @@ test("password login, set, change, reset, and UID stay inside the invited Pages 
   assert.equal(password, "new correct horse battery");
   assert.equal(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length, 0);
 
-  const reset = await handleAccount(post("reset", { email: member, locale: "en-US" }), feature, "reset", fetcher);
+  const reset = await handleAccountWithInvites(post("reset", { email: member, locale: "en-US" }), feature, "reset", fetcher);
   assert.equal(reset.status, 202);
   assert.deepEqual(await reset.json(), { accepted: true, retryAfter: 60 });
   const recovery = calls.find((call) => call.path.endsWith("/admin/generate_link"));
   assert.equal(recovery.body.type, "recovery");
-  const verify = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  const verify = await handleAccountWithInvites(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
   assert.equal(verify.status, 200);
   assert.deepEqual(await verify.json(), { authenticated: true, reset: true });
   assert.ok(verify.headers.getSetCookie().some((cookie) => cookie.startsWith("__Host-fp-access=reset-access")));
   assert.ok(verify.headers.getSetCookie().some((cookie) => cookie.startsWith("__Host-fp-reset=")));
 
-  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   const sessionBody = await session.json();
   assert.equal(sessionBody.uid, "1234567890");
@@ -664,9 +695,9 @@ test("password login forwards a Turnstile token to Supabase only when CAPTCHA is
       return Response.json({ access_token: "a", refresh_token: "r", user: { id: memberId, email: member } });
     throw new Error("unexpected upstream");
   };
-  assert.equal((await handleAccount(post("password-login", { email: member, password: "correct horse battery" }),
+  assert.equal((await handleAccountWithInvites(post("password-login", { email: member, password: "correct horse battery" }),
     feature, "password-login", fetcher)).status, 403);
-  assert.equal((await handleAccount(post("password-login", { email: member, password: "correct horse battery",
+  assert.equal((await handleAccountWithInvites(post("password-login", { email: member, password: "correct horse battery",
     captchaToken: "turnstile-password-token" }), feature, "password-login", fetcher)).status, 200);
   assert.deepEqual(calls.find((call) => call.path.endsWith("/token")).body.gotrue_meta_security,
     { captcha_token: "turnstile-password-token" });
@@ -692,10 +723,10 @@ test("Supabase CAPTCHA does not block the existing Pages OTP verify step", async
     }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const sent = await handleAccount(post("otp", { email: member, captchaToken: "pages-turnstile-token" }),
+  const sent = await handleAccountWithInvites(post("otp", { email: member, captchaToken: "pages-turnstile-token" }),
     gated, "otp", fetcher);
   assert.equal(sent.status, 202);
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), gated, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), gated, "verify", fetcher);
   assert.equal(verified.status, 200);
   // GoTrue's /verify route is not behind the CAPTCHA middleware; the Pages OTP
   // exchange must not send a second, already-consumed CAPTCHA token.
@@ -720,12 +751,12 @@ test("password failures are uniform, rate-limited, and never log identifiers or 
       throw new Error("unexpected upstream");
     };
     limit = true;
-    const limited = await handleAccount(post("password-login", { email: member, password: "correct horse battery" }),
+    const limited = await handleAccountWithInvites(post("password-login", { email: member, password: "correct horse battery" }),
       feature, "password-login", fetcher);
     assert.equal(limited.status, 429);
     assert.equal(attempts, 0);
     limit = false;
-    const denied = await handleAccount(post("password-login", { email: member, password: "wrong password value" }),
+    const denied = await handleAccountWithInvites(post("password-login", { email: member, password: "wrong password value" }),
       feature, "password-login", fetcher);
     assert.equal(denied.status, 400);
     assert.deepEqual(await denied.json(), { error: "invalid_credentials" });
@@ -763,12 +794,12 @@ test("reset codes can be used once and unknown invited addresses get the same ac
       return Response.json({ id: memberId, email: member });
     throw new Error("unexpected upstream");
   };
-  const first = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
-  const replay = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  const first = await handleAccountWithInvites(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  const replay = await handleAccountWithInvites(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
   assert.equal(first.status, 200);
   assert.equal(replay.status, 400);
   assert.deepEqual(await replay.json(), { error: "invalid_code" });
-  const accepted = await handleAccount(post("reset", { email: "unknown@example.invalid" }), feature, "reset", fetcher);
+  const accepted = await handleAccountWithInvites(post("reset", { email: "unknown@example.invalid" }), feature, "reset", fetcher);
   assert.equal(accepted.status, 202);
   assert.deepEqual(await accepted.json(), { accepted: true, retryAfter: 60 });
 });
@@ -799,10 +830,10 @@ test("a consumed reset challenge cannot be replayed concurrently", async () => {
     if (url.pathname.endsWith("/logout")) return new Response(null, { status: 204 });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const verified = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature,
+  const verified = await handleAccountWithInvites(post("reset-verify", { email: member, code: "123456" }), feature,
     "reset-verify", fetcher);
   const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
-  const request = () => handleAccount(post("password-set", { password: "new correct horse battery", reset: true },
+  const request = () => handleAccountWithInvites(post("password-set", { password: "new correct horse battery", reset: true },
     `__Host-fp-access=a; ${resetCookie}`), feature, "password-set", fetcher);
   const first = await request();
   const replay = await request();
@@ -831,7 +862,7 @@ test("password metadata failure can be retried without losing the password setup
     }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const request = () => handleAccount(post("password-set", { password: "new correct horse battery",
+  const request = () => handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     currentPassword: "old correct horse battery" }, "__Host-fp-access=actor"), feature, "password-set", fetcher);
   assert.equal((await request()).status, 503);
   metadataFails = false;
@@ -852,9 +883,9 @@ test("password set requires a session and rejects a wrong current password", asy
       return Response.json({ msg: "current password required" }, { status: 401 });
     throw new Error("unexpected upstream");
   };
-  assert.equal((await handleAccount(post("password-set", { password: "new correct horse battery" }), feature,
+  assert.equal((await handleAccountWithInvites(post("password-set", { password: "new correct horse battery" }), feature,
     "password-set", fetcher)).status, 401);
-  const denied = await handleAccount(post("password-set", { password: "new correct horse battery",
+  const denied = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     currentPassword: "wrong current" }, "__Host-fp-access=actor"), feature, "password-set", fetcher);
   assert.equal(denied.status, 400);
   assert.deepEqual(await denied.json(), { error: "invalid_credentials" });
@@ -894,43 +925,43 @@ test("registration tracks pending, password-set and complete states without crea
     if (url.pathname.endsWith("/fp_account_nickname")) return Response.json("Alice");
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const sent = await handleAccount(post("register", { email: member, locale: "ja-JP" }), feature, "register", fetcher);
+  const sent = await handleAccountWithInvites(post("register", { email: member, locale: "ja-JP" }), feature, "register", fetcher);
   assert.equal(sent.status, 202);
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
   assert.equal(verified.status, 200);
 
-  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   assert.equal((await session.json()).registration, "pending");
-  const pendingWrite = await handleAccount(post("state", { expectedRevision: 0, snapshot: {} },
+  const pendingWrite = await handleAccountWithInvites(post("state", { expectedRevision: 0, snapshot: {} },
     "__Host-fp-access=actor"), feature, "state", fetcher);
   assert.equal(pendingWrite.status, 403);
   assert.deepEqual(await pendingWrite.json(), { error: "registration_incomplete" });
 
-  const deniedFirstSet = await handleAccount(post("password-set", { password: "new correct horse battery" },
+  const deniedFirstSet = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery" },
     "__Host-fp-access=actor"), feature, "password-set", fetcher);
   assert.equal(deniedFirstSet.status, 403);
-  const code = await handleAccount(post("password-code", { locale: "ja-JP" }, "__Host-fp-access=actor"),
+  const code = await handleAccountWithInvites(post("password-code", { locale: "ja-JP" }, "__Host-fp-access=actor"),
     feature, "password-code", fetcher);
   assert.equal(code.status, 202);
   const passwordCookie = code.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
   assert.ok(passwordCookie);
-  const passwordSet = await handleAccount(post("password-set", { password: "new correct horse battery",
+  const passwordSet = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     code: "123456" }, `__Host-fp-access=actor; ${passwordCookie}`), feature, "password-set", fetcher);
   assert.equal(passwordSet.status, 200);
   const passwordWrite = calls.find((call) => call.path.includes("/admin/users/") && call.body?.password);
   assert.equal(passwordWrite.path, `/auth/v1/admin/users/${memberId}`);
   assert.equal(appMetadata.food_passport_registration, "password_set");
   assert.equal(appMetadata.food_passport_password_set, true);
-  const halfFinishedWrite = await handleAccount(post("state", { expectedRevision: 0, snapshot: {} },
+  const halfFinishedWrite = await handleAccountWithInvites(post("state", { expectedRevision: 0, snapshot: {} },
     "__Host-fp-access=actor"), feature, "state", fetcher);
   assert.equal(halfFinishedWrite.status, 403);
-  const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
+  const nickname = await handleAccountWithInvites(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
   assert.equal(nickname.status, 200);
   assert.equal(appMetadata.food_passport_registration, "complete");
   assert.equal(calls.some((call) => call.path.endsWith("/fp_account_write")), false);
-  const finished = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+  const finished = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   assert.equal((await finished.json()).registration, "complete");
   assert.equal(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length, 2);
@@ -953,7 +984,7 @@ test("registration for an existing Auth user falls back to a normal login withou
     if (url.host === "api.resend.com") return Response.json({ id: "mail" });
     throw new Error("unexpected upstream");
   };
-  const sent = await handleAccount(post("register", { email: member }), feature, "register", fetcher);
+  const sent = await handleAccountWithInvites(post("register", { email: member }), feature, "register", fetcher);
   assert.equal(sent.status, 202);
   assert.equal(links.length, 2);
   assert.equal(links[0].type, "signup");
@@ -980,16 +1011,16 @@ test("legacy accounts must reauthenticate by email before setting their first pa
       return Response.json({ id: memberId, email: member });
     throw new Error("unexpected upstream");
   };
-  const denied = await handleAccount(post("password-set", { password: "new correct horse battery" },
+  const denied = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery" },
     "__Host-fp-access=actor"), feature, "password-set", fetcher);
   assert.equal(denied.status, 403);
   assert.deepEqual(await denied.json(), { error: "reauthentication_required" });
-  const challenge = await handleAccount(post("password-code", { locale: "en-US" }, "__Host-fp-access=actor"),
+  const challenge = await handleAccountWithInvites(post("password-code", { locale: "en-US" }, "__Host-fp-access=actor"),
     feature, "password-code", fetcher);
   assert.equal(challenge.status, 202);
   const passwordCookie = challenge.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
   assert.ok(passwordCookie);
-  const accepted = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+  const accepted = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery", code: "123456" },
     `__Host-fp-access=actor; ${passwordCookie}`), feature, "password-set", fetcher);
   assert.equal(accepted.status, 200);
   assert.deepEqual(await accepted.json(), { passwordSet: true, hasPassword: true });
@@ -1018,19 +1049,19 @@ test("first password challenge is bound to session, account and expiry", async (
     }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const code = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const code = await handleAccountWithInvites(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
   const passwordCookie = code.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
   assert.ok(passwordCookie);
-  const wrongSession = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+  const wrongSession = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery", code: "123456" },
     `__Host-fp-access=rotated; ${passwordCookie}`), feature, "password-set", fetcher);
   assert.equal(wrongSession.status, 403);
-  const wrongAccount = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+  const wrongAccount = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery", code: "123456" },
     `__Host-fp-access=bob-token; ${passwordCookie}`), feature, "password-set", fetcher);
   assert.equal(wrongAccount.status, 403);
   const realNow = Date.now;
   Date.now = () => realNow() + 601000;
   try {
-    const expired = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+    const expired = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery", code: "123456" },
       `__Host-fp-access=actor; ${passwordCookie}`), feature, "password-set", fetcher);
     assert.equal(expired.status, 403);
   } finally {
@@ -1065,9 +1096,9 @@ test("first password challenge consumption is atomic under concurrency", async (
     }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const code = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const code = await handleAccountWithInvites(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
   const passwordCookie = code.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
-  const request = () => handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+  const request = () => handleAccountWithInvites(post("password-set", { password: "new correct horse battery", code: "123456" },
     `__Host-fp-access=actor; ${passwordCookie}`), feature, "password-set", fetcher);
   const results = await Promise.all([request(), request()]);
   assert.deepEqual(results.map((response) => response.status).sort(), [200, 403]);
@@ -1102,21 +1133,21 @@ test("first password metadata failure burns the challenge and accepts a fresh on
     }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const firstCode = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const firstCode = await handleAccountWithInvites(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
   const firstCookie = firstCode.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
-  const failed = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+  const failed = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery", code: "123456" },
     `__Host-fp-access=actor; ${firstCookie}`), feature, "password-set", fetcher);
   assert.equal(failed.status, 503);
   assert.ok(failed.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-password=") && value.includes("Max-Age=0")));
-  const stale = await handleAccount(post("password-set", { password: "another correct horse battery", code: "123456" },
+  const stale = await handleAccountWithInvites(post("password-set", { password: "another correct horse battery", code: "123456" },
     `__Host-fp-access=actor; ${firstCookie}`), feature, "password-set", fetcher);
   assert.equal(stale.status, 403);
   assert.equal(passwordWrites, 1);
-  const secondCode = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const secondCode = await handleAccountWithInvites(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
   const secondCookie = secondCode.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
   assert.notEqual(secondCookie, firstCookie);
   metadataFails = false;
-  const recovered = await handleAccount(post("password-set", { password: "new correct horse battery", code: "123456" },
+  const recovered = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery", code: "123456" },
     `__Host-fp-access=actor; ${secondCookie}`), feature, "password-set", fetcher);
   assert.equal(recovered.status, 200);
   assert.equal(passwordWrites, 2);
@@ -1147,10 +1178,10 @@ test("password-code CAPTCHA tokens are consumed atomically and cannot be replaye
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
   const token = "turnstile-password-code-token";
-  const first = await handleAccount(post("password-code", { captchaToken: token }, "__Host-fp-access=actor"),
+  const first = await handleAccountWithInvites(post("password-code", { captchaToken: token }, "__Host-fp-access=actor"),
     feature, "password-code", fetcher);
   assert.equal(first.status, 202);
-  const replay = await handleAccount(post("password-code", { captchaToken: token }, "__Host-fp-access=actor"),
+  const replay = await handleAccountWithInvites(post("password-code", { captchaToken: token }, "__Host-fp-access=actor"),
     feature, "password-code", fetcher);
   assert.equal(replay.status, 403);
   assert.deepEqual(await replay.json(), { error: "captcha_required" });
@@ -1168,7 +1199,7 @@ test("session exposes only the permanent numeric UID, not an editable public ID"
       uid: "1234567890", snapshot: null, revision: 1 });
     throw new Error(`unexpected upstream ${path}`);
   };
-  const response = await handleAccount(new Request(`${url}/api/account/session`, {
+  const response = await handleAccountWithInvites(new Request(`${url}/api/account/session`, {
     headers: { Cookie: "__Host-fp-access=actor" } }), env, "session", fetcher);
   const body = await response.json();
   assert.equal(body.uid, "1234567890");
@@ -1181,7 +1212,8 @@ test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", a
     if (new URL(target).pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     throw new Error("unexpected upstream");
   };
-  const started = await startOAuth(feature, fetcher);
+  const site = "https://culipassia.com";
+  const started = await startOAuth(feature, fetcher, site);
   assert.equal(started.response.status, 200);
   assert.equal(started.target.pathname, "/auth/v1/authorize");
   assert.equal(started.target.searchParams.get("provider"), "google");
@@ -1189,13 +1221,17 @@ test("Google OAuth start uses PKCE and carries its CSRF nonce in redirect_to", a
   assert.equal(started.target.searchParams.get("code_challenge").length, 43);
   assert.equal(started.target.searchParams.get("scopes"), "openid email profile");
   assert.equal(started.target.searchParams.get("state"), null);
+  assert.equal(started.target.origin, env.SUPABASE_URL);
+  assert.equal(started.redirect.origin, site);
   assert.equal(started.redirect.pathname, "/api/account/oauth-callback");
   assert.equal(started.state.length, 64);
   const oauthHeader = started.response.headers.getSetCookie()
     .find((value) => value.startsWith("__Host-fp-oauth="));
   assert.match(oauthHeader, /SameSite=Lax/);
+  assert.match(oauthHeader, /Secure/);
+  assert.doesNotMatch(oauthHeader, /Domain=/i);
   assert.match(oauthHeader, /Max-Age=600/);
-  const status = await (await handleAccount(new Request(`${url}/api/account/status`), feature,
+  const status = await (await handleAccountWithInvites(new Request(`${url}/api/account/status`), feature,
     "status", fetcher)).json();
   assert.equal(status.googleEnabled, true);
 });
@@ -1241,12 +1277,12 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   };
   const started = await startOAuth(feature, fetcher);
   const callbackUrl = `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`;
-  const wrongState = await handleOAuthCallback(new Request(
+  const wrongState = await handleOAuthWithInvites(new Request(
     `${url}/api/account/oauth-callback?code=auth-code&state=${"0".repeat(64)}`,
     { headers: { Cookie: started.cookie } }), feature, fetcher);
   assert.equal(wrongState.status, 302);
   assert.match(wrongState.headers.get("Location"), /account_error=oauth/);
-  const callback = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
+  const callback = await handleOAuthWithInvites(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
     feature, fetcher);
   assert.equal(callback.status, 302);
   assert.equal(callback.headers.get("Location"), "/?account=oauth");
@@ -1260,7 +1296,7 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   assert.equal(nickname, "Alice Google");
   assert.equal(adminWrites, 1);
 
-  const session = await handleAccount(new Request(`${url}/api/account/session`, {
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, {
     headers: { Cookie: "__Host-fp-access=google-access" } }), feature, "session", fetcher);
   const sessionBody = await session.json();
   assert.equal(sessionBody.google, true);
@@ -1269,14 +1305,14 @@ test("Google OAuth callback validates state, links the same user, sets nickname 
   assert.equal(sessionBody.nickname, "Alice Google");
   assert.equal(sessionBody.uid, "1234567890");
 
-  const replay = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
+  const replay = await handleOAuthWithInvites(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
     feature, fetcher);
   assert.equal(replay.status, 302);
   assert.match(replay.headers.get("Location"), /account_error=oauth/);
   const realNow = Date.now;
   Date.now = () => realNow() + 601000;
   try {
-    const expired = await handleOAuthCallback(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
+    const expired = await handleOAuthWithInvites(new Request(callbackUrl, { headers: { Cookie: started.cookie } }),
       feature, fetcher);
     assert.equal(expired.status, 302);
     assert.match(expired.headers.get("Location"), /account_error=oauth/);
@@ -1290,6 +1326,10 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
   let nicknameWrites = 0, adminWrites = 0;
   const consumed = new Set();
+  const site = "https://culipassia.com";
+  const snapshot = { ...createUserState(), favorites: [{ restaurantId: "existing-favorite" }],
+    visitTombstones: ["existing-deleted-visit"] };
+  const existing = { nickname: "Existing Alice", uid: "1234567890", snapshot, revision: 4 };
   const user = { id: memberId, email: member, email_confirmed_at: "2026-12-09T00:00:00Z",
     app_metadata: { provider: "email", food_passport_registration: "complete",
       food_passport_password_set: true },
@@ -1311,17 +1351,24 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
     if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json(user);
     if (targetUrl.pathname.includes("/admin/users/")) { adminWrites++; return Response.json({}); }
     if (targetUrl.pathname.endsWith("/fp_account_read"))
-      return Response.json({ nickname: "Existing Alice",
-        uid: "1234567890", snapshot: { visits: [{}] }, revision: 4 });
+      return Response.json(existing);
     if (targetUrl.pathname.endsWith("/fp_account_nickname")) { nicknameWrites++; return Response.json("wrong"); }
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
-  const started = await startOAuth(feature, fetcher);
+  const started = await startOAuth(feature, fetcher, site);
   const callback = await handleOAuthCallback(new Request(
-    `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
+    `${site}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
     { headers: { Cookie: started.cookie } }), feature, fetcher);
   assert.equal(callback.status, 302);
   assert.ok(callback.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=existing-access")));
+  const cookie = "__Host-fp-access=existing-access";
+  for (const origin of [url, site]) {
+    const request = new Request(`${origin}/api/account/state`, { headers: { Cookie: cookie } });
+    const read = await handleAccount(request, feature, "state", fetcher);
+    assert.equal(read.status, 200);
+    const data = await read.json();
+    for (const key of ["uid", "nickname", "snapshot", "revision"]) assert.deepEqual(data[key], existing[key]);
+  }
   assert.equal(nicknameWrites, 0);
   assert.equal(adminWrites, 0);
 });
@@ -1343,7 +1390,7 @@ test("Google OAuth rejects non-Google identities and uninvited emails", async ()
   const reject = async (user) => {
     const fetcher = makeFetcher(user);
     const started = await startOAuth(feature, fetcher);
-    return handleOAuthCallback(new Request(
+    return handleOAuthWithInvites(new Request(
       `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
       { headers: { Cookie: started.cookie } }), feature, fetcher);
   };
@@ -1395,21 +1442,21 @@ test("password-enabled email accounts without a password are forced to set one",
     if (path.endsWith("/fp_account_write")) return Response.json({ conflict: false, revision: 2 });
     throw new Error(`unexpected upstream ${path}`);
   };
-  const session = await handleAccount(new Request(`${url}/api/account/session`, {
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, {
     headers: { Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   const body = await session.json();
   assert.equal(body.passwordRequired, true);
   assert.equal(body.google, false);
   assert.equal(gateWrites, 1);
   assert.equal(appMetadata.food_passport_password_required, true);
-  const state = await handleAccount(post("state", { expectedRevision: 1, snapshot: {} },
+  const state = await handleAccountWithInvites(post("state", { expectedRevision: 1, snapshot: {} },
     "__Host-fp-access=actor"), feature, "state", fetcher);
   assert.equal(state.status, 403);
-  const readState = await handleAccount(new Request(`${url}/api/account/state`, {
+  const readState = await handleAccountWithInvites(new Request(`${url}/api/account/state`, {
     headers: { Cookie: "__Host-fp-access=actor" } }), feature, "state", fetcher);
   assert.equal(readState.status, 403);
   assert.deepEqual(await readState.json(), { error: "registration_incomplete" });
-  const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
+  const nickname = await handleAccountWithInvites(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
   assert.equal(nickname.status, 403);
 });
@@ -1448,37 +1495,37 @@ test("email verification grants one password setup authorization without a secon
   const cookieFrom = (response, name) =>
     response.headers.getSetCookie().find((value) => value.startsWith(`${name}=`))?.split(";")[0] || "";
 
-  assert.equal((await handleAccount(post("otp", { email: member }), feature, "otp", fetcher)).status, 202);
+  assert.equal((await handleAccountWithInvites(post("otp", { email: member }), feature, "otp", fetcher)).status, 202);
   assert.equal(mails, 1);
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
   assert.equal(verified.status, 200);
   const access = cookieFrom(verified, "__Host-fp-access");
   const setup = cookieFrom(verified, "__Host-fp-setup");
   assert.ok(access);
   assert.ok(setup, "verification issues a setup authorization");
-  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: { Cookie: `${access}; ${setup}` } }),
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: { Cookie: `${access}; ${setup}` } }),
     feature, "session", fetcher);
   assert.equal((await session.json()).passwordSetup, true);
   const expiredClock = Date.now;
   Date.now = () => expiredClock() + 601000;
-  const expired = await handleAccount(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
+  const expired = await handleAccountWithInvites(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
     feature, "password-set", fetcher);
   Date.now = expiredClock;
   assert.equal(expired.status, 403);
   assert.deepEqual(await expired.json(), { error: "reauthentication_required" });
-  const weak = await handleAccount(post("password-set", { password: "1234567" }, `${access}; ${setup}`),
+  const weak = await handleAccountWithInvites(post("password-set", { password: "1234567" }, `${access}; ${setup}`),
     feature, "password-set", fetcher);
   assert.equal(weak.status, 400);
   assert.deepEqual(await weak.json(), { error: "weak_password" });
-  const set = await handleAccount(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
+  const set = await handleAccountWithInvites(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
     feature, "password-set", fetcher);
   assert.equal(set.status, 200);
   assert.equal(password, "12345678");
   assert.equal(mails, 1, "setting the first password does not send another email");
-  const ready = await handleAccount(new Request(`${url}/api/account/session`, { headers: { Cookie: access } }),
+  const ready = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: { Cookie: access } }),
     feature, "session", fetcher);
   assert.equal((await ready.json()).hasPassword, true);
-  const replay = await handleAccount(post("password-set", { password: "another eight chars" }, `${access}; ${setup}`),
+  const replay = await handleAccountWithInvites(post("password-set", { password: "another eight chars" }, `${access}; ${setup}`),
     feature, "password-set", fetcher);
   assert.equal([400, 403].includes(replay.status), true);
   assert.equal(password, "12345678");
@@ -1500,7 +1547,7 @@ test("Google verification never receives a password setup authorization", async 
       return Response.json({ id: memberId, email: member });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
   assert.equal(verified.status, 200);
   assert.equal(verified.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-setup=")), false);
 });
@@ -1539,10 +1586,10 @@ test("one password setup grant cannot be consumed twice concurrently", async () 
     }
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
   const access = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-access="))?.split(";")[0];
   const setup = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-setup="))?.split(";")[0];
-  const request = () => handleAccount(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
+  const request = () => handleAccountWithInvites(post("password-set", { password: "12345678" }, `${access}; ${setup}`),
     feature, "password-set", fetcher);
   const results = await Promise.all([request(), request()]);
   assert.deepEqual(results.map((response) => response.status).sort(), [200, 403]);
@@ -1580,18 +1627,18 @@ test("password reset revokes existing sessions and clears cookies", async () => 
       return new Response(null, { status: 204 });
     throw new Error("unexpected upstream");
   };
-  const verified = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
+  const verified = await handleAccountWithInvites(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify", fetcher);
   assert.equal(verified.status, 200);
   const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
   assert.ok(resetCookie);
-  const response = await handleAccount(post("password-set", { password: "new correct horse battery",
+  const response = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     reset: true }, `__Host-fp-access=reset-access; ${resetCookie}`), feature, "password-set", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { passwordSet: true, signedOut: true });
   assert.ok(calls.some((call) => call.path.endsWith("/logout") && call.search.includes("scope=others")));
   assert.ok(calls.some((call) => call.path.endsWith("/logout") && call.search.includes("global")));
   for (const cookie of response.headers.getSetCookie()) assert.match(cookie, /Max-Age=0/);
-  const replay = await handleAccount(post("password-set", { password: "another correct horse battery",
+  const replay = await handleAccountWithInvites(post("password-set", { password: "another correct horse battery",
     reset: true }, `__Host-fp-access=reset-access; ${resetCookie}`), feature, "password-set", fetcher);
   assert.equal(replay.status, 403);
   assert.deepEqual(await replay.json(), { error: "reauthentication_required" });
@@ -1613,7 +1660,7 @@ test("user-editable metadata cannot mark registration complete or bypass passwor
     if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "1234567890", snapshot: null, revision: 0 });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   const body = await session.json();
   assert.equal(body.registration, "pending");
@@ -1634,18 +1681,18 @@ test("password, deletion and registration challenges cannot be used across purpo
     if (url.pathname.endsWith("/user") && options.method === "PUT") return Response.json({ id: memberId, email: member });
     throw new Error("unexpected upstream");
   };
-  const passwordCode = await handleAccount(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
+  const passwordCode = await handleAccountWithInvites(post("password-code", {}, "__Host-fp-access=actor"), feature, "password-code", fetcher);
   const passwordCookie = passwordCode.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-password="))?.split(";")[0];
   assert.ok(passwordCookie);
-  const deleteWithPassword = await handleAccount(post("delete", { code: "123456" },
+  const deleteWithPassword = await handleAccountWithInvites(post("delete", { code: "123456" },
     `__Host-fp-access=actor; ${passwordCookie}`), feature, "delete", fetcher);
   assert.equal(deleteWithPassword.status, 400);
 
-  const deleteCode = await handleAccount(post("delete-code", { locale: "en-US" }, "__Host-fp-access=actor"),
+  const deleteCode = await handleAccountWithInvites(post("delete-code", { locale: "en-US" }, "__Host-fp-access=actor"),
     feature, "delete-code", fetcher);
   const deleteCookie = deleteCode.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-delete="))?.split(";")[0];
   assert.ok(deleteCookie);
-  const passwordWithDelete = await handleAccount(post("password-set", { password: "new correct horse battery",
+  const passwordWithDelete = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     code: "123456" }, `__Host-fp-access=actor; ${deleteCookie}`), feature, "password-set", fetcher);
   assert.equal(passwordWithDelete.status, 403);
   assert.deepEqual(await passwordWithDelete.json(), { error: "reauthentication_required" });
@@ -1674,11 +1721,11 @@ test("pending registration resumes through email-code login without creating a n
     if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: null, uid: "1234567890", snapshot: null, revision: 0 });
     throw new Error("unexpected upstream");
   };
-  const sent = await handleAccount(post("otp", { email: member }), feature, "otp", fetcher);
+  const sent = await handleAccountWithInvites(post("otp", { email: member }), feature, "otp", fetcher);
   assert.equal(sent.status, 202);
-  const verified = await handleAccount(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
+  const verified = await handleAccountWithInvites(post("verify", { email: member, code: "123456" }), feature, "verify", fetcher);
   assert.equal(verified.status, 200);
-  const session = await handleAccount(new Request(`${url}/api/account/session`, { headers: {
+  const session = await handleAccountWithInvites(new Request(`${url}/api/account/session`, { headers: {
     Cookie: "__Host-fp-access=actor" } }), feature, "session", fetcher);
   assert.equal((await session.json()).registration, "pending");
   assert.equal(calls.filter((call) => call.path.endsWith("/admin/generate_link")).length, 1);
@@ -1696,10 +1743,10 @@ test("clients cannot advance registration state or complete it without a server-
     if (url.pathname.endsWith("/fp_account_read")) return Response.json({ nickname: "Alice", uid: "1234567890", snapshot: null, revision: 1 });
     throw new Error("unexpected upstream");
   };
-  const step = await handleAccount(post("registration-step", { step: "complete" }, "__Host-fp-access=actor"),
+  const step = await handleAccountWithInvites(post("registration-step", { step: "complete" }, "__Host-fp-access=actor"),
     feature, "registration-step", fetcher);
   assert.equal(step.status, 405);
-  const nickname = await handleAccount(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
+  const nickname = await handleAccountWithInvites(post("nickname", { nickname: "Alice" }, "__Host-fp-access=actor"),
     feature, "nickname", fetcher);
   assert.equal(nickname.status, 403);
   assert.deepEqual(await nickname.json(), { error: "registration_incomplete" });
@@ -1724,15 +1771,15 @@ test("password metadata and global logout failures are not reported as success",
     if (url.pathname.endsWith("/logout") && url.search.includes("scope=others")) return new Response(null, { status: 204 });
     throw new Error("unexpected upstream");
   };
-  const metadataFailure = await handleAccount(post("password-set", { password: "new correct horse battery",
+  const metadataFailure = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     currentPassword: "old correct horse battery" }, "__Host-fp-access=actor"), feature, "password-set",
     (target, options) => base(target, options, "metadata"));
   assert.equal(metadataFailure.status, 503);
 
-  const verified = await handleAccount(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify",
+  const verified = await handleAccountWithInvites(post("reset-verify", { email: member, code: "123456" }), feature, "reset-verify",
     (target, options) => base(target, options, "logout"));
   const resetCookie = verified.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-reset="))?.split(";")[0];
-  const logoutFailure = await handleAccount(post("password-set", { password: "new correct horse battery",
+  const logoutFailure = await handleAccountWithInvites(post("password-set", { password: "new correct horse battery",
     reset: true }, `__Host-fp-access=a; ${resetCookie}`), feature, "password-set",
     (target, options) => base(target, options, "logout"));
   assert.equal(logoutFailure.status, 503);
@@ -1745,7 +1792,7 @@ test("invited but unregistered email stays generic when password registration is
     if (url.pathname.endsWith("/admin/users")) return Response.json({ users: [] });
     throw new Error(`unexpected upstream ${url.pathname}`);
   };
-  const response = await handleAccount(post("otp", { email: member }),
+  const response = await handleAccountWithInvites(post("otp", { email: member }),
     { ...env, ACCOUNT_PASSWORD_ENABLED: "true" }, "otp", fetcher);
   assert.equal(response.status, 202);
   assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
@@ -1769,23 +1816,23 @@ test("protected account writes use the authenticated JWT, reject photos in proje
   };
   const snapshot = { ...stamped("first"), visits: [{ id: "v1", restaurantId: "venue", photoData: "data:image/png;base64,AA" }] };
   const cookie = "__Host-fp-access=actor-token";
-  const saved = await handleAccount(post("state", { expectedRevision: 1, snapshot, user_id: "someone else" }, cookie), env, "state", fetcher);
+  const saved = await handleAccountWithInvites(post("state", { expectedRevision: 1, snapshot, user_id: "someone else" }, cookie), env, "state", fetcher);
   assert.equal(saved.status, 200);
   const [, , headers, body] = calls.find(([path]) => path.endsWith("fp_account_write"));
   assert.equal(headers.Authorization, "Bearer actor-token");
   assert.ok(!("photoData" in body.p_snapshot.visits[0]));
   assert.ok(!("user_id" in body));
-  assert.equal((await handleAccount(post("state", { expectedRevision: 1, snapshot }), env, "state", fetcher)).status, 401);
+  assert.equal((await handleAccountWithInvites(post("state", { expectedRevision: 1, snapshot }), env, "state", fetcher)).status, 401);
   // A normal login OTP has no signed deletion challenge and never reaches Auth verify.
   const verifyCount = calls.filter(([path]) => path.endsWith("/verify")).length;
-  assert.equal((await handleAccount(post("delete", { code: "123456", user_id: "someone else" }, cookie), env, "delete", fetcher)).status, 400);
+  assert.equal((await handleAccountWithInvites(post("delete", { code: "123456", user_id: "someone else" }, cookie), env, "delete", fetcher)).status, 400);
   assert.equal(calls.filter(([path]) => path.endsWith("/verify")).length, verifyCount);
-  const challenge = await handleAccount(post("delete-code", { locale: "en-US" }, cookie), env, "delete-code", fetcher);
+  const challenge = await handleAccountWithInvites(post("delete-code", { locale: "en-US" }, cookie), env, "delete-code", fetcher);
   assert.equal(challenge.status, 202);
   const deleteCookie = challenge.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-delete="))?.split(";")[0];
   assert.ok(deleteCookie);
-  assert.equal((await handleAccount(post("delete", { code: "654321" }, `${cookie}; ${deleteCookie}`), env, "delete", fetcher)).status, 400);
-  assert.equal((await handleAccount(post("delete", { code: "123456", user_id: "someone else" }, `${cookie}; ${deleteCookie}`), env, "delete", fetcher)).status, 200);
+  assert.equal((await handleAccountWithInvites(post("delete", { code: "654321" }, `${cookie}; ${deleteCookie}`), env, "delete", fetcher)).status, 400);
+  assert.equal((await handleAccountWithInvites(post("delete", { code: "123456", user_id: "someone else" }, `${cookie}; ${deleteCookie}`), env, "delete", fetcher)).status, 200);
   assert.equal(calls.find(([path]) => path.includes("/admin/users/"))[0], `/auth/v1/admin/users/${memberId}`);
 });
 
@@ -1804,11 +1851,11 @@ test("verified account saves locale, deletion requests its language, and unsuppo
     throw new Error("unexpected upstream");
   };
   const cookie = "__Host-fp-access=actor-token";
-  const update = await handleAccount(post("locale", { locale: "ja-JP" }, cookie), env, "locale", fetcher);
+  const update = await handleAccountWithInvites(post("locale", { locale: "ja-JP" }, cookie), env, "locale", fetcher);
   assert.deepEqual(await update.json(), { emailLocale: "ja-JP" });
   assert.equal(calls.find((call) => call.method === "PUT").headers.Authorization, "Bearer actor-token");
   assert.deepEqual(calls.find((call) => call.method === "PUT").body, { data: { email_locale: "ja-JP" } });
-  const deletion = await handleAccount(post("delete-code", { locale: "fr-FR" }, cookie), env, "delete-code", fetcher);
+  const deletion = await handleAccountWithInvites(post("delete-code", { locale: "fr-FR" }, cookie), env, "delete-code", fetcher);
   assert.equal(deletion.status, 202);
   assert.deepEqual(calls.filter((call) => call.method === "PUT").at(-1).body, { data: { email_locale: "en-US" } });
   assert.deepEqual(calls.find((call) => call.path.endsWith("/admin/generate_link")).body,
@@ -1831,12 +1878,12 @@ test("deletion challenge cannot authorize another account or a later login code"
     if (path.endsWith("/verify")) { verified++; return Response.json({ access_token: "fresh", refresh_token: "next", user: { id: memberId } }); }
     throw new Error("unexpected upstream");
   };
-  const requested = await handleAccount(post("delete-code", { locale: "zh-CN" }, "__Host-fp-access=alice-token"), second, "delete-code", fetcher);
+  const requested = await handleAccountWithInvites(post("delete-code", { locale: "zh-CN" }, "__Host-fp-access=alice-token"), second, "delete-code", fetcher);
   const challenge = requested.headers.getSetCookie().find((value) => value.startsWith("__Host-fp-delete="))?.split(";")[0];
   assert.ok(challenge);
-  const wrongOwner = await handleAccount(post("delete", { code: "123456" }, `__Host-fp-access=bob-token; ${challenge}`), second, "delete", fetcher);
+  const wrongOwner = await handleAccountWithInvites(post("delete", { code: "123456" }, `__Host-fp-access=bob-token; ${challenge}`), second, "delete", fetcher);
   assert.equal(wrongOwner.status, 400);
-  const wrongCode = await handleAccount(post("delete", { code: "654321" }, `__Host-fp-access=alice-token; ${challenge}`), second, "delete", fetcher);
+  const wrongCode = await handleAccountWithInvites(post("delete", { code: "654321" }, `__Host-fp-access=alice-token; ${challenge}`), second, "delete", fetcher);
   assert.equal(wrongCode.status, 400);
   assert.equal(verified, 0);
 });
@@ -1856,8 +1903,8 @@ test("simultaneous OTP requests keep each request's locale separate at the Pages
     throw new Error("unexpected upstream");
   };
   const responses = await Promise.all([
-    handleAccount(post("otp", { email: member, locale: "zh-CN" }), two, "otp", fetcher),
-    handleAccount(post("otp", { email: "bob@example.invalid", locale: "ja-JP" }), two, "otp", fetcher)
+    handleAccountWithInvites(post("otp", { email: member, locale: "zh-CN" }), two, "otp", fetcher),
+    handleAccountWithInvites(post("otp", { email: "bob@example.invalid", locale: "ja-JP" }), two, "otp", fetcher)
   ]);
   assert.deepEqual(responses.map((response) => response.status), [202, 202]);
   assert.deepEqual(Object.fromEntries(sent.map(({ email, data }) => [email, data.email_locale])),
@@ -1876,11 +1923,11 @@ test("gateway refuses mismatched provider OTPs and never sends for non-invited m
     });
     throw new Error("mail must not be sent");
   };
-  const outsider = await handleAccount(post("otp", { email: "outsider@example.invalid", locale: "ja-JP" }),
+  const outsider = await handleAccountWithInvites(post("otp", { email: "outsider@example.invalid", locale: "ja-JP" }),
     env, "otp", fetcher);
   assert.equal(outsider.status, 202);
   assert.equal(calls.includes("/auth/v1/admin/generate_link"), false);
-  const mismatched = await handleAccount(post("otp", { email: member, locale: "ja-JP" }), env, "otp", fetcher);
+  const mismatched = await handleAccountWithInvites(post("otp", { email: member, locale: "ja-JP" }), env, "otp", fetcher);
   assert.equal(mismatched.status, 503);
   assert.equal(calls.includes("/emails"), false);
   assert.equal(calls.includes("/auth/v1/otp"), false);
@@ -1898,7 +1945,7 @@ test("Pages enforces its own 20 per hour mail budget before Resend", async () =>
     if (path.endsWith("/admin/generate_link") || new URL(target).host === "api.resend.com") generated++;
     throw new Error("hourly mail budget must block provider calls");
   };
-  const response = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp", fetcher);
+  const response = await handleAccountWithInvites(post("otp", { email: member, locale: "en-US" }), env, "otp", fetcher);
   assert.equal(response.status, 202);
   assert.equal(generated, 0);
 });
@@ -1933,7 +1980,7 @@ test("logout revokes the local session and clears all account cookies", async ()
     if (path.endsWith("/auth/v1/logout")) return Response.json({});
     throw new Error("unexpected upstream");
   };
-  const response = await handleAccount(post("logout", {}, "__Host-fp-access=access-token"), env, "logout", fetcher);
+  const response = await handleAccountWithInvites(post("logout", {}, "__Host-fp-access=access-token"), env, "logout", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { signedOut: true, sessionRevoked: true });
   assert.equal(calls.find((call) => call.path.endsWith("/auth/v1/logout")).options.headers.Authorization,
@@ -1963,7 +2010,7 @@ test("session restores from a refresh token and rotates both cookies", async () 
   const request = new Request(`${url}/api/account/session`, {
     headers: { Cookie: "__Host-fp-refresh=refresh-token" }
   });
-  const response = await handleAccount(request, env, "session", fetcher);
+  const response = await handleAccountWithInvites(request, env, "session", fetcher);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     authenticated: true, id: memberId, email: member, nickname: "Test", uid: null,
@@ -1990,12 +2037,12 @@ test("upstream calls use redirect manual and never follow redirects", async () =
     if (new URL(target).host === "api.resend.com") return Response.json({ id: "mail" });
     throw new Error("unexpected upstream");
   };
-  const accepted = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp", fetcher);
+  const accepted = await handleAccountWithInvites(post("otp", { email: member, locale: "en-US" }), env, "otp", fetcher);
   assert.equal(accepted.status, 202);
   assert.ok(seen.length > 0);
   assert.ok(seen.every((mode) => mode === "manual"));
 
-  const redirected = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp",
+  const redirected = await handleAccountWithInvites(post("otp", { email: member, locale: "en-US" }), env, "otp",
     async () => new Response(null, { status: 302, headers: { Location: "https://example.invalid/" } }));
   assert.equal(redirected.status, 503);
 });
@@ -2005,7 +2052,7 @@ test("failure diagnostics record stage and exception type without identifiers", 
   const lines = [];
   console.error = (line) => lines.push(String(line));
   try {
-    const response = await handleAccount(post("otp", { email: member, locale: "en-US" }), env, "otp",
+    const response = await handleAccountWithInvites(post("otp", { email: member, locale: "en-US" }), env, "otp",
       async () => { throw new TypeError("fetch failed for " + member); });
     assert.equal(response.status, 503);
   } finally {
@@ -2101,4 +2148,53 @@ test("geographic region awards keep continentId through account snapshots", () =
   const snapshot = accountSnapshot(state);
   assert.equal(snapshot.awards[0].continentId, "south-america");
   assert.equal(snapshot.awards[0].type, "geographic-region");
+});
+
+test("invite lookup failures deny OTP and registration without opening signups", async () => {
+  let generate = 0;
+  const fetcher = async (target) => {
+    const path = new URL(target).pathname;
+    if (path.endsWith("fp_account_take_limit")) return Response.json(true);
+    if (path.endsWith("fp_account_invite_check")) return Response.json({ error: "unavailable" }, { status: 500 });
+    if (path.endsWith("/admin/generate_link")) { generate++; return Response.json({ error: "unexpected" }, { status: 500 }); }
+    throw new Error("unexpected upstream");
+  };
+  const original = console.error;
+  console.error = () => {};
+  try {
+    const otp = await handleAccount(post("otp", { email: member }), { ...env, ACCOUNT_INVITE_DB_ENABLED: "true" }, "otp", fetcher);
+    const register = await handleAccount(post("register", { email: member }), { ...env, ACCOUNT_INVITE_DB_ENABLED: "true" }, "register", fetcher);
+    assert.equal(otp.status, 202);
+    assert.equal(register.status, 202);
+    assert.equal(generate, 0);
+  } finally {
+    console.error = original;
+  }
+});
+
+test("admin console and invite API stay behind the management boundary", async () => {
+  let requested = "";
+  const ASSETS = { fetch: async (request) => {
+    requested = new URL(request.url).pathname;
+    return new Response("admin shell", { headers: { "Content-Type": "text/html" } });
+  } };
+  const password = "a".repeat(36);
+  const feature = { ...env, RESTRICTED_SITE_PASSWORD: password, ASSETS };
+  for (const pathname of ["/admin", "/admin/"]) {
+    const denied = await restrictedPages.fetch(new Request("https://foodpassport.net" + pathname), feature);
+    assert.equal(denied.status, 401);
+    assert.match(denied.headers.get("WWW-Authenticate"), /Basic realm/);
+  }
+  const allowed = await restrictedPages.fetch(new Request("https://foodpassport.net/admin", {
+    headers: { Authorization: "Basic " + btoa("foodpassport:" + password) }
+  }), feature);
+  assert.equal(allowed.status, 200);
+  assert.equal(await allowed.text(), "admin shell");
+  assert.equal(requested, "/admin/index.html");
+  assert.equal(allowed.headers.get("Cache-Control"), "no-store");
+  assert.match(allowed.headers.get("X-Robots-Tag"), /noindex/);
+
+  const inviteDenied = await restrictedPages.fetch(new Request("https://foodpassport.net/api/admin/invites"), feature);
+  assert.equal(inviteDenied.status, 401);
+  assert.match(inviteDenied.headers.get("WWW-Authenticate"), /Basic realm/);
 });

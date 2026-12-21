@@ -117,14 +117,9 @@
 .passport-watermark { position: absolute; inset: 0; color: var(--book-ink); opacity: .23; }
 [data-book-theme="antarctica"] .passport-watermark { opacity: .28; }
 [data-book-theme] .v02-paper-page::before, .passport-paper-under::before { content: ""; position: absolute; inset: 5%; border: 3px double var(--book-ink); border-radius: 5px; opacity: .21; pointer-events: none; }
-[data-book-theme] :is(.v02-stamp, .v02-stamp-preview) { color: var(--book-ink); border-color: var(--book-ink); box-shadow: inset 0 0 0 3px #fff3; }
-[data-book-theme="asia"] :is(.v02-stamp, .v02-stamp-preview) { border-style: double; border-width: 4px; }
-[data-book-theme="europe"] :is(.v02-stamp, .v02-stamp-preview) { border-radius: 12% 12% 48% 48%; }
-[data-book-theme="africa"] :is(.v02-stamp, .v02-stamp-preview) { outline: 1px dotted var(--book-ink); outline-offset: -5px; }
-[data-book-theme="north-america"] :is(.v02-stamp, .v02-stamp-preview) { border-radius: 26%; border-style: dashed; }
-[data-book-theme="south-america"] :is(.v02-stamp, .v02-stamp-preview) { border-radius: 14% 55%; }
-[data-book-theme="oceania"] :is(.v02-stamp, .v02-stamp-preview) { border-radius: 36% 60% 36% 60%; border-width: 2px; }
-[data-book-theme="antarctica"] :is(.v02-stamp, .v02-stamp-preview) { border-style: double; outline: 1px solid var(--book-ink); outline-offset: -6px; }
+/* No application-drawn frames on any stamp, including legacy country/cuisine stamps. */
+[data-book-theme] :is(.v02-stamp, .v02-stamp-preview) { color:var(--book-ink); border:0; outline:none; box-shadow:none; background:transparent; border-radius:0; }
+.v02-stamp-preview .stamp-formal-art, .v02-stamp .stamp-formal-art { border:0; padding:0; }
 
 .passport-immersive .v02-single-page { touch-action: none; -webkit-user-select: none; user-select: none; }
 .v02-single-page.paper-is-turning { z-index: 1; }

@@ -1,0 +1,249 @@
+countryId	name	legacyRegion	explorationRegions	restaurantDefaultRegions	status	reviewRequired
+af	Afghanistan	南亚	south-asia	south-asia	geographic-review-approved	false
+al	Albania	巴尔干	balkans	balkans	geographic-review-approved	false
+aq	Antarctica				geographic-review-approved	false
+dz	Algeria	北非	north-africa	north-africa	geographic-review-approved	false
+as	American Samoa	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+ad	Andorra	南欧	southern-europe	southern-europe	geographic-review-approved	false
+ao	Angola	中非	central-africa	central-africa	geographic-review-approved	false
+ag	Antigua and Barbuda	加勒比	caribbean	caribbean	geographic-review-approved	false
+az	Azerbaijan	高加索	caucasus	caucasus	owner-scope	false
+ar	Argentina	南美	southern-cone	southern-cone	owner-scope	false
+au	澳大利亚	澳新	australia-new-zealand	australia-new-zealand	existing-curated-assignment	false
+at	奥地利	中欧	central-europe	central-europe	existing-curated-assignment	false
+bs	Bahamas	加勒比	caribbean	caribbean	geographic-review-approved	false
+bh	Bahrain	中东	west-asia	west-asia	geographic-review-approved	false
+bd	孟加拉国	南亚	south-asia	south-asia	existing-curated-assignment	false
+am	Armenia	高加索	caucasus	caucasus	owner-scope	false
+bb	Barbados	加勒比	caribbean	caribbean	geographic-review-approved	false
+be	Belgium	西欧	western-europe	western-europe	geographic-review-approved	false
+bm	Bermuda	北美			geographic-review-approved	false
+bt	不丹	南亚	south-asia	south-asia	existing-curated-assignment	false
+bo	Bolivia (Plurinational State of)	南美	andes	andes	owner-scope	false
+ba	Bosnia and Herzegovina	巴尔干	balkans	balkans	geographic-review-approved	false
+bw	Botswana	南部非洲	southern-africa	southern-africa	geographic-review-approved	false
+bv	Bouvet Island	南美			geographic-review-approved	false
+br	巴西	南美	eastern-south-america	eastern-south-america	owner-scope	false
+bz	Belize	中美洲	central-america	central-america	geographic-review-approved	false
+io	British Indian Ocean Territory	东非	east-africa	east-africa	geographic-review-approved	false
+sb	Solomon Islands	美拉尼西亚	melanesia	melanesia	geographic-review-approved	false
+vg	British Virgin Islands	加勒比	caribbean	caribbean	geographic-review-approved	false
+bn	Brunei Darussalam	东南亚	southeast-asia	southeast-asia	geographic-review-approved	false
+bg	Bulgaria	巴尔干	balkans	balkans	geographic-review-approved	false
+mm	缅甸	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+bi	Burundi	东非	east-africa	east-africa	geographic-review-approved	false
+by	Belarus	东欧	eastern-europe	eastern-europe	geographic-review-approved	false
+kh	柬埔寨	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+cm	Cameroon	中非	central-africa	central-africa	geographic-review-approved	false
+ca	Canada	北美	canada	canada	owner-scope	false
+cv	Cabo Verde	西非	west-africa	west-africa	geographic-review-approved	false
+ky	Cayman Islands	加勒比	caribbean	caribbean	geographic-review-approved	false
+cf	Central African Republic	中非	central-africa	central-africa	geographic-review-approved	false
+lk	斯里兰卡	南亚	south-asia	south-asia	existing-curated-assignment	false
+td	Chad	中非	central-africa	central-africa	geographic-review-approved	false
+cl	Chile	南美	southern-cone	southern-cone	owner-scope	false
+cn	中国	东亚	east-asia	east-asia	existing-curated-assignment	false
+cx	Christmas Island	澳新	australia-new-zealand	australia-new-zealand	geographic-review-approved	false
+cc	Cocos (Keeling) Islands	澳新	australia-new-zealand	australia-new-zealand	geographic-review-approved	false
+co	Colombia	南美	northern-south-america	northern-south-america	owner-scope	false
+km	Comoros	东非	east-africa	east-africa	geographic-review-approved	false
+yt	Mayotte	东非	east-africa	east-africa	geographic-review-approved	false
+cg	Congo	中非	central-africa	central-africa	geographic-review-approved	false
+cd	Democratic Republic of the Congo	中非	central-africa	central-africa	geographic-review-approved	false
+ck	Cook Islands	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+cr	Costa Rica	中美洲	central-america	central-america	geographic-review-approved	false
+hr	克罗地亚	巴尔干	balkans	balkans	existing-curated-assignment	false
+cu	Cuba	加勒比	caribbean	caribbean	geographic-review-approved	false
+cy	Cyprus	中东	west-asia	west-asia	geographic-review-approved	false
+cz	Czechia	中欧	central-europe	central-europe	geographic-review-approved	false
+bj	Benin	西非	west-africa	west-africa	geographic-review-approved	false
+dk	Denmark	北欧	northern-europe	northern-europe	geographic-review-approved	false
+dm	Dominica	加勒比	caribbean	caribbean	geographic-review-approved	false
+do	Dominican Republic	加勒比	caribbean	caribbean	geographic-review-approved	false
+ec	Ecuador	南美	andes	andes	owner-scope	false
+sv	El Salvador	中美洲	central-america	central-america	geographic-review-approved	false
+gq	Equatorial Guinea	中非	central-africa	central-africa	geographic-review-approved	false
+et	埃塞俄比亚	东非	east-africa	east-africa	existing-curated-assignment	false
+er	Eritrea	东非	east-africa	east-africa	geographic-review-approved	false
+ee	Estonia	北欧	northern-europe	northern-europe	geographic-review-approved	false
+fo	Faroe Islands	北欧	northern-europe	northern-europe	geographic-review-approved	false
+fk	Falkland Islands (Malvinas)	南美	southern-cone		geographic-review-approved	false
+gs	South Georgia and the South Sandwich Islands	南美			geographic-review-approved	false
+fj	Fiji	美拉尼西亚	melanesia	melanesia	geographic-review-approved	false
+fi	Finland	北欧	northern-europe	northern-europe	geographic-review-approved	false
+ax	Åland Islands	北欧	northern-europe	northern-europe	geographic-review-approved	false
+fr	法国	西欧	western-europe	western-europe	existing-curated-assignment	false
+gf	French Guiana	南美	guianas	guianas	owner-scope	false
+pf	French Polynesia	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+tf	French Southern Territories	东非	east-africa	east-africa	geographic-review-approved	false
+dj	Djibouti	东非	east-africa	east-africa	geographic-review-approved	false
+ga	Gabon	中非	central-africa	central-africa	geographic-review-approved	false
+ge	格鲁吉亚	高加索	caucasus	caucasus	owner-scope	false
+gm	Gambia	西非	west-africa	west-africa	geographic-review-approved	false
+ps	State of Palestine	中东	west-asia	west-asia	geographic-review-approved	false
+de	德国	中欧	central-europe	central-europe	existing-curated-assignment	false
+gh	Ghana	西非	west-africa	west-africa	geographic-review-approved	false
+gi	Gibraltar	南欧	southern-europe	southern-europe	geographic-review-approved	false
+ki	Kiribati	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+gr	希腊	巴尔干	balkans	balkans	existing-curated-assignment	false
+gl	Greenland	北美			geographic-review-approved	false
+gd	Grenada	加勒比	caribbean	caribbean	geographic-review-approved	false
+gp	Guadeloupe	加勒比	caribbean	caribbean	geographic-review-approved	false
+gu	Guam	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+gt	Guatemala	中美洲	central-america	central-america	geographic-review-approved	false
+gn	Guinea	西非	west-africa	west-africa	geographic-review-approved	false
+gy	Guyana	南美	guianas	guianas	owner-scope	false
+ht	Haiti	加勒比	caribbean	caribbean	geographic-review-approved	false
+hm	Heard Island and McDonald Islands	澳新	australia-new-zealand	australia-new-zealand	geographic-review-approved	false
+va	Holy See	南欧	southern-europe	southern-europe	geographic-review-approved	false
+hn	Honduras	中美洲	central-america	central-america	geographic-review-approved	false
+hk	China, Hong Kong Special Administrative Region	东亚	east-asia	east-asia	geographic-review-approved	false
+hu	匈牙利	中欧	central-europe	central-europe	existing-curated-assignment	false
+is	Iceland	北欧	northern-europe	northern-europe	geographic-review-approved	false
+in	印度	南亚	south-asia	south-asia	existing-curated-assignment	false
+id	印度尼西亚	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+ir	伊朗	中东	west-asia	west-asia	existing-curated-assignment	false
+iq	Iraq	中东	west-asia	west-asia	geographic-review-approved	false
+ie	Ireland	北欧	britain-ireland	britain-ireland	owner-scope	false
+il	Israel	中东	west-asia	west-asia	geographic-review-approved	false
+it	意大利	南欧	southern-europe	southern-europe	existing-curated-assignment	false
+ci	Côte d’Ivoire	西非	west-africa	west-africa	geographic-review-approved	false
+jm	牙买加	加勒比	caribbean	caribbean	existing-curated-assignment	false
+jp	日本	东亚	east-asia	east-asia	existing-curated-assignment	false
+kz	Kazakhstan	中亚	central-asia	central-asia	geographic-review-approved	false
+jo	约旦	中东	west-asia	west-asia	existing-curated-assignment	false
+ke	Kenya	东非	east-africa	east-africa	geographic-review-approved	false
+kp	Democratic People's Republic of Korea	东亚	east-asia	east-asia	geographic-review-approved	false
+kr	韩国	东亚	east-asia	east-asia	existing-curated-assignment	false
+kw	Kuwait	中东	west-asia	west-asia	geographic-review-approved	false
+kg	Kyrgyzstan	中亚	central-asia	central-asia	geographic-review-approved	false
+la	Lao People's Democratic Republic	东南亚	southeast-asia	southeast-asia	geographic-review-approved	false
+lb	黎巴嫩	中东	west-asia	west-asia	existing-curated-assignment	false
+ls	Lesotho	南部非洲	southern-africa	southern-africa	geographic-review-approved	false
+lv	Latvia	北欧	northern-europe	northern-europe	geographic-review-approved	false
+lr	Liberia	西非	west-africa	west-africa	geographic-review-approved	false
+ly	Libya	北非	north-africa	north-africa	geographic-review-approved	false
+li	Liechtenstein	中欧	central-europe	central-europe	geographic-review-approved	false
+lt	Lithuania	北欧	northern-europe	northern-europe	geographic-review-approved	false
+lu	Luxembourg	中欧	western-europe	central-europe	geographic-review-approved	false
+mo	China, Macao Special Administrative Region	东亚	east-asia	east-asia	geographic-review-approved	false
+mg	Madagascar	东非	east-africa	east-africa	geographic-review-approved	false
+mw	Malawi	东非	east-africa	east-africa	geographic-review-approved	false
+my	Malaysia	东南亚	southeast-asia	southeast-asia	geographic-review-approved	false
+mv	Maldives	南亚	south-asia	south-asia	geographic-review-approved	false
+ml	Mali	西非	west-africa	west-africa	geographic-review-approved	false
+mt	Malta	南欧	southern-europe	southern-europe	geographic-review-approved	false
+mq	Martinique	加勒比	caribbean	caribbean	geographic-review-approved	false
+mr	Mauritania	西非	west-africa	west-africa	geographic-review-approved	false
+mu	Mauritius	东非	east-africa	east-africa	geographic-review-approved	false
+mx	墨西哥	中美洲	mexico	mexico	owner-scope	false
+mc	Monaco	西欧	western-europe	western-europe	geographic-review-approved	false
+mn	蒙古国	东亚	east-asia	east-asia	existing-curated-assignment	false
+md	Republic of Moldova	东欧	eastern-europe	eastern-europe	geographic-review-approved	false
+me	Montenegro	巴尔干	balkans	balkans	geographic-review-approved	false
+ms	Montserrat	加勒比	caribbean	caribbean	geographic-review-approved	false
+ma	摩洛哥	北非	north-africa	north-africa	existing-curated-assignment	false
+mz	Mozambique	东非	east-africa	east-africa	geographic-review-approved	false
+om	Oman	中东	west-asia	west-asia	geographic-review-approved	false
+na	Namibia	南部非洲	southern-africa	southern-africa	geographic-review-approved	false
+nr	Naoero	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+np	尼泊尔	南亚	south-asia	south-asia	existing-curated-assignment	false
+nl	Netherlands (Kingdom of the)	西欧	western-europe	western-europe	geographic-review-approved	false
+cw	Curaçao	加勒比	caribbean	caribbean	geographic-review-approved	false
+aw	Aruba	加勒比	caribbean	caribbean	geographic-review-approved	false
+sx	Sint Maarten (Dutch part)	加勒比	caribbean	caribbean	geographic-review-approved	false
+bq	Bonaire, Sint Eustatius and Saba	加勒比	caribbean	caribbean	geographic-review-approved	false
+nc	New Caledonia	美拉尼西亚	melanesia	melanesia	geographic-review-approved	false
+vu	Vanuatu	美拉尼西亚	melanesia	melanesia	geographic-review-approved	false
+nz	New Zealand	澳新	australia-new-zealand	australia-new-zealand	geographic-review-approved	false
+ni	Nicaragua	中美洲	central-america	central-america	geographic-review-approved	false
+ne	Niger	西非	west-africa	west-africa	geographic-review-approved	false
+ng	尼日利亚	西非	west-africa	west-africa	existing-curated-assignment	false
+nu	Niue	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+nf	Norfolk Island	澳新	australia-new-zealand	australia-new-zealand	geographic-review-approved	false
+no	Norway	北欧	northern-europe	northern-europe	geographic-review-approved	false
+mp	Northern Mariana Islands	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+um	United States Minor Outlying Islands	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+fm	Micronesia (Federated States of)	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+mh	Marshall Islands	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+pw	Palau	密克罗尼西亚	micronesia	micronesia	geographic-review-approved	false
+pk	Pakistan	南亚	south-asia	south-asia	geographic-review-approved	false
+pa	Panama	中美洲	central-america	central-america	geographic-review-approved	false
+pg	Papua New Guinea	美拉尼西亚	melanesia	melanesia	geographic-review-approved	false
+py	Paraguay	南美	southern-cone	southern-cone	owner-scope	false
+pe	秘鲁	南美	andes	andes	owner-scope	false
+ph	Philippines	东南亚	southeast-asia	southeast-asia	geographic-review-approved	false
+pn	Pitcairn	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+pl	波兰	中欧	central-europe	central-europe	existing-curated-assignment	false
+pt	葡萄牙	南欧	southern-europe	southern-europe	existing-curated-assignment	false
+gw	Guinea-Bissau	西非	west-africa	west-africa	geographic-review-approved	false
+tl	Timor-Leste	东南亚	southeast-asia	southeast-asia	geographic-review-approved	false
+pr	Puerto Rico	加勒比	caribbean	caribbean	geographic-review-approved	false
+qa	Qatar	中东	west-asia	west-asia	geographic-review-approved	false
+re	Réunion	东非	east-africa	east-africa	geographic-review-approved	false
+ro	Romania	巴尔干	balkans	balkans	geographic-review-approved	false
+ru	俄罗斯	东欧	eastern-europe,north-asia	eastern-europe	owner-scope	false
+rw	Rwanda	东非	east-africa	east-africa	geographic-review-approved	false
+bl	Saint Barthélemy	加勒比	caribbean	caribbean	geographic-review-approved	false
+sh	Saint Helena	西非	west-africa	west-africa	geographic-review-approved	false
+kn	Saint Kitts and Nevis	加勒比	caribbean	caribbean	geographic-review-approved	false
+ai	Anguilla	加勒比	caribbean	caribbean	geographic-review-approved	false
+lc	Saint Lucia	加勒比	caribbean	caribbean	geographic-review-approved	false
+mf	Saint Martin (French Part)	加勒比	caribbean	caribbean	geographic-review-approved	false
+pm	Saint Pierre and Miquelon	北美			geographic-review-approved	false
+vc	Saint Vincent and the Grenadines	加勒比	caribbean	caribbean	geographic-review-approved	false
+sm	San Marino	南欧	southern-europe	southern-europe	geographic-review-approved	false
+st	Sao Tome and Principe	中非	central-africa	central-africa	geographic-review-approved	false
+sa	Saudi Arabia	中东	west-asia	west-asia	geographic-review-approved	false
+sn	Senegal	西非	west-africa	west-africa	geographic-review-approved	false
+rs	Serbia	巴尔干	balkans	balkans	geographic-review-approved	false
+sc	Seychelles	东非	east-africa	east-africa	geographic-review-approved	false
+sl	Sierra Leone	西非	west-africa	west-africa	geographic-review-approved	false
+sg	新加坡	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+sk	Slovakia	中欧	central-europe	central-europe	geographic-review-approved	false
+vn	越南	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+si	Slovenia	巴尔干	balkans	balkans	geographic-review-approved	false
+so	Somalia	东非	east-africa	east-africa	geographic-review-approved	false
+za	South Africa	南部非洲	southern-africa	southern-africa	geographic-review-approved	false
+zw	Zimbabwe	东非	east-africa	east-africa	geographic-review-approved	false
+es	西班牙	南欧	southern-europe	southern-europe	existing-curated-assignment	false
+ss	South Sudan	东非	east-africa	east-africa	geographic-review-approved	false
+sd	Sudan	北非	north-africa	north-africa	geographic-review-approved	false
+eh	Western Sahara	北非	north-africa	north-africa	geographic-review-approved	false
+sr	Suriname	南美	guianas	guianas	owner-scope	false
+sj	Svalbard and Jan Mayen Islands	北欧	northern-europe	northern-europe	geographic-review-approved	false
+sz	Eswatini	南部非洲	southern-africa	southern-africa	geographic-review-approved	false
+se	瑞典	北欧	northern-europe	northern-europe	existing-curated-assignment	false
+ch	Switzerland	中欧	central-europe	central-europe	geographic-review-approved	false
+sy	叙利亚	中东	west-asia	west-asia	existing-curated-assignment	false
+tj	Tajikistan	中亚	central-asia	central-asia	geographic-review-approved	false
+th	泰国	东南亚	southeast-asia	southeast-asia	existing-curated-assignment	false
+tg	Togo	西非	west-africa	west-africa	geographic-review-approved	false
+tk	Tokelau	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+to	Tonga	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+tt	Trinidad and Tobago	加勒比	caribbean	caribbean	geographic-review-approved	false
+ae	United Arab Emirates	中东	west-asia	west-asia	geographic-review-approved	false
+tn	Tunisia	北非	north-africa	north-africa	geographic-review-approved	false
+tr	土耳其	中东	west-asia	west-asia	existing-curated-assignment	false
+tm	Turkmenistan	中亚	central-asia	central-asia	geographic-review-approved	false
+tc	Turks and Caicos Islands	加勒比	caribbean	caribbean	geographic-review-approved	false
+tv	Tuvalu	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+ug	Uganda	东非	east-africa	east-africa	geographic-review-approved	false
+ua	乌克兰	东欧	eastern-europe	eastern-europe	existing-curated-assignment	false
+mk	North Macedonia	巴尔干	balkans	balkans	geographic-review-approved	false
+eg	埃及	北非	north-africa	north-africa	existing-curated-assignment	false
+gb	United Kingdom of Great Britain and Northern Ireland	北欧	britain-ireland	britain-ireland	owner-scope	false
+gg	Guernsey	北欧	northern-europe	northern-europe	geographic-review-approved	false
+je	Jersey	北欧	northern-europe	northern-europe	geographic-review-approved	false
+im	Isle of Man	北欧	northern-europe	northern-europe	geographic-review-approved	false
+tz	United Republic of Tanzania	东非	east-africa	east-africa	geographic-review-approved	false
+us	美国	北美	us-northeast-great-lakes,us-south,us-west-pacific		owner-scope	false
+vi	United States Virgin Islands	加勒比	caribbean	caribbean	geographic-review-approved	false
+bf	Burkina Faso	西非	west-africa	west-africa	geographic-review-approved	false
+uy	Uruguay	南美	southern-cone	southern-cone	owner-scope	false
+uz	乌兹别克斯坦	中亚	central-asia	central-asia	existing-curated-assignment	false
+ve	Venezuela (Bolivarian Republic of)	南美	northern-south-america	northern-south-america	owner-scope	false
+wf	Wallis and Futuna Islands	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+ws	Samoa	波利尼西亚	polynesia	polynesia	geographic-review-approved	false
+ye	Yemen	中东	west-asia	west-asia	geographic-review-approved	false
+zm	Zambia	东非	east-africa	east-africa	geographic-review-approved	false

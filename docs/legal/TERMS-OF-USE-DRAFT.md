@@ -1,10 +1,18 @@
-# Food Passport 用户协议草案（三语）
+# Culipassia 用户协议草案（三语）
 
-状态：**Alpha 0.1 RC6.4 审核草案，不生效**。  
-日本語：**Alpha 0.1 RC6.4 確認用草案、未発効**。  
-English: **Alpha 0.1 RC6.4 review draft, not in effect**.  
-运营主体、准据法、管辖、责任限制及正式生效日期仍需负责人和法务确认。  
-联系方式：`feedback@foodpassport.net`；隐私请求：`privacy@foodpassport.net`。
+状态：**Alpha 0.1 RC6.22 审核草案，不生效**。\
+日本語：**Alpha 0.1 RC6.22 確認用草案、未発効**。\
+English: **Alpha 0.1 RC6.22 review draft, not in effect**.\
+【待负责人确认／要確認／OWNER TO CONFIRM】运营主体及地址、准据法、管辖、责任限制、年龄条件及正式生效日期。
+联系方式：`feedback@culipassia.com`；隐私请求：`support@culipassia.com`。
+
+### Alpha 访问及审核补充条款（三语）
+
+**中文**：Alpha 网站和预览仅向访问白名单内的人员开放。账户注册还需有效邀请。受邀者可使用游客或账户功能。餐厅纠错、商家认证和反馈由人工审核；提交不保证采纳或认证。内测期间纪念章正式奖励尚未启用。请勿将测试凭据、个人资料或受限访问内容公开分享。
+
+**日本語**：Alpha サイトとプレビューはアクセス許可リストに登録された方のみ利用できます。アカウント登録には有効な招待も必要です。招待された方はゲスト機能またはアカウント機能を利用できます。店舗情報の訂正、店舗認証、フィードバックは担当者が審査し、提出によって採用や認証が保証されるものではありません。テスト期間中、記念スタンプの正式な付与は開始していません。テスト用認証情報、個人情報、アクセス制限された内容を公開しないでください。
+
+**English**: The Alpha site and previews are available only to people on the access allowlist. Account registration also requires a valid invitation. Invitees may use guest or account features. Corrections, merchant verification applications and feedback are reviewed by a person. Submission does not guarantee acceptance or verification. Formal commemorative stamp awards remain disabled during the test. Do not publicly share test credentials, personal information or restricted-access content.
 
 ---
 
@@ -12,13 +20,13 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 1. 接受与资格
 
-访问或使用 Food Passport 即表示你同意本协议和隐私政策草案。Alpha 0.1 账户仅向受邀测试邮箱开放；未受邀者可继续以游客身份使用。你应具备所在司法辖区要求的民事行为能力。若代表组织使用，应确保有权代表该组织接受本协议。
+正式协议生效后，访问或使用 Culipassia 须依适用法律接受正式协议。隐私政策说明个人信息处理。Alpha 0.1 仅允许访问白名单人员进入，账户另须有效邀请。你应具备所在司法辖区要求的民事行为能力。若代表组织使用，应确保有权代表该组织接受正式协议。
 
 ### 2. 账户、密码与安全
 
-你应提供可正常收信的邮箱，妥善保管验证码、密码和会话设备，不得共享测试账户或冒用他人身份。启用密码登录后，密码至少 12 个字符；请使用密码管理器并避免复用。发现未授权访问应立即退出、重置密码并通过 `privacy@foodpassport.net` 联系。因你未妥善保管凭据造成的损失由你承担，法律另有规定的除外。
+你应提供可正常收信的邮箱，妥善保管验证码、密码和会话设备，不得共享测试账户或冒用他人身份。启用密码登录后，密码至少 12 个字符；请使用密码管理器并避免复用。发现未授权访问应立即退出、重置密码并通过 `support@culipassia.com` 联系。因你未妥善保管凭据造成的损失由你承担，法律另有规定的除外。
 
-永久 UID（如 `FP-XXXXXXXX`）仅用于识别账户，不可转让、买卖或要求更换为特定字符串。账户删除后 UID 进入退休注册表，不再关联邮箱，也不会主动重新分配。
+永久 UID（如 `1234567890`）仅用于识别账户，不可转让、买卖或要求更换为特定字符串。账户删除后 UID 进入退休注册表，不再关联邮箱，也不会主动重新分配。
 
 ### 3. 可接受使用
 
@@ -52,11 +60,11 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 8. 知识产权与反馈
 
-Food Passport 的名称、标识、独立文案和视觉资产的权利归其权利人所有。你保留自己记录和照片的权利，并授权我们在提供服务所必需的最小范围内处理。自愿反馈可被用于改进产品，但不包含你未获授权披露的机密或个人信息。
+Culipassia 的名称、标识、独立文案和视觉资产的权利归其权利人所有。你保留自己记录和照片的权利，并授权我们在提供服务所必需的最小范围内处理。自愿反馈可被用于改进产品，但不包含你未获授权披露的机密或个人信息。
 
 ### 9. 争议、变更与联系
 
-正式准据法和管辖法院待确认。协议变更将在站点公布；重大变更会在合理范围内提示。继续使用即表示接受更新后的协议，法律另有规定的除外。联系 `feedback@foodpassport.net`；隐私请求联系 `privacy@foodpassport.net`。本草案不构成最终法律意见。
+正式准据法和管辖法院待确认。协议变更将在站点公布；重大变更会在合理范围内提示。继续使用即表示接受更新后的协议，法律另有规定的除外。联系 `feedback@culipassia.com`；隐私请求联系 `support@culipassia.com`。本草案不构成最终法律意见。
 
 ---
 
@@ -64,13 +72,13 @@ Food Passport 的名称、标识、独立文案和视觉资产的权利归其权
 
 ### 1. 同意と資格
 
-Food Passport を利用すると、本規約およびプライバシーポリシー草案に同意したものとみなされます。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。招待されていない方はゲストとして利用できます。所属司法管轄区で必要な行為能力を有している必要があります。組織を代表する場合は、その権限を確認してください。
+正式規約の発効後、Culipassia の利用には適用法令に従った正式規約への同意が必要です。プライバシーポリシーは個人情報の取扱いを説明します。Alpha 0.1 へのアクセスは許可リストの登録者に限られ、アカウントには有効な招待も必要です。所属司法管轄区で必要な行為能力を有している必要があります。組織を代表する場合は、その権限を確認してください。
 
 ### 2. アカウント、パスワード、安全
 
-受信可能なメールアドレスを提供し、確認コード、パスワード、セッション端末を適切に管理してください。テストアカウントの共有やなりすましは禁止です。パスワードログインを有効にした場合、パスワードは12文字以上とし、パスワードマネージャーを使用し、使い回しを避けてください。不正アクセスに気づいた場合は、ログアウト、パスワード再設定、`privacy@foodpassport.net` への連絡を行ってください。法令に別段の定めがない限り、認証情報の管理不備による損害は利用者が負担します。
+受信可能なメールアドレスを提供し、確認コード、パスワード、セッション端末を適切に管理してください。テストアカウントの共有やなりすましは禁止です。パスワードログインを有効にした場合、パスワードは12文字以上とし、パスワードマネージャーを使用し、使い回しを避けてください。不正アクセスに気づいた場合は、ログアウト、パスワード再設定、`support@culipassia.com` への連絡を行ってください。法令に別段の定めがない限り、認証情報の管理不備による損害は利用者が負担します。
 
-永久 UID（例：`FP-XXXXXXXX`）はアカウント識別用であり、譲渡、売買、特定文字列への変更はできません。アカウント削除後、UID は退職レジストリに保持され、メールアドレスとは紐付けず、積極的な再割当ても行いません。
+永久 UID（例：`1234567890`）はアカウント識別用であり、譲渡、売買、特定文字列への変更はできません。アカウント削除後、UID は退職レジストリに保持され、メールアドレスとは紐付けず、積極的な再割当ても行いません。
 
 ### 3. 許容される利用
 
@@ -104,11 +112,11 @@ Food Passport を利用すると、本規約およびプライバシーポリシ
 
 ### 8. 知的財産とフィードバック
 
-Food Passport の名称、ロゴ、独自文章、視覚資産の権利は各権利者に帰属します。利用者は自身の記録と写真の権利を保持し、サービス提供に必要な最小範囲での処理を許諾します。任意のフィードバックは製品改善に利用される場合がありますが、開示権限のない機密情報や個人情報を含めないでください。
+Culipassia の名称、ロゴ、独自文章、視覚資産の権利は各権利者に帰属します。利用者は自身の記録と写真の権利を保持し、サービス提供に必要な最小範囲での処理を許諾します。任意のフィードバックは製品改善に利用される場合がありますが、開示権限のない機密情報や個人情報を含めないでください。
 
 ### 9. 紛争、変更、連絡先
 
-正式な準拠法と管轄裁判所は確認中です。変更はサイトで公表し、重要変更は合理的な範囲で通知します。法令に別段の定めがない限り、継続利用により更新後の規約に同意したものとみなされます。連絡先は `feedback@foodpassport.net`、プライバシーは `privacy@foodpassport.net`。本草案は最終的な法的助言ではありません。
+正式な準拠法と管轄裁判所は確認中です。変更はサイトで公表し、重要変更は合理的な範囲で通知します。法令に別段の定めがない限り、継続利用により更新後の規約に同意したものとみなされます。連絡先は `feedback@culipassia.com`、プライバシーは `support@culipassia.com`。本草案は最終的な法的助言ではありません。
 
 ---
 
@@ -116,13 +124,13 @@ Food Passport の名称、ロゴ、独自文章、視覚資産の権利は各権
 
 ### 1. Acceptance and eligibility
 
-By accessing or using Food Passport, you agree to these draft terms and the draft privacy policy. Alpha 0.1 accounts are limited to invited test email addresses; others may continue as guests. You must have the legal capacity required in your jurisdiction. If you use the service for an organization, you must be authorized to accept these terms for it.
+Once the final terms take effect, access to or use of Culipassia requires acceptance of the final terms in accordance with applicable law. The privacy policy describes personal information handling. Access to Alpha 0.1 is limited to people on the access allowlist, and accounts additionally require a valid invitation. You must have the legal capacity required in your jurisdiction. If you use the service for an organization, you must be authorized to accept the final terms for it.
 
 ### 2. Accounts, passwords, and security
 
-Provide an email address that can receive mail, and protect your codes, password, and signed-in devices. Do not share test accounts or impersonate others. If password sign-in is enabled, use at least 12 characters, a password manager, and a unique password. If you suspect unauthorized access, sign out, reset the password, and contact `privacy@foodpassport.net`. Except where law provides otherwise, you are responsible for losses caused by your failure to protect credentials.
+Provide an email address that can receive mail, and protect your codes, password, and signed-in devices. Do not share test accounts or impersonate others. If password sign-in is enabled, use at least 12 characters, a password manager, and a unique password. If you suspect unauthorized access, sign out, reset the password, and contact `support@culipassia.com`. Except where law provides otherwise, you are responsible for losses caused by your failure to protect credentials.
 
-A permanent UID such as `FP-XXXXXXXX` identifies the account. It is not transferable, sellable, or changeable to a chosen string. After account deletion, the UID remains in a retired registry without email linkage and is not actively reassigned.
+A permanent UID such as `1234567890` identifies the account. It is not transferable, sellable, or changeable to a chosen string. After account deletion, the UID remains in a retired registry without email linkage and is not actively reassigned.
 
 ### 3. Acceptable use
 
@@ -156,8 +164,8 @@ The service is provided “as is” and “as available.” We work to keep info
 
 ### 8. Intellectual property and feedback
 
-Rights in the Food Passport name, marks, original writing, and visual assets belong to their respective owners. You retain rights in your records and photos and grant us the minimal processing needed to provide the service. Voluntary feedback may be used to improve the product, but must not contain confidential information or personal data you are not authorized to disclose.
+Rights in the Culipassia name, marks, original writing, and visual assets belong to their respective owners. You retain rights in your records and photos and grant us the minimal processing needed to provide the service. Voluntary feedback may be used to improve the product, but must not contain confidential information or personal data you are not authorized to disclose.
 
 ### 9. Disputes, changes, and contact
 
-The final governing law and courts remain to be confirmed. Changes will be posted on the site, with reasonable notice for material changes. Continued use accepts the updated terms unless law provides otherwise. Contact `feedback@foodpassport.net`; for privacy, `privacy@foodpassport.net`. This draft is not final legal advice.
+The final governing law and courts remain to be confirmed. Changes will be posted on the site, with reasonable notice for material changes. Continued use accepts the updated terms unless law provides otherwise. Contact `feedback@culipassia.com`; for privacy, `support@culipassia.com`. This draft is not final legal advice.

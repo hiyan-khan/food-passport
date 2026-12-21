@@ -1,10 +1,18 @@
-# Food Passport 隐私政策草案（三语）
+# Culipassia 隐私政策草案（三语）
 
-状态：**Alpha 0.1 RC6.4 审核草案，不生效**。  
-日本語：**Alpha 0.1 RC6.4 確認用草案、未発効**。  
-English: **Alpha 0.1 RC6.4 review draft, not in effect**.  
-运营主体、正式生效日期、保留期限及数据处理地点仍需负责人和法务确认。  
-适用站点：`https://foodpassport.net/`。联系方式：`privacy@foodpassport.net`。
+状态：**Alpha 0.1 RC6.22 审核草案，不生效**。\
+日本語：**Alpha 0.1 RC6.22 確認用草案、未発効**。\
+English: **Alpha 0.1 RC6.22 review draft, not in effect**.\
+【待负责人确认／要確認／OWNER TO CONFIRM】运营主体及地址、正式生效日期、保留期限、数据处理地点与跨境安排。
+适用站点：`https://culipassia.com/`。联系方式：`support@culipassia.com`。
+
+### Alpha 数据处理补充条款（三语）
+
+**中文**：Alpha 全站及预览均受访问白名单保护。Cloudflare Access 处理获准邮箱、验证会话和安全日志。Google 登录仅用于认证身份和邮箱，并通过 Supabase Auth 建立会话；不请求 Gmail、Drive 或联系人内容。我们将 Google 身份数据用于登录、账户关联和必要的安全防护，不用于广告、出售或无关画像。账户删除会移除 Auth 用户、账户档案及其关联审核申请。邀请名单、邀请审计与邮件发送记录可独立于账户存在；删除账户并不自动撤销收到的邀请。需删除邀请记录或邮件记录，可联系隐私邮箱。备份会按待确认的轮换期限保留，并在恢复时防止已删除账户被恢复到服务。
+
+**日本語**：Alpha サイトとプレビューは許可リストによるアクセス制限を設けています。Cloudflare Access は許可されたメールアドレス、認証セッション、安全管理ログを処理します。Google ログインは本人確認とメールアドレスの確認に使用し、Supabase Auth がセッションを確立します。Gmail、Drive、連絡先の内容は要求しません。Google の認証情報はログイン、アカウントの関連付けおよび必要な安全管理にのみ利用し、広告、販売または無関係なプロファイリングには利用しません。アカウント削除により認証ユーザー、アカウント記録および関連する審査申請が削除されます。招待リスト、招待監査、メール送信記録はアカウントと独立して存在する場合があり、削除によって招待が自動取消されることはありません。これらの削除はプライバシー窓口へご連絡ください。バックアップは確認予定の更新周期に従って保存し、復元時に削除済みアカウントがサービスへ復活しないよう管理します。
+
+**English**: The Alpha site and previews are restricted by an access allowlist. Cloudflare Access processes authorized email addresses, verification sessions and security logs. Google sign-in is used for identity and email authentication, and Supabase Auth establishes the session. We do not request Gmail, Drive or contacts content. Google identity data is used for sign-in, account association and necessary security, with no advertising, sale or unrelated profiling. Account deletion removes the Auth user, account profile and associated review submissions. Invitation lists, invitation audit records and email delivery records may exist independently of the account. Deleting an account does not automatically revoke an invitation. Requests concerning these records may be directed to the privacy contact. Backups are kept under a rotation period to be confirmed, with restoration procedures to prevent deleted accounts from returning to service.
 
 ---
 
@@ -12,7 +20,7 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 1. 适用范围
 
-本政策说明 Food Passport 在游客模式、受邀账户、邮箱验证码登录、可选的邮箱密码登录、护照同步、离线缓存和问题反馈中如何处理信息。Alpha 0.1 账户仅向受邀测试邮箱开放。
+本政策说明 Culipassia 在游客模式、受邀账户、邮箱验证码登录、可选的邮箱密码登录、护照同步、离线缓存和问题反馈中如何处理信息。Alpha 0.1 账户仅向受邀测试邮箱开放。
 
 ### 2. 本机保存的信息
 
@@ -35,9 +43,11 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 - 六位邮箱验证码及其签发、过期和一次性使用状态；
 - 会话 Cookie（Secure、HttpOnly、SameSite）；
 - 同步的护照、国家及地区章、地方特色料理章，以及启用后的地理分区/大洲纪念章记录、收藏、到访日期、餐厅标识、备注和偏好；
-- 永久 UID，例如 `FP-XXXXXXXX`；
+- 永久 UID，例如 `1234567890`；
 - 限流所需的、使用服务端密钥哈希后的邮箱和 IP 标识；
-- 可选密码的认证结果。密码由 Supabase Auth 处理；Food Passport 的 Pages 服务端不保存明文密码，也不自建密码哈希。
+- 可选密码的认证结果。密码由 Supabase Auth 处理；Culipassia 的 Pages 服务端不保存明文密码，也不自建密码哈希。
+
+启用 Google 登录时，Google 与 Supabase Auth 处理授权、账户身份和邮箱，既有账户 UID 保持不变。用户主动提交的纠错、商家认证申请和反馈，可包含账户标识、餐厅 ID、填写的说明及审核状态和时间，仅限授权管理员处理。请勿提交密码、个人证件或与审核无关的个人信息。选择邮件渠道时，邮件由邮件服务商处理。
 
 地方特色料理章目前暂停收藏入口；此前已获得的印章、已盖入护照的位置及其记录继续保留，不因暂停删除。地理分区纪念章和大洲纪念章仍是独立收藏接口，正式规则启用前不会发放。
 
@@ -72,7 +82,7 @@ English: **Alpha 0.1 RC6.4 review draft, not in effect**.
 
 ### 7. 用户权利
 
-用户可在账户中心导出、更正昵称、退出或删除账户。访问、更正、删除、撤回同意、反对处理及投诉请联系 `privacy@foodpassport.net`。一般反馈使用 `feedback@foodpassport.net`；不要在公开 Issue 中填写个人资料。适用法律赋予的权利不因本草案受限。
+用户可在账户中心导出、更正昵称、退出或删除账户。访问、更正、删除、撤回同意、反对处理及投诉请联系 `support@culipassia.com`。一般反馈使用 `feedback@culipassia.com`；不要在公开 Issue 中填写个人资料。适用法律赋予的权利不因本草案受限。
 
 ### 8. 安全
 
@@ -88,7 +98,7 @@ Alpha 0.1 不面向儿童单独设计，也不主动收集儿童数据。服务�
 
 ### 1. 適用範囲
 
-本ポリシーは、Food Passport のゲスト利用、招待アカウント、メール確認コード、任意のメールパスワード、パスポート同期、オフラインキャッシュ、フィードバックにおける情報の取扱いを説明します。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。
+本ポリシーは、Culipassia のゲスト利用、招待アカウント、メール確認コード、任意のメールパスワード、パスポート同期、オフラインキャッシュ、フィードバックにおける情報の取扱いを説明します。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。
 
 ### 2. 端末内に保存される情報
 
@@ -111,9 +121,11 @@ Alpha 0.1 不面向儿童单独设计，也不主动收集儿童数据。服务�
 - 6桁の確認コード、発行・有効期限・一度限りの使用状態
 - セッション Cookie（Secure、HttpOnly、SameSite）
 - 同期されたパスポート、国・地域スタンプ、地方料理スタンプ、有効化後の地理分区・大陸記念スタンプ記録、お気に入り、訪問日、店舗 ID、メモ、設定
-- 永久 UID（例：`FP-XXXXXXXX`）
+- 永久 UID（例：`1234567890`）
 - レート制限のための、サーバー鍵でハッシュ化したメールアドレスと IP 識別子
-- 任意パスワードの認証結果。パスワードは Supabase Auth が処理し、Food Passport の Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。
+- 任意パスワードの認証結果。パスワードは Supabase Auth が処理し、Culipassia の Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。
+
+Google ログインを有効にした場合、Google と Supabase Auth が認可、アカウント識別情報、メールアドレスを処理します。既存アカウントの UID は維持されます。利用者が送信した店舗情報の訂正、店舗認証申請、フィードバックでは、アカウント識別子、店舗 ID、説明、審査状況と日時を権限のある管理者のみが扱います。パスワード、本人確認書類、審査に不要な個人情報は送信しないでください。メールで連絡する場合はメールサービス事業者が処理します。
 
 地方料理スタンプは現在コレクション入口を一時停止しています。既に取得したスタンプ、パスポートに押印済みの位置および記録は保持され、停止によって削除されません。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。
 
@@ -148,7 +160,7 @@ Turnstile を有効にすると、Cloudflare はブラウザ情報、IP、チャ
 
 ### 7. 利用者の権利
 
-アカウントセンターでエクスポート、ニックネーム訂正、ログアウト、削除ができます。アクセス、訂正、削除、同意撤回、異議、苦情は `privacy@foodpassport.net` へ。一般の報告は `feedback@foodpassport.net` へ。公開 Issue に個人情報を書かないでください。適用法令上の権利は本草案により制限されません。
+アカウントセンターでエクスポート、ニックネーム訂正、ログアウト、削除ができます。アクセス、訂正、削除、同意撤回、異議、苦情は `support@culipassia.com` へ。一般の報告は `feedback@culipassia.com` へ。公開 Issue に個人情報を書かないでください。適用法令上の権利は本草案により制限されません。
 
 ### 8. 安全
 
@@ -164,7 +176,7 @@ Alpha 0.1 は児童向けに設計されておらず、児童データを積極�
 
 ### 1. Scope
 
-This policy explains how Food Passport handles information in guest mode, invited accounts, email-code sign-in, optional email/password sign-in, passport sync, offline caching, and feedback. Alpha 0.1 accounts are limited to invited test email addresses.
+This policy explains how Culipassia handles information in guest mode, invited accounts, email-code sign-in, optional email/password sign-in, passport sync, offline caching, and feedback. Alpha 0.1 accounts are limited to invited test email addresses.
 
 ### 2. Information stored on your device
 
@@ -187,9 +199,11 @@ For invited accounts we may process:
 - six-digit email codes and their issuance, expiry, and single-use state;
 - session cookies (Secure, HttpOnly, SameSite);
 - synced passports, country/region stamps, local-cuisine stamps, and, once enabled, geographic-region/continent memorial records; favorites, visit dates, restaurant identifiers, notes, and preferences;
-- a permanent UID such as `FP-XXXXXXXX`;
+- a permanent UID such as `1234567890`;
 - keyed hashes of email and IP identifiers used for short-lived rate limiting;
-- the result of optional password authentication. Supabase Auth processes passwords. The Food Passport Pages server does not store plaintext passwords or maintain its own password hashes.
+- the result of optional password authentication. Supabase Auth processes passwords. The Culipassia Pages server does not store plaintext passwords or maintain its own password hashes.
+
+When Google sign-in is enabled, Google and Supabase Auth process authorization, account identity, and email. Existing account UIDs are preserved. Corrections, merchant verification applications, and feedback submitted by users may contain account identifiers, restaurant IDs, descriptions, review status, and dates, accessible only to authorized administrators. Do not submit passwords, identity documents, or personal information irrelevant to the review. Email submissions are processed by the email providers.
 
 Local-cuisine stamps are currently hidden from the collection entry. Stamps already earned, positions already placed in a passport, and their records remain and are not deleted because of the pause. Geographic-region and continent memorial stamps remain separate collection interfaces and are not issued before their formal rules are enabled.
 
@@ -224,7 +238,7 @@ Formal retention periods must be confirmed before enablement and reflected here.
 
 ### 7. Your rights
 
-In the account center you can export records, correct your nickname, sign out, or delete your account. For access, correction, deletion, withdrawal of consent, objection, or complaints, contact `privacy@foodpassport.net`. For general feedback use `feedback@foodpassport.net`. Do not put personal data in public issues. Rights under applicable law are not limited by this draft.
+In the account center you can export records, correct your nickname, sign out, or delete your account. For access, correction, deletion, withdrawal of consent, objection, or complaints, contact `support@culipassia.com`. For general feedback use `feedback@culipassia.com`. Do not put personal data in public issues. Rights under applicable law are not limited by this draft.
 
 ### 8. Security
 

@@ -6,7 +6,10 @@ import { join, resolve } from "node:path";
 
 const envFile = process.env.FOOD_PASSPORT_CLOUDFLARE_ENV || join(homedir(), ".food-passport", "cloudflare.env");
 const project = "food-passport";
-const domain = "foodpassport.net";
+const legacyDomain = "foodpassport.net";
+const newDomain = "culipassia.com";
+const migration = process.argv.includes("--migration");
+const domain = migration ? newDomain : legacyDomain;
 
 function loadEnv(path) {
   if (!existsSync(path)) return {};
@@ -51,7 +54,18 @@ const account = await call("account read", `/accounts/${accountId}`);
 if (account.ok) console.log(`  account: ${account.body.result?.name || accountId}`);
 
 const pages = await call("Pages project read", `/accounts/${accountId}/pages/projects/${project}`);
-if (pages.ok) console.log(`  project: ${pages.body.result?.name}; production branch: ${pages.body.result?.production_branch}`);
+if (pages.ok) {
+  console.log(`  project: ${pages.body.result?.name}; production branch: ${pages.body.result?.production_branch}`);
+  if (migration) {
+    for (const host of [legacyDomain, newDomain]) {
+      const result = await call(`Pages custom domain ${host}`, `/accounts/${accountId}/pages/projects/${project}/domains/${host}`);
+      if (!result.ok) continue;
+      const status = result.body.result?.status;
+      console.log(`  domain status: ${status || "unknown"}`);
+      if (status !== "active") results.push({ name: `${host} active`, ok: false });
+    }
+  }
+}
 
 const deployments = await call("Pages deployment read", `/accounts/${accountId}/pages/projects/${project}/deployments?per_page=1`);
 if (deployments.ok) console.log(`  latest deployment: ${deployments.body.result?.[0]?.id || "none"}`);

@@ -32,3 +32,11 @@
 #focus-local-shortcuts button { border: 1px solid var(--line); background: rgba(100,160,210,.12); border-radius: 13px; font-size: 11px; padding: .4rem .55rem; }
 .directory-search-status { margin: 0 auto; padding: 4px 18px 8px; max-width: 800px; font-size: 12px; color: var(--blue-soft); }
 #directory-random:disabled { opacity: .45; cursor: default; }
+
+.globe-label.is-uncovered { opacity: .55; }
+.globe-label.is-uncovered:hover, .globe-label.is-uncovered:focus-visible { opacity: 1; }
+.directory-nearby { margin: .25rem 0; width: 100%; min-height: 36px; border-radius: 12px; font-size: 12px; }
+.detail-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0; }
+.review-dialog { width: min(36rem, calc(100% - 2rem)); max-height: 85vh; overflow: auto; border-radius: 1rem; padding: 1.25rem; background: #152331; color: #f0f4f6; border: 1px solid #3e5d69; }
+.review-dialog::backdrop { background: #000a; }
+.review-dialog textarea { display: block; width: 100%; margin-top: .5rem; padding: .75rem; border: 1px solid #607688; border-radius: .5rem; color: inherit; background: #08111a; font: inherit; resize: vertical; }

@@ -174,7 +174,9 @@ export function doubleTapZoomTarget(zoom, center = true) {
 }
 export function explorationCatalog(data, taxonomy, city) {
   const countries = taxonomy.countries || [];
-  const regions = taxonomy.culturalRegions || [];
+  const regions = taxonomy.geographicRegions || taxonomy.culturalRegions || [];
+  const mappings = new Map((taxonomy.geographicCountryMappings || []).map(item => [item.countryId, item]));
+  const resolveRegion = (id) => regions.some(r => r.id === id) ? [id] : taxonomy.geographicRegionAliases?.[id] || [];
   const local = taxonomy.cuisineRegions || [];
   const byCountry = new Map(countries.map((country) => [country.id, country]));
   const byName = new Map(countries.flatMap((country) => [[country.name, country], ...(country.aliases || []).map((name) => [name, country])]));
@@ -190,9 +192,16 @@ export function explorationCatalog(data, taxonomy, city) {
       sets.get(key).set(stableId, row);
     };
     if (row.cuisine_area_id) {
-      const area = regionById.get(row.cuisine_area_id);
+      const resolved = resolveRegion(row.cuisine_area_id);
+      const area = resolved.length === 1 ? regionById.get(resolved[0]) : null;
       add("region", area?.id);
       add("continent", area?.parentContinent);
+    }
+    for (const id of row.geographic_region_ids || []) {
+      const area = regionById.get(id);
+      if (!area) continue;
+      add("region", id);
+      add("continent", area.parentContinent);
     }
     const origins = new Set([row.country_id || byName.get(row.cuisine)?.id, ...(row.cuisine_country_ids || [])]);
     for (const id of row.cuisine_region_ids || []) {
@@ -204,17 +213,24 @@ export function explorationCatalog(data, taxonomy, city) {
     for (const id of origins) {
       const country = byCountry.get(id);
       if (!country) continue;
-      const region = regionById.get(country.primaryRegionId || country.regionId);
       add("country", id);
-      add("region", region?.id);
-      add("continent", region?.parentContinent || country.productContinent || country.continent);
+      const mapped = mappings.get(id)?.restaurantRegionIds || resolveRegion(country.primaryRegionId || country.regionId);
+      for (const regionId of mapped) {
+        const region = regionById.get(regionId);
+        add("region", region?.id);
+      }
+      add("continent", country.productContinent || country.continent);
     }
   }
-  const rowsFor = (kind, id) => [...(sets.get(`${kind}:${id}`)?.values() || [])];
+  const rowsFor = (kind, id) => {
+    const ids = kind === "region" ? resolveRegion(id) : [id];
+    return [...new Map(ids.flatMap(key => [...(sets.get(`${kind}:${key}`)?.entries() || [])])).values()];
+  };
   const anchors = new Map(data.map((group) => [group.country_id || byName.get(group.country)?.id, { lat: group.lat, lon: group.lon }]));
   const countryNodes = countries.map((country) => ({
     ...(country.mapAnchor || anchors.get(country.id) || {}), kind: "country", id: country.id, name: country.name, countryId: country.id,
     regionId: country.primaryRegionId || country.regionId,
+    regionIds: mappings.get(country.id)?.regionIds || resolveRegion(country.primaryRegionId || country.regionId),
     continent: country.productContinent || country.continent,
     rows: rowsFor("country", country.id)
   })).filter(hasMapCoordinates);
@@ -234,20 +250,20 @@ export function explorationCatalog(data, taxonomy, city) {
   }));
   const covered = {
     world: continentNodes.filter((node) => node.rows.length),
-    region: regionNodes.filter((node) => node.rows.length),
+    region: regionNodes,
     country: countryNodes.filter((node) => node.rows.length),
     local: localNodes
   };
   return {
     rowsFor,
-    hasCoverage: (kind, id) => sets.has(`${kind}:${id}`),
+    hasCoverage: (kind, id) => rowsFor(kind, id).length > 0,
     labels(level, countryId) {
       return level === "local" ? covered.local.filter((node) => node.countryId === countryId) : covered[level] || [];
     },
     entities(level, scope = {}) {
       if (level === "world") return continentNodes;
       if (level === "region") return regionNodes.filter((region) => !scope.continent || region.continent === scope.continent);
-      if (level === "country") return countryNodes.filter((country) => (!scope.continent || country.continent === scope.continent) && (!scope.regionId || country.regionId === scope.regionId));
+      if (level === "country") return countryNodes.filter((country) => (!scope.continent || country.continent === scope.continent || country.regionIds.some(id => regionById.get(id)?.parentContinent === scope.continent)) && (!scope.regionId || resolveRegion(scope.regionId).some(id => country.regionIds.includes(id))));
       if (level === "local") return localNodes.filter((node) => node.countryId === scope.countryId);
       return [];
     }
@@ -259,12 +275,12 @@ export function globeEntities(data, taxonomy, city, level, scope = {}) {
 }
 function hasMapCoordinates(item) { return Number.isFinite(item?.lat) && Number.isFinite(item?.lon) && !(item.lat === 0 && item.lon === 0); }
 export function distanceKm(a, b) {
-  if (!a || !b || ![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite)) return null;
+  if (!Number.isFinite(a?.lat) || !Number.isFinite(a?.lon) || Math.abs(a.lat)>90 || Math.abs(a.lon)>180 || !hasCoordinates(b)) return null;
   const rad = Math.PI / 180, p1=a.lat*rad,p2=b.lat*rad,dp=(b.lat-a.lat)*rad,dl=(b.lon-a.lon)*rad;
   const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
 }
-function hasCoordinates(row) { return Number.isFinite(row.lat)&&Number.isFinite(row.lon)&&!(row.lat===0&&row.lon===0); }
+function hasCoordinates(row) { return Number.isFinite(row?.lat)&&Number.isFinite(row?.lon)&&Math.abs(row.lat)<=90&&Math.abs(row.lon)<=180&&!(row.lat===0&&row.lon===0); }
 function effectiveScoreSource(row) { return row.scoreSource||row.source||""; }
 export function sortAvailability(rows, userLocation = null) {
   return {
@@ -285,7 +301,7 @@ export function chooseRandomRestaurant(rows, previousId = null, random = Math.ra
   return pool[index] || null;
 }
 export function sortRestaurants(rows, sort = "recommended", { userLocation = null } = {}) {
-  const original = rows.map((row,index)=>({row,index}));
+  const original = rows.map((row,index)=>({row,index})).filter(({row}) => sort !== "recent" || Number.isFinite(distanceKm(userLocation, row)));
   const byIndex=(a,b)=>a.index-b.index;
   const missingLast=(a,b,av,bv,descending=false)=>{
     const ah=Number.isFinite(av),bh=Number.isFinite(bv);

@@ -8,7 +8,7 @@ export function prepareCityCatalog(catalog, city, geography, cuisines) {
   const check = validateCityCatalog(catalog, {
     expectedCityId: city.id,
     expectedVersion: city.dataVersion,
-    countries: geography.countries, culturalRegions: geography.culturalRegions,
+    countries: geography.countries, culturalRegions: geography.culturalRegions, geographicRegions: geography.geographicRegions,
     cuisineRegions: cuisines.cuisineRegions
   });
   if (!check.valid) throw new Error(check.errors.join("; "));

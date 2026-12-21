@@ -3,55 +3,514 @@
   "title": "Restaurant location and multilingual enrichment fields",
   "type": "object",
   "properties": {
-    "id": { "type": "string", "minLength": 1 },
-    "prefecture_id": { "enum": ["jp-13", "jp-14", "jp-11", "jp-12"] },
-    "municipality_id": { "type": ["string", "null"] },
-    "station_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
-    "country_id": { "type": ["string", "null"], "description": "Cuisine origin identity; independent of the storefront prefecture." },
-    "cuisine_region_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Cuisine origin taxonomy IDs; never derive these from owner nationality." },
-    "name_original": { "type": ["string", "null"] },
-    "official_name_en": { "type": ["string", "null"] },
-    "brand_id": { "type": ["string", "null"], "description": "Explicit, source-verified brand identity. Never infer from similar cuisine or names." },
-    "brand_name": { "type": ["string", "null"] },
-    "brand_name_localized": { "type": ["object", "null"], "properties": { "zh-CN": { "type": "string" }, "ja-JP": { "type": "string" }, "en-US": { "type": "string" } }, "additionalProperties": false },
-    "branch_name": { "type": ["string", "null"], "description": "Store-specific name; each restaurant keeps its own stable id and visit history." },
-    "halal_status": { "enum": ["certified", "whole_store_claim", "partial_menu", "not_halal", "unknown"] },
-    "halal_applicable_scope": { "enum": ["whole_store", "food_only", "selected_items", "meat_only", "unknown"] },
-    "halal_source_url": { "type": ["string", "null"], "format": "uri" },
-    "halal_checked_on": { "type": ["string", "null"], "format": "date" },
-    "halal_conflict": { "type": "boolean", "default": false },
-    "vegetarian_status": { "enum": ["verified_friendly", "not_friendly", "unknown"] },
-    "vegetarian_applicable_scope": { "enum": ["whole_store", "menu_options", "unknown"] },
-    "vegetarian_source_url": { "type": ["string", "null"], "format": "uri" },
-    "vegetarian_checked_on": { "type": ["string", "null"], "format": "date" },
-    "vegetarian_vegan_options": { "type": "boolean", "description": "True when the source independently confirms vegan menu options at this branch." },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prefecture_id": {
+      "enum": [
+        "jp-13",
+        "jp-14",
+        "jp-11",
+        "jp-12"
+      ]
+    },
+    "municipality_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "station_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "lat": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+    },
+    "lon": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -180,
+      "maximum": 180
+    },
+    "coordinate_provenance": {
+      "description": "Verified representative address or venue point, never surveyed entrance.",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "Exact residential address representative point, not an independently verified storefront entrance.",
+          "properties": {
+            "source": {
+              "const": "digital-agency-address-base-registry"
+            },
+            "source_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "address_master_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "license": {
+              "const": "PDL1.0"
+            },
+            "license_url": {
+              "const": "https://www.digital.go.jp/policies/base_registry_address_tos"
+            },
+            "acquired_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "source_modified_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "maintained_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "datum": {
+              "const": "EPSG:6668"
+            },
+            "match_level": {
+              "const": "residential_detail"
+            },
+            "coordinate_level": {
+              "const": "residential_detail"
+            },
+            "matched_address": {
+              "type": "string",
+              "minLength": 1
+            },
+            "catalog_address": {
+              "type": "string",
+              "minLength": 1
+            },
+            "residential_record_id": {
+              "type": "string",
+              "pattern": "^[0-9]{6}\\|[0-9]+\\|[0-9]+\\|[0-9]+\\|[0-9]*$"
+            }
+          },
+          "required": [
+            "source",
+            "source_url",
+            "address_master_url",
+            "license",
+            "license_url",
+            "acquired_on",
+            "source_modified_on",
+            "maintained_on",
+            "datum",
+            "match_level",
+            "coordinate_level",
+            "matched_address",
+            "catalog_address",
+            "residential_record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "license_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "acquired_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "matched_address": {
+              "type": "string",
+              "minLength": 1
+            },
+            "catalog_address": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_record_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "const": "jageocoder-gsi-frontage"
+            },
+            "license": {
+              "const": "Jageocoder-secondary-use"
+            },
+            "datum": {
+              "const": "JGD2024"
+            },
+            "match_level": {
+              "const": "complete_address"
+            },
+            "coordinate_level": {
+              "const": "frontage_reference"
+            },
+            "map_scale": {
+              "const": 2500
+            }
+          },
+          "required": [
+            "source_url",
+            "license_url",
+            "acquired_on",
+            "matched_address",
+            "catalog_address",
+            "source_record_id",
+            "source",
+            "license",
+            "datum",
+            "match_level",
+            "coordinate_level",
+            "map_scale"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "license_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "acquired_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "matched_address": {
+              "type": "string",
+              "minLength": 1
+            },
+            "catalog_address": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_record_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "const": "overture-maps-places"
+            },
+            "license": {
+              "enum": [
+                "CDLA-Permissive-2.0",
+                "Apache-2.0"
+              ]
+            },
+            "datum": {
+              "const": "OGC:CRS84"
+            },
+            "match_level": {
+              "const": "venue_address"
+            },
+            "coordinate_level": {
+              "const": "venue_point"
+            },
+            "provider": {
+              "enum": [
+                "meta",
+                "Foursquare"
+              ]
+            },
+            "source_release": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source_url",
+            "license_url",
+            "acquired_on",
+            "matched_address",
+            "catalog_address",
+            "source_record_id",
+            "source",
+            "license",
+            "datum",
+            "match_level",
+            "coordinate_level",
+            "provider",
+            "source_release"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "country_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Cuisine origin identity; independent of the storefront prefecture."
+    },
+    "cuisine_region_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Cuisine origin taxonomy IDs; never derive these from owner nationality."
+    },
+    "name_original": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "official_name_en": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "brand_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Explicit, source-verified brand identity. Never infer from similar cuisine or names."
+    },
+    "brand_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "brand_name_localized": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "zh-CN": {
+          "type": "string"
+        },
+        "ja-JP": {
+          "type": "string"
+        },
+        "en-US": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "branch_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Store-specific name; each restaurant keeps its own stable id and visit history."
+    },
+    "halal_status": {
+      "enum": [
+        "certified",
+        "whole_store_claim",
+        "partial_menu",
+        "not_halal",
+        "unknown"
+      ]
+    },
+    "halal_applicable_scope": {
+      "enum": [
+        "whole_store",
+        "food_only",
+        "selected_items",
+        "meat_only",
+        "unknown"
+      ]
+    },
+    "halal_source_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "halal_checked_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "halal_conflict": {
+      "type": "boolean",
+      "default": false
+    },
+    "vegetarian_status": {
+      "enum": [
+        "verified_friendly",
+        "not_friendly",
+        "unknown"
+      ]
+    },
+    "vegetarian_applicable_scope": {
+      "enum": [
+        "whole_store",
+        "menu_options",
+        "unknown"
+      ]
+    },
+    "vegetarian_source_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "vegetarian_checked_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "vegetarian_vegan_options": {
+      "type": "boolean",
+      "description": "True when the source independently confirms vegan menu options at this branch."
+    },
     "localized": {
       "type": "object",
       "patternProperties": {
         "^(name|description|address|dish|hours|station_names)$": {
           "type": "object",
-          "properties": { "zh-CN": { "type": "string" }, "ja-JP": { "type": "string" }, "en-US": { "type": "string" } },
+          "properties": {
+            "zh-CN": {
+              "type": "string"
+            },
+            "ja-JP": {
+              "type": "string"
+            },
+            "en-US": {
+              "type": "string"
+            }
+          },
           "additionalProperties": false
         }
       },
       "additionalProperties": false
     },
-    "field_sources": { "type": "object", "description": "Field ID to the source URL that supports the value." },
-    "source_checks": { "type": "object", "description": "Field ID to checked-on date and source URL." },
-    "hours": { "type": ["string", "null"] },
-    "closed_days": { "type": ["string", "null"] },
-    "seat_count": { "type": ["integer", "null"], "minimum": 0 },
-    "lunch_min_jpy": { "type": ["integer", "null"], "minimum": 0 },
-    "lunch_max_jpy": { "type": ["integer", "null"], "minimum": 0 },
-    "dinner_min_jpy": { "type": ["integer", "null"], "minimum": 0 },
-    "dinner_max_jpy": { "type": ["integer", "null"], "minimum": 0 },
-    "verified_menu_items": { "type": "array", "items": { "type": "object" } },
-    "verified_dietary_options": { "type": "array", "items": { "type": "object" } },
-    "payment_methods": { "type": "array", "items": { "type": "object" } },
-    "english_menu": { "type": ["boolean", "null"] },
-    "social_links": { "type": "array", "items": { "type": "object", "required": ["platform", "url"] } },
-    "source_checks_checked_on": { "type": "string", "format": "date" },
-    "operating_status_history": { "type": "array", "items": { "type": "object" } }
+    "field_sources": {
+      "type": "object",
+      "description": "Field ID to the source URL that supports the value."
+    },
+    "source_checks": {
+      "type": "object",
+      "description": "Field ID to checked-on date and source URL."
+    },
+    "hours": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "closed_days": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seat_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "lunch_min_jpy": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "lunch_max_jpy": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "dinner_min_jpy": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "dinner_max_jpy": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "verified_menu_items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "verified_dietary_options": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "payment_methods": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "english_menu": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "social_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "platform",
+          "url"
+        ]
+      }
+    },
+    "source_checks_checked_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "operating_status_history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
   },
-  "required": ["id"]
+  "required": [
+    "id"
+  ]
 }

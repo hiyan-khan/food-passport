@@ -42,17 +42,17 @@ function legalPage(kind) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>Food Passport · ${titles[kind]}</title>
+    <title>Culipassia · ${titles[kind]}</title>
     <style>body{max-width:760px;margin:0 auto;padding:32px 20px;font:16px/1.7 system-ui,sans-serif;color:#1f2937;background:#faf8f2}section{margin:0 0 32px;padding:20px;background:#fff;border:1px solid #e5e0d5;border-radius:12px}h1,h2{line-height:1.3}.draft{color:#8a5a00;font-weight:600}a{color:#075985}</style>
-    </head><body><h1>Food Passport</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
+    </head><body><h1>Culipassia</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
 }
 
 const publishedFields = [
   "id", "name", "name_original", "name_localized", "branch_name", "brand_id", "brand_name", "brand_name_localized",
   "city", "prefecture_id", "prefectureId", "municipality", "area", "address", "address_localized", "station_names", "venue_services",
-  "country_id", "cuisine_area_id", "cuisine_country_ids", "cuisine_region_ids", "cuisine_region_status",
+  "country_id", "cuisine_area_id", "cuisine_country_ids", "cuisine_region_ids", "cuisine_region_status", "geographic_region_ids",
   "passport_award_country_id", "passport_award_cuisine_region_ids", "description_localized", "dish", "verified_menu_items",
-  "min", "max", "collected_on", "lat", "lon", "price_source", "hours", "closed_days", "seat_count", "english_menu",
+  "min", "max", "collected_on", "lat", "lon", "coordinate_provenance", "price_source", "hours", "closed_days", "seat_count", "english_menu",
   "halal_status", "halal_applicable_scope", "halal_scope", "halal_source_url", "halal_checked_on", "halal_conflict",
   "vegetarian_status", "vegetarian_applicable_scope", "vegetarian_scope", "vegetarian_source_url", "vegetarian_checked_on",
   "vegetarian_vegan_options", "source", "official_source", "source_links", "operating_status",
@@ -62,14 +62,16 @@ const publishedFields = [
 await rm(pending, { recursive: true, force: true });
 await mkdir(pending, { recursive: true });
 for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
-  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) => acceptance || basename(source) !== "acceptance.mjs" });
+  await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) =>
+    (acceptance || basename(source) !== "acceptance.mjs") &&
+    !/[\\/]commemorative[\\/](?:continents|world)[\\/][^\\/]+\.png$/i.test(source) });
 }
 if (acceptance || offline || accountPilot) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
   await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`)
     .replace("offlineEnabled = false", `offlineEnabled = ${offline}`)
     .replace("accountPilot = false", `accountPilot = ${accountPilot}`)
-    .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@foodpassport.net" : "")}`));
+    .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@culipassia.com" : "")}`));
 }
 if (accountPilot) {
   await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
@@ -110,7 +112,7 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
   const catalog = await read(`data/${city.catalogUrl}`);
   const result = validateCityCatalog(catalog, {
     expectedCityId: city.id, expectedVersion: city.dataVersion,
-    countries: geography.countries, culturalRegions: geography.culturalRegions, cuisineRegions: cuisines.cuisineRegions
+    countries: geography.countries, culturalRegions: geography.culturalRegions, geographicRegions: geography.geographicRegions, cuisineRegions: cuisines.cuisineRegions
   });
   if (!result.valid) throw new Error(result.errors.join("; "));
   const restaurants = catalog.restaurants.filter((row) => isPublicRestaurant(row) || row.release_status === "memorial")
@@ -132,6 +134,7 @@ const versionHashes = await Promise.all(versionPaths.map(async (path) => createH
   .update(await readFile(fromBuild(path))).digest("hex")));
 const worker = offline ? await readFile(fromSource("scripts/offline-worker.js"), "utf8") : "";
 const build = createHash("sha256").update(worker).update(versionHashes.join(""))
+  .update(accountPilot ? process.env.FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH || "" : "")
   .digest("hex").slice(0, 20);
 let home = await readFile(fromBuild("index.html"), "utf8");
 home = home.replace('content="build-placeholder"', `content="${build}"`)

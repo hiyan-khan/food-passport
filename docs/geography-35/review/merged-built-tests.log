@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 C:/Users/Administrator/Documents/ChatGPT/美食护照/food-passport-auth-candidate
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:52:45
+   Duration  942ms (transform 48ms, setup 0ms, import 81ms, tests 46ms, environment 0ms)
+

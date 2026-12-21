@@ -1,0 +1,22 @@
+{
+  "awardId": "journey:begins",
+  "title": "Food Passport｜旅程开始印章 V1.0",
+  "names": {
+    "zh-CN": "旅程开始",
+    "ja-JP": "旅のはじまり",
+    "en-US": "JOURNEY BEGINS"
+  },
+  "reviewStatus": "owner-approved-2026-12-10",
+  "originalSource": "C:/Users/Administrator/Downloads/Food-Passport-Journey-Begins-Final-v1.0.png",
+  "originalArchive": "docs/geography-35/originals/Food-Passport-Journey-Begins-Final-v1.0.png",
+  "originalSha256": "2db0200f0d681ff851d88d540b77b0e49b48e7761abdff497ac2e0ebb8ddd7be",
+  "displayResource": "assets/passports/stamps/journey-begins.png",
+  "sha256": "e1280faf8d10b7a3c152a9018e84b49ec5b1ab26ebe5b9a7f6b1125c2813c759",
+  "width": 1254,
+  "height": 1254,
+  "sourceColorType": "RGB, opaque white background",
+  "displayColorType": "RGBA",
+  "processing": "Deterministic white-matte unmixing of red ink; unchanged dimensions, no geometry or texture generation",
+  "inkPixels": 431309,
+  "transparentPixels": 1141207
+}

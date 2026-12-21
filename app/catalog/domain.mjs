@@ -79,7 +79,7 @@ export function locationForRestaurant(row) {
     municipality_id: row?.municipality_id || null,
     municipality_name: row?.municipality_name || null,
     station_ids: Array.isArray(row?.station_ids) ? [...new Set(row.station_ids.filter((x) => typeof x === "string"))] : [],
-    station_names: Array.isArray(row?.station_names) ? [...new Set(row.station_names.filter((x) => typeof x === "string"))] : [],
+    station_names: [...new Set([row?.station_names].flat().filter((name) => typeof name === "string" && name.trim()))],
     neighborhood: row?.area || null,
     address: row?.address || null,
     lat: Number.isFinite(row?.lat) ? row.lat : null,

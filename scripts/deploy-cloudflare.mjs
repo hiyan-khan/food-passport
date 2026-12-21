@@ -10,7 +10,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const releaseFile = join(root, "release", "releases.json");
 const wranglerBin = join(root, "node_modules", "wrangler", "bin", "wrangler.js");
 const projectName = "food-passport";
-const domain = "foodpassport.net";
+const domain = "culipassia.com";
+const oldDomain = "foodpassport.net";
 const pagesSuffix = "food-passport-dyk.pages.dev";
 
 function fail(message) {
@@ -79,7 +80,7 @@ async function projectState(args) {
   const project = await cloudflareApi(token, `/accounts/${accountId}/pages/projects/${projectName}`);
   if (project?.name !== projectName) fail(`Unexpected Pages project: ${project?.name || "(missing)"}`);
   const domains = project.domains || [];
-  if (!domains.includes(domain)) fail(`Project ${projectName} does not list ${domain}; domains=${domains.join(", ")}`);
+  if (!domains.includes(domain) || !domains.includes(oldDomain)) fail(`Project ${projectName} does not list ${domain}; domains=${domains.join(", ")}`);
   return { token, accountId, project, domains };
 }
 function releaseState(id) {
@@ -107,7 +108,7 @@ function walkFiles(dir, base = dir) {
 function extract(zip) {
   const temp = mkdtempSync(join(tmpdir(), "food-passport-deploy-"));
   execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-    `Expand-Archive -LiteralPath ${quotePowerShell(zip)} -DestinationPath ${quotePowerShell(temp)} -Force`], { stdio: "pipe" });
+    `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(${quotePowerShell(zip)}, ${quotePowerShell(temp)})`], { stdio: "pipe" });
   return temp;
 }
 function verifyExtracted(id, state) {
@@ -184,6 +185,8 @@ async function checkUrls(id) {
   const urls = [
     `https://${domain}/`,
     `https://${domain}/api/account/status`,
+    `https://${oldDomain}/`,
+    `https://${oldDomain}/api/account/status`,
     `https://${short}.${pagesSuffix}/`,
     `https://${short}.${pagesSuffix}/api/account/status`,
     `https://${pagesSuffix}/`
@@ -194,7 +197,9 @@ async function checkUrls(id) {
       const response = await fetch(url, { redirect: "manual" });
       const robots = response.headers.get("x-robots-tag") || "";
       const cache = response.headers.get("cache-control") || "";
-      const pass = response.status === 200 && /noindex/i.test(robots) && /no-store/i.test(cache);
+      const location = response.headers.get("location");
+      const target = location ? new URL(location, url) : null;
+      const pass = response.status === 302 && target?.hostname === "tight-poetry-e14f.cloudflareaccess.com" && target.pathname.startsWith("/cdn-cgi/access/login/");
       if (!pass) ok = false;
       console.log(`${pass ? "PASS" : "FAIL"} ${response.status} ${url}`);
       console.log(`     robots=${robots || "-"} cache=${cache || "-"}`);
@@ -307,7 +312,7 @@ try {
   verify <id>           Verify ZIP SHA-256, files and _worker.js
   deploy <id> --yes     Deploy a verified release to production
   rollback <id> --yes   Redeploy a known-good release to production
-  check <deployment-id> Check anonymous 401/noindex on domain and fixed URL
+  check <deployment-id> Check anonymous Access redirects on both domains and fixed URL
   logs <deployment-id>  Tail deployment logs`);
   }
 } catch (error) {

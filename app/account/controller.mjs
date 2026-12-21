@@ -31,7 +31,7 @@ export function accountStoreFor(current, guest, profile, create = createUserStor
   return current && current !== guest && current.namespace === namespace ? current : create({ namespace });
 }
 
-export function createAccountController({ enabled, guestStore, locale, useAccount, useGuest, onHeaderChange }) {
+export function createAccountController({ enabled, guestStore, locale, useAccount, useGuest, onHeaderChange, awardContext = () => undefined }) {
   let profile = null, store = null, busy = false, job = null, retryTimer = 0, resumeAttempted = false, mergeInFlight = null;
   let screen = enabled ? "welcome" : "disabled", email = "", cooldown = 0, countdown = 0, feedback = "", pending = false, canMerge = true;
   let captchaRequired = false, captchaSiteKey = "", captchaToken = "", captchaScript = null;
@@ -271,7 +271,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       // Never leave a modal open with no controls when a screen fails to render.
       console.error("account_render_error", error?.name || "Error");
       feedback = "账户暂时无法显示，请关闭后重试。";
-      let title = "Food Passport", closeLabel = "关闭", message = feedback;
+      let title = "Culipassia", closeLabel = "关闭", message = feedback;
       try {
         title = t.signIn || title;
         closeLabel = t.close || closeLabel;
@@ -372,11 +372,11 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (!target) return;
     const perform = async () => {
       const local = await target.getState();
-      const result = await syncAccount(read, write, local, local.accountBaseline || blank());
+      const result = await syncAccount(read, write, local, local.accountBaseline || blank(), { context: awardContext() });
       if (store !== target) return;
       let dirty = false;
       const saved = await target.saveAccountState((current) => {
-        const next = reconcileAccount(accountSnapshot(local), accountSnapshot(current), result.baseline);
+        const next = reconcileAccount(accountSnapshot(local), accountSnapshot(current), result.baseline, awardContext());
         dirty = !sameAccountSnapshot(next, result.baseline);
         return { ...attachLocalPhotos(next, current, result.state), accountBaseline: result.baseline,
           accountGuestMerged: Boolean(current.accountGuestMerged) };
@@ -524,9 +524,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     let cached = await candidate.getState();
     if (includeGuest && !cached.accountGuestMerged) {
       const guest = await guestStore.getState();
-      const result = await syncAccount(read, write, cached, cached.accountBaseline || blank(), { guest });
+      const result = await syncAccount(read, write, cached, cached.accountBaseline || blank(), { guest, context: awardContext() });
       cached = await candidate.saveAccountState((current) => {
-        const next = reconcileAccount(accountSnapshot(cached), accountSnapshot(current), result.baseline);
+        const next = reconcileAccount(accountSnapshot(cached), accountSnapshot(current), result.baseline, awardContext());
         return { ...attachLocalPhotos(next, current, result.state, guest), accountBaseline: result.baseline, accountGuestMerged: true };
       });
     }

@@ -2,6 +2,8 @@ import { clone } from "../catalog/domain.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
 import { continents, starterContinents } from "./themes.mjs";
+import { COLLECTION_TYPES, evaluateCommemorativeAwards } from "./collections.mjs";
+import { memorialRevocation, mergeMemorialRevocations, validMemorialRevocation } from "./memorial-revocations.mjs";
 
 export const USER_SCHEMA_VERSION = 3;
 
@@ -142,7 +144,7 @@ export function enabledAwardCandidates(row, config = {}) {
   });
 }
 
-export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {}, taxonomy } = {}) {
+export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {}, taxonomy, rows = [] } = {}) {
   if (!isPublicRestaurant(row) || typeof row.id !== "string" || !row.id) throw new Error("restaurant_not_eligible_for_checkin");
   const next = clone(state || createUserState());
   const visitId = idFactory("visit"), date = /^\d{4}-\d{2}-\d{2}$/.test(details.visitedOn || "") ? details.visitedOn : now.slice(0, 10);
@@ -157,6 +159,12 @@ export function recordVisit(state, row, details = {}, { now = new Date().toISOSt
     if (!awardExists(next, id)) next.awards.push({ id, ...item, continentId,
       title: row.localized?.cuisine?.[next.locale] || row.cuisine || row.country || item.subjectId,
       status: "pending", awardedAt: now, sourceVisitId: visitId });
+  }
+  const catalog = rows.length ? rows : [row];
+  for (let stage = 0; stage < 3; stage++) {
+    const additions = evaluateCommemorativeAwards(next, { config, taxonomy, rows: catalog, now });
+    if (!additions.length) break;
+    next.awards.push(...additions.map((award) => ({ ...award, sourceVisitId: visitId })));
   }
   unlockCommemorative(next, { config, now, idFactory });
   return { state: next, visit, newAwards: next.awards.filter((award) => award.sourceVisitId === visitId), unlocked: next.volumes.slice(before) };
@@ -190,6 +198,25 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
     (award.sourceVisitId === visitId || !unresolvedVisit));
   const removedAwardIds = new Set(removedAwards.map((award) => award.id));
   next.awards = next.awards.filter((award) => !removedAwardIds.has(award.id));
+  const mappings = new Set((taxonomy?.geographicCountryMappings || []).filter(item => item.regionIds?.length).map(item => item.countryId));
+  const completeMemorialCatalog = !unresolvedVisit && rowsById.has(visit.restaurantId) && current.awards.filter(award => award.type === "country").every(award => mappings.has(award.subjectId));
+  if (completeMemorialCatalog && taxonomy?.geographicCountryMappings?.length && ["geographicRegionCommemorativeStamps", "continentCommemorativeStamps", "worldExplorationStamp"].some((key) => config?.awards?.[key] === true)) {
+    const memorialTypes = new Set([COLLECTION_TYPES.geographicRegion, COLLECTION_TYPES.continent, COLLECTION_TYPES.world]);
+    const base = { ...next, awards: next.awards.filter((award) => !memorialTypes.has(award.type)) };
+    const allMemorials = { ...config, awards: { ...config.awards, geographicRegionCommemorativeStamps: true, continentCommemorativeStamps: true, worldExplorationStamp: true } };
+    for (let stage = 0; stage < 3; stage++) {
+      const additions = evaluateCommemorativeAwards(base, { config: allMemorials, taxonomy, rows });
+      if (!additions.length) break;
+      base.awards.push(...additions);
+    }
+    const valid = new Set(base.awards.map((award) => award.id));
+    for (const award of next.awards.filter((award) => memorialTypes.has(award.type) && !valid.has(award.id))) {
+      removedAwards.push(award);
+      next.memorialRevocations = mergeMemorialRevocations(next.memorialRevocations || [], [memorialRevocation(award, visitId)]);
+      removedAwardIds.add(award.id);
+    }
+    next.awards = next.awards.filter((award) => !removedAwardIds.has(award.id));
+  }
   next.placements = next.placements.filter((placement) => !removedAwardIds.has(placement.awardId));
   for (const award of next.awards) if (award.continentId) neededContinents.add(award.continentId);
   const removableReasons = new Set(["visit", "legacy", "backfill", "commemorative"]);
@@ -207,7 +234,7 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
 
 export function pendingAwards(state, volume) {
   return (state?.awards || []).filter((award) => award.status === "pending" &&
-    (!volume || (volume.continentId && award.continentId === volume.continentId)));
+    (!volume || (volume.continentId && (award.continentId === volume.continentId || award.type === COLLECTION_TYPES.world))));
 }
 export function activeVolume(state) { return (state?.volumes || []).find((volume) => volume.id === state?.passport?.activeVolumeId) || null; }
 
@@ -227,7 +254,7 @@ export function setActivePage(state, pageIndex, volumeId = state?.passport?.acti
 
 export function placeAward(state, { awardId: id, volumeId = state?.passport?.activeVolumeId, pageIndex, x = .5, y = .5 }, { now = new Date().toISOString(), idFactory = defaultId } = {}) {
   const next = clone(state), award = next.awards.find((item) => item.id === id), volume = next.volumes.find((item) => item.id === volumeId);
-  if (!award || award.status !== "pending" || !volume?.continentId || award.continentId !== volume.continentId || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount) return { state: next, placement: null, placed: false };
+  if (!award || award.status !== "pending" || !volume?.continentId || (award.type !== COLLECTION_TYPES.world && award.continentId !== volume.continentId) || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= volume.pageCount) return { state: next, placement: null, placed: false };
   const placement = { id: idFactory("placement"), awardId: award.id, volumeId, pageId: volume.pageIds[pageIndex], pageIndex, x: bounded(x), y: bounded(y), placedAt: now };
   next.placements.push(placement);
   award.status = "placed";
@@ -302,6 +329,8 @@ export function validateUserState(value) {
   for (const key of ["volumes", "visits", "awards", "placements", "favorites"]) if (!Array.isArray(value[key])) errors.push(`invalid_${key}`);
   if (value.visitTombstones !== undefined && (!Array.isArray(value.visitTombstones) ||
       value.visitTombstones.some((id) => typeof id !== "string" || !id || id.length > 140))) errors.push("invalid_visit_tombstones");
+  if (value.memorialRevocations !== undefined && (!Array.isArray(value.memorialRevocations) ||
+      value.memorialRevocations.some(record => !validMemorialRevocation(record, value.visitTombstones || [])))) errors.push("invalid_memorial_revocations");
   if (errors.length) return { valid: false, errors };
   const volumes = new Map(value.volumes.map((item) => [item?.id, item]));
   if (volumes.size !== value.volumes.length || volumes.has(undefined)) errors.push("invalid_volume_ids");
