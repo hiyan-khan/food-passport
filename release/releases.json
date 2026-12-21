@@ -501,6 +501,16 @@
             "build": "de8c7eb1d473de52198a",
             "previousDeployment": "e214af73-ba6c-483a-9a0c-e84453897006",
             "deployment": "d5263ff3-f165-401f-9a91-8d47d86e7a28"
+        },
+        "rc6.22-pwa-migration": {
+            "zip": "../culipassia-alpha01-rc6.22-7eed2b1-pwa.zip",
+            "sha256": "81C952040D4B5B44C660744A008497C8C615C5C405A854AA38257EC19526DD26",
+            "commit": "7eed2b1",
+            "fileCount": 431,
+            "manifest": "rc6.22-pwa-migration-files.json",
+            "build": "f4858305cf35dcd32ad0",
+            "previousDeployment": "d5263ff3-f165-401f-9a91-8d47d86e7a28",
+            "deployment": "b88a29f9-5bb1-4da6-9a38-eb99a687c993"
         }
     }
 }
