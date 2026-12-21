@@ -179,7 +179,7 @@ test("restricted worker never serves cached protected HTML when authorization is
 test("the V0.3 offline build precaches the passport artwork and only public assets", async (context) => {
   const directory = await mkdtemp(join(tmpdir(), "food-passport-offline-test-"));
   context.after(() => rm(directory, { recursive: true, force: true }));
-  await Promise.all(["app", "assets", "data", "scripts", "index.html", "manifest.webmanifest"].map((path) =>
+  await Promise.all(["app", "assets", "data", "scripts", "index.html", "legacy-migration.html", "sitemap.xml", "manifest.webmanifest"].map((path) =>
     cp(new URL(`../${path}`, import.meta.url), join(directory, path), { recursive: true })));
   await promisify(execFile)(process.execPath, [
     join(directory, "scripts/generate-data.mjs"), "--acceptance", "food-passport-acceptance-test", "--offline"

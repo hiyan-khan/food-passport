@@ -1,6 +1,7 @@
 {
   "name": "Culipassia",
   "short_name": "Culipassia",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

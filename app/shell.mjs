@@ -829,7 +829,7 @@ function renderMine(reopenVisits = false) {
     backupHelp.textContent = t(acceptance ? "backupPreviewHelp" : onNewDomain ? "backupDomainHelp" : "backupSiteHelp");
     if (!acceptance && onNewDomain) {
       const oldSite = document.createElement("a");
-      oldSite.href = "https://foodpassport.net/";
+      oldSite.href = "https://foodpassport.net/legacy-migration";
       oldSite.target = "_blank";
       oldSite.rel = "noopener noreferrer";
       oldSite.textContent = t("backupOldSite");

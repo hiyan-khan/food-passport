@@ -6,8 +6,8 @@ const messages = Object.freeze({ "zh-CN": zh, "ja-JP": ja, "en-US": en });
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
-export const INVITE_SITE_URL = "https://foodpassport.net/";
-export const INVITE_FEEDBACK_EMAIL = "feedback@foodpassport.net";
+export const INVITE_SITE_URL = "https://culipassia.com/";
+export const INVITE_FEEDBACK_EMAIL = "feedback@culipassia.com";
 
 export function inviteEmail(locale, options = {}) {
   const key = ["zh-CN", "ja-JP", "en-US"].includes(locale) ? locale : "zh-CN";

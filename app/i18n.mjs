@@ -7,8 +7,8 @@ export const MESSAGES = {
   "zh-CN": {
     backupPreviewHelp: "从此预览站迁移时，请先导出 JSON，再到 culipassia.com 的「我的」导入。备份可能含照片和笔记，请妥善保存。",
     backupSiteHelp: "换设备或换域名时，请从原浏览器导出 JSON，再在这里导入。备份仅在本机处理。",
-    backupDomainHelp: "请用原浏览器打开旧站，在「我的」导出 JSON，再回到这里导入。要同步到账户，请先导入，再用原 Google 账号登录。备份只在本机处理。",
-    backupOldSite: "打开旧站 foodpassport.net",
+    backupDomainHelp: "请用原浏览器打开旧域游客数据导出页，下载 JSON，再回到这里导入。要同步到账户，请先导入，再用原 Google 账号登录。备份只在本机处理。",
+    backupOldSite: "打开旧域游客数据导出页",
     backupMergePrompt: "导入 {books} 本护照、{visits} 条打卡、{stamps} 枚已盖印章和 {favorites} 项收藏？导入会合并可兼容的记录，遇到冲突会停止。",
     backupConflict: "这份备份与本机记录有冲突。本次没有导入，请保留两边的备份。",
     backupImportFailed: "无法读取或保存这份备份。请保留原文件并重试。",
@@ -136,8 +136,8 @@ export const MESSAGES = {
   "ja-JP": {
     backupPreviewHelp: "このプレビューから移行するには、JSONを保存し、culipassia.com の「マイページ」で読み込んでください。写真やメモを含むことがあります。",
     backupSiteHelp: "端末やドメインを変える際は、元のブラウザーでJSONを書き出してここで読み込んでください。処理は端末内で行います。",
-    backupDomainHelp: "元のブラウザーで旧サイトの「マイページ」からJSONを書き出し、ここで読み込んでください。同期する場合は、読み込んだ後に同じ Google アカウントでログインしてください。処理は端末内で行います。",
-    backupOldSite: "旧サイト foodpassport.net を開く",
+    backupDomainHelp: "元のブラウザーで旧ドメインのデータ書き出しページからJSONを保存し、ここで読み込んでください。同期する場合は、読み込んだ後に同じ Google アカウントでログインしてください。処理は端末内で行います。",
+    backupOldSite: "旧ドメインのデータ書き出しページを開く",
     backupMergePrompt: "パスポート{books}冊、訪問{visits}件、押印済みスタンプ{stamps}個、お気に入り{favorites}件を取り込みますか？競合がある場合は取り込みを中止します。",
     backupConflict: "バックアップと端末の記録が競合しています。取り込みは行われませんでした。両方のバックアップを保存してください。",
     backupImportFailed: "バックアップを読み込めないか、保存できませんでした。元のファイルを保管して再試行してください。",
@@ -265,8 +265,8 @@ export const MESSAGES = {
   "en-US": {
     backupPreviewHelp: "To move data from this preview, export a JSON backup and import it under Mine on culipassia.com. Keep the file private if it contains photos or notes.",
     backupSiteHelp: "When you change devices or domains, export JSON from your original browser and import it here. Backup files are processed on this device.",
-    backupDomainHelp: "Open the old site in your original browser, export JSON under Mine, then import it here. To sync, import first and sign in with the same Google account. The file is processed on this device.",
-    backupOldSite: "Open the old site at foodpassport.net",
+    backupDomainHelp: "Open the old-domain migration page in your original browser and download the JSON, then import it here. To sync, import first and sign in with the same Google account. The file is processed on this device.",
+    backupOldSite: "Open the old-domain data export page",
     backupMergePrompt: "Import {books} passport books, {visits} visits, {stamps} placed stamps, and {favorites} favorites? Compatible records will be merged. Any conflict stops the import.",
     backupConflict: "This backup conflicts with records on this device. The import stopped. Keep backups of both profiles.",
     backupImportFailed: "This backup could not be read or saved. Keep the original file and try again.",

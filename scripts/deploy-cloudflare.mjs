@@ -199,7 +199,10 @@ async function checkUrls(id) {
       const cache = response.headers.get("cache-control") || "";
       const location = response.headers.get("location");
       const target = location ? new URL(location, url) : null;
-      const pass = response.status === 302 && target?.hostname === "tight-poetry-e14f.cloudflareaccess.com" && target.pathname.startsWith("/cdn-cgi/access/login/");
+      const accessProtected = response.status === 302 && target?.hostname === "tight-poetry-e14f.cloudflareaccess.com" && target.pathname.startsWith("/cdn-cgi/access/login/");
+      const oldEntry = url === `https://${oldDomain}/`;
+      const officialRedirect = oldEntry && response.status === 301 && target?.href === `https://${domain}/`;
+      const pass = accessProtected || officialRedirect;
       if (!pass) ok = false;
       console.log(`${pass ? "PASS" : "FAIL"} ${response.status} ${url}`);
       console.log(`     robots=${robots || "-"} cache=${cache || "-"}`);

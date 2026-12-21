@@ -3,7 +3,7 @@
 // deployment. Version metadata is public in RC6; no Basic Auth credential is
 // read or printed by this script.
 const urls = {
-  domain: process.env.FOOD_PASSPORT_DOMAIN_URL || "https://foodpassport.net",
+  domain: process.env.FOOD_PASSPORT_DOMAIN_URL || "https://culipassia.com",
   alias: process.env.FOOD_PASSPORT_ALIAS_URL || "https://food-passport-dyk.pages.dev",
   fixed: process.env.FOOD_PASSPORT_FIXED_URL || "https://e2008bce.food-passport-dyk.pages.dev"
 };

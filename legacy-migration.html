@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Culipassia · 游客数据迁移</title>
+  <style>
+    body { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem; font: 16px/1.7 system-ui,sans-serif; color: #172b3a; background: #faf8f2; }
+    button,a { font: inherit; } button { padding: .75rem 1.25rem; background: #102635; color: white; border: 0; border-radius: .4rem; } a { color: #075985; }
+  </style>
+</head>
+<body>
+  <h1>Culipassia · 游客数据迁移</h1>
+  <p>请在原来保存游客数据的浏览器中下载 JSON，再到正式网站「我的」导入。云端账户请直接在新站使用原 Google 账号登录。</p>
+  <p lang="ja">以前のゲストデータを保存したブラウザーで JSON をダウンロードし、新サイトのマイページで読み込んでください。クラウドアカウントは同じ Google アカウントでログインしてください。</p>
+  <p lang="en">Download JSON in the original browser, then import it in Mine on the official site. Cloud accounts can sign in with the same Google account.</p>
+  <button id="download" type="button" disabled>下载 JSON / JSON を保存 / Download JSON</button>
+  <p id="result" role="status"></p>
+  <p><a href="https://culipassia.com/">打开正式网站 / 公式サイト / Official site</a></p>
+  <script type="module" src="/app/legacy-migration.mjs"></script>
+</body>
+</html>

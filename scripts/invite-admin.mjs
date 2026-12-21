@@ -5,14 +5,14 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
 const command = args.shift();
-const base = (process.env.FOOD_PASSPORT_ADMIN_URL || "https://foodpassport.net").replace(/\/+$/, "");
+const base = (process.env.FOOD_PASSPORT_ADMIN_URL || "https://culipassia.com").replace(/\/+$/, "");
 const token = process.env.FOOD_PASSPORT_INVITE_TOKEN || "";
 
 function usage() {
   console.log(`Food Passport invite CLI
 
 Environment:
-  FOOD_PASSPORT_ADMIN_URL      default https://foodpassport.net
+  FOOD_PASSPORT_ADMIN_URL      default https://culipassia.com
   FOOD_PASSPORT_INVITE_TOKEN   scoped invite token (required)
 
 Commands:

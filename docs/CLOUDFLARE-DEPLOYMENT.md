@@ -1,12 +1,13 @@
 # Cloudflare Pages 部署与回滚
 
-更新日期：2026-12-09（日本时间）  
+更新日期：2026-12-21（日本时间）  
 唯一生产目标：
 
 - Cloudflare Pages 项目：`food-passport`
-- 正式域名：`foodpassport.net`
+- 唯一正式域名：`culipassia.com`
+- 旧域：`foodpassport.net`，仅已验证导航入口执行 301，游客导出页保留原域；不要删除 DNS、邮件、证书、旧 OAuth 回调或历史部署。
 - Pages 别名：`food-passport-dyk.pages.dev`
-- 生产环境：Production
+- 生产环境：Production（直传；Git 预览仅测试）
 
 每次发布仍需负责人明确批准候选版本；批准后由开发方通过本机 Wrangler CLI 执行部署。
 

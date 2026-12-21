@@ -43,6 +43,7 @@ function legalPage(kind) {
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>Culipassia · ${titles[kind]}</title>
+    <link rel="canonical" href="https://culipassia.com/${kind}.html">
     <style>body{max-width:760px;margin:0 auto;padding:32px 20px;font:16px/1.7 system-ui,sans-serif;color:#1f2937;background:#faf8f2}section{margin:0 0 32px;padding:20px;background:#fff;border:1px solid #e5e0d5;border-radius:12px}h1,h2{line-height:1.3}.draft{color:#8a5a00;font-weight:600}a{color:#075985}</style>
     </head><body><h1>Culipassia</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
 }
@@ -61,7 +62,7 @@ const publishedFields = [
 
 await rm(pending, { recursive: true, force: true });
 await mkdir(pending, { recursive: true });
-for (const path of ["index.html", "manifest.webmanifest", "app/", "assets/"]) {
+for (const path of ["index.html", "legacy-migration.html", "sitemap.xml", "manifest.webmanifest", "app/", "assets/"]) {
   await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) =>
     (acceptance || basename(source) !== "acceptance.mjs") &&
     !/[\\/]commemorative[\\/](?:continents|world)[\\/][^\\/]+\.png$/i.test(source) });
@@ -75,7 +76,7 @@ if (acceptance || offline || accountPilot) {
 }
 if (accountPilot) {
   await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
-  await writeFile(fromBuild("robots.txt"), "User-agent: *\nDisallow: /\n");
+  await writeFile(fromBuild("robots.txt"), "User-agent: *\nDisallow: /\nSitemap: https://culipassia.com/sitemap.xml\n");
 }
 await writeFile(fromBuild("privacy.html"), legalPage("privacy"));
 await writeFile(fromBuild("terms.html"), legalPage("terms"));

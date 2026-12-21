@@ -4,7 +4,7 @@
 import { createInterface } from "node:readline";
 import { randomUUID } from "node:crypto";
 
-const base = (process.env.FOOD_PASSPORT_ADMIN_URL || "https://foodpassport.net").replace(/\/+$/, "");
+const base = (process.env.FOOD_PASSPORT_ADMIN_URL || "https://culipassia.com").replace(/\/+$/, "");
 const token = process.env.FOOD_PASSPORT_INVITE_TOKEN || "";
 
 const localeSchema = { type: "string", enum: ["zh-CN", "ja-JP", "en-US"] };

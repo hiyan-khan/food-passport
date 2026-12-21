@@ -4,7 +4,8 @@
 
 | 入口 | 用途 |
 |---|---|
-| [正式站](https://hiyan1118.github.io/tokyofoodpassport.github.io/) | 当前已发布版本 |
+| [唯一正式内测站](https://culipassia.com/) | Alpha 0.1 RC6.22 · 邮箱白名单 |
+| [旧域游客数据导出](https://foodpassport.net/legacy-migration) | 使用原浏览器导出本机 JSON，再到正式站导入 |
 | [V0.3 r3 手机验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.3-r3/) | [r2 整合与 r3 兼容修订报告](docs/V0.3-R2-ACCEPTANCE.md) |
 | [V0.3 r2 历史预览](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.3-r2/) | 首次整合发布 |
 | [V0.3 r1 公开验收](https://hiyan1118.github.io/tokyofoodpassport.github.io/preview/v0.3-r1/) | [七洲护照验收与迁移报告](docs/V0.3-ACCEPTANCE.md) |
