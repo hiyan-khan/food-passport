@@ -58,7 +58,7 @@ try {
   await page.locator('[data-tab="restaurants"]').click();
   await page.locator("#directory-nearby").click();
   await page.waitForFunction(() => document.querySelector("#sort-tabs .is-selected")?.textContent.includes("距离最近"), { timeout: 5000 });
-  assert.match(await page.locator("#sort-note").innerText(), /159\/232.*近似直线距离/);
+  assert.match(await page.locator("#sort-note").innerText(), /197\/232.*近似直线距离/);
   assert.ok(await page.locator("#all-restaurants .feed-card").count() > 0);
   assert.match(await page.locator("#all-restaurants").innerText(), /约 [\d.]+ km（直线）/);
   await page.locator("#directory-advanced summary").click();

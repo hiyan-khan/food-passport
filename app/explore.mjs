@@ -788,10 +788,11 @@ function renderPanel(){
     ? t("nearbyCoverage", { available: geo.filter(row => Number.isFinite(distanceKm(state.userLocation, row))).length, total: geo.length }) : "";
   $("#sort-note").textContent = [t("sortRule" + sortNames[state.sort]), distanceNote].filter(Boolean).join(" ");
   const verified = allRows.filter(row => row.operating_status === "confirmed_open").length;
-  const brands = groupRestaurantsByBrand(filtered).length;
-  const shown = filtered.length;
+  const ordered=sortRestaurants(filtered,state.sort,{userLocation:state.userLocation});
+  const brands = groupRestaurantsByBrand(ordered).length;
+  const shown = ordered.length;
   state.directoryCounts = { total: allRows.length, verified, shown, brands };
-  const ordered=sortRestaurants(filtered,state.sort,{userLocation:state.userLocation});state.directoryRows = search.suggestions ? [] : ordered;
+  state.directoryRows = search.suggestions ? [] : ordered;
   renderRestaurantGroups(feed, ordered, { directory: true, groups: groupRestaurantsByBrand(ordered) });
   if(!ordered.length)feed.innerHTML='<div class="empty-state">'+esc(t(state.userLocation && state.directoryDistance && !geo.some(row => Number.isFinite(distanceKm(state.userLocation, row))) ? "locationDataPending" : state.directoryQuery.trim() ? "emptySearch" : state.dietaryFilters.halal || state.dietaryFilters.vegetarian ? "noDietResults" : "emptyDirectory"))+'</div>';
   if(state.randomRestaurant){const picked=feed.querySelector(`[data-restaurant-id="${CSS.escape(state.randomRestaurant)}"]`);if(picked){picked.classList.add("is-random-picked");state.randomRestaurant=null}}

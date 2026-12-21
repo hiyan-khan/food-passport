@@ -6,8 +6,8 @@ const about = JSON.parse(await readFile(new URL("../data/global/about.json", imp
 const privacy = await readFile(new URL("../docs/legal/PRIVACY-POLICY-DRAFT.md", import.meta.url), "utf8");
 const terms = await readFile(new URL("../docs/legal/TERMS-OF-USE-DRAFT.md", import.meta.url), "utf8");
 
-test("the in-app legal draft covers password, UID, Turnstile and the four stamp categories in all three languages", () => {
-  assert.equal(about.status, "draft");
+test("the in-app approved legal text covers password, UID, Turnstile and the four stamp categories in all three languages", () => {
+  assert.equal(about.status, "alpha-approved");
   assert.match(about.version, /^Alpha 0\.1 RC\d+(?:\.\d+)*$/);
   const expectations = {
     "zh-CN": [/密码/, /UID/, /Turnstile/, /uid_registry/, /地方特色料理章/],
@@ -17,7 +17,7 @@ test("the in-app legal draft covers password, UID, Turnstile and the four stamp 
   for (const [locale, patterns] of Object.entries(expectations)) {
     const text = JSON.stringify(about.locales[locale]);
     for (const pattern of patterns) assert.match(text, pattern, `${locale} ${pattern}`);
-    assert.match(text, /draft|草案|未発効/i, locale);
+    assert.match(text, /support@culipassia\.com/i, locale);
   }
 });
 

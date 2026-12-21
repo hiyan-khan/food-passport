@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "dataVersion": "tokyo-2026-12-20-r2",
+  "dataVersion": "tokyo-2026-12-21-r3",
   "cityId": "tokyo",
   "publishedRecordCount": 238,
   "restaurants": [
@@ -416,7 +416,24 @@
       "map_url": "https://www.google.com/maps/search/?api=1&query=AJIKA%20Georgian%20Bistro%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E8%A2%8B%E7%94%BA3-6%20%E7%A5%9E%E6%A5%BD%E5%9D%82%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%93%E3%83%AB%E3%82%A2%E3%83%8D%E3%83%83%E3%82%AF%E3%82%B91F",
       "station_names": "牛込神楽坂 / Ushigome-kagurazaka",
       "legacy_favorite_key": "AJIKA Georgian Bistro|神乐坂",
-      "municipality": "新宿区"
+      "municipality": "新宿区",
+      "lat": 35.701458,
+      "lon": 139.738597,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "袋町3-6 神楽坂センタービルANNEX",
+        "catalog_address": "東京都新宿区袋町3-6 神楽坂センタービルアネックス1F",
+        "source_record_id": "4d17c4ad-ac17-4a0c-996f-4d93fe0fb8b6",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "ボスボラスハサン",
@@ -768,7 +785,24 @@
       },
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=SHANDIZ%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E6%96%B0%E6%A9%8B5-20-1",
-      "legacy_favorite_key": "SHANDIZ|新桥"
+      "legacy_favorite_key": "SHANDIZ|新桥",
+      "lat": 35.66354596671169,
+      "lon": 139.75390811774,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "新橋5丁目20-1",
+        "catalog_address": "東京都港区新橋5-20-1",
+        "source_record_id": "0ca4ef74-21f8-46e0-9d2f-38f2a8800f2c",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-bolbol-restaurant-9ad8-5706-5bfa",
@@ -1596,7 +1630,23 @@
       "official_source": "https://comsaigon-hachiouji.owst.jp/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=%E3%82%B3%E3%83%A0%E3%82%B5%E3%82%A4%E3%82%B4%E3%83%B3%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%85%AB%E7%8E%8B%E5%AD%90%E5%B8%82%E6%98%8E%E7%A5%9E%E7%94%BA4-7-2%20%E5%86%85%E8%97%A4%E8%90%BD%E5%90%88%E3%83%93%E3%83%AB3F",
       "station_names": "京王八王子中央口1分",
-      "legacy_favorite_key": "コムサイゴン|八王子"
+      "legacy_favorite_key": "コムサイゴン|八王子",
+      "lat": 35.657819233,
+      "lon": 139.342229697,
+      "coordinate_provenance": {
+        "source": "jageocoder-gsi-frontage",
+        "source_url": "https://saigai.gsi.go.jp/jusho/download/data/13201.zip",
+        "license": "Jageocoder-secondary-use",
+        "license_url": "https://jageocoder.info-proto.com/license",
+        "acquired_on": "2026-12-21",
+        "datum": "JGD2024",
+        "match_level": "complete_address",
+        "coordinate_level": "frontage_reference",
+        "matched_address": "東京都八王子市明神町4-7-2",
+        "catalog_address": "東京都八王子市明神町4-7-2 内藤落合ビル3F",
+        "source_record_id": "http://gi.gsi.go.jp/jusho/13201/MUJ-4/7/2",
+        "map_scale": 2500
+      }
     },
     {
       "name": "Chopsticks",
@@ -2299,7 +2349,23 @@
       "official_source": "https://thailanna.foodre.jp/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=%E3%82%BF%E3%82%A4%E3%83%A9%E3%83%BC%E3%83%B3%E3%83%8A%E3%83%BC%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%85%AB%E7%8E%8B%E5%AD%90%E5%B8%82%E4%B8%AD%E7%94%BA10-14%20%E7%94%BA%E7%94%B0%E3%83%93%E3%83%AB2F",
       "station_names": "八王子站5分",
-      "legacy_favorite_key": "Thai Lanna|八王子"
+      "legacy_favorite_key": "Thai Lanna|八王子",
+      "lat": 35.657881533,
+      "lon": 139.335316739,
+      "coordinate_provenance": {
+        "source": "jageocoder-gsi-frontage",
+        "source_url": "https://saigai.gsi.go.jp/jusho/download/data/13201.zip",
+        "license": "Jageocoder-secondary-use",
+        "license_url": "https://jageocoder.info-proto.com/license",
+        "acquired_on": "2026-12-21",
+        "datum": "JGD2024",
+        "match_level": "complete_address",
+        "coordinate_level": "frontage_reference",
+        "matched_address": "東京都八王子市中町10-14",
+        "catalog_address": "東京都八王子市中町10-14 町田ビル2F",
+        "source_record_id": "http://gi.gsi.go.jp/jusho/13201/NKA/10/14",
+        "map_scale": 2500
+      }
     },
     {
       "name": "クルン・サイアム 吉祥寺店",
@@ -2529,7 +2595,23 @@
       "map_url": "https://www.google.com/maps/search/?api=1&query=Kuta%20Bali%20Cafe%20%E5%85%AB%E7%8E%8B%E5%AD%90%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%85%AB%E7%8E%8B%E5%AD%90%E5%B8%82%E6%A8%AA%E5%B1%B1%E7%94%BA5-8",
       "station_names": "八王子駅",
       "legacy_favorite_key": "Kuta Bali Cafe|八王子",
-      "municipality": "八王子市"
+      "municipality": "八王子市",
+      "lat": 35.659586019,
+      "lon": 139.337929992,
+      "coordinate_provenance": {
+        "source": "jageocoder-gsi-frontage",
+        "source_url": "https://saigai.gsi.go.jp/jusho/download/data/13201.zip",
+        "license": "Jageocoder-secondary-use",
+        "license_url": "https://jageocoder.info-proto.com/license",
+        "acquired_on": "2026-12-21",
+        "datum": "JGD2024",
+        "match_level": "complete_address",
+        "coordinate_level": "frontage_reference",
+        "matched_address": "東京都八王子市横山町5-8",
+        "catalog_address": "東京都八王子市横山町5-8",
+        "source_record_id": "http://gi.gsi.go.jp/jusho/13201/YKY/5/8",
+        "map_scale": 2500
+      }
     },
     {
       "name": "海南鶏飯食堂 麻布十番本店",
@@ -2598,7 +2680,24 @@
       "official_source": "https://route9g.com/1358/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E5%8D%97%E9%B6%8F%E9%A3%AF%E9%A3%9F%E5%A0%82%20%E9%BA%BB%E5%B8%83%E5%8D%81%E7%95%AA%E6%9C%AC%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%85%AD%E6%9C%AC%E6%9C%A86-11-16",
       "station_names": "麻布十番駅",
-      "legacy_favorite_key": "海南鶏飯食堂 麻布十番本店|六本木・麻布"
+      "legacy_favorite_key": "海南鶏飯食堂 麻布十番本店|六本木・麻布",
+      "lat": 35.6584999,
+      "lon": 139.73213145,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "六本木6丁目11-16",
+        "catalog_address": "東京都港区六本木6-11-16",
+        "source_record_id": "575ae5d8-da80-4395-9f26-7d227d60893d",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "アジアンビストロDai",
@@ -3862,7 +3961,24 @@
       "official_source": "https://greek-taverna-milieu.foodre.jp/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Greek%20Taverna%20Milieu%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E6%9D%B1%E9%BA%BB%E5%B8%832-23-12",
       "station_names": "麻布十番駅",
-      "legacy_favorite_key": "Greek Taverna Milieu|六本木・麻布"
+      "legacy_favorite_key": "Greek Taverna Milieu|六本木・麻布",
+      "lat": 35.6569267,
+      "lon": 139.73928497,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "Higashiazabu, 2 Chome−23−12 1F",
+        "catalog_address": "東京都港区東麻布2-23-12",
+        "source_record_id": "cdf8cc87-e13a-4003-b695-08ece23999cf",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "PEP spanish bar",
@@ -5257,7 +5373,24 @@
       "release_status": "verified",
       "map_url": "https://www.google.com/maps/search/?api=1&query=%E9%A6%AC%E5%AD%90%E7%A6%84%20%E7%89%9B%E8%82%89%E9%9D%A2%20%E7%A5%9E%E4%BF%9D%E7%94%BA%E5%BA%97%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E7%A5%9E%E7%94%B0%E7%A5%9E%E4%BF%9D%E7%94%BA1-3-18",
       "station_names": "神保町站A7出口步行3分",
-      "municipality": "千代田区"
+      "municipality": "千代田区",
+      "lat": 35.69573712,
+      "lon": 139.75998038,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "神田神保町1丁目3-18",
+        "catalog_address": "東京都千代田区神田神保町1-3-18",
+        "source_record_id": "7a21b3df-4172-4a6b-b720-4a21844f19d5",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-30c1-30d9-30c3-30c8-30ec-30b9-30c8-30e9-30f3-ff06-30ab-30d5-30a7-20-30bf-30b7-30c7-30ec-56db-8c37",
@@ -5721,7 +5854,24 @@
       "release_status": "verified",
       "map_url": "https://www.google.com/maps/search/?api=1&query=%E9%BA%B9%E7%94%BA%E3%81%AA%E3%81%A0%E4%B8%87%20%E7%A6%8F%E5%B2%A1%E5%88%A5%E9%82%B8%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E9%BA%B9%E7%94%BA1-12-1%20%E4%BD%8F%E5%8F%8B%E4%B8%8D%E5%8B%95%E7%94%A3%E3%81%B5%E3%81%8F%E3%81%8A%E3%81%8B%E5%8D%8A%E8%94%B5%E9%96%80%E3%83%93%E3%83%AB1F",
       "station_names": "半蔵門",
-      "municipality": "千代田区"
+      "municipality": "千代田区",
+      "lat": 35.68512814906201,
+      "lon": 139.7440319666486,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "千代田区麹町1-12-1",
+        "catalog_address": "東京都千代田区麹町1-12-1 住友不動産ふくおか半蔵門ビル1F",
+        "source_record_id": "f59c2a1b-fc94-43b3-95eb-e080006e4036",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "ハンヤン クッパヤ",
@@ -5874,7 +6024,24 @@
       },
       "official_source": "https://auxamis.com/brasserie",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Brasserie%20Aux%20Amis%20%E4%B8%B8%E4%B9%8B%E5%86%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E4%B8%B8%E3%81%AE%E5%86%853-3-1%20%E6%96%B0%E6%9D%B1%E4%BA%AC%E3%83%93%E3%83%AB1F",
-      "legacy_favorite_key": "ブラッスリーオザミ丸の内|有乐町・丸之内"
+      "legacy_favorite_key": "ブラッスリーオザミ丸の内|有乐町・丸之内",
+      "lat": 35.67719,
+      "lon": 139.76236,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "丸の内3-3-1",
+        "catalog_address": "東京都千代田区丸の内3-3-1 新東京ビル1F",
+        "source_record_id": "ea84d614-c9bc-47f9-94e8-05261dc4bdd3",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-le-bretagne-kagurazaka-20261206",
@@ -6261,7 +6428,24 @@
       "halal_applicable_scope": "food_only",
       "halal_source_url": "https://www.nefertititokyo.com/halal-commitment/",
       "halal_checked_on": "2026-12-08",
-      "halal_conflict": true
+      "halal_conflict": true,
+      "lat": 35.66061084,
+      "lon": 139.7268851,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "西麻布3丁目1-20",
+        "catalog_address": "東京都港区西麻布3-1-20 Dear西麻布1F",
+        "source_record_id": "b567bee3-925c-4f1a-b2ae-b55d78de9097",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "エソギエ",
@@ -7010,7 +7194,24 @@
       },
       "release_status": "verified",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Dobro%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E7%A5%9E%E7%94%B0%E6%B7%A1%E8%B7%AF%E7%94%BA1-1-1%20KA111%E3%83%93%E3%83%ABB1",
-      "municipality": "千代田区"
+      "municipality": "千代田区",
+      "lat": 35.695501,
+      "lon": 139.767033,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "神田淡路町1-1-1",
+        "catalog_address": "東京都千代田区神田淡路町1-1-1 KA111ビルB1",
+        "source_record_id": "311117aa-51da-4f2f-b6a9-ba4bf1c72154",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-kikunodai-67f4-5d0e",
@@ -7560,7 +7761,23 @@
       "status": "资料已核验",
       "dish": "现代秘鲁套餐",
       "station_names": "武蔵小杉",
-      "municipality": "川崎市"
+      "municipality": "川崎市",
+      "lat": 35.572198092,
+      "lon": 139.655907118,
+      "coordinate_provenance": {
+        "source": "jageocoder-gsi-frontage",
+        "source_url": "https://saigai.gsi.go.jp/jusho/download/data/14133.zip",
+        "license": "Jageocoder-secondary-use",
+        "license_url": "https://jageocoder.info-proto.com/license",
+        "acquired_on": "2026-12-21",
+        "datum": "JGD2024",
+        "match_level": "complete_address",
+        "coordinate_level": "frontage_reference",
+        "matched_address": "神奈川県川崎市中原区今井南町19-2",
+        "catalog_address": "神奈川県川崎市中原区今井南町19-2 M1Kビル104",
+        "source_record_id": "http://gi.gsi.go.jp/jusho/14133/IMN/19/2",
+        "map_scale": 2500
+      }
     },
     {
       "id": "tokyo-br-4450bca95c089888",
@@ -7732,7 +7949,24 @@
       "status": "资料已核验",
       "dish": "",
       "station_names": "八潮",
-      "municipality": "八潮市"
+      "municipality": "八潮市",
+      "lat": 35.820766,
+      "lon": 139.8388,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "中央1-7-11",
+        "catalog_address": "埼玉県八潮市中央1-7-11 三木ビル",
+        "source_record_id": "85dffa59-ce03-4e60-8d23-cc4739eb9ae9",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-pk-015e84c3463ae0ac",
@@ -8136,7 +8370,24 @@
       "venue_services": [
         "restaurant"
       ],
-      "municipality": "港区"
+      "municipality": "港区",
+      "lat": 35.658187996107635,
+      "lon": 139.7436130324823,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "東京都港区東麻布１丁目３−７",
+        "catalog_address": "東京都港区東麻布1-3-7 麻布台サマリアマンションB1F",
+        "source_record_id": "2c722dd7-1851-4ae4-a4d1-52ad50a7f5f9",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-md-fe874b11badd644f",
@@ -8337,7 +8588,24 @@
         "restaurant",
         "bar"
       ],
-      "municipality": "港区"
+      "municipality": "港区",
+      "lat": 35.666989813327405,
+      "lon": 139.7564432030697,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "東京都港区新橋２丁目９−１７",
+        "catalog_address": "東京都港区新橋2-9-17 2F",
+        "source_record_id": "abba34b9-ff65-4331-8b0e-1480230128f7",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-il-a649432395d8728a",
@@ -9367,7 +9635,24 @@
       "venue_services": [
         "restaurant"
       ],
-      "municipality": "新宿区"
+      "municipality": "新宿区",
+      "lat": 35.70098485575049,
+      "lon": 139.73293154766657,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "矢来町82",
+        "catalog_address": "東京都新宿区矢来町82",
+        "source_record_id": "7fd7ddd6-34f8-4e8a-b8a8-091642b29b93",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-ps-c71b6557fd122d97",
@@ -10427,7 +10712,23 @@
         "restaurant"
       ],
       "municipality": "八王子市",
-      "branch_name": "東京八王子店"
+      "branch_name": "東京八王子店",
+      "lat": 35.659297356,
+      "lon": 139.334563697,
+      "coordinate_provenance": {
+        "source": "jageocoder-gsi-frontage",
+        "source_url": "https://saigai.gsi.go.jp/jusho/download/data/13201.zip",
+        "license": "Jageocoder-secondary-use",
+        "license_url": "https://jageocoder.info-proto.com/license",
+        "acquired_on": "2026-12-21",
+        "datum": "JGD2024",
+        "match_level": "complete_address",
+        "coordinate_level": "frontage_reference",
+        "matched_address": "東京都八王子市横山町12-11",
+        "catalog_address": "東京都八王子市横山町12-11",
+        "source_record_id": "http://gi.gsi.go.jp/jusho/13201/YKY/12/11",
+        "map_scale": 2500
+      }
     },
     {
       "id": "tokyo-jp-e3e24f6abc22e6db",
@@ -11238,7 +11539,24 @@
         "restaurant",
         "cafe"
       ],
-      "station_names": "元町・中華街駅"
+      "station_names": "元町・中華街駅",
+      "lat": 35.44485199,
+      "lon": 139.65000747,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "中区山下町10 ホテルニューグランド本館 1F エリア: 横浜元町山下公園",
+        "catalog_address": "神奈川県横浜市中区山下町10",
+        "source_record_id": "aec4edce-5041-4060-a7d7-30784d668b15",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "id": "tokyo-np-023ef9f495f0c2a5",
@@ -12020,7 +12338,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=Big%20Iowa%20BBQ%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%85%AD%E6%9C%AC%E6%9C%A83-16-33%201F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "us"
+      "country_id": "us",
+      "lat": 35.66192465,
+      "lon": 139.73625664,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "1/F, 3 Chome-16-33 Roppongi",
+        "catalog_address": "東京都港区六本木3-16-33 1F",
+        "source_record_id": "34342970-50b9-45d9-a845-0fa1eef1e8e2",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "Freeman Shokudo",
@@ -12767,7 +13102,24 @@
       "official_source": "https://www.animrumru.tokyo/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Ani%20Mru%20Mru%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E5%B9%B3%E6%B2%B3%E7%94%BA2-5-3%201F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "pl"
+      "country_id": "pl",
+      "lat": 35.67996018,
+      "lon": 139.73953758,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "Hirakawachō, 2 Chome−5−3 MIDORI.so NAGATACHO 1階",
+        "catalog_address": "東京都千代田区平河町2-5-3 1F",
+        "source_record_id": "1e8ec2a8-7056-4e2a-8199-91dd6d231790",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "Pilný Piják Tokyo",
@@ -12815,7 +13167,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=Piln%C3%BD%20Pij%C3%A1k%20Tokyo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E9%AB%98%E8%BC%AA2-16-47%20%E3%82%A8%E3%82%B9%E3%82%BB%E3%83%8A%E3%83%BC%E3%83%AA%E3%82%AA%E9%AB%98%E8%BC%AA%201F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "cz"
+      "country_id": "cz",
+      "lat": 35.638709,
+      "lon": 139.738575,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "高輪2-16-47",
+        "catalog_address": "東京都港区高輪2-16-47 エスセナーリオ高輪 1F",
+        "source_record_id": "288754ac-8a8f-4dbe-98d0-87a2db083a49",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "Sedmikrásky",
@@ -12929,7 +13298,23 @@
       "official_source": "https://www.noborikaiseki.jp/ja",
       "map_url": "https://www.google.com/maps/search/?api=1&query=NOBORI%20Shinjuku%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E4%BD%99%E4%B8%81%E7%94%BA8-4",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "ro"
+      "country_id": "ro",
+      "lat": 35.697462831,
+      "lon": 139.713381211,
+      "coordinate_provenance": {
+        "source": "jageocoder-gsi-frontage",
+        "source_url": "https://saigai.gsi.go.jp/jusho/download/data/13104.zip",
+        "license": "Jageocoder-secondary-use",
+        "license_url": "https://jageocoder.info-proto.com/license",
+        "acquired_on": "2026-12-21",
+        "datum": "JGD2024",
+        "match_level": "complete_address",
+        "coordinate_level": "frontage_reference",
+        "matched_address": "東京都新宿区余丁町8-4",
+        "catalog_address": "東京都新宿区余丁町8-4",
+        "source_record_id": "http://gi.gsi.go.jp/jusho/13104/YCU/8/4",
+        "map_scale": 2500
+      }
     },
     {
       "name": "Mikon Finland Shop & Cafe",
@@ -14231,7 +14616,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=Rozzo%20Sicilia%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E7%99%BD%E9%87%911-1-12%20%E5%86%85%E9%87%8E%E3%83%9E%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%B31F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "it"
+      "country_id": "it",
+      "lat": 35.64697791,
+      "lon": 139.73169009,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "Shirokane, 1 Chome−1−12 内野マンション １F",
+        "catalog_address": "東京都港区白金1-1-12 内野マンション1F",
+        "source_record_id": "d4706511-96fc-4d2d-91e0-fa5b13d779fe",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "DevilCraft 神田店",
@@ -14660,7 +15062,24 @@
       "official_source": "https://www.akowa.jp/jp",
       "map_url": "https://www.google.com/maps/search/?api=1&query=AKOWA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%BA%BB%E5%B8%832-13-13%20102",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "pe"
+      "country_id": "pe",
+      "lat": 35.646994,
+      "lon": 139.735839,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "南麻布2-13-13",
+        "catalog_address": "東京都港区南麻布2-13-13 102",
+        "source_record_id": "5b9e744c-6f50-4251-86c4-df76f8d499fd",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "DESTINO51",
@@ -14708,7 +15127,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=DESTINO51%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%9D%92%E5%B1%B15-4-30%201F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "pe"
+      "country_id": "pe",
+      "lat": 35.66166638,
+      "lon": 139.71420589,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "南青山5丁目4-30",
+        "catalog_address": "東京都港区南青山5-4-30 1F",
+        "source_record_id": "312bcf98-bb98-4340-a39a-cc0f40840221",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "WAKANUI",
@@ -14756,7 +15192,24 @@
       "official_source": "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=WAKANUI%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%8A%9D%E5%85%AC%E5%9C%923-4-30%2010F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "nz"
+      "country_id": "nz",
+      "lat": 35.65880341,
+      "lon": 139.74635941,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "芝公園3丁目4-30",
+        "catalog_address": "東京都港区芝公園3-4-30 10F",
+        "source_record_id": "7ae2d351-385a-4961-8b4d-34683cfd9d60",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "Arossa 銀座",
@@ -14936,7 +15389,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=Kiwi%20Kitchen%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E7%99%BD%E9%87%916-16-22%201F%2F3F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "nz"
+      "country_id": "nz",
+      "lat": 35.64226703,
+      "lon": 139.72201048,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "白金6丁目16-22",
+        "catalog_address": "東京都港区白金6-16-22 1F/3F",
+        "source_record_id": "1ca0a2a6-3fb2-43d1-b47e-7ed2aab24381",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "NEW ZEALAND CAFE AKASAKA",
@@ -14984,7 +15454,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=NEW%20ZEALAND%20CAFE%20AKASAKA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%826-3-15%201F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "nz"
+      "country_id": "nz",
+      "lat": 35.6710383,
+      "lon": 139.73522504,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "Akasaka, 6 Chome−3−15 J-Akasakaビル 1F",
+        "catalog_address": "東京都港区赤坂6-3-15 1F",
+        "source_record_id": "64e187d7-fadd-415e-a9ef-076d0e3584eb",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "AJITO .N",
@@ -15368,7 +15855,24 @@
       "country_id": "de",
       "cuisine_country_ids": [
         "at"
-      ]
+      ],
+      "lat": 35.69088786,
+      "lon": 139.73986172,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "Sanbancho, 18−19 アルテビル三番町 B1F",
+        "catalog_address": "東京都千代田区三番町18-19 アルテビルB1F",
+        "source_record_id": "386240c6-a48e-4652-8ad6-95d7798fa9fe",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "Padi's Tokyo",
@@ -15416,7 +15920,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=Padi's%20Tokyo%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%85%AD%E6%9C%AC%E6%9C%A83-13-10%20%E5%B9%B8%E7%94%B0%E3%83%93%E3%83%AB5F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "sl"
+      "country_id": "sl",
+      "lat": 35.66267138,
+      "lon": 139.73361009,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "Koda Building, 5F, 3 Chome-13-10 Roppongi",
+        "catalog_address": "東京都港区六本木3-13-10 幸田ビル5F",
+        "source_record_id": "e207d71e-a693-49c8-bb37-49cf3c5a6bdc",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "SAFARI AFRICAN RESTAURANT BAR",
@@ -15464,7 +15985,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=SAFARI%20AFRICAN%20RESTAURANT%20BAR%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%823-13-1%202F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "et"
+      "country_id": "et",
+      "lat": 35.67364576,
+      "lon": 139.73756956,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "赤坂3丁目13-1",
+        "catalog_address": "東京都港区赤坂3-13-1 2F",
+        "source_record_id": "d2e72e9c-bcb2-4428-bab8-9a5be5e7abae",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "コシャリ屋コーピー 錦糸町",
@@ -15644,7 +16182,24 @@
       "official_source": "https://lyondelyon.com/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=LUGDUNUM%20Bouchon%20Lyonnais%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E7%A5%9E%E6%A5%BD%E5%9D%824-3-7%201F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "fr"
+      "country_id": "fr",
+      "lat": 35.70175914,
+      "lon": 139.74011033,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "Kagurazaka, 4 Chome−３−7",
+        "catalog_address": "東京都新宿区神楽坂4-3-7 1F",
+        "source_record_id": "15936fbf-74c0-4622-986f-e445c33bfcc8",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "LAUBURU",
@@ -15692,7 +16247,24 @@
       "official_source": "http://lauburu.jp/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=LAUBURU%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%9D%92%E5%B1%B16-8-18",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "fr"
+      "country_id": "fr",
+      "lat": 35.660044859841854,
+      "lon": 139.716494964719,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "東京都港区南青山６丁目８−１８",
+        "catalog_address": "東京都港区南青山6-8-18",
+        "source_record_id": "695a4450-aea7-4a01-8b49-d70cde2512b0",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "COMME À LA MAISON",
@@ -15740,7 +16312,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=COMME%20%C3%80%20LA%20MAISON%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%826-4-15",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "fr"
+      "country_id": "fr",
+      "lat": 35.670286548564405,
+      "lon": 139.7343500400546,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "Apache-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "赤坂6-4-15",
+        "catalog_address": "東京都港区赤坂6-4-15",
+        "source_record_id": "8157892f-754b-47f2-b97e-5aeaa89f6bbb",
+        "provider": "Foursquare",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "Riesling",
@@ -15986,7 +16575,23 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=Saci%20Perer%C3%AA%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E6%9C%AC%E5%A1%A9%E7%94%BA4-40%20B1F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "br"
+      "country_id": "br",
+      "lat": 35.688657018,
+      "lon": 139.730070357,
+      "coordinate_provenance": {
+        "source": "jageocoder-gsi-frontage",
+        "source_url": "https://saigai.gsi.go.jp/jusho/download/data/13104.zip",
+        "license": "Jageocoder-secondary-use",
+        "license_url": "https://jageocoder.info-proto.com/license",
+        "acquired_on": "2026-12-21",
+        "datum": "JGD2024",
+        "match_level": "complete_address",
+        "coordinate_level": "frontage_reference",
+        "matched_address": "東京都新宿区四谷本塩町4-40",
+        "catalog_address": "東京都新宿区本塩町4-40 B1F",
+        "source_record_id": "http://gi.gsi.go.jp/jusho/13104/HNS/4/40",
+        "map_scale": 2500
+      }
     },
     {
       "name": "Quebom! 浅草",
@@ -16100,7 +16705,24 @@
       "official_source": "https://misky-hachioji.owst.jp/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=MISKY%20%E5%85%AB%E7%8E%8B%E5%AD%90%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%85%AB%E7%8E%8B%E5%AD%90%E5%B8%82%E6%98%8E%E7%A5%9E%E7%94%BA3-11-13",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "pe"
+      "country_id": "pe",
+      "lat": 35.65527122,
+      "lon": 139.34425618,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "明神町3丁目11-13",
+        "catalog_address": "東京都八王子市明神町3-11-13",
+        "source_record_id": "7b1e0375-63a1-4380-9b2e-92028b74c3d3",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     },
     {
       "name": "Arco Iris 五反田",
@@ -16346,7 +16968,24 @@
       "official_source": null,
       "map_url": "https://www.google.com/maps/search/?api=1&query=BONDI%20CAFE%20%E5%BA%83%E5%B0%BE%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E5%8D%97%E9%BA%BB%E5%B8%835-15-9%201F",
       "verification_level": "店铺与菜系已核实",
-      "country_id": "au"
+      "country_id": "au",
+      "lat": 35.6514834,
+      "lon": 139.72286447,
+      "coordinate_provenance": {
+        "source": "overture-maps-places",
+        "source_url": "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=places/type=place/part-00015-5869a337-1c30-5f8b-b560-94c22616ff97-c000.zstd.parquet",
+        "license": "CDLA-Permissive-2.0",
+        "license_url": "https://docs.overturemaps.org/attribution/",
+        "acquired_on": "2026-12-21",
+        "datum": "OGC:CRS84",
+        "match_level": "venue_address",
+        "coordinate_level": "venue_point",
+        "matched_address": "南麻布5丁目15-9",
+        "catalog_address": "東京都港区南麻布5-15-9 1F",
+        "source_record_id": "7b3e19ea-4c0b-45d2-a9dd-5efb2c9c2f59",
+        "provider": "meta",
+        "source_release": "2026-12-16.0"
+      }
     }
   ]
 }

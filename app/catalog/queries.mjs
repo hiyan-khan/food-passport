@@ -301,7 +301,7 @@ export function chooseRandomRestaurant(rows, previousId = null, random = Math.ra
   return pool[index] || null;
 }
 export function sortRestaurants(rows, sort = "recommended", { userLocation = null } = {}) {
-  const original = rows.map((row,index)=>({row,index}));
+  const original = rows.map((row,index)=>({row,index})).filter(({row}) => sort !== "recent" || Number.isFinite(distanceKm(userLocation, row)));
   const byIndex=(a,b)=>a.index-b.index;
   const missingLast=(a,b,av,bv,descending=false)=>{
     const ah=Number.isFinite(av),bh=Number.isFinite(bv);

@@ -1,6 +1,6 @@
 {
   "version": "Alpha 0.1 RC6.22",
-  "status": "draft",
+  "status": "alpha-approved",
   "links": {
     "repository": "https://github.com/hiyan-khan/food-passport",
     "issues": "https://github.com/hiyan-khan/food-passport/issues",
@@ -10,11 +10,14 @@
     "githubPrivacy": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
     "codeLicense": "https://github.com/hiyan-khan/food-passport/blob/main/LICENSE",
     "abrSource": "https://dataset.address-br.digital.go.jp/",
-    "abrTerms": "https://www.digital.go.jp/policies/base_registry_address_tos"
+    "abrTerms": "https://www.digital.go.jp/policies/base_registry_address_tos",
+    "jageocoderTerms": "https://jageocoder.info-proto.com/license",
+    "overtureTerms": "https://docs.overturemaps.org/attribution/",
+    "coordinateLicenses": "./assets/licenses/coordinate-sources.html"
   },
   "locales": {
     "zh-CN": {
-      "draftNotice": "产品审核草案 · 尚未生效",
+      "draftNotice": "Alpha 内测条款 · 正式域名 RC6.22 部署时生效",
       "sections": [
         {
           "title": "关于 Culipassia",
@@ -28,7 +31,8 @@
           "paragraphs": [
             "请合法使用网站，不得干扰服务、冒用他人身份、滥用自动访问或侵害他人权益。餐厅消费、预约、取消及付款由用户与相应商家或第三方服务自行处理。当前社区功能尚未开放，个人自主打卡不会通过社区公开。网站可能更新、暂停或停止部分功能；请定期备份重要个人记录。本说明不限制适用法律赋予用户的权利，亦不排除依法不得限制的责任。",
             "Alpha 0.1 账户功能仅向受邀测试邮箱开放。游客无需账户；受邀者可用六位邮件验证码注册或登录，也可在启用后使用邮箱密码登录。同步本机游客档案前会提供合并选择，也可暂缓。用户可设置昵称、导出记录、退出，并在近期验证本人邮箱后删除账户。验证码和密码不得分享；请勿将测试账户交给他人使用。永久 UID 仅用于识别账户，不可转让或指定。",
-            "印章类别和纪念章规则可能调整。暂停地方特色料理章不会删除已获得印章或已盖位置；地理分区纪念章和大洲纪念章在正式规则启用前不会发放。"
+            "印章类别和纪念章规则可能调整。暂停地方特色料理章不会删除已获得印章或已盖位置；地理分区纪念章和大洲纪念章在正式规则启用前不会发放。",
+            "Culipassia 是私人运营的免费内测项目。仅向访问白名单内且满足所在地法律使用资格的人员开放，账户另须有效邀请。适用日本法律，争议由依法具有管辖权的日本法院处理，同时保留不可排除的法定权利。餐厅纠错及商家认证由人工审核，提交并不保证采纳或认证。"
           ]
         },
         {
@@ -37,8 +41,9 @@
             "游客模式不要求邮箱。语言、城市和饮食偏好、收藏、护照、印章、到访日期、备注及可选照片按功能保存在浏览器 IndexedDB、localStorage 或缓存中。清除站点数据或更换设备可能使本机记录丢失，请先导出备份。仅在你主动点击定位时申请浏览器权限，位置用于本机城市判断和可用的距离功能；拒绝定位仍可使用网站。",
             "受邀账户使用邮箱地址、六位验证码和会话 Cookie。启用密码登录后，密码由 Supabase Auth 校验，Pages 服务端不保存明文密码，也不自建密码哈希。Cloudflare Pages 提供受限网站和同源接口；Supabase Auth 处理邮箱验证与会话，东京区域的 PostgreSQL 存放昵称、同步记录和永久 UID；Resend 发送验证码和密码重置邮件。启用 Turnstile 时，Cloudflare 处理人机验证所需的浏览器信号、IP 和挑战结果。同步可能包含护照、印章、收藏、到访日期、餐厅标识、备注及偏好。可选照片和精确位置不上传。为防滥用，接口以经过密钥哈希处理的邮箱和 IP 标识记录短期限流计数。验证码有效期为 600 秒。",
             "启用 Google 登录时，Google 与 Supabase Auth 处理授权、身份和邮箱。主动提交的纠错、商家认证申请或反馈包含账户标识、餐厅 ID、说明以及审核状态和时间，仅由授权管理员处理。请勿提交密码、个人证件或与审核无关的个人信息；邮件渠道由邮件服务商处理。",
-            "账户删除需要本人当前会话及新的删除用途验证码。删除后账户与关联云端档案按系统删除流程清除；为防 UID 被重新分配，uid_registry 会保留已退休 UID 和退休时间，但不再关联邮箱。本机游客记录、用户自行导出的备份及服务提供商按各自政策保留的必要日志可能仍存在。离线缓存仅包含公开静态页面、目录和护照美术，不包含账户 API 响应、密码、会话 Cookie 或同步记录。网站使用 Cloudflare 服务，供应商可能为安全和交付处理访问数据。打开 Google Maps、食べログ、餐厅或其他外链后由相应服务处理数据。个人资料访问、更正、删除及隐私咨询请联系 support@culipassia.com；一般反馈使用 feedback@culipassia.com，勿在公开 Issue 写入个人资料。正式生效版本、运营主体及供应商保留期限尚待负责人确认。",
-            "地方特色料理章暂停期间，既有印章、已盖位置和探索统计随本机或账户记录保留，不因暂停删除。地理分区纪念章和大洲纪念章是独立收藏接口，正式规则启用前不会发放。"
+            "账户删除需要本人当前会话及新的删除用途验证码。删除后账户与关联云端档案按系统删除流程清除；为防 UID 被重新分配，uid_registry 会保留已退休 UID 和退休时间，但不再关联邮箱。本机游客记录、用户自行导出的备份及服务提供商按各自政策保留的必要日志可能仍存在。离线缓存仅包含公开静态页面、目录和护照美术，不包含账户 API 响应、密码、会话 Cookie 或同步记录。网站使用 Cloudflare 服务，供应商可能为安全和交付处理访问数据。打开 Google Maps、食べログ、餐厅或其他外链后由相应服务处理数据。个人资料访问、更正、删除及隐私咨询请联系 support@culipassia.com；一般反馈使用 feedback@culipassia.com，勿在公开 Issue 写入个人资料。",
+            "地方特色料理章暂停期间，既有印章、已盖位置和探索统计随本机或账户记录保留，不因暂停删除。地理分区纪念章和大洲纪念章是独立收藏接口，正式规则启用前不会发放。",
+            "个人信息处理者为本私人项目运营者。通过 support@culipassia.com 可请求运营者姓名、地址以及依法有权获悉的信息，我们将核实请求并及时回应。账号存续期间保留同步数据，删除账号后删除相关云端档案和关联审核申请，退休 UID 长期保留以防复用。邀请记录及发送日志可能独立保留，备份及供应商日志按实际保留及轮换政策管理，并避免已删除账户复活。Cloudflare Access 为访问保护处理获准的邮箱及会话信息。Google 登录仅用于身份、邮箱认证和必要安全处理，不请求 Gmail、Drive、联系人内容，不将 Google 身份信息用于广告、出售或无关画像。供应商可能在其他国家处理必要认证、交付及安全信息。"
           ]
         },
         {
@@ -51,7 +56,7 @@
           "title": "版权、地图及数据来源",
           "paragraphs": [
             "本项目代码按仓库 MIT 许可提供；品牌标识、独立撰写内容及第三方材料的权利应分别判断，不因代码许可而自动开放。地图采用 Natural Earth 1:50m Admin 0 Countries v5.1.2（公共领域），地图边界用于地理探索，与料理归类相互独立，不表达政治立场。餐厅介绍以可核实来源为基础独立撰写；第三方链接、评分和照片分别受相关服务条款及权利约束。未获许可时仅链接来源，不复制第三方评分、评论或照片。如发现错误或权利问题，请通过已公布的纠错渠道联系维护者。",
-            "附近美食使用数字厅《アドレス・ベース・レジストリ》（地址基础登记簿）的住居地址代表点。依据公共数据许可 PDL1.0，由 Culipassia 进行地址匹配与加工。该级别数据暂为试验公开版，距离是基于代表点的近似直线距离；不能保证餐厅入口、楼层或步行路线的准确性。没有可靠匹配的餐厅不参加距离筛选。"
+            "附近美食使用三类已审核代表点。数字厅地址基础登记簿（PDL1.0）由 Culipassia 匹配加工；Jageocoder 基础号码点根据国土交通省、国土地理院、Geolonia、数字厅 ABR 及法务省地籍地图数据加工，许可及明确来源详见下方资料；Overture Maps 2026-12-16.0 Places 部分由 Meta（CDLA Permissive 2.0）及 Foursquare（Apache 2.0）提供，Culipassia 已按稳定门店 ID 核对匹配。距离均为近似直线距离，不能保证门店入口、楼层或步行路线；缺少可靠定位的餐厅保留正常展示，不参加距离排序与附近推荐。"
           ]
         }
       ],
@@ -70,11 +75,14 @@
         "githubPrivacy": "GitHub 隐私声明",
         "codeLicense": "MIT 代码许可",
         "abrSource": "数字厅地址基础登记簿",
-        "abrTerms": "地址基础登记簿使用条款（PDL1.0）"
+        "abrTerms": "地址基础登记簿使用条款（PDL1.0）",
+        "jageocoderTerms": "Jageocoder 数据条款",
+        "overtureTerms": "Overture 地点来源及许可",
+        "coordinateLicenses": "坐标数据许可与致谢"
       }
     },
     "ja-JP": {
-      "draftNotice": "確認用の草案 · 未発効",
+      "draftNotice": "Alpha テスト規約 · 正式ドメインの RC6.22 配信開始時から適用",
       "sections": [
         {
           "title": "Culipassia について",
@@ -88,7 +96,8 @@
           "paragraphs": [
             "法令に従って利用し、サービスの妨害、なりすまし、自動アクセスの濫用、第三者の権利侵害を行わないでください。飲食、予約、取消し、支払いは利用者と店舗または外部サービスとの間で行われます。現時点でコミュニティ機能は公開されておらず、自己申告の訪問記録はコミュニティに投稿されません。機能は変更、一時停止、終了する場合があります。大切な記録は定期的にバックアップしてください。本規約は適用法令に基づく利用者の権利や、法律上制限できない責任を排除するものではありません。",
             "Alpha 0.1 のアカウント機能は招待されたテスト用メールアドレスに限ります。ゲスト利用にはアカウントは不要です。招待された方はメールで届く6桁のコードで登録・ログインでき、有効化後はメールパスワードでもログインできます。端末内のゲスト記録の統合は選択でき、後回しにもできます。ニックネームの設定、記録の書き出し、ログアウト、本人のメールを再確認したうえでの削除が可能です。確認コードとパスワードを第三者に渡さないでください。永久 UID はアカウント識別用で、譲渡や指定はできません。",
-            "スタンプの種類や記念スタンプのルールは変更される場合があります。地方料理スタンプの一時停止により、取得済みスタンプや押印済み位置は削除されません。地理分区記念スタンプと大陸記念スタンプは、正式なルール有効化前は発行されません。"
+            "スタンプの種類や記念スタンプのルールは変更される場合があります。地方料理スタンプの一時停止により、取得済みスタンプや押印済み位置は削除されません。地理分区記念スタンプと大陸記念スタンプは、正式なルール有効化前は発行されません。",
+            "Culipassia は個人が運営する無料の限定テストです。アクセス許可リストに登録され、居住地の法令上利用資格を有する方のみ利用でき、アカウントには有効な招待も必要です。準拠法は日本法とし、紛争は法令上管轄権を有する日本の裁判所で扱います。排除できない法定の権利は保持されます。店舗情報の訂正や店舗認証は担当者が審査し、申請は採用や認証を保証しません。"
           ]
         },
         {
@@ -97,8 +106,9 @@
             "ゲスト利用にメールアドレスは不要です。言語・都市・食事条件、お気に入り、パスポート、スタンプ、訪問日、メモ、任意の写真は、機能に応じてブラウザの IndexedDB、localStorage またはキャッシュに保存されます。サイトデータの削除や端末変更によって失われる可能性があるため、事前にバックアップを書き出してください。位置情報は利用者が明示的に操作したときのみ許可を求め、端末内で都市判定と対応する距離機能に使用します。許可しなくても利用できます。",
             "招待されたアカウントでは、メールアドレス、6桁の確認コード、セッション Cookie を使用します。パスワードログインを有効にした場合、パスワードは Supabase Auth が検証し、Pages サーバーは平文パスワードを保存せず、独自のハッシュも保持しません。Cloudflare Pages は制限付きサイトと同一オリジンの API、Supabase Auth はメール確認とセッション、東京リージョンの PostgreSQL はニックネーム、同期記録、永久 UID、Resend は確認メールとパスワード再設定メールを担当します。Turnstile を有効にすると、Cloudflare は人間確認に必要なブラウザ情報、IP、チャレンジ結果を処理します。同期記録にはパスポート、スタンプ、お気に入り、訪問日、店舗 ID、メモ、設定が含まれます。任意の写真と正確な位置情報はアップロードしません。不正利用防止のため、メールアドレスと IP アドレスを鍵付きハッシュにした識別子で短期の送信制限を管理します。コードの有効期間は600秒です。",
             "Google ログインを有効にした場合、Google と Supabase Auth が認可、アカウント識別情報、メールアドレスを処理します。店舗情報の訂正、店舗認証申請、フィードバックのアカウント識別子、店舗 ID、説明、審査状況・日時は権限のある管理者のみが扱います。パスワード、本人確認書類、審査に不要な個人情報は送信しないでください。メールはメールサービス事業者が処理します。",
-            "アカウント削除には現在の本人セッションと削除専用の新しい確認コードが必要です。削除後、アカウントと関連するクラウド記録はシステムの削除処理で消去されます。UID の再割当てを防ぐため、uid_registry は退職済み UID と日時を保持しますが、メールアドレスとは紐付けません。端末内のゲスト記録、利用者が書き出したバックアップ、各事業者の方針に基づく必要なログは残る場合があります。オフラインキャッシュには公開静的ページ、店舗データ、パスポート画像のみを含み、アカウント API の応答、パスワード、セッション Cookie、同期記録は含みません。Cloudflare は配信と安全のためアクセス情報を処理する場合があります。Google Maps、食べログ、店舗等の外部リンク先では各事業者の方針が適用されます。アクセス・訂正・削除等のプライバシーの問い合わせは support@culipassia.com、一般の報告は feedback@culipassia.com へ。公開 Issue に個人情報を記入しないでください。発効版、運営主体、事業者側の保管期間は責任者の確認待ちです。",
-            "地方料理スタンプの停止期間中も、既存のスタンプ、押印済み位置、探索統計は端末内またはアカウントの記録として保持され、停止によって削除されません。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。"
+            "アカウント削除には現在の本人セッションと削除専用の新しい確認コードが必要です。削除後、アカウントと関連するクラウド記録はシステムの削除処理で消去されます。UID の再割当てを防ぐため、uid_registry は退職済み UID と日時を保持しますが、メールアドレスとは紐付けません。端末内のゲスト記録、利用者が書き出したバックアップ、各事業者の方針に基づく必要なログは残る場合があります。オフラインキャッシュには公開静的ページ、店舗データ、パスポート画像のみを含み、アカウント API の応答、パスワード、セッション Cookie、同期記録は含みません。Cloudflare は配信と安全のためアクセス情報を処理する場合があります。Google Maps、食べログ、店舗等の外部リンク先では各事業者の方針が適用されます。アクセス・訂正・削除等のプライバシーの問い合わせは support@culipassia.com、一般の報告は feedback@culipassia.com へ。公開 Issue に個人情報を記入しないでください。",
+            "地方料理スタンプの停止期間中も、既存のスタンプ、押印済み位置、探索統計は端末内またはアカウントの記録として保持され、停止によって削除されません。地理分区記念スタンプと大陸記念スタンプは独立したコレクションインターフェースであり、正式なルール有効化前は発行されません。",
+            "個人情報の取扱者は本個人プロジェクトの運営者です。support@culipassia.com を通じ、運営者の氏名・住所および法令に基づき知ることのできる情報を請求できます。本人確認のうえ遅滞なく回答します。同期データはアカウント存続中に保持し、削除後はクラウド記録及び関連審査申請を削除します。再割当て防止のため廃止済み UID は長期保管します。招待・送信記録はアカウントとは独立して残る場合があります。バックアップと事業者ログは実際の保存・更新方針に従い、復元時に削除済みアカウントを復活させないよう管理します。Cloudflare Access は許可メールアドレスやセッションを扱います。Google ログインは本人確認・メール認証・必要な安全管理のみに使用し、Gmail、Drive、連絡先の内容を要求せず、広告・販売・無関係なプロファイリングに使用しません。事業者は認証、配信及び安全管理に必要なデータを他国で処理することがあります。"
           ]
         },
         {
@@ -111,7 +121,7 @@
           "title": "著作権・地図・情報源",
           "paragraphs": [
             "コードにはリポジトリの MIT ライセンスが適用されます。ブランドロゴ、独自の文章、第三者の資料の権利は個別に扱います。地図は Natural Earth 1:50m Admin 0 Countries v5.1.2（パブリックドメイン）を使用し、地理的な探索のための境界を表します。料理の分類とは独立しており、政治的立場を示すものではありません。店舗の説明は確認可能な資料をもとに独自に作成し、外部リンク、評価、写真にはそれぞれの利用条件と権利が適用されます。許可のない評価、口コミ、写真は転載せず、情報源へのリンクを提供します。誤りや権利に関する問題は公表された窓口へご連絡ください。",
-            "近くのグルメではデジタル庁「アドレス・ベース・レジストリ」の住居代表点を利用します。公共データ利用規約（PDL1.0）に基づき、Culipassia が住所との照合・加工を実施しています。この階層のデータは試験公開版であり、距離は代表点に基づく直線距離の概算です。店舗入口・階数・徒歩経路の正確性を保証するものではありません。確実に照合できない店舗は距離絞り込みの対象外です。"
+            "近隣検索では、確認済みの3種類の代表点を使用します。デジタル庁アドレス・ベース・レジストリ（PDL1.0）を Culipassia が加工しています。Jageocoder の基礎番号点は国土交通省、国土地理院、Geolonia、デジタル庁 ABR、法務省登記所備付地図を基に加工されたデータで、利用条件と出典は下記資料を参照してください。Overture Maps 2026-12-16.0 Places の Meta（CDLA Permissive 2.0）及び Foursquare（Apache 2.0）由来の店舗点を既存の安定店舗 ID に照合しました。直線距離の概算であり、店舗入口や階数、徒歩経路の正確性は保証しません。信頼できる位置が未確認の店舗は通常一覧で表示し、距離順及び近隣推薦から除外します。"
           ]
         }
       ],
@@ -130,11 +140,14 @@
         "githubPrivacy": "GitHub のプライバシー声明",
         "codeLicense": "MIT コードライセンス",
         "abrSource": "デジタル庁アドレス・ベース・レジストリ",
-        "abrTerms": "アドレス・ベース・レジストリ利用規約（PDL1.0）"
+        "abrTerms": "アドレス・ベース・レジストリ利用規約（PDL1.0）",
+        "jageocoderTerms": "Jageocoder 利用条件",
+        "overtureTerms": "Overture データ出典・ライセンス",
+        "coordinateLicenses": "座標データのライセンス及び謝辞"
       }
     },
     "en-US": {
-      "draftNotice": "Review draft · not in effect",
+      "draftNotice": "Alpha testing terms · effective when RC6.22 goes live on the official domain",
       "sections": [
         {
           "title": "About Culipassia",
@@ -148,7 +161,8 @@
           "paragraphs": [
             "Use the service lawfully. Do not disrupt the service, impersonate others, abuse automated access or infringe third-party rights. Purchases, bookings, cancellations and payments are between users and the relevant merchants or external services. Community features are not currently open, and self-reported visits are not published through the community. Features may change, pause or be discontinued. Back up important records regularly. Nothing here restricts statutory consumer rights or excludes liability that cannot lawfully be limited.",
             "Alpha 0.1 accounts are limited to invited test email addresses. Visitors can continue as guests. Invited users can register and sign in with a six-digit email code, and after enablement with an email password. They can choose whether to merge guest records now or later, set a nickname, export records, sign out, and delete their account after a fresh email check. Do not share verification codes, passwords, or test accounts. A permanent UID identifies the account and cannot be transferred or chosen.",
-            "Stamp categories and memorial rules may change. Pausing local-cuisine stamps does not delete stamps already earned or positions already placed. Geographic-region and continent memorial stamps are not issued before their formal rules are enabled."
+            "Stamp categories and memorial rules may change. Pausing local-cuisine stamps does not delete stamps already earned or positions already placed. Geographic-region and continent memorial stamps are not issued before their formal rules are enabled.",
+            "Culipassia is a privately operated, free, restricted test project. Access is limited to people on the access allowlist who meet the legal eligibility requirements in their location, and accounts additionally require a valid invitation. Japanese law governs, with disputes handled by Japanese courts having lawful jurisdiction, subject to mandatory legal rights. Restaurant corrections and merchant verification requests are reviewed by a person, and submitting a request does not guarantee acceptance or verification."
           ]
         },
         {
@@ -157,8 +171,9 @@
             "Guest mode does not require an email address. Language, city and dietary preferences, favorites, passports, stamps, visit dates, notes and optional photos are stored in browser IndexedDB, localStorage or caches as appropriate. Clearing site data or changing devices can remove local records; export a backup first. Location permission is requested only after your action and used on the device for city selection and supported distance features. The site remains usable if you decline.",
             "Invited accounts use an email address, a six-digit verification code and session cookies. When password sign-in is enabled, Supabase Auth verifies the password; the Pages server does not store plaintext passwords or maintain its own password hashes. Cloudflare Pages provides the restricted site and same-origin API; Supabase Auth handles email verification and sessions; PostgreSQL in the Tokyo region stores nicknames, synchronized records and permanent UIDs; Resend delivers verification and password-reset email. When Turnstile is enabled, Cloudflare processes browser signals, IP address and challenge results needed for human verification. Synced records can include passports, stamps, favorites, visit dates, restaurant identifiers, notes and preferences. Optional photos and precise location are not uploaded. To prevent abuse, short-lived rate-limit counters use keyed hashes of email and IP identifiers. Codes expire after 600 seconds.",
             "When Google sign-in is enabled, Google and Supabase Auth process authorization, identity, and email. Submitted corrections, merchant verification applications, and feedback can include account identifiers, restaurant IDs, descriptions, review status, and dates, accessible only to authorized administrators. Do not submit passwords, identity documents, or personal information irrelevant to the review. Email submissions are processed by email providers.",
-            "Deleting an account requires the current session and a fresh code issued for deletion. The account and associated cloud records are removed through the system deletion flow. To prevent UID reassignment, uid_registry retains retired UIDs and timestamps without email linkage. Local guest records, backups you exported and necessary provider logs retained under their policies may remain. The offline cache contains only public static pages, catalog data and passport artwork; it does not contain account API responses, passwords, session cookies or synced records. Cloudflare may process access information to deliver and secure the site. External links to Google Maps, Tabelog, restaurants and other services lead to their own privacy practices. For access, correction, deletion or privacy questions, contact support@culipassia.com; for general feedback use feedback@culipassia.com. Do not post personal data in public issues. The effective version, operator identity and provider retention periods await owner review.",
-            "During the local-cuisine pause, existing stamps, placed positions, and exploration statistics remain with the device or account record and are not deleted because of the pause. Geographic-region and continent memorial stamps are separate collection interfaces and are not issued before their formal rules are enabled."
+            "Deleting an account requires the current session and a fresh code issued for deletion. The account and associated cloud records are removed through the system deletion flow. To prevent UID reassignment, uid_registry retains retired UIDs and timestamps without email linkage. Local guest records, backups you exported and necessary provider logs retained under their policies may remain. The offline cache contains only public static pages, catalog data and passport artwork; it does not contain account API responses, passwords, session cookies or synced records. Cloudflare may process access information to deliver and secure the site. External links to Google Maps, Tabelog, restaurants and other services lead to their own privacy practices. For access, correction, deletion or privacy questions, contact support@culipassia.com; for general feedback use feedback@culipassia.com. Do not post personal data in public issues.",
+            "During the local-cuisine pause, existing stamps, placed positions, and exploration statistics remain with the device or account record and are not deleted because of the pause. Geographic-region and continent memorial stamps are separate collection interfaces and are not issued before their formal rules are enabled.",
+            "The personal information controller is the operator of this private project. Contact support@culipassia.com to request the operator’s name, address and any information you are legally entitled to receive. We verify requests and respond promptly. Synced data is retained while an account exists, and account deletion removes the cloud profile and associated review submissions. Retired UIDs are retained long-term to prevent reassignment. Invitation and delivery records may exist independently. Backups and provider logs are managed under actual retention and rotation policies, with procedures to prevent deleted accounts from returning on restoration. Cloudflare Access processes authorized email addresses and sessions. Google sign-in is limited to identity, email and necessary security purposes, without requesting Gmail, Drive or contacts content or using Google identity information for advertising, sale or unrelated profiling. Service providers may process necessary authentication, delivery and security data in other countries."
           ]
         },
         {
@@ -171,7 +186,7 @@
           "title": "Copyright, maps and sources",
           "paragraphs": [
             "The repository's MIT license applies to the code. Rights in branding, original content and third-party materials must be assessed separately. The map uses Natural Earth 1:50m Admin 0 Countries v5.1.2 (public domain); boundaries are for geographic exploration, separate from cuisine classifications and do not express a political position. Restaurant summaries are independently written from verifiable sources. External links, ratings and photos remain subject to their respective terms and rights. Where permission is not available, link to sources instead of reproducing third-party ratings, reviews or photographs. Report errors or rights concerns through the published contact channel.",
-            "Nearby Food uses residential address representative points from the Digital Agency Address Base Registry. Culipassia matches and processes the data under Public Data License 1.0 (PDL1.0). This detail-level dataset is a trial release; values are approximate straight-line distances based on representative points and do not guarantee an accurate storefront entrance, floor or walking route. Restaurants without a reliable match are excluded from distance filters."
+            "Nearby dining uses three reviewed representative-point sources. Culipassia matches and processes Japan’s Digital Agency Address Base Registry data (PDL1.0). Jageocoder frontage points are processed from MLIT, GSI, Geolonia, Digital Agency ABR and Ministry of Justice cadastral map data, with terms and sources listed below. Overture Maps 2026-12-16.0 Places points from Meta (CDLA Permissive 2.0) and Foursquare (Apache 2.0) are matched to existing stable restaurant IDs. Distances are approximate straight-line values, with no guarantee of storefront entrance, floor or walking route accuracy. Restaurants awaiting reliable location evidence remain in the normal directory and are excluded from distance sorting and nearby recommendations."
           ]
         }
       ],
@@ -190,7 +205,10 @@
         "githubPrivacy": "GitHub Privacy Statement",
         "codeLicense": "MIT code license",
         "abrSource": "Digital Agency Address Base Registry",
-        "abrTerms": "Address Base Registry terms (PDL1.0)"
+        "abrTerms": "Address Base Registry terms (PDL1.0)",
+        "jageocoderTerms": "Jageocoder data terms",
+        "overtureTerms": "Overture data attribution and licenses",
+        "coordinateLicenses": "Coordinate data licenses and credits"
       }
     }
   }

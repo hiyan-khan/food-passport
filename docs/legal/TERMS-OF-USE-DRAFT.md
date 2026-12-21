@@ -3,8 +3,16 @@
 状态：**Alpha 0.1 RC6.22 审核草案，不生效**。\
 日本語：**Alpha 0.1 RC6.22 確認用草案、未発効**。\
 English: **Alpha 0.1 RC6.22 review draft, not in effect**.\
-运营主体、准据法、管辖、责任限制及正式生效日期仍需负责人和法务确认。  
+【待负责人确认／要確認／OWNER TO CONFIRM】运营主体及地址、准据法、管辖、责任限制、年龄条件及正式生效日期。
 联系方式：`feedback@culipassia.com`；隐私请求：`support@culipassia.com`。
+
+### Alpha 访问及审核补充条款（三语）
+
+**中文**：Alpha 网站和预览仅向访问白名单内的人员开放。账户注册还需有效邀请。受邀者可使用游客或账户功能。餐厅纠错、商家认证和反馈由人工审核；提交不保证采纳或认证。内测期间纪念章正式奖励尚未启用。请勿将测试凭据、个人资料或受限访问内容公开分享。
+
+**日本語**：Alpha サイトとプレビューはアクセス許可リストに登録された方のみ利用できます。アカウント登録には有効な招待も必要です。招待された方はゲスト機能またはアカウント機能を利用できます。店舗情報の訂正、店舗認証、フィードバックは担当者が審査し、提出によって採用や認証が保証されるものではありません。テスト期間中、記念スタンプの正式な付与は開始していません。テスト用認証情報、個人情報、アクセス制限された内容を公開しないでください。
+
+**English**: The Alpha site and previews are available only to people on the access allowlist. Account registration also requires a valid invitation. Invitees may use guest or account features. Corrections, merchant verification applications and feedback are reviewed by a person. Submission does not guarantee acceptance or verification. Formal commemorative stamp awards remain disabled during the test. Do not publicly share test credentials, personal information or restricted-access content.
 
 ---
 
@@ -12,7 +20,7 @@ English: **Alpha 0.1 RC6.22 review draft, not in effect**.\
 
 ### 1. 接受与资格
 
-访问或使用 Culipassia 即表示你同意本协议和隐私政策草案。Alpha 0.1 账户仅向受邀测试邮箱开放；未受邀者可继续以游客身份使用。你应具备所在司法辖区要求的民事行为能力。若代表组织使用，应确保有权代表该组织接受本协议。
+正式协议生效后，访问或使用 Culipassia 须依适用法律接受正式协议。隐私政策说明个人信息处理。Alpha 0.1 仅允许访问白名单人员进入，账户另须有效邀请。你应具备所在司法辖区要求的民事行为能力。若代表组织使用，应确保有权代表该组织接受正式协议。
 
 ### 2. 账户、密码与安全
 
@@ -64,7 +72,7 @@ Culipassia 的名称、标识、独立文案和视觉资产的权利归其权利
 
 ### 1. 同意と資格
 
-Culipassia を利用すると、本規約およびプライバシーポリシー草案に同意したものとみなされます。Alpha 0.1 のアカウントは招待されたテスト用メールアドレスに限られます。招待されていない方はゲストとして利用できます。所属司法管轄区で必要な行為能力を有している必要があります。組織を代表する場合は、その権限を確認してください。
+正式規約の発効後、Culipassia の利用には適用法令に従った正式規約への同意が必要です。プライバシーポリシーは個人情報の取扱いを説明します。Alpha 0.1 へのアクセスは許可リストの登録者に限られ、アカウントには有効な招待も必要です。所属司法管轄区で必要な行為能力を有している必要があります。組織を代表する場合は、その権限を確認してください。
 
 ### 2. アカウント、パスワード、安全
 
@@ -116,7 +124,7 @@ Culipassia の名称、ロゴ、独自文章、視覚資産の権利は各権利
 
 ### 1. Acceptance and eligibility
 
-By accessing or using Culipassia, you agree to these draft terms and the draft privacy policy. Alpha 0.1 accounts are limited to invited test email addresses; others may continue as guests. You must have the legal capacity required in your jurisdiction. If you use the service for an organization, you must be authorized to accept these terms for it.
+Once the final terms take effect, access to or use of Culipassia requires acceptance of the final terms in accordance with applicable law. The privacy policy describes personal information handling. Access to Alpha 0.1 is limited to people on the access allowlist, and accounts additionally require a valid invitation. You must have the legal capacity required in your jurisdiction. If you use the service for an organization, you must be authorized to accept the final terms for it.
 
 ### 2. Accounts, passwords, and security
 

@@ -8,6 +8,21 @@ function validAddressCoordinates(row) {
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   if (!Number.isFinite(row.lat) || !Number.isFinite(row.lon) || Math.abs(row.lat) > 90 ||
       Math.abs(row.lon) > 180 || (row.lat === 0 && row.lon === 0)) return false;
+  if (!provenance || typeof row.address !== "string" || provenance.catalog_address !== row.address ||
+      typeof provenance.matched_address !== "string" || !provenance.matched_address.trim() || !date(provenance.acquired_on)) return false;
+  if (provenance.source === "jageocoder-gsi-frontage") {
+    return provenance.license === "Jageocoder-secondary-use" && provenance.license_url === "https://jageocoder.info-proto.com/license" &&
+      provenance.datum === "JGD2024" && provenance.match_level === "complete_address" && provenance.coordinate_level === "frontage_reference" &&
+      provenance.map_scale === 2500 && /^http:\/\/gi\.gsi\.go\.jp\/jusho\/\d{5}\/.+\/.+\/.+$/.test(provenance.source_record_id || "") &&
+      provenance.source_url === `https://saigai.gsi.go.jp/jusho/download/data/${provenance.source_record_id?.split("/")[4]}.zip`;
+  }
+  if (provenance.source === "overture-maps-places") {
+    const licenses = { meta: "CDLA-Permissive-2.0", Foursquare: "Apache-2.0" };
+    return Object.hasOwn(licenses, provenance.provider) && licenses[provenance.provider] === provenance.license && provenance.license_url === "https://docs.overturemaps.org/attribution/" &&
+      provenance.datum === "OGC:CRS84" && provenance.match_level === "venue_address" && provenance.coordinate_level === "venue_point" &&
+      /^\d{4}-\d{2}-\d{2}\.\d+$/.test(provenance.source_release || "") && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(provenance.source_record_id || "") &&
+      provenance.source_url?.startsWith(`https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/${provenance.source_release}/theme=places/type=place/`) && provenance.source_url.endsWith(".parquet");
+  }
   if (!provenance || typeof row.address !== "string" || provenance.source !== "digital-agency-address-base-registry" ||
       provenance.license !== "PDL1.0" || provenance.license_url !== "https://www.digital.go.jp/policies/base_registry_address_tos" ||
       provenance.datum !== "EPSG:6668" || provenance.match_level !== "residential_detail" ||
@@ -23,13 +38,14 @@ function validAddressCoordinates(row) {
 }
 
 export function validateAbout(about) {
-  if (!about?.version || about.status !== "draft") return false;
+  if (!about?.version || !["draft", "alpha-approved"].includes(about.status)) return false;
   const text = (value) => typeof value === "string" && Boolean(value.trim());
   const paragraphs = (section) => text(section?.title) && Array.isArray(section.paragraphs) &&
     section.paragraphs.length > 0 && section.paragraphs.every(text);
   const keys = ["repository", "issues", "mapTerms", "githubPrivacy", "codeLicense"];
   if (about.links?.abrSource || about.links?.abrTerms) keys.push("abrSource", "abrTerms");
-  return keys.every((key) => /^https:\/\//.test(about.links?.[key] || "")) &&
+  if (about.links?.jageocoderTerms || about.links?.overtureTerms) keys.push("jageocoderTerms", "overtureTerms");
+  return (!about.links?.coordinateLicenses || about.links.coordinateLicenses === "./assets/licenses/coordinate-sources.html") && keys.every((key) => /^https:\/\//.test(about.links?.[key] || "")) &&
     ["zh-CN", "ja-JP", "en-US"].every((locale) => {
       const copy = about.locales?.[locale];
       return text(copy?.draftNotice) && Array.isArray(copy.sections) && copy.sections.length === 5 &&

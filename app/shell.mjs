@@ -168,7 +168,7 @@ function renderAbout() {
   const [intro, terms, privacy, dining, credits] = copy.sections;
   q("#about-copy").innerHTML = `<p class="about-draft">${esc(t("version"))} ${esc(aboutCopy.version)} · ${esc(copy.draftNotice)}</p>
     ${paragraphs(intro)}${section(terms)}${section(privacy, links(["privacy", "terms", "githubPrivacy"]))}${section(dining)}
-    ${section(credits, links(["mapTerms", "codeLicense", "abrSource", "abrTerms"]))}${section(copy.contact, links(["repository", "issues"]))}`;
+    ${section(credits, links(["mapTerms", "codeLicense", "abrSource", "abrTerms", "jageocoderTerms", "overtureTerms", "coordinateLicenses"]))}${section(copy.contact, links(["repository", "issues"]))}`;
 }
 
 function prepareFeedback() {

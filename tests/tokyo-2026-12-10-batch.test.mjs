@@ -19,7 +19,7 @@ const heldNames = [
 ];
 
 test("the 2026-12-10 Tokyo batch adds 82 verified stores with complete publication evidence", () => {
-  assert.equal(catalog.dataVersion, "tokyo-2026-12-20-r2");
+  assert.equal(catalog.dataVersion, "tokyo-2026-12-21-r3");
   assert.equal(manifest.dataVersion, catalog.dataVersion);
   assert.equal(catalog.publishedRecordCount, catalog.restaurants.length);
   assert.equal(imported.length, 82);
@@ -45,16 +45,17 @@ test("the 2026-12-10 Tokyo batch adds 82 verified stores with complete publicati
   assert.deepEqual(result.errors, []);
 });
 
-test("existing approved restaurants use only exact sourced residential representative points for nearby distance", () => {
+test("approved restaurants use only reviewed sourced points for nearby distance", () => {
   const live = catalog.restaurants.filter(isPublicRestaurant);
   const located = live.filter(row => row.coordinate_provenance);
-  assert.equal(located.length, 159);
-  assert.equal(live.length - located.length, 73);
+  assert.equal(located.length, 197);
+  assert.equal(live.length - located.length, 35);
+  assert.equal(located.filter(row => row.coordinate_provenance.source === "digital-agency-address-base-registry").length, 159);
+  assert.equal(located.filter(row => row.coordinate_provenance.source === "jageocoder-gsi-frontage").length, 7);
+  assert.equal(located.filter(row => row.coordinate_provenance.source === "overture-maps-places").length, 31);
   for (const row of located) {
-    assert.equal(row.coordinate_provenance.match_level, "residential_detail");
-    assert.equal(row.coordinate_provenance.coordinate_level, "residential_detail");
     assert.equal(row.coordinate_provenance.catalog_address, row.address);
-    assert.equal(row.coordinate_provenance.license, "PDL1.0");
+    assert.ok(["PDL1.0", "Jageocoder-secondary-use", "CDLA-Permissive-2.0", "Apache-2.0"].includes(row.coordinate_provenance.license));
   }
   assert.ok(catalog.restaurants.filter(row => !isPublicRestaurant(row)).every(row => !row.coordinate_provenance));
   const tokyoStation = { lat: 35.6812, lon: 139.7671 };
@@ -65,9 +66,10 @@ test("existing approved restaurants use only exact sourced residential represent
   assert.ok(within5km.length > 20);
   const sorted = sortRestaurants(live, "recent", { userLocation: tokyoStation });
   const distances = sorted.slice(0, located.length).map(row => distanceKm(tokyoStation, row));
-  assert.equal(distances.length, 159);
+  assert.equal(distances.length, 197);
   assert.ok(distances.every((distance, index) => Number.isFinite(distance) && (!index || distance >= distances[index - 1])));
-  assert.ok(sorted.slice(located.length).every(row => distanceKm(tokyoStation, row) === null));
+  assert.equal(sorted.length, 197);
+  assert.equal(sortRestaurants(live, "recommended").length, 232);
 
   const changed = structuredClone(catalog);
   const sample = changed.restaurants.find(row => row.coordinate_provenance);

@@ -155,7 +155,7 @@ test("origin map anchors are labeled as representative, sourced centers and neve
 test("distance sorting requires authorized location and restaurant coordinates",()=>{
  const rows=[{name:"near",lat:35.68,lon:139.76},{name:"far",lat:35.7,lon:139.8},{name:"unknown"}],loc={lat:35.68,lon:139.76};
  assert.equal(sortAvailability(rows,null).recent,false);assert.equal(sortAvailability(rows,loc).recent,true);
- assert.deepEqual(sortRestaurants(rows,"recent",{userLocation:loc}).map(r=>r.name),["near","far","unknown"]);
+ assert.deepEqual(sortRestaurants(rows,"recent",{userLocation:loc}).map(r=>r.name),["near","far"]);
  assert.ok(Math.abs(distanceKm(loc,rows[1])-4.2)<1);
 });
 test("rating and price sort stably, keep missing values last, and never compare ratings across sources",()=>{

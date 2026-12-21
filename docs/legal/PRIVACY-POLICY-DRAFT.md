@@ -3,8 +3,16 @@
 状态：**Alpha 0.1 RC6.22 审核草案，不生效**。\
 日本語：**Alpha 0.1 RC6.22 確認用草案、未発効**。\
 English: **Alpha 0.1 RC6.22 review draft, not in effect**.\
-运营主体、正式生效日期、保留期限及数据处理地点仍需负责人和法务确认。  
+【待负责人确认／要確認／OWNER TO CONFIRM】运营主体及地址、正式生效日期、保留期限、数据处理地点与跨境安排。
 适用站点：`https://culipassia.com/`。联系方式：`support@culipassia.com`。
+
+### Alpha 数据处理补充条款（三语）
+
+**中文**：Alpha 全站及预览均受访问白名单保护。Cloudflare Access 处理获准邮箱、验证会话和安全日志。Google 登录仅用于认证身份和邮箱，并通过 Supabase Auth 建立会话；不请求 Gmail、Drive 或联系人内容。我们将 Google 身份数据用于登录、账户关联和必要的安全防护，不用于广告、出售或无关画像。账户删除会移除 Auth 用户、账户档案及其关联审核申请。邀请名单、邀请审计与邮件发送记录可独立于账户存在；删除账户并不自动撤销收到的邀请。需删除邀请记录或邮件记录，可联系隐私邮箱。备份会按待确认的轮换期限保留，并在恢复时防止已删除账户被恢复到服务。
+
+**日本語**：Alpha サイトとプレビューは許可リストによるアクセス制限を設けています。Cloudflare Access は許可されたメールアドレス、認証セッション、安全管理ログを処理します。Google ログインは本人確認とメールアドレスの確認に使用し、Supabase Auth がセッションを確立します。Gmail、Drive、連絡先の内容は要求しません。Google の認証情報はログイン、アカウントの関連付けおよび必要な安全管理にのみ利用し、広告、販売または無関係なプロファイリングには利用しません。アカウント削除により認証ユーザー、アカウント記録および関連する審査申請が削除されます。招待リスト、招待監査、メール送信記録はアカウントと独立して存在する場合があり、削除によって招待が自動取消されることはありません。これらの削除はプライバシー窓口へご連絡ください。バックアップは確認予定の更新周期に従って保存し、復元時に削除済みアカウントがサービスへ復活しないよう管理します。
+
+**English**: The Alpha site and previews are restricted by an access allowlist. Cloudflare Access processes authorized email addresses, verification sessions and security logs. Google sign-in is used for identity and email authentication, and Supabase Auth establishes the session. We do not request Gmail, Drive or contacts content. Google identity data is used for sign-in, account association and necessary security, with no advertising, sale or unrelated profiling. Account deletion removes the Auth user, account profile and associated review submissions. Invitation lists, invitation audit records and email delivery records may exist independently of the account. Deleting an account does not automatically revoke an invitation. Requests concerning these records may be directed to the privacy contact. Backups are kept under a rotation period to be confirmed, with restoration procedures to prevent deleted accounts from returning to service.
 
 ---
 
