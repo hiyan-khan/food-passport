@@ -246,6 +246,15 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
   let stage = "oauth_callback";
   const config = liveConfig(env);
   const fail = () => oauthFailure();
+  async function revokeSession(accessToken) {
+    stage = "oauth_revoke";
+    await upstreamRequest(fetcher, `${config.origin}/auth/v1/logout?scope=global`, {
+      method: "POST", redirect: "manual",
+      headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${accessToken}` }
+    }, "oauth_revoke").catch(() => {});
+  }
+  // true = invited, false = explicitly not invited, null = lookup failed/unknown.
+  // Only an explicit false shows the invite-only message; unknown fails closed.
   async function inviteCheck(email) {
     if (!config.databaseInvites) return config.users.has(email);
     try {
@@ -257,10 +266,11 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
             { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } : {}) },
         body: JSON.stringify({ p_email: email })
       }, "allowlist");
-      if (!response.ok) return false;
-      return await response.json() === true;
+      if (!response.ok) return null;
+      const value = await response.json();
+      return value === true ? true : value === false ? false : null;
     } catch {
-      return false;
+      return null;
     }
   }
   try {
@@ -321,12 +331,16 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
     const google = user.app_metadata?.provider === "google" ||
       identities.some((identity) => identity?.provider === "google");
     const verified = Boolean(user.email_confirmed_at || user.confirmed_at);
-    if (!google || !verified || !emailPattern.test(email) || !(await inviteCheck(email))) {
-      stage = "oauth_revoke";
-      await upstreamRequest(fetcher, `${config.origin}/auth/v1/logout?scope=global`, {
-        method: "POST", redirect: "manual",
-        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}` }
-      }, "oauth_revoke").catch(() => {});
+    if (!google || !verified || !emailPattern.test(email)) {
+      await revokeSession(session.access_token);
+      return fail();
+    }
+    // Invite qualification happens before any metadata, profile, nickname or
+    // UID write. Uninvited identities are signed out and never reach an RPC.
+    const invited = await inviteCheck(email);
+    if (invited !== true) {
+      await revokeSession(session.access_token);
+      if (invited === false) return oauthRedirect("/?account_error=invite_required", [oauthCookie("", 0)]);
       return fail();
     }
 
@@ -345,11 +359,7 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
           ...(metadata.food_passport_password_set === true ? {} : { food_passport_passwordless: true }) } })
       }, "oauth_registration");
       if (!saved.ok) {
-        stage = "oauth_revoke";
-        await upstreamRequest(fetcher, `${config.origin}/auth/v1/logout?scope=global`, {
-          method: "POST", redirect: "manual",
-          headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}` }
-        }, "oauth_revoke").catch(() => {});
+        await revokeSession(session.access_token);
         return fail();
       }
     }

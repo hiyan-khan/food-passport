@@ -3,7 +3,7 @@ import { acceptanceNamespace, accountPilot, feedbackEmail } from "./release-mode
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
 import { flattenRestaurants } from "./catalog/queries.mjs";
 import { localizedRestaurantField } from "./catalog/details.mjs";
-import { translate, localePreference, saveLocalePreference, localizedTaxonomyLabel } from "./i18n.mjs";
+import { translate, localePreference, saveLocalePreference, normalizeLocale, localizedTaxonomyLabel } from "./i18n.mjs";
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, removeVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
 import { COLLECTION_TYPES, GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS, CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
@@ -125,6 +125,15 @@ async function persist(next = user) {
     throw error;
   }
 }
+// Guests can browse everything public and preview passport/stamp styles, but
+// personal records need an account. The standalone acceptance preview build is
+// the only isolated exception (it is never part of the public release bundle).
+function guestRestricted() { return store === guestStore && !acceptance; }
+function requireAccount() {
+  if (!guestRestricted()) return true;
+  accountController?.requireAccount?.();
+  return false;
+}
 function applyShellLanguage() {
   document.documentElement.lang = user.locale;
   document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q(":scope > span:last-child", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
@@ -236,6 +245,11 @@ function openGlobalMenu() {
 }
 async function updateDietaryPreferences() {
   const preferences = { halal: q("#global-halal").checked, vegetarian: q("#global-vegetarian").checked };
+  if (guestRestricted()) {
+    user = { ...user, settings: { ...(user.settings || {}), dietaryPreferences: preferences } };
+    window.foodPassportExplore?.setDietaryFilters(preferences); applyShellLanguage();
+    return;
+  }
   try {
     await persist(current => ({ ...current, settings: { ...current.settings, dietaryPreferences: preferences } }));
     window.foodPassportExplore?.setDietaryFilters(preferences); applyShellLanguage();
@@ -255,7 +269,18 @@ function bindGlobalMenu() {
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   window.addEventListener("popstate", () => { if (menuOpen) closeGlobalMenu(true); });
-  const updateLanguage = async (event) => { const locale = saveLocalePreference(event.currentTarget.value); await persist(current => ({ ...current, locale })); applyShellLanguage(); if (activeTab === "passport") renderPassport(); else if (activeTab === "mine") renderMine(); await accountController?.languageChanged(); };
+  const updateLanguage = async (event) => {
+    const requested = event.currentTarget.value;
+    if (guestRestricted()) user = { ...user, locale: normalizeLocale(requested) };
+    else {
+      const locale = saveLocalePreference(requested);
+      await persist(current => ({ ...current, locale }));
+    }
+    applyShellLanguage();
+    if (activeTab === "passport") renderPassport();
+    else if (activeTab === "mine") renderMine();
+    await accountController?.languageChanged();
+  };
   q("#global-language").addEventListener("change", updateLanguage);
   q("#global-halal")?.addEventListener("change", updateDietaryPreferences);
   q("#global-vegetarian")?.addEventListener("change", updateDietaryPreferences);
@@ -332,7 +357,7 @@ function stampVisual(award) {
 function renderPlacement(placement, interactive = false) {
   const award = user.awards.find((item) => item.id === placement.awardId);
   if (!award) return "";
-  const canReprint = interactive && stampReprintAvailable(user, placement);
+  const canReprint = interactive && !guestRestricted() && stampReprintAvailable(user, placement);
   const tag = canReprint ? "button" : "span";
   const control = canReprint ? `type="button" data-reprint-id="${esc(placement.id)}" aria-haspopup="dialog"` : "";
   const label = canReprint ? `${stampTitle(award)} · ${t("reprintStamp")}` : stampTitle(award);
@@ -380,9 +405,27 @@ function coverArtwork(volume) {
 function passportCover(volume) {
   return `<button class="v02-passport-cover passport-themed-cover" id="passport-cover-toggle" type="button" aria-label="${esc(t("openPassport"))}">${coverArtwork(volume)}</button>`;
 }
+function guestStampPreview() {
+  const samples = [];
+  samples.push({ award: { id: "journey:begins", type: "journey", subjectId: "journey-begins", titleKey: "journeyBegins" }, title: t("journeyBegins") });
+  for (const country of (window.__FOOD_TAXONOMY?.countries || []).filter((item) => countryStampPath(item.id)).slice(0, 4)) {
+    const title = localizedTaxonomyLabel(user.locale, "country", country.id, country.name, country);
+    samples.push({ award: { id: `country:${country.id}`, type: COLLECTION_TYPES.country, subjectId: country.id, title }, title });
+  }
+  for (const stamp of [...GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.slice(0, 1), ...CONTINENT_COMMEMORATIVE_STAMPS.slice(0, 1)]) {
+    samples.push({ award: { ...stamp, id: stamp.awardId }, title: commemorativeStampTitle(stamp, user.locale), rarity: stamp.rarity });
+  }
+  if (!samples.length) return "";
+  return `<div class="passport-preview-stamps"><h2>${esc(t("passportStylePreview"))}</h2><div class="regional-stamp-catalog">${samples.map(({ award, title, rarity }) =>
+    `<figure data-rarity="${esc(rarity || stampRarityKey(award))}" data-unlocked="true"><div class="v02-stamp-preview">${stampVisual(award)}</div><figcaption>${esc(title || "")}</figcaption></figure>`).join("")}</div></div>`;
+}
 function starterPicker() {
+  const guest = guestRestricted();
   return `<section class="passport-starter" aria-labelledby="passport-starter-title"><h1 id="passport-starter-title" tabindex="-1">${esc(t("chooseStarterPassport"))}</h1>
+    ${guest ? `<p class="passport-preview-hint">${esc(t("guestPassportPreviewHelp"))}</p>` : ""}
     <div class="passport-starter-grid">${starterContinents.map((id) => `<button type="button" data-starter="${id}" style="${themeStyle(id)}">${bookIcon({ themeId:id })}<span>${esc(themeName(id, user.locale))}</span></button>`).join("")}</div>
+    ${guest ? guestStampPreview() : ""}
+    ${guest ? `<button class="v02-primary passport-guest-signin" type="button" data-guest-signin>${esc(t("guestSignInCta"))}</button>` : ""}
     <p class="passport-commemorative">${bookIcon({ themeId:"antarctica" })}<span>${esc(t("antarcticaUnlock"))}</span></p></section>`;
 }
 function paperDecoration(volume, index) {
@@ -467,7 +510,10 @@ function renderPassport() {
     canTurn: (direction) => !passportOpening && !q("#v02-stamp-dialog") && !q("#v02-stamp-drawer") && !switcher?.isOpen && current + direction >= 0 && current + direction < volume.pageCount,
     nextContent: (direction) => paperContent(volume, current + direction, false),
     onTurn: async (direction) => {
-      try { await persist(state => setActivePage(state, current + direction, volume.id)); }
+      try {
+        if (guestRestricted()) adoptUser(setActivePage(user, current + direction, volume.id));
+        else await persist(state => setActivePage(state, current + direction, volume.id));
+      }
       catch { toast(t("invalidBackup")); return; }
       if (activeTab !== "passport" || displayedVolume()?.id !== volume.id) return;
       renderPassport();
@@ -478,6 +524,7 @@ function renderPassport() {
 }
 
 async function chooseBook(volumeId) {
+  if (!requireAccount()) return;
   const volume = user.volumes.find((book) => book.id === volumeId);
   if (!volume?.continentId) return;
   const next = !user.passport.starterContinentId && volume.continentId !== "antarctica" ?
@@ -503,10 +550,12 @@ function bindPassportActions() {
   });
   q("#passport-cover-close")?.addEventListener("click", leavePassport);
   q("#passport-stamp-open")?.addEventListener("click", () => openStampDrawer(displayedVolume()));
+  q("[data-guest-signin]")?.addEventListener("click", () => requireAccount());
   q("#page-prev")?.addEventListener("click", () => paperTurn?.turn(-1));
   q("#page-next")?.addEventListener("click", () => paperTurn?.turn(1));
   for (const button of document.querySelectorAll("[data-starter]")) {
     button.addEventListener("click", async () => {
+      if (!requireAccount()) return;
       for (const option of document.querySelectorAll("[data-starter]")) option.disabled = true;
       try {
         await persist(state => claimPassport(state, { config, continentId: button.dataset.starter }));
@@ -519,6 +568,7 @@ function bindPassportActions() {
     const clear = () => { clearTimeout(press?.timer); press = null; };
     const open = () => {
       if (!button.isConnected || passportOpening || switcher?.isOpen || q(".passport-turn-visual")) return;
+      if (!requireAccount()) return;
       const placement = user.placements.find((item) => item.id === button.dataset.reprintId);
       if (stampReprintAvailable(user, placement)) openStampPreview(placement.awardId, placement);
     };
@@ -580,7 +630,7 @@ function openStampDrawer(volume) {
   dialog.innerHTML = `<section class="v02-dialog"><header class="stamp-drawer-head"><div><h2>${esc(t("stampDrawerTitle"))}</h2><p>${esc(bookName(volume))} · ${esc(t("stampDrawerHint"))}</p></div><button class="v02-dialog-close" type="button" data-stamp-close aria-label="${esc(t("close"))}">×</button></header>
     <div class="stamp-drawer-body">
       ${pending.length ? `<h3>${esc(t("stampPending"))}</h3>${pending.map((award) => item(award, t("stampPending"))).join("")}` : `<p class="v02-empty">${esc(t("stampNone"))}</p>`}
-      ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item" data-rarity="${stampRarityKey(award)}"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc([stampRarity(award), t("stampPlaced"), bookName(user.volumes.find(book => book.id === placement.volumeId)), t("pageNumber", { page: placement.pageIndex + 1 })].filter(Boolean).join(" · "))}</small></div>${stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
+      ${placed.length ? `<h3>${esc(t("stampPlaced"))}</h3>${placed.map(({ award, placement }) => `<article class="stamp-drawer-item" data-rarity="${stampRarityKey(award)}"><div class="v02-stamp-preview">${stampVisual(award)}</div><div><strong>${esc(stampTitle(award))}</strong><small>${esc([stampRarity(award), t("stampPlaced"), bookName(user.volumes.find(book => book.id === placement.volumeId)), t("pageNumber", { page: placement.pageIndex + 1 })].filter(Boolean).join(" · "))}</small></div>${!guestRestricted() && stampReprintAvailable(user, placement) ? `<button class="v02-quiet" type="button" data-stamp-reprint="${esc(placement.id)}">${esc(t("reprintStamp"))}</button>` : ""}</article>`).join("")}` : ""}
       <details class="stamp-drawer-unearned"><summary>${esc(({"zh-CN":"地区纪念章目录 · 发放规则待定","ja-JP":"地域記念スタンプ · 配布条件未定","en-US":"Regional stamps · award policy pending"})[user.locale] || "Regional stamps")} · 35</summary><div class="regional-stamp-catalog">${GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS.map(stamp => `<figure data-rarity="rare" data-unlocked="${awarded.has(stamp.awardId)}"><div class="v02-stamp-preview">${stampVisual({ ...stamp, id: stamp.awardId })}</div><figcaption>${esc(commemorativeStampTitle(stamp, user.locale))}</figcaption></figure>`).join("")}</div></details>
       <details class="stamp-drawer-unearned"><summary>${esc(({"zh-CN":"史诗与传说纪念章","ja-JP":"エピックとレジェンド記念スタンプ","en-US":"Epic and legendary stamps"})[user.locale])} · 7</summary><div class="regional-stamp-catalog epic-legendary-catalog">${[...CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP].map(stamp => `<figure data-rarity="${stamp.rarity}" data-unlocked="${awarded.has(stamp.awardId)}"><div class="v02-stamp-preview">${stamp.goldArtwork ? `<img class="stamp-gold-art" loading="lazy" decoding="async" src="${esc(stamp.goldArtwork)}" alt="">` : stampVisual(stamp)}</div><figcaption>${esc(commemorativeStampTitle(stamp, user.locale))} · ${esc(stampRarity(stamp))}</figcaption></figure>`).join("")}</div></details>
       ${unearned.length ? `<details class="stamp-drawer-unearned"><summary>${esc(t("stampUnobtained"))} · ${unearned.length}</summary><div class="country-stamp-catalog">${unearned.map(award => `<figure data-unlocked="false"><div class="v02-stamp-preview">${stampVisual(award)}</div><figcaption>${esc(award.title)}</figcaption></figure>`).join("")}</div></details>` : ""}
@@ -592,6 +642,7 @@ function openStampDrawer(volume) {
     const awardId = event.target.closest("[data-stamp-award]")?.dataset.stampAward;
     const placementId = event.target.closest("[data-stamp-reprint]")?.dataset.stampReprint;
     if (!awardId && !placementId) return;
+    if (!requireAccount()) return;
     event.target.closest("button").disabled = true;
     close();
     setTimeout(() => {
@@ -607,6 +658,7 @@ function openStampDrawer(volume) {
 }
 
 function openStampPreview(awardId, previous = null) {
+  if (!requireAccount()) return;
   const award = user.awards.find((item) => item.id === awardId), volume = displayedVolume();
   if (!award || !volume || q("#v02-stamp-dialog")) return;
   if (!volume.continentId || (previous ? !stampReprintAvailable(user, previous) : award.status !== "pending")) return;
@@ -736,6 +788,7 @@ function addDetailTools() {
   extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*"></label><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button><p>${esc(t(store === guestStore ? "guestVisitHelp" : "accountVisitHelp"))}</p><p class="v02-checkin-unlocked" role="status" hidden></p></form></details>` : ""}`;
   host.append(extra);
   q("#v02-favorite-button", extra).addEventListener("click", async (event) => {
+    if (!requireAccount()) return;
     const button = event.currentTarget;
     button.disabled = true;
     try {
@@ -747,6 +800,7 @@ function addDetailTools() {
   });
   q("#v02-checkin-form", extra)?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!requireAccount()) return;
     const form = event.currentTarget, date = form.elements.visitedOn.value, note = form.elements.note.value;
     const submit = q('button[type="submit"]', form);
     if (submit.disabled) return;
@@ -807,6 +861,7 @@ function renderMine(reopenVisits = false) {
   for (const button of document.querySelectorAll("[data-read-volume]")) {
     button.addEventListener("click", async () => {
       const volume = user.volumes.find((book) => book.id === button.dataset.readVolume);
+      if (volume.continentId && guestRestricted()) { enterPassport("mine", volume.id); return; }
       if (volume.continentId) await chooseBook(volume.id);
       enterPassport("mine", volume.continentId ? null : volume.id);
     });
@@ -832,6 +887,7 @@ function renderMine(reopenVisits = false) {
   }
   for (const button of q("#placeholder-view").querySelectorAll("[data-delete-visit]")) {
     button.onclick = async () => {
+      if (!requireAccount()) return;
       const result = removeVisit(user, button.dataset.deleteVisit,
         { rows: restaurantRows, config, taxonomy: window.__FOOD_TAXONOMY });
       if (!result.removed) return;
@@ -906,7 +962,6 @@ async function importBackupFile(event) {
     }
     if (store !== guestStore) return;
     adoptUser(result.state);
-    saveLocalePreference(user.locale);
     applyShellLanguage();
     window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
     window.foodPassportExplore?.setExplorationAwards(user.awards);
@@ -944,7 +999,10 @@ function displayProfile(target, profile) {
   adoptUser(profile);
   void migrateSavedPassports().catch(console.error);
   window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
+  q("#v02-detail-tools")?.remove();
+  if (!q("#detail-overlay")?.hidden) addDetailTools();
   if (activeTab === "mine") renderMine();
+  else if (activeTab === "passport") renderPassport();
   applyShellLanguage();
 }
 accountController = createAccountController({
@@ -959,10 +1017,19 @@ applyShellLanguage();
 await migrateSavedPassports().catch(console.error);
 window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
 window.foodPassportExplore?.setExplorationAwards(user.awards || []);
-const oauthReturn = new URLSearchParams(location.search).get("account") === "oauth";
-if (oauthReturn) {
+window.__FOOD_PASSPORT_REQUIRE_ACCOUNT = requireAccount;
+window.__FOOD_PASSPORT_OPEN_ACCOUNT = () => {
+  if (!accountController) return;
+  if (guestRestricted()) accountController.openPrompt();
+  else accountController.open();
+};
+const startupParams = new URLSearchParams(location.search);
+const oauthReturn = startupParams.get("account") === "oauth";
+const inviteReturn = startupParams.get("account_error") === "invite_required";
+if (oauthReturn || inviteReturn) {
   history.replaceState(null, "", location.pathname + location.hash);
-  accountController.open();
+  if (inviteReturn) accountController.openPrompt("invite");
+  else accountController.open();
 } else {
   void accountController.resume();
 }

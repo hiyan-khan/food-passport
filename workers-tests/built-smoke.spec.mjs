@@ -56,6 +56,20 @@ it("built artifact exposes only update metadata without Basic Auth and never cac
   expect(script.status).toBe(200);
   expect(script.headers.get("Cache-Control")).toBe("no-cache");
 
+  const releaseMode = await SELF.fetch("https://culipassia.com/app/release-mode.mjs");
+  expect(releaseMode.status).toBe(200);
+  expect(await releaseMode.text()).toContain("export const accountPilot = true;");
+  const shell = await SELF.fetch("https://culipassia.com/app/shell.mjs");
+  expect(shell.status).toBe(200);
+  const shellText = await shell.text();
+  expect(shellText).toContain("invite_required");
+  expect(shellText).toContain("FOOD_PASSPORT_REQUIRE_ACCOUNT");
+  const copy = await SELF.fetch("https://culipassia.com/app/account/copy.mjs");
+  expect(copy.status).toBe(200);
+  const copyText = await copy.text();
+  expect(copyText).toContain("Culipassia 目前处于 Alpha 内测阶段，暂仅向受邀用户开放注册。你仍然可以自由探索全球美食。");
+  expect(copyText).toContain("Culipassia is currently in Alpha closed testing");
+  expect(copyText).toContain("Culipassia は現在 Alpha の限定テスト段階にあり");
   const worker = await SELF.fetch("https://culipassia.com/offline-worker.js");
   expect(worker.status).toBe(200);
   const workerText = await worker.text();

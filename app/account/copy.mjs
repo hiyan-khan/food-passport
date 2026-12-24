@@ -2,7 +2,7 @@ const locales = {
   "zh-CN": {
     mergeConflict: "游客档案与账户中的记录有冲突。两边的原记录均已保留，此次未合并。可分别导出备份，或先使用账户。",
     mergeConflictTitle: "无法自动合并", mergeConflictHelp: "发现无法自动合并的打卡、收藏或印章冲突。双方备份已保留，请选择使用云端或本地版本。",
-    signIn: "登录", account: "账户", unavailable: "邮箱登录试点尚未开通。游客档案、打卡和收藏可继续在本机使用。",
+    signIn: "登录", account: "账户", unavailable: "账户登录暂未开通；你仍然可以自由探索全球美食。",
     email: "邮箱", send: "请求验证码", code: "六位验证码", verify: "验证", resend: "重新请求验证码",
     policyHelp: "提交邮箱前请阅读账户数据用途。", policy: "查看隐私政策与使用条款",
     requested: "请求已收到。获准的试点邮箱会收到验证码。", nickname: "昵称", saveName: "保存昵称",
@@ -55,12 +55,17 @@ const locales = {
     passwordSetupSuccess: "密码设置成功。", passwordSetupHelp: "邮箱已验证，请直接设置密码。",
     passwordSaveFailed: "未能确认密码已保存，请重试或重新登录。", passwordReady: "密码符合要求",
     mergeVisitConflict: "打卡记录冲突", mergePlacementConflict: "印章位置冲突", mergeFavoriteConflict: "收藏删除冲突",
-    mergeKeepCloud: "保留云端", mergeUseLocal: "使用本地", mergeContinue: "继续合并"
+    mergeKeepCloud: "保留云端", mergeUseLocal: "使用本地", mergeContinue: "继续合并",
+    guestLoginTitle: "登录后使用个人功能",
+    guestLoginHelp: "游客可以自由探索全球美食。登录并完成受邀注册后，可开启个人护照、打卡、盖章、收藏与云端同步。",
+    returnToExplore: "返回探索",
+    inviteRequiredTitle: "仅限受邀用户注册",
+    inviteRequired: "Culipassia 目前处于 Alpha 内测阶段，暂仅向受邀用户开放注册。你仍然可以自由探索全球美食。"
   },
   "ja-JP": {
     mergeConflict: "ゲスト記録とアカウントの記録が競合したため、統合を中止しました。両方の元の記録は保持されています。",
     mergeConflictTitle: "自動統合できません", mergeConflictHelp: "訪問・お気に入り・スタンプの競合を自動解決できません。両方のバックアップは保持されています。クラウド版かローカル版を選んでください。",
-    signIn: "ログイン", account: "アカウント", unavailable: "メールログインの試験提供は準備中です。ゲストのパスポート、訪問履歴、お気に入りは引き続き端末で使えます。",
+    signIn: "ログイン", account: "アカウント", unavailable: "アカウントログインはまだ利用できません。世界の美食は引き続き自由に探索できます。",
     email: "メールアドレス", send: "確認コードをリクエスト", code: "6桁の確認コード", verify: "確認する", resend: "確認コードを再リクエスト",
     policyHelp: "メールアドレスを送信する前にデータの利用目的をご確認ください。", policy: "プライバシーポリシーと利用規約を見る",
     requested: "リクエストを受け付けました。対象のメールアドレスに確認コードが届きます。", nickname: "ニックネーム", saveName: "ニックネームを保存",
@@ -113,12 +118,17 @@ const locales = {
     passwordSetupSuccess: "パスワードを設定しました。", passwordSetupHelp: "メール確認済みです。パスワードを設定してください。",
     passwordSaveFailed: "パスワードの保存を確認できませんでした。再試行するか、もう一度ログインしてください。", passwordReady: "パスワードは使用できます",
     mergeVisitConflict: "訪問記録の競合", mergePlacementConflict: "スタンプ位置の競合", mergeFavoriteConflict: "お気に入り削除の競合",
-    mergeKeepCloud: "クラウドを残す", mergeUseLocal: "ローカルを使う", mergeContinue: "統合を続ける"
+    mergeKeepCloud: "クラウドを残す", mergeUseLocal: "ローカルを使う", mergeContinue: "統合を続ける",
+    guestLoginTitle: "個人機能を使うにはログインしてください",
+    guestLoginHelp: "ゲストは世界の美食を自由に探索できます。ログインして招待登録を完了すると、個人パスポート、訪問記録、スタンプ、お気に入り、クラウド同期が使えます。",
+    returnToExplore: "探索に戻る",
+    inviteRequiredTitle: "招待されたユーザーのみ登録可能",
+    inviteRequired: "Culipassia は現在 Alpha の限定テスト段階にあり、招待されたユーザーのみ登録できます。世界の美食は引き続き自由に探索できます。"
   },
   "en-US": {
     mergeConflict: "The guest and account records conflict. The merge stopped and both originals were kept. You can export backups or continue with the account.",
     mergeConflictTitle: "Could not merge automatically", mergeConflictHelp: "Some visits, favorites or stamps conflict and cannot be merged automatically. Both backups are kept; choose the cloud version or the local version.",
-    signIn: "Sign in", account: "Account", unavailable: "Email sign-in is not enabled yet. Your guest passport, visits, and saved restaurants are available on this device.",
+    signIn: "Sign in", account: "Account", unavailable: "Account sign-in is not available yet. You can still freely explore global cuisine.",
     email: "Email", send: "Request a code", code: "Six-digit code", verify: "Verify", resend: "Request another code",
     policyHelp: "Read how account data is used before submitting your email.", policy: "View privacy policy and terms",
     requested: "Request received. Eligible pilot addresses will receive a code.", nickname: "Nickname", saveName: "Save nickname",
@@ -171,7 +181,12 @@ const locales = {
     passwordSetupSuccess: "Password set successfully.", passwordSetupHelp: "Email verified. Set your password.",
     passwordSaveFailed: "We could not confirm the password was saved. Try again or sign in again.", passwordReady: "Password looks good",
     mergeVisitConflict: "Visit conflict", mergePlacementConflict: "Stamp position conflict", mergeFavoriteConflict: "Deleted favorite conflict",
-    mergeKeepCloud: "Keep cloud", mergeUseLocal: "Use local", mergeContinue: "Continue merge"
+    mergeKeepCloud: "Keep cloud", mergeUseLocal: "Use local", mergeContinue: "Continue merge",
+    guestLoginTitle: "Sign in to use personal features",
+    guestLoginHelp: "Guests can freely explore global cuisine. After signing in and completing invited registration, you can use your personal passport, check-ins, stamps, favorites, and cloud sync.",
+    returnToExplore: "Back to explore",
+    inviteRequiredTitle: "Registration is invite-only",
+    inviteRequired: "Culipassia is currently in Alpha closed testing and registration is open only to invited users. You can still freely explore global cuisine."
   }
 };
 

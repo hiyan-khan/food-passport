@@ -264,11 +264,16 @@ test("account dialog copy is complete in all three locales", () => {
     "registerSend", "registerVerifyTitle", "registerSent", "registerCompleteTitle", "registerCompleteHelp",
     "registerNicknameHelp", "registerPasswordlessHelp", "registerComplete", "registerCompleteDone", "emailLanguage", "emailLanguageSaved",
     "backHome", "settings", "signInRegister", "showPassword", "hidePassword",
-    "emailError", "nicknameError", "networkError"];
+    "emailError", "nicknameError", "networkError", "unavailable",
+    "guestLoginTitle", "guestLoginHelp", "returnToExplore", "inviteRequiredTitle", "inviteRequired"];
   for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
     const copy = accountCopy(locale);
     for (const key of keys) assert.equal(typeof copy[key], "string", `${locale}.${key}`);
   }
+  assert.equal(accountCopy("zh-CN").inviteRequired,
+    "Culipassia 目前处于 Alpha 内测阶段，暂仅向受邀用户开放注册。你仍然可以自由探索全球美食。");
+  assert.match(accountCopy("ja-JP").inviteRequired, /Alpha.*招待されたユーザーのみ登録できます/);
+  assert.match(accountCopy("en-US").inviteRequired, /Alpha closed testing.*invited users/);
 });
 
 test("account email language accepts three locales and falls back to English", () => {
@@ -1373,18 +1378,20 @@ test("Google OAuth linking preserves existing nickname, UID and data", async () 
   assert.equal(adminWrites, 0);
 });
 
-test("Google OAuth rejects non-Google identities and uninvited emails", async () => {
+test("Google OAuth rejects non-Google identities and redirects uninvited Google users to the invite-only notice", async () => {
   const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true" };
-  let logouts = 0;
+  let logouts = 0, adminWrites = 0, profileReads = 0, nicknameWrites = 0;
   const makeFetcher = (user) => async (target, options) => {
     const targetUrl = new URL(target);
-    const body = options.body ? JSON.parse(options.body) : null;
     if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
     if (targetUrl.pathname.endsWith("/token") && targetUrl.search.includes("pkce"))
       return Response.json({ access_token: "bad-access", refresh_token: "bad-refresh", expires_in: 3600,
         user: { id: memberId, email: user.email } });
     if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json(user);
     if (targetUrl.pathname.endsWith("/logout")) { logouts++; return new Response(null, { status: 204 }); }
+    if (targetUrl.pathname.includes("/admin/users")) { adminWrites++; return Response.json({ id: memberId, email: user.email }); }
+    if (targetUrl.pathname.endsWith("/fp_account_read")) { profileReads++; return Response.json({ nickname: null, uid: null, snapshot: null, revision: 0 }); }
+    if (targetUrl.pathname.endsWith("/fp_account_nickname")) { nicknameWrites++; return Response.json("unexpected"); }
     throw new Error(`unexpected upstream ${targetUrl.pathname}`);
   };
   const reject = async (user) => {
@@ -1399,13 +1406,74 @@ test("Google OAuth rejects non-Google identities and uninvited emails", async ()
   assert.equal(nonGoogle.status, 302);
   assert.match(nonGoogle.headers.get("Location"), /account_error=oauth/);
   assert.equal(nonGoogle.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=")), false);
+  const unverified = await reject({ id: memberId, email: member,
+    app_metadata: { provider: "google" }, identities: [{ provider: "google" }] });
+  assert.equal(unverified.status, 302);
+  assert.match(unverified.headers.get("Location"), /account_error=oauth/);
   const outside = await reject({ id: memberId, email: "outside@example.invalid",
     email_confirmed_at: "2026-12-09T00:00:00Z", app_metadata: { provider: "google" },
     identities: [{ provider: "google" }] });
   assert.equal(outside.status, 302);
-  assert.match(outside.headers.get("Location"), /account_error=oauth/);
+  assert.equal(outside.headers.get("Location"), "/?account_error=invite_required");
   assert.equal(outside.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=")), false);
-  assert.equal(logouts, 2);
+  assert.equal(outside.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-refresh=")), false);
+  assert.ok(outside.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-oauth=") &&
+    value.includes("Max-Age=0")));
+  assert.equal(logouts, 3);
+  assert.equal(adminWrites, 0);
+  assert.equal(profileReads, 0);
+  assert.equal(nicknameWrites, 0);
+});
+
+test("OAuth invite lookup failures fail closed as generic oauth before any profile or UID write", async () => {
+  const feature = { ...env, ACCOUNT_GOOGLE_ENABLED: "true", ACCOUNT_INVITE_DB_ENABLED: "true" };
+  const run = async (inviteResult) => {
+    let logouts = 0, adminWrites = 0, profileReads = 0, nicknameWrites = 0, inviteCalls = 0;
+    const fetcher = async (target, options) => {
+      const targetUrl = new URL(target);
+      if (targetUrl.pathname.endsWith("fp_account_take_limit")) return Response.json(true);
+      if (targetUrl.pathname.endsWith("fp_account_invite_check")) { inviteCalls++; return inviteResult(); }
+      if (targetUrl.pathname.endsWith("/token") && targetUrl.search.includes("pkce"))
+        return Response.json({ access_token: "invite-access", refresh_token: "invite-refresh", expires_in: 3600,
+          user: { id: memberId, email: "outside@example.invalid" } });
+      if (targetUrl.pathname.endsWith("/auth/v1/user")) return Response.json({ id: memberId,
+        email: "outside@example.invalid", email_confirmed_at: "2026-12-09T00:00:00Z",
+        app_metadata: { provider: "google" }, identities: [{ provider: "google" }] });
+      if (targetUrl.pathname.endsWith("/logout")) { logouts++; return new Response(null, { status: 204 }); }
+      if (targetUrl.pathname.includes("/admin/users")) { adminWrites++; return Response.json({ id: memberId }); }
+      if (targetUrl.pathname.endsWith("/fp_account_read")) { profileReads++; return Response.json({ nickname: null, uid: null, snapshot: null, revision: 0 }); }
+      if (targetUrl.pathname.endsWith("/fp_account_nickname")) { nicknameWrites++; return Response.json("x"); }
+      throw new Error(`unexpected upstream ${targetUrl.pathname}`);
+    };
+    const started = await startOAuth(feature, fetcher);
+    const response = await handleOAuthCallback(new Request(
+      `${url}/api/account/oauth-callback?code=auth-code&state=${started.state}`,
+      { headers: { Cookie: started.cookie } }), feature, fetcher);
+    return { response, logouts, adminWrites, profileReads, nicknameWrites, inviteCalls };
+  };
+  const unknownCases = [
+    ["upstream error", () => new Response(JSON.stringify({ error: "unavailable" }), { status: 503 })],
+    ["network failure", () => { throw new TypeError("network"); }],
+    ["null", () => Response.json(null)],
+    ["string truthy", () => Response.json("true")],
+    ["object", () => Response.json({ invited: true })],
+    ["numeric one", () => Response.json(1)]
+  ];
+  for (const [label, inviteResult] of unknownCases) {
+    const result = await run(inviteResult);
+    assert.equal(result.response.status, 302, label);
+    assert.match(result.response.headers.get("Location"), /account_error=oauth/, label);
+    assert.equal(result.logouts, 1, label);
+    assert.equal(result.inviteCalls, 1, label);
+    assert.equal(result.adminWrites + result.profileReads + result.nicknameWrites, 0, label);
+    assert.equal(result.response.headers.getSetCookie().some((value) => value.startsWith("__Host-fp-access=")), false, label);
+  }
+  const explicitFalse = await run(() => Response.json(false));
+  assert.equal(explicitFalse.response.status, 302);
+  assert.equal(explicitFalse.response.headers.get("Location"), "/?account_error=invite_required");
+  assert.equal(explicitFalse.logouts, 1);
+  assert.equal(explicitFalse.inviteCalls, 1);
+  assert.equal(explicitFalse.adminWrites + explicitFalse.profileReads + explicitFalse.nicknameWrites, 0);
 });
 
 test("OAuth callback is public and only GET is handled", async () => {
@@ -1796,6 +1864,35 @@ test("invited but unregistered email stays generic when password registration is
     { ...env, ACCOUNT_PASSWORD_ENABLED: "true" }, "otp", fetcher);
   assert.equal(response.status, 202);
   assert.deepEqual(await response.json(), { accepted: true, retryAfter: 60 });
+});
+
+test("unauthenticated guests cannot read or write private account data, reviews, or account settings", async () => {
+  let calls = 0;
+  const fetcher = async () => { calls++; throw new Error("unexpected upstream"); };
+  const feature = { ...env, ALPHA_REVIEW_DB_ENABLED: "true", ACCOUNT_PASSWORD_ENABLED: "true" };
+  const actions = [
+    ["GET", "state"], ["GET", "session"],
+    ["POST", "state", { expectedRevision: 0, snapshot: createUserState() }],
+    ["POST", "nickname", { nickname: "Guest" }], ["POST", "locale", { locale: "en-US" }],
+    ["POST", "review", { requestId: "req-1", kind: "feedback", message: "guest message" }],
+    ["POST", "delete-code", { locale: "en-US" }], ["POST", "delete", { code: "123456" }],
+    ["POST", "password-set", { password: "12345678" }], ["POST", "password-code", {}]
+  ];
+  for (const [method, action, body] of actions) {
+    const request = method === "GET" ? new Request(`${url}/api/account/${action}`) : post(action, body || {});
+    const response = await handleAccountWithInvites(request, feature, action, fetcher);
+    if (action === "session" && method === "GET") {
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { authenticated: false });
+    } else {
+      assert.equal(response.status, 401, `${method} ${action}`);
+      assert.deepEqual(await response.json(), { error: "authentication_required" }, `${method} ${action}`);
+    }
+  }
+  const logout = await handleAccountWithInvites(post("logout", {}), feature, "logout", fetcher);
+  assert.equal(logout.status, 200);
+  assert.deepEqual(await logout.json(), { signedOut: true, sessionRevoked: false });
+  assert.equal(calls, 0);
 });
 
 test("protected account writes use the authenticated JWT, reject photos in projection, and delete only the verified actor", async () => {

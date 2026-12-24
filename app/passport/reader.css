@@ -101,6 +101,12 @@
 .passport-starter-grid span { font-size: 12px; }
 .passport-commemorative { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 16px 0 0; color: #bcd1e4; font-size: 12px; }
 .passport-commemorative .passport-art-emblem { width: 24px; flex-shrink: 0; }
+.passport-preview-hint { margin: 0 0 14px; color: #bcd1e4; font-size: 12px; line-height: 1.65; }
+.passport-preview-stamps { margin-top: 18px; }
+.passport-preview-stamps h2 { margin: 0 0 10px; color: #f3e6c4; font-size: 15px; }
+.passport-preview-stamps .regional-stamp-catalog { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px; }
+.passport-preview-stamps .regional-stamp-catalog .v02-stamp-preview { width: 100%; height: auto; aspect-ratio: 7 / 9; }
+.passport-guest-signin { margin-top: 14px; }
 
 .passport-fan { position: fixed; inset: 0; padding: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: transparent; border: 0; color: var(--cream); overflow: hidden; }
 .passport-fan::backdrop { background: #060e1cba; }

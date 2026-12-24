@@ -42,6 +42,8 @@ export function openReviewDialog(kind, restaurant = null, initialMessage = "") {
     return button;
   };
   const submit = makeButton("reviewSubmit", "submit");
+  const signIn = makeButton("reviewSignInAction");
+  signIn.hidden = true;
   const cancel = makeButton("cancel");
   const mail = document.createElement("a");
   mail.className = "v02-secondary";
@@ -55,10 +57,17 @@ export function openReviewDialog(kind, restaurant = null, initialMessage = "") {
   field.addEventListener("input", updateEmail);
   updateEmail();
   cancel.addEventListener("click", () => dialog.close());
+  signIn.addEventListener("click", () => globalThis.__FOOD_PASSPORT_OPEN_ACCOUNT?.());
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const message = field.value.trim();
     if (message.length < 8) { field.focus(); return; }
+    const requireAccount = globalThis.__FOOD_PASSPORT_REQUIRE_ACCOUNT;
+    if (typeof requireAccount === "function" && requireAccount() === false) {
+      status.textContent = t("reviewSignIn");
+      signIn.hidden = false;
+      return;
+    }
     if (previousMessage !== null && previousMessage !== message) requestId = crypto.randomUUID();
     previousMessage = message;
     submit.disabled = true;
@@ -76,7 +85,9 @@ export function openReviewDialog(kind, restaurant = null, initialMessage = "") {
         mail.hidden = true;
         return;
       }
-      status.textContent = t(response.status === 401 || response.status === 403 ? "reviewSignIn" :
+      const needsAccount = response.status === 401 || response.status === 403;
+      if (needsAccount) signIn.hidden = false;
+      status.textContent = t(needsAccount ? "reviewSignIn" :
         response.status === 429 ? "reviewRate" : "reviewUnavailable");
     } catch { status.textContent = t("reviewUnavailable"); }
     finally {
@@ -84,7 +95,7 @@ export function openReviewDialog(kind, restaurant = null, initialMessage = "") {
       if (!mail.hidden) { field.disabled = false; submit.disabled = false; }
     }
   });
-  actions.append(submit, mail, cancel);
+  actions.append(submit, signIn, mail, cancel);
   form.append(heading, subtitle, help, label, status, actions);
   dialog.append(form);
   document.body.append(dialog);

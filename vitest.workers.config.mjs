@@ -12,6 +12,6 @@ export default defineConfig({
   ],
   test: {
     include: ["workers-tests/account-otp.spec.mjs", "workers-tests/account-password.spec.mjs",
-      "workers-tests/invite-admin.spec.mjs"]
+      "workers-tests/account-oauth.spec.mjs", "workers-tests/invite-admin.spec.mjs"]
   }
 });
