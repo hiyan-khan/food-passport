@@ -203,6 +203,20 @@ try {
     await accountDialog.getByRole("button", { name: action, exact: true }).click();
     await accountDialog.waitFor({ state: "hidden" });
   }
+  // An uninvited Google visitor who dismisses the notice can still browse publicly as a guest.
+  await page.locator('[data-tab="restaurants"]').click();
+  await page.locator("#directory-query").waitFor();
+  assert.equal(await page.locator("#restaurants-view").isVisible(), true);
+  await page.locator("#directory-random").click();
+  await page.locator("#v02-favorite-button").click();
+  await accountDialog.waitFor({ state: "visible" });
+  assert.match(await accountDialog.innerText(), /Sign in to use personal features/);
+  assert.equal((await guestState()).favorites.length, 0);
+  assert.equal((await guestState()).visits.length, 0);
+  await closeGuestPrompt();
+  await page.locator("#detail-close").click();
+  assert.equal(await page.evaluate(() => document.querySelector("#restaurants-view").hidden), false);
+
   await page.goto(base + "/?account_error=oauth");
   await page.waitForFunction(() => Boolean(window.foodPassportExplore));
   await page.waitForTimeout(200);
