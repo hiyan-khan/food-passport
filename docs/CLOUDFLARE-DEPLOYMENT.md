@@ -1,6 +1,8 @@
 # Cloudflare Pages 部署与回滚
 
 更新日期：2026-12-21（日本时间）  
+> RC6.23 公开访问候选（2026-12-25）：代码与本地回归已完成，但 Cloudflare Access/Zone 权限不足，尚未修改生产 Access 或部署。手动配置步骤、验收与回滚见 `docs/ALPHA01-RC6.23-REPORT.md`。
+
 唯一生产目标：
 
 - Cloudflare Pages 项目：`food-passport`

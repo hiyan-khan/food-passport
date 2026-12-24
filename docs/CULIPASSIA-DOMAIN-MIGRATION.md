@@ -1,5 +1,12 @@
 # Culipassia 域名迁移
 
+## 2026-12-25 RC6.23 公开访问与邀请制注册候选（未部署）
+
+- 代码与本地回归完成：候选提交 `1c5dfe42bee43ec7a3e8dc81b6b62720685787c0`（分支 `feature/rc6.23-public-access-invite`），构建 `4d7c43783b31405e94a3`。
+- 目标：`culipassia.com` 公开页面与 `/api/account/*` 不再被 Cloudflare Access 拦截；游客可浏览并看到站内登录提示；`foodpassport.net` 公开入口恢复 301 到 `culipassia.com`（保留路径/查询参数）且旧域 `/legacy-migration` 导出可用；`food-passport-dyk.pages.dev`、固定部署/预览和管理敏感路径继续受 Access/Basic Auth 保护。
+- **当前阻塞**：现有 Cloudflare Token 无 Zero Trust Access 及 `culipassia.com` Zone 权限，尚未修改生产 Access 配置，因此未部署。完整根因、手动配置路径、权限矩阵、测试结果与回滚方案见 `docs/ALPHA01-RC6.23-REPORT.md`。
+- 游客本机旧备份导入只写入本机 pending local data，不写云端；登录后沿用已有合并流程。旧域公开路径需在 Access 中 Bypass，否则 301 会被 Access 302 抢先拦截。
+
 ## 2026-12-21 正式收尾
 
 - 唯一正式内测网址：https://culipassia.com/，版本 Alpha 0.1 RC6.22。生产部署 e214af73-ba6c-483a-9a0c-e84453897006，构建 a03e121497523d374f30。
