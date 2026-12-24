@@ -511,6 +511,24 @@
             "build": "f4858305cf35dcd32ad0",
             "previousDeployment": "d5263ff3-f165-401f-9a91-8d47d86e7a28",
             "deployment": "b88a29f9-5bb1-4da6-9a38-eb99a687c993"
+        },
+        "rc6.23": {
+            "zip": "../culipassia-alpha01-rc6.23-ba36090.zip",
+            "sha256": "ABF5CAFCF1D9AF1614D741E882999B19E617159476C91470547FBDA9400BE6F8",
+            "commit": "ba36090",
+            "fileCount": 431,
+            "manifest": "rc6.23-files.json",
+            "build": "324c0b618c65d7fa5bc1",
+            "previousDeployment": "b88a29f9-5bb1-4da6-9a38-eb99a687c993",
+            "deployment": "2cd6d77b-2f89-48ae-8aa7-dcf3e02c20ca",
+            "sourceBlobs": {
+                "app/shell.mjs": "b81269ede0f0d2aab8e352c2d7a2f66bada71ea6",
+                "app/account/controller.mjs": "beab58ab044f3a8aa56686b3bbbbcc78e3953fef",
+                "app/account/copy.mjs": "4d5bee9aeb637c00945cbb655e13e5f21805a60f",
+                "app/catalog/review.mjs": "95656efb6f5f5d6592d0479124a88ebabbb9e7d9",
+                "app/i18n.mjs": "c05e79bdd348cecf8ff316144939bc253b713e94",
+                "app/passport/reader.css": "11964ead2ea4149f173e343219efae0d7af381d4"
+            }
         }
     }
 }
