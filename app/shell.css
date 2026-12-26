@@ -252,3 +252,10 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
 @media(prefers-reduced-motion:reduce){.v02-stamp-placed.stamp-arrival{animation:none!important}}
 .stamp-welcome-art { display:block; width:100%; height:100%; object-fit:contain; }
 .v02-stamp-preview:has(.stamp-welcome-art), .v02-stamp:has(.stamp-welcome-art) { width:110px; height:110px; border:0; border-radius:0; background:transparent; padding:0; }
+
+.brand-lockup {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.mine-brand-footer { padding-block: 16px; }

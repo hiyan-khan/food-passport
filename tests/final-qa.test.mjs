@@ -49,15 +49,17 @@ test("the offline worker falls back to its scoped bundle only after a network fa
   const prefix = (url) => `food-passport-public:${encodeURIComponent(url)}:`;
   const listeners = new Map(), installed = [], removed = [], networkRequests = [];
   const cache = {
-    addAll(requests) { installed.push(...requests); },
+    keys: async () => [],
+    put(request) { installed.push(request); },
     match: (url) => url === root || url === root + "index.html" ?
       new Response("<!doctype html><title>Offline</title>", { headers: { "content-type": "text/html; charset=utf-8" } }) : url
   };
   const caches = { keys: () => [prefix(root) + "old", prefix(root) + "new", prefix(sibling) + "old", "private-cache"],
     delete: (key) => removed.push(key), open: () => cache };
   const execution = (scope, add, fetcher = async (url) => {
+    if (url instanceof Request) return new Response("offline asset");
     networkRequests.push(typeof url === "string" ? url : url.url || url.href); throw new TypeError("offline");
-  }) => vm.runInNewContext(worker, { URL, Request, Response, Headers, caches, fetch: fetcher,
+  }) => vm.runInNewContext(worker, { URL, Request, Response, Headers, AbortController, setTimeout, clearTimeout, caches, fetch: fetcher,
     self: { location: { href: root + "offline-worker.js" }, registration: { scope }, clients: { claim() {}, matchAll: async () => [] },
       skipWaiting() {}, addEventListener: add } });
   execution(root, (type, fn) => listeners.set(type, fn));
@@ -68,6 +70,9 @@ test("the offline worker falls back to its scoped bundle only after a network fa
     return pending;
   };
   await delivered("install");
+  let warming;
+  listeners.get("message")({ data: { type: "FOOD_PASSPORT_WARM_STATIC" }, waitUntil: promise => { warming = promise; } });
+  await warming;
   assert.deepEqual(installed.map((req) => req.url), [root, ...paths.slice(1).map((path) => root + path)]);
   assert.ok(installed.every((req) => req.credentials === "omit" && req.redirect === "error"));
   await delivered("activate");
@@ -107,14 +112,14 @@ test("a mistaken offline list cannot cache account, auth or private paths", asyn
     .replace("offline-build-version", "guard-test");
   const installed = [];
   const listeners = new Map();
-  const cache = { addAll(requests) { installed.push(...requests.map((request) => request.url)); }, match: () => undefined };
-  vm.runInNewContext(worker, { URL, Request, Response, Headers, fetch: async () => { throw new TypeError("offline"); },
+  const cache = { keys: async () => [], put(request) { installed.push(request.url); }, match: () => undefined };
+  vm.runInNewContext(worker, { URL, Request, Response, Headers, AbortController, setTimeout, clearTimeout, fetch: async () => new Response("asset"),
     caches: { keys: () => [], delete() {}, open: () => cache },
     self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
       clients: { claim() {}, matchAll: async () => [] }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
   await new Promise((resolve, reject) => {
     let pending;
-    listeners.get("install")({ waitUntil: (promise) => { pending = promise; }, });
+    listeners.get("message")({ data: { type: "FOOD_PASSPORT_WARM_STATIC" }, waitUntil: (promise) => { pending = promise; } });
     Promise.resolve(pending).then(resolve, reject);
   });
   assert.deepEqual(installed, [root, root + "data/manifest.json"]);
@@ -133,12 +138,12 @@ test("offline worker activates even when a restricted PWA cannot precache every 
   const stored = [];
   let skipped = false;
   const cache = {
-    addAll() { throw new Error("401"); },
+    keys: async () => [],
     put(request) { stored.push(request.url); },
     match: () => undefined
   };
   const listeners = new Map();
-  vm.runInNewContext(worker, { URL, Request, Response, Headers,
+  vm.runInNewContext(worker, { URL, Request, Response, Headers, AbortController, setTimeout, clearTimeout,
     fetch: async (request) => request.url.endsWith("data/manifest.json") ?
       new Response("unauthorized", { status: 401 }) : new Response("ok"),
     caches: { keys: () => [], delete() {}, open: () => cache },
@@ -149,6 +154,8 @@ test("offline worker activates even when a restricted PWA cannot precache every 
   listeners.get("install")({ waitUntil: (promise) => { pending = promise; } });
   await pending;
   assert.equal(skipped, true);
+  listeners.get("message")({ data: { type: "FOOD_PASSPORT_WARM_STATIC" }, waitUntil: promise => { pending = promise; } });
+  await pending;
   assert.deepEqual(stored, [root]);
 });
 
@@ -160,10 +167,10 @@ test("restricted worker never serves cached protected HTML when authorization is
     .replace("offline-build-version", "restricted-offline");
   const cache = {
     match: () => new Response("<!doctype html><title>Protected</title>", { headers: { "content-type": "text/html" } }),
-    addAll: async () => {}, put: async () => {}
+    put: async () => {}
   };
   const listeners = new Map();
-  vm.runInNewContext(worker, { URL, Request, Response, Headers,
+  vm.runInNewContext(worker, { URL, Request, Response, Headers, AbortController, setTimeout, clearTimeout,
     fetch: async () => { throw new TypeError("offline"); },
     caches: { keys: () => [], delete() {}, open: () => cache },
     self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
@@ -187,9 +194,12 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   const worker = await readFile(join(directory, "dist/offline-worker.js"), "utf8");
   const bundle = JSON.parse(worker.match(/^const PUBLIC_FILES = (\[.*\]);$/m)[1]);
   for (const publicFile of ["app/passport/reader.css", "app/passport/config.json", "assets/passports/marks.svg",
-    "assets/passports/antarctica/page-01.webp", "assets/passports/asia/emblem.webp", "assets/branding/food-passport-mark.png"]) {
+    "assets/passports/antarctica/page-01.webp", "assets/passports/asia/emblem.webp",
+    "assets/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg", "favicon.ico", "manifest.webmanifest",
+    "assets/brand/v1.0/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png"]) {
     assert.ok(bundle.includes(publicFile), publicFile);
   }
+  assert.ok(bundle.every((path) => !path.startsWith("brand-preview/")));
   assert.ok(bundle.some((path) => /^data\/global\/cameraIndex-/.test(path)));
   assert.ok(bundle.some((path) => /^data\/cities\/tokyo\//.test(path)));
   assert.ok(bundle.every((path) => !/(^|\/)(?:\.\.|private|backups|staging|profile)(?:\/|$)/.test(path)));
@@ -220,7 +230,7 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   const redirect = { type: "opaqueredirect", status: 0 };
   for (const root of ["https://foodpassport.net/", "https://www.foodpassport.net/", "https://culipassia.com/"]) {
     const listeners = new Map();
-    vm.runInNewContext(worker, { URL, Request, Response, Headers, fetch: async () => redirect,
+    vm.runInNewContext(worker, { URL, Request, Response, Headers, AbortController, setTimeout, clearTimeout, fetch: async () => redirect,
       caches: { open: () => { assert.fail("a redirect must not fall back to cached HTML"); } },
       self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
         clients: { claim() {}, matchAll: async () => [] }, skipWaiting() {}, addEventListener: (type, fn) => listeners.set(type, fn) } });
@@ -229,4 +239,54 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
     if (root.includes("foodpassport.net")) assert.equal(pending, undefined);
     else assert.equal(await pending, redirect);
   }
+});
+
+test("a stalled static download cannot block an update and is retried on demand", async () => {
+  const root = "https://example.com/";
+  const icon = "assets/brand/v1.0/favicon.svg";
+  const artwork = "assets/passports/artwork.webp";
+  const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
+    .replace("/* offline-files */ []", JSON.stringify([artwork, icon]));
+  const listeners = new Map();
+  const files = new Map();
+  let skipped = false;
+  let stall = true;
+  let stalledSignal;
+  const cache = {
+    keys: async () => [...files.keys()].map(url => new Request(url)),
+    match: async url => files.get(url)?.clone(),
+    put: async (request, response) => files.set(request.url || request, response)
+  };
+  vm.runInNewContext(worker, { URL, Request, Response, Headers, AbortController,
+    setTimeout: callback => setTimeout(callback, 20), clearTimeout,
+    fetch: async request => {
+      if (stall && request.url.endsWith(artwork)) {
+        stalledSignal = request.signal;
+        return new Promise(() => {});
+      }
+      return new Response("asset");
+    },
+    caches: { open: async () => cache },
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
+      skipWaiting: () => { skipped = true; }, addEventListener: (type, fn) => listeners.set(type, fn) }
+  });
+  let pending;
+  listeners.get("install")({ waitUntil: promise => { pending = promise; } });
+  await pending;
+  assert.ok(skipped);
+  assert.equal(stalledSignal, undefined);
+  listeners.get("message")({ data: { type: "FOOD_PASSPORT_WARM_STATIC" }, waitUntil: promise => { pending = promise; } });
+  await pending;
+  assert.ok(stalledSignal.aborted);
+  assert.deepEqual([...files.keys()], [root + icon]);
+  stall = false;
+  let response, cacheWrite;
+  listeners.get("fetch")({
+    request: new Request(root + artwork),
+    respondWith: promise => { response = promise; },
+    waitUntil: promise => { cacheWrite = promise; }
+  });
+  assert.equal(await (await response).text(), "asset");
+  await cacheWrite;
+  assert.ok(files.has(root + artwork));
 });

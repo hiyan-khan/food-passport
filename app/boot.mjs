@@ -228,27 +228,21 @@ performance.mark("app-ready");
 window.dispatchEvent(new Event("food-passport:ui-ready"));
 
 let registrationPromise = null;
-const hadController = Boolean(navigator.serviceWorker?.controller);
 let reloadingForUpdate = false;
 function reloadForUpdate() {
   if (reloadingForUpdate) return;
   reloadingForUpdate = true;
   location.reload();
 }
-async function applyUpdate() {
+function applyUpdate() {
   updateButton.disabled = true;
-  try {
-    const registration = await registrationPromise?.catch(() => null);
-    if (registration?.waiting) {
-      registration.waiting.postMessage({ type: "SKIP_WAITING" });
-      return;
-    }
-    try { await registration?.update(); } catch { /* offline or unsupported */ }
+  // Do not make the update button wait for a browser update job or an
+  // installing worker before it can navigate to the network-first entry.
+  setTimeout(reloadForUpdate, 2000);
+  registrationPromise?.then(registration => {
     if (registration?.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
-    else setTimeout(reloadForUpdate, 700);
-  } catch {
-    reloadForUpdate();
-  }
+    else return registration?.update();
+  }).catch(() => {});
 }
 updateButton.addEventListener("click", applyUpdate);
 
@@ -259,7 +253,10 @@ async function pollVersion() {
     });
     if (!response.ok) return;
     const value = await response.json();
-    if (value?.build && value.build !== currentBuild) showUpdate();
+    if (value?.build && value.build !== currentBuild) {
+      showUpdate();
+      return true;
+    }
   } catch { /* offline or protected network */ }
 }
 pollVersion();
@@ -272,11 +269,16 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("online", pollVersion);
 
 if (offlineEnabled && "serviceWorker" in navigator) {
-  const worker = new URL(`../offline-worker.js?v=${currentBuild}`, import.meta.url);
+  const worker = new URL("../offline-worker.js", import.meta.url);
+  const warmStaticCache = () => navigator.serviceWorker.controller?.postMessage({ type: "FOOD_PASSPORT_WARM_STATIC" });
   const register = () => {
-    registrationPromise = navigator.serviceWorker.register(worker, {
-      scope: new URL("./", worker).href, updateViaCache: "none"
-    }).then((registration) => {
+    const scope = new URL("./", worker).href;
+    registrationPromise = navigator.serviceWorker.getRegistration(scope).then(registration => {
+      const existing = registration?.active || registration?.waiting || registration?.installing;
+      if (registration?.scope === scope && existing &&
+          new URL(existing.scriptURL).pathname === worker.pathname) return registration;
+      return navigator.serviceWorker.register(worker, { scope, updateViaCache: "none" });
+    }).then(registration => {
       registration.addEventListener("updatefound", () => {
         const installing = registration.installing;
         if (!installing) return;
@@ -284,17 +286,19 @@ if (offlineEnabled && "serviceWorker" in navigator) {
           if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate();
         });
       });
+      warmStaticCache();
       return registration;
     }).catch((error) => {
       console.warn("Offline preparation unavailable", error);
       return null;
     });
   };
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (hadController) reloadForUpdate();
+  navigator.serviceWorker.addEventListener("controllerchange", async () => {
+    warmStaticCache();
+    if (await pollVersion()) reloadForUpdate();
   });
-  navigator.serviceWorker.addEventListener("message", (event) => {
-    if (hadController && event.data?.type === "FOOD_PASSPORT_UPDATED") showUpdate();
+  navigator.serviceWorker.addEventListener("message", event => {
+    if (event.data?.type === "FOOD_PASSPORT_UPDATED") pollVersion();
   });
   // Let the catalog and first map frame finish before fetching the offline bundle.
   const idle = () => typeof requestIdleCallback === "function" ? requestIdleCallback(register, { timeout: 1800 }) : setTimeout(register, 300);
