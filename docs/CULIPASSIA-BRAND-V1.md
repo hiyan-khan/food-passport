@@ -12,9 +12,9 @@
 | --- | --- |
 | `.gitattributes` | 保留正式文件字节和换行符，避免跨平台 checkout 改变 SHA256 |
 | `assets/brand/v1.0/` | 统一存放正式静态母版、网站 Logo、Favicon、PWA 及分享图 |
-| `index.html`、`app/brand.mjs`、`app/explore.css`、`app/shell.css`、`app/shell.mjs`、`app/account/controller.mjs`、`app/acceptance.mjs` | 接入桌面及移动导航、首页、关于、登录与邀请注册界面、账户渲染出错提示、社区空态和个人页页脚。应用在加载目录或显示目录错误时继续呈现同一静态导航标识 |
+| `index.html`、`app/brand.mjs`、`app/boot.mjs`、`app/explore.css`、`app/shell.css`、`app/shell.mjs`、`app/account/controller.mjs`、`app/acceptance.mjs` | 接入桌面及移动导航、首页、关于、登录与邀请注册界面、账户渲染出错提示、社区空态和个人页页脚。应用在加载目录或显示目录错误时继续呈现同一静态导航标识 |
 | `admin/index.html`、`admin/admin.css` | 管理页接入正式标志与标签页图标 |
-| `manifest.webmanifest`、`scripts/generate-data.mjs`、`Dockerfile` | 发布 16/32/48 px PNG、ICO、SVG、Apple Touch、192/512 px 常规和 Maskable PNG。保持 Manifest ID、scope 与 start URL，构建自动生成新的缓存版本。浅底条款与隐私页用官方浅底字标，分享图用官方 1024 px 方形象牙底图。Docker 构建输入补齐既有构建脚本所需的两个入口文件 |
+| `manifest.webmanifest`、`scripts/generate-data.mjs`、`scripts/offline-worker.js`、`Dockerfile` | 发布 16/32/48 px PNG、ICO、SVG、Apple Touch、192/512 px 常规和 Maskable PNG。保持 Manifest ID、scope 与 start URL，构建自动生成新的缓存版本。Worker 先激活，再按入口和品牌图标优先级限时后台预缓存。较慢资源由之后的公开静态请求补充缓存。浅底条款与隐私页用官方浅底字标，分享图用官方 1024 px 方形象牙底图。Docker 构建输入补齐既有构建脚本所需的两个入口文件 |
 | `brand-preview/` | 独立动画预览、动画母版、11 个原始 SVG 图层及工程说明。仅在验收构建中输出 |
 | `docs/brand/v1.0/` | 正式品牌规范、字体授权、版本资料、质量报告与校验清单 |
 | `assets/branding/`、`assets/icons/`、`scripts/refresh-culipassia-icon.mjs` | 清理被替换的旧品牌文件及旧图标生成脚本 |
@@ -53,7 +53,7 @@ BRAND_BASELINE_DIST=/absolute/path/to/rc6.23/dist \
 
 | 验证 | 实际结果 |
 | --- | --- |
-| `npm test` | 287 通过，0 失败。含正式素材哈希、餐厅数据、地理和护照、同步、注册与数据库权限回归 |
+| `npm test` | 288 通过，0 失败。含正式素材哈希、餐厅数据、地理和护照、同步、注册与数据库权限回归 |
 | `npm run data:validate` / `npm run data:build` | 均通过。238 个稳定餐厅 ID，248 个国家和地区，232 条可搜索餐厅记录及 1 条纪念记录 |
 | `pnpm run test:workers` | workerd 13 通过，0 失败。覆盖 Google OAuth 回调成功、未受邀拒绝与故障时关闭注册，以及账户场景 |
 | `pnpm run test:built` | workerd 构建产物冒烟 3 通过，0 失败。核验游客入口、管理 401、官方 SVG 与 ICON、PWA 清单和缓存列表 |
@@ -64,13 +64,13 @@ BRAND_BASELINE_DIST=/absolute/path/to/rc6.23/dist \
 
 ### 性能采样
 
-同一 Chrome 环境、禁用 Worker、新浏览上下文交错测试 5 次冷启动。RC6.23 的 `app-ready` 样本为 618、515、489、378、453 ms，中位数 489 ms。V1.0 候选样本为 620、579、474、476、518 ms，中位数 518 ms。首屏品牌资源编码体积由 12,685 B 增至 18,539 B（+5,854 B）。这是本地对照，未测生产网络延迟。
+同一 Chrome 环境、禁用 Worker、新浏览上下文交错测试 5 次冷启动。RC6.23 的 `app-ready` 样本为 497、595、564、820、1711 ms，中位数 595 ms。V1.0 候选样本为 431、572、585、952、1702 ms，中位数 585 ms。首屏品牌资源编码体积由 12,685 B 增至 18,539 B（+5,854 B）。这些样本波动较大，未测生产网络延迟。
 
 2.16 秒预览中，Chrome 桌面、Android 模拟、Firefox、桌面 WebKit 和 iOS 模拟记录的帧间隔 P95 分别为 33、17、17、18、49 ms。iOS 模拟在云端软件渲染下帧间隔较长，真机流畅度仍待验收。动画依赖限于浏览器 Web Animations API。
 
 ### 构建产物与预览
 
-候选源码 `2121b3571ac3c56dfc8d95e06d5c7be9d29b49cd`。默认构建 `6435a806ff82d3ff7c62` 的 ZIP 含 442 个文件，解压测试通过，SHA256 为 `555bbd915f227ab90557bdeb5e94b1a495f08d5ead1452641438707fbdd7a229`。本次将 ZIP 保留为本地验收产物。Cloudflare Pages Git 预览只在本品牌验收分支启用动画页面，默认构建经测试不含预览资源。
+候选源码 `f2290a1a009caceb517e9680b279f3cd126467fe`。默认构建 `610f6739b8c45fe66967` 的 ZIP 含 442 个文件，解压测试通过，SHA256 为 `eca9d3e6a5ba6b47fde4676e085397240d1c342b3f7e469b4f92c49d5a11c74b`。本次将 ZIP 保留为本地验收产物。Cloudflare Pages Git 预览只在本品牌验收分支启用动画页面，默认构建经测试不含预览资源。
 
 - 草稿 PR [#20](https://github.com/hiyan-khan/food-passport/pull/20)
 - Cloudflare Pages 受 Access 保护的[分支预览](https://development-culipassia-brand.food-passport-preview.pages.dev/)和[动画路径](https://development-culipassia-brand.food-passport-preview.pages.dev/brand-preview/)
@@ -78,6 +78,7 @@ BRAND_BASELINE_DIST=/absolute/path/to/rc6.23/dist \
 
 ### 发布前待验收
 
+- Chromium 自动化中的原页面热更新有超时记录。关闭旧页面并重新打开的浏览器更新路径通过，旧标签页保持打开时的升级行为仍需在真实设备验收。
 - WebKit 检查来自 Linux 自动化环境。真实 macOS Safari、iOS 和 Android 真机尚未测试。Chrome 的安装协议通过，原生桌面独立窗口及手机主屏图标刷新仍需验收。
 - 真实 Google OAuth、真实邀请邮件和生产云端数据对账未执行。账户权限覆盖来自 workerd、本地数据库和浏览器模拟。连接生产 Supabase 的 `test:db-live` 会临时插入测试用户和邀请，本轮未执行。
 - Open Graph 元数据和图片已在构建中检查。正式域发布前尚无法验证社交平台爬虫抓取及平台缓存。

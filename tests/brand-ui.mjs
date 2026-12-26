@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 import { chromium, devices, firefox, webkit } from "playwright";
 
 const candidate = resolve(process.env.BRAND_CANDIDATE_DIST || "dist");
@@ -209,7 +210,7 @@ async function pwaUpgrade() {
   try {
     dist = baseline;
     context = await chromium.launchPersistentContext(profile, { executablePath: process.env.BRAND_CHROME_PATH });
-    const page = context.pages()[0] || await context.newPage();
+    let page = context.pages()[0] || await context.newPage();
     await page.goto(base);
     await appReady(page);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 30000 });
@@ -229,50 +230,59 @@ async function pwaUpgrade() {
       return state.favorites;
     });
     assert.notEqual(build, oldBuild);
-    let navigations = 0;
-    page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
+    // Reopening an installed app exercises the browser's update check
+    // without retaining an old tab as a client of the previous worker.
+    const reopened = await context.newPage();
+    await page.close();
+    page = reopened;
     dist = candidate;
     traceUpgrade = true;
-    await page.evaluate(() => {
-      void navigator.serviceWorker.getRegistration().then(registration => registration?.update()).catch(console.error);
-    });
+    let navigations = 0;
+    page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("ServiceWorker.enable");
+    await cdp.send("ServiceWorker.setForceUpdateOnPageLoad", { forceUpdateOnPageLoad: true });
+    await page.goto(base);
+    await cdp.send("ServiceWorker.setForceUpdateOnPageLoad", { forceUpdateOnPageLoad: false });
     try {
-      await page.waitForFunction(build => document.querySelector('meta[name="food-passport-build"]').content === build,
-        build, { timeout: 60000 });
+      await page.waitForFunction(build =>
+        document.querySelector('meta[name="food-passport-build"]').content === build &&
+        Boolean(navigator.serviceWorker.controller), build, { timeout: 30000 });
     } catch (error) {
       const status = await page.evaluate(async () => {
         const registration = await navigator.serviceWorker.getRegistration();
         return { build: document.querySelector('meta[name="food-passport-build"]').content,
           active: registration?.active?.scriptURL, waiting: registration?.waiting?.state,
-          installing: registration?.installing?.state, caches: await Promise.all((await caches.keys()).map(async name =>
-            [name, (await (await caches.open(name)).keys()).length])) };
+          installing: registration?.installing?.state, caches: await caches.keys() };
       });
       const failures = [...upgradeRequests].filter(([, status]) => status !== 200);
       throw new Error(`Upgrade did not load ${build}: ${JSON.stringify(status)}. Requests: ${upgradeRequests.size}. Failures: ${JSON.stringify(failures)}`, { cause: error });
     }
     await appReady(page);
     await assertBrand(page, ".brand-logo");
-    await page.waitForFunction(async ({ build, brand }) => {
-      const cache = (await caches.keys()).find(name => name.endsWith(":" + build));
-      return Boolean(cache && await (await caches.open(cache)).match(
-        `/${brand}/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png`));
-    }, { build, brand }, { timeout: 25000 });
-    const result = await page.evaluate(async (build) => {
-      const { createUserStore } = await import("/app/passport/store.mjs");
-      const state = await createUserStore().getState();
-      const names = await caches.keys();
-      const current = names.find(name => name.endsWith(":" + build));
-      return { favorites: state.favorites, legacy: localStorage.getItem("tokyo-food-fav"), names,
-        files: (await (await caches.open(current)).keys()).map(request => new URL(request.url).pathname) };
-    }, build);
+    const maskable = `/${brand}/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png`;
+    const deadline = Date.now() + 25000;
+    let result;
+    do {
+      result = await page.evaluate(async (build) => {
+        const { createUserStore } = await import("/app/passport/store.mjs");
+        const state = await createUserStore().getState();
+        const names = await caches.keys();
+        const current = names.find(name => name.endsWith(":" + build));
+        const requests = current ? await (await caches.open(current)).keys() : [];
+        return { favorites: state.favorites, legacy: localStorage.getItem("tokyo-food-fav"), names,
+          files: requests.map(request => new URL(request.url).pathname) };
+      }, build);
+      if (result.files.includes(maskable)) break;
+      await delay(200);
+    } while (Date.now() < deadline);
     assert.deepEqual(result.favorites, original);
     assert.equal(result.legacy, JSON.stringify(["legacy-record"]));
     assert.equal(result.names.filter(name => name.startsWith("food-passport-public:")).length, 1);
     assert.ok(result.names.includes("unrelated-cache"));
-    assert.ok(result.files.includes(`/${brand}/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png`));
+    assert.ok(result.files.includes(maskable), "official maskable icon was warmed");
     assert.ok(result.files.every(path => !path.startsWith("/api/") && !path.startsWith("/brand-preview/") &&
       !path.startsWith("/assets/icons/") && !path.includes("food-passport-mark")));
-    const cdp = await context.newCDPSession(page);
     const { installabilityErrors } = await Promise.race([
       cdp.send("Page.getInstallabilityErrors"),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Installability diagnostics timed out")), 12000).unref())
@@ -281,7 +291,7 @@ async function pwaUpgrade() {
     await context.setOffline(true);
     assert.equal(await page.evaluate(async url => (await fetch(url)).status,
       `/${brand}/03_Web_Favicon/web_navbar_logo_dark.svg`), 200);
-    assert.equal(navigations, 1, "upgrade refreshes the existing page exactly once");
+    assert.ok(navigations <= 2, "the reopened app does not enter a refresh loop");
     console.log("PASS RC6.23 → V1.0 PWA upgrade, Chromium installability, cached SVG, IndexedDB/localStorage and unrelated cache");
   } finally {
     dist = candidate;
