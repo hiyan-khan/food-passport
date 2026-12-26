@@ -80,3 +80,32 @@ it("built artifact exposes only update metadata without Basic Auth and never cac
   const publicFiles = JSON.parse(workerText.match(/const PUBLIC_FILES = (\[.*\]);/)[1]);
   expect(publicFiles).not.toContain("index.html");
 });
+
+it("built artifact serves official logo assets and current PWA icons", async () => {
+  const origin = "https://culipassia.com";
+  const versioned = "/assets/brand/v1.0/";
+  const rootIcon = await SELF.fetch(origin + "/favicon.ico");
+  const releaseIcon = await SELF.fetch(origin + versioned + "03_Web_Favicon/favicon.ico");
+  expect(rootIcon.status).toBe(200);
+  expect(await rootIcon.arrayBuffer()).toEqual(await releaseIcon.arrayBuffer());
+
+  const logo = await SELF.fetch(origin + versioned + "03_Web_Favicon/web_navbar_logo_dark.svg");
+  expect(logo.status).toBe(200);
+  expect(logo.headers.get("Content-Type")).toContain("image/svg+xml");
+  expect(await logo.text()).toContain('viewBox="0 0 1000 310"');
+
+  const manifest = await (await SELF.fetch(origin + "/manifest.webmanifest")).json();
+  expect(manifest.id).toBe("./");
+  expect(manifest.icons.map(icon => icon.purpose)).toEqual(["any", "any", "maskable", "maskable"]);
+  for (const icon of manifest.icons) {
+    const url = new URL(icon.src, origin);
+    expect(url.pathname).toMatch(/^\/assets\/brand\/v1\.0\//);
+    const response = await SELF.fetch(url);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("image/png");
+  }
+
+  const script = await (await SELF.fetch(origin + "/offline-worker.js")).text();
+  expect(script).toContain('"assets/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg"');
+  expect(script).not.toMatch(/brand-preview\/|assets\/icons\//);
+});

@@ -1,0 +1,11 @@
+Culipassia Logo V1.0 — 可编辑文字源文件与官方字体授权说明
+==========================================================
+1. 本目录仅用于设计师保留 <text> 文本层参考；线上网站、App 与印刷交付请一律使用已完成文字转曲的正式发布版 SVG。
+2. 正式定稿品牌字体：Google Sans（官方开源版 Version 14.000;[08f2ac800]）。
+3. 锁定排版参数：wght=400, opsz=18, GRAD=0；横版基准字号 144 / 字距 -0.3；竖版字号 96 / 字距 -0.2（等比例缩放）。
+4. 官方授权协议：SIL Open Font License, Version 1.1（允许免费商用、矢量转曲、品牌 Logo 及随软件/素材包分发）。
+5. 官方来源：
+   - https://fonts.google.com/specimen/Google+Sans
+   - https://github.com/googlefonts/googlesans
+   - https://github.com/google/fonts/blob/main/ofl/googlesans/OFL.txt
+6. 完整官方授权协议副本见：08_Brand_Guidelines/FONT_LICENSE_OFL.txt

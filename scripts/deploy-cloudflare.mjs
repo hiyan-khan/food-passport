@@ -107,8 +107,17 @@ function walkFiles(dir, base = dir) {
 }
 function extract(zip) {
   const temp = mkdtempSync(join(tmpdir(), "food-passport-deploy-"));
-  execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-    `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(${quotePowerShell(zip)}, ${quotePowerShell(temp)})`], { stdio: "pipe" });
+  try {
+    if (process.platform === "win32") {
+      execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+        `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(${quotePowerShell(zip)}, ${quotePowerShell(temp)})`], { stdio: "pipe" });
+    } else {
+      execFileSync("unzip", ["-q", zip, "-d", temp], { stdio: "pipe" });
+    }
+  } catch (error) {
+    rmSync(temp, { recursive: true, force: true });
+    throw error;
+  }
   return temp;
 }
 function verifyExtracted(id, state) {

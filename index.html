@@ -8,9 +8,22 @@
   <meta name="description" content="Culipassia：从地球，找到下一餐。">
   <meta name="apple-mobile-web-app-title" content="Culipassia">
   <title>Culipassia</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Culipassia">
+  <meta property="og:description" content="从地球，找到下一餐。">
+  <meta property="og:url" content="https://culipassia.com/">
+  <meta property="og:image" content="https://culipassia.com/assets/brand/v1.0/05_Social_Media/universal_square_avatar_ivory_1024x1024.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="Culipassia">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="./assets/brand/v1.0/03_Web_Favicon/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/brand/v1.0/03_Web_Favicon/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/brand/v1.0/03_Web_Favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/brand/v1.0/03_Web_Favicon/favicon-48x48.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/brand/v1.0/03_Web_Favicon/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/brand/v1.0/03_Web_Favicon/apple-touch-icon.png">
   <link rel="canonical" href="https://culipassia.com/">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./app/explore.css"><link rel="stylesheet" href="./app/shell.css"><link rel="stylesheet" href="./app/passport/reader.css">
@@ -19,8 +32,7 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Culipassia">
-        <img class="brand-logo" src="./assets/branding/food-passport-mark.png" alt="Culipassia 官方护照标志">
-        <span class="brand-name">Culipassia</span>
+        <img class="brand-logo" src="./assets/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg" width="104" height="32" alt="">
       </a>
       <div class="city-tools">
         <label class="sr-only" for="city-select">当前城市</label>
@@ -44,6 +56,7 @@
         <button id="about-close" class="icon-button" type="button" aria-label="关闭" autofocus>×</button>
       </header>
       <div class="about-body">
+        <img class="brand-lockup" src="./assets/brand/v1.0/01_Standard_Logo/culipassia_vertical_for_dark_bg_transparent.svg" width="144" height="130" alt="Culipassia" loading="lazy" decoding="async">
         <p id="about-status" role="status" hidden></p>
         <button type="button" id="about-retry" class="v02-quiet" hidden>重试</button>
         <div id="about-copy"></div>
@@ -81,13 +94,13 @@
         <div id="all-restaurants" class="restaurant-feed"></div>
       </section>
       <section id="placeholder-view" class="view placeholder-view" hidden>
-        <div class="placeholder-card"><img class="placeholder-logo" src="./assets/icons/pwa-192.png" alt="Culipassia 官方标志" loading="lazy" decoding="async"><span class="eyebrow" id="placeholder-kicker">CULIPASSIA</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p></div>
+        <div class="placeholder-card"><img class="placeholder-logo" src="./assets/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg" width="52" height="52" alt="" loading="lazy" decoding="async"><span class="eyebrow" id="placeholder-kicker">CULIPASSIA</span><h1 id="placeholder-title"></h1><p id="placeholder-copy"></p></div>
       </section>
     </main>
     <nav class="bottom-nav" inert aria-label="主导航">
       <button class="nav-item is-active" data-tab="explore" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18m0-18c-4 4-4 14 0 18"/></svg><span>探索</span></button>
       <button class="nav-item" data-tab="restaurants" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v4m3-4v4m3-4v4a3 3 0 0 1-6 0M8 10v11M18 3c-2 2-3 5-3 8h3m0-8v18"/></svg><span>餐厅</span></button>
-      <button class="nav-item nav-passport" data-passport-switch="nav" data-tab="passport" type="button" aria-haspopup="dialog" aria-label="护照"><img class="nav-passport-logo" src="./assets/branding/food-passport-mark.png" alt=""><span>护照</span></button>
+      <button class="nav-item nav-passport" data-passport-switch="nav" data-tab="passport" type="button" aria-haspopup="dialog" aria-label="护照"><img class="nav-passport-logo" src="./assets/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg" width="52" height="52" alt=""><span>护照</span></button>
       <button class="nav-item" data-tab="community" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H9l-5 4V6Z"/><path d="M8 10h8m-8 3h5"/></svg><span>社区</span></button>
       <button class="nav-item" data-tab="mine" type="button"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>我的</span></button>
     </nav>
