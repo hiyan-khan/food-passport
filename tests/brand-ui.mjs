@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, readdir } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { createServer } from "node:http";
-import { extname, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { chromium, devices, firefox, webkit } from "playwright";
 
-const candidate = resolve("dist");
+const candidate = resolve(process.env.BRAND_CANDIDATE_DIST || "dist");
 const baseline = process.env.BRAND_BASELINE_DIST && resolve(process.env.BRAND_BASELINE_DIST);
 const artifacts = process.env.BRAND_SCREENSHOTS;
 const brand = "assets/brand/v1.0";
@@ -17,24 +18,40 @@ const mime = {
   ".webmanifest": "application/manifest+json", ".webp": "image/webp"
 };
 
+// Keep the two immutable builds in memory so switching the origin never mixes
+// bytes from different versions, and disk I/O does not drive cold-load results.
+const builds = new Map();
+for (const directory of new Set([candidate, baseline].filter(Boolean))) {
+  const worker = (await import(pathToFileURL(resolve(directory, "_worker.js")))).default;
+  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
+  const assets = new Map(await Promise.all(entries.filter(entry => entry.isFile()).map(async entry => {
+    const filename = resolve(entry.parentPath, entry.name);
+    return [filename, await readFile(filename)];
+  })));
+  builds.set(directory, { worker, assets });
+}
 let dist = candidate;
+let traceUpgrade = false;
+const upgradeRequests = new Map();
 const server = createServer(async (request, response) => {
   try {
+    if (traceUpgrade) upgradeRequests.set(request.url, "pending");
     const origin = `http://${request.headers.host}`;
     const incoming = new Request(new URL(request.url, origin), { headers: request.headers });
-    const worker = (await import(pathToFileURL(resolve(dist, "_worker.js")))).default;
-    const result = await worker.fetch(incoming, { ASSETS: { fetch: async (asset) => {
+    const directory = dist;
+    const { worker, assets } = builds.get(directory);
+    const result = await worker.fetch(incoming, { ASSETS: { fetch: asset => {
       const pathname = new URL(asset.url).pathname;
-      const filename = resolve(dist, "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname));
-      if (!filename.startsWith(dist + "/")) return new Response(null, { status: 404 });
-      try {
-        return new Response(await readFile(filename), {
-          headers: { "Content-Type": mime[extname(filename)] || "application/octet-stream" }
-        });
-      } catch { return new Response(null, { status: 404 }); }
+      const filename = resolve(directory, "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname));
+      const bytes = assets.get(filename);
+      return bytes ? new Response(bytes, {
+        headers: { "Content-Type": mime[extname(filename)] || "application/octet-stream" }
+      }) : new Response(null, { status: 404 });
     } } });
-    response.writeHead(result.status, Object.fromEntries(result.headers));
-    response.end(Buffer.from(await result.arrayBuffer()));
+    const body = Buffer.from(await result.arrayBuffer());
+    if (traceUpgrade) upgradeRequests.set(request.url, result.status);
+    response.writeHead(result.status, { ...Object.fromEntries(result.headers), "Content-Length": body.length, Connection: "close" });
+    response.end(body);
   } catch (error) {
     console.error(error);
     response.writeHead(500).end();
@@ -187,11 +204,12 @@ async function visualCase(name, engine, options) {
 }
 
 async function pwaUpgrade() {
-  const browser = await launch(chromium);
+  const profile = await mkdtemp(join(tmpdir(), "culipassia-brand-pwa-"));
+  let context;
   try {
     dist = baseline;
-    const context = await browser.newContext();
-    const page = await context.newPage();
+    context = await chromium.launchPersistentContext(profile, { executablePath: process.env.BRAND_CHROME_PATH });
+    const page = context.pages()[0] || await context.newPage();
     await page.goto(base);
     await appReady(page);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 30000 });
@@ -214,11 +232,24 @@ async function pwaUpgrade() {
     let navigations = 0;
     page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
     dist = candidate;
+    traceUpgrade = true;
     await page.evaluate(() => {
       void navigator.serviceWorker.getRegistration().then(registration => registration?.update()).catch(console.error);
     });
-    await page.waitForFunction(build => document.querySelector('meta[name="food-passport-build"]').content === build,
-      build, { timeout: 45000 });
+    try {
+      await page.waitForFunction(build => document.querySelector('meta[name="food-passport-build"]').content === build,
+        build, { timeout: 60000 });
+    } catch (error) {
+      const status = await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        return { build: document.querySelector('meta[name="food-passport-build"]').content,
+          active: registration?.active?.scriptURL, waiting: registration?.waiting?.state,
+          installing: registration?.installing?.state, caches: await Promise.all((await caches.keys()).map(async name =>
+            [name, (await (await caches.open(name)).keys()).length])) };
+      });
+      const failures = [...upgradeRequests].filter(([, status]) => status !== 200);
+      throw new Error(`Upgrade did not load ${build}: ${JSON.stringify(status)}. Requests: ${upgradeRequests.size}. Failures: ${JSON.stringify(failures)}`, { cause: error });
+    }
     await appReady(page);
     await assertBrand(page, ".brand-logo");
     const result = await page.evaluate(async (build) => {
@@ -237,17 +268,22 @@ async function pwaUpgrade() {
     assert.ok(result.files.every(path => !path.startsWith("/api/") && !path.startsWith("/brand-preview/") &&
       !path.startsWith("/assets/icons/") && !path.includes("food-passport-mark")));
     const cdp = await context.newCDPSession(page);
-    const { errors } = await Promise.race([
+    const { installabilityErrors } = await Promise.race([
       cdp.send("Page.getInstallabilityErrors"),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Installability diagnostics timed out")), 12000).unref())
     ]);
-    assert.deepEqual(errors, [], "Chromium installability diagnostics");
+    assert.deepEqual(installabilityErrors, [], "Chromium installability diagnostics");
     await context.setOffline(true);
     assert.equal(await page.evaluate(async url => (await fetch(url)).status,
       `/${brand}/03_Web_Favicon/web_navbar_logo_dark.svg`), 200);
     assert.equal(navigations, 1, "upgrade refreshes the existing page exactly once");
     console.log("PASS RC6.23 → V1.0 PWA upgrade, Chromium installability, cached SVG, IndexedDB/localStorage and unrelated cache");
-  } finally { dist = candidate; await browser.close(); }
+  } finally {
+    dist = candidate;
+    traceUpgrade = false;
+    await context?.close();
+    await rm(profile, { recursive: true, force: true });
+  }
 }
 
 async function comparePageLoad() {

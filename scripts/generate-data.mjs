@@ -10,7 +10,8 @@ if (offline) args.pop();
 const acceptance = args[0] === "--acceptance" ? args[1] : null;
 const brandRoot = "assets/brand/v1.0/";
 const favicon = `${brandRoot}03_Web_Favicon/favicon.ico`;
-const includeBrandPreview = process.env.FOOD_PASSPORT_BRAND_PREVIEW === "1";
+const includeBrandPreview = process.env.FOOD_PASSPORT_BRAND_PREVIEW === "1" ||
+  (process.env.CF_PAGES === "1" && process.env.CF_PAGES_BRANCH === "development/culipassia-brand-v1");
 const accountPilot = process.env.FOOD_PASSPORT_ACCOUNT_PILOT === "1";
 if (accountPilot && acceptance) throw new Error("Account and anonymous acceptance builds must use separate deployments.");
 if (args.length && (args.length !== 2 || !/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || ""))) {
