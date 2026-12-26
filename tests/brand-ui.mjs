@@ -252,6 +252,11 @@ async function pwaUpgrade() {
     }
     await appReady(page);
     await assertBrand(page, ".brand-logo");
+    await page.waitForFunction(async ({ build, brand }) => {
+      const cache = (await caches.keys()).find(name => name.endsWith(":" + build));
+      return Boolean(cache && await (await caches.open(cache)).match(
+        `/${brand}/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png`));
+    }, { build, brand }, { timeout: 25000 });
     const result = await page.evaluate(async (build) => {
       const { createUserStore } = await import("/app/passport/store.mjs");
       const state = await createUserStore().getState();

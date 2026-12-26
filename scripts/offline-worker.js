@@ -13,31 +13,48 @@ const publicUrls = new Set(PUBLIC_FILES
     path !== "offline-worker.js" && !path.split("/").includes(".."))
   .map((path) => new URL(path === "index.html" ? "./" : path, root).href));
 
+async function warmStaticCache() {
+  const cache = await caches.open(cacheName);
+  const credentials = NOINDEX ? "same-origin" : "omit";
+  const priority = (url) => {
+    const path = url.slice(root.href.length);
+    if (!path || path === "manifest.webmanifest" || path.startsWith("assets/brand/")) return 0;
+    return path.startsWith("app/") || path.startsWith("data/") || path.startsWith("assets/maps/") ? 1 : 2;
+  };
+  const saved = new Set((await cache.keys()).map(request => request.url));
+  const urls = [...publicUrls].filter(url => !saved.has(url)).sort((left, right) => priority(left) - priority(right));
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  let timer, expired = false;
+  const deadline = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      expired = true;
+      controller?.abort();
+      resolve();
+    }, 20000);
+  });
+  const warm = async () => {
+    const batchSize = 8;
+    for (let offset = 0; offset < urls.length && !expired; offset += batchSize) {
+      await Promise.allSettled(urls.slice(offset, offset + batchSize).map(async (url) => {
+        const request = new Request(url, { cache: "reload", credentials, redirect: "error", signal: controller?.signal });
+        const response = await fetch(request);
+        if (response.ok && response.status !== 206 && !expired) await cache.put(request, response);
+      }));
+    }
+  };
+  try {
+    await Promise.race([warm(), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 if (self.registration.scope === root.href && PUBLIC_FILES.length) {
+  let warming;
   self.addEventListener("install", (event) => {
-    event.waitUntil((async () => {
-      const cache = await caches.open(cacheName);
-      // A restricted launch may use a first-party Access cookie. Only the
-      // build's static allowlist is eligible for precaching.
-      const credentials = NOINDEX ? "same-origin" : "omit";
-      const requests = [...publicUrls].map((url) => new Request(url, { cache: "reload", credentials, redirect: "error" }));
-      try {
-        await cache.addAll(requests);
-      } catch {
-        // A PWA without a current Basic Auth credential must still install the
-        // new worker. Cache whatever is reachable and let navigation/network
-        // recover the rest instead of staying on an old worker forever.
-        await Promise.allSettled(requests.map(async (request) => {
-          try {
-            const response = await fetch(request);
-            if (response.ok && response.status !== 206) await cache.put(request, response);
-          } catch { /* offline or unauthorized asset */ }
-        }));
-      }
-      // Activate only after the new cache attempt. Without this, an installed
-      // iOS home-screen app can keep an old worker indefinitely.
-      await self.skipWaiting();
-    })());
+    // Activate independently of precaching: a stalled asset transfer must
+    // not leave an installed client on an old build.
+    event.waitUntil(self.skipWaiting());
   });
 
   self.addEventListener("activate", (event) => {
@@ -52,6 +69,10 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
 
   self.addEventListener("message", (event) => {
     if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+    if (event.data?.type === "FOOD_PASSPORT_WARM_STATIC") {
+      warming ??= warmStaticCache().catch(() => {}).finally(() => { warming = null; });
+      event.waitUntil(warming);
+    }
     if (event.data?.type === "FOOD_PASSPORT_SIGNED_OUT") {
       event.waitUntil(caches.delete(cacheName));
     }
@@ -104,11 +125,20 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
       }
       return;
     }
+    const cacheableQuery = !url.search || url.search === `?v=${BUILD}`;
     url.search = "";
     if (!publicUrls.has(url.href)) return;
     event.respondWith((async () => {
       const cache = await caches.open(cacheName);
-      return await cache.match(url.href) || fetch(request);
+      const saved = await cache.match(url.href);
+      if (saved) return saved;
+      const response = await fetch(request);
+      // Complete a partial installation on demand, using only the build's
+      // static allowlist and a full, unredirected response for the canonical URL.
+      if (response.ok && response.status !== 206 && !response.redirected && cacheableQuery) {
+        event.waitUntil(cache.put(url.href, response.clone()).catch(() => {}));
+      }
+      return response;
     })());
   });
 }
