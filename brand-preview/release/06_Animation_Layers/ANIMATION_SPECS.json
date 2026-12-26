@@ -1,0 +1,516 @@
+{
+  "brand": "Culipassia",
+  "version": "V1.0-Release",
+  "font_specification": {
+    "family": "Google Sans",
+    "version": "14.000;[08f2ac800]",
+    "license": "SIL Open Font License 1.1",
+    "axes": {
+      "wght": 400,
+      "opsz": 18,
+      "GRAD": 0
+    },
+    "horizontal_size": 144,
+    "horizontal_letter_spacing": -0.3,
+    "vertical_size": 96,
+    "vertical_letter_spacing": -0.2,
+    "outlined_to_svg_paths": true
+  },
+  "light_source": {
+    "direction": "Upper-Left 45 degrees",
+    "azimuth_deg": 315
+  },
+  "animation_master_file": "06_Animation_Layers/culipassia_animation_master.svg",
+  "canvases": {
+    "horizontal_lockup": {
+      "viewBox": "0 0 1100 360",
+      "png_resolution": [
+        2200,
+        720
+      ],
+      "icon_group_transform": "translate(56, 27.5)",
+      "plate_center_svg": [
+        146.5,
+        202.5
+      ],
+      "plate_center_png": [
+        293.0,
+        405.0
+      ],
+      "plate_radius_svg": 55.5
+    },
+    "square_icon": {
+      "viewBox": "0 0 360 360",
+      "png_resolution": [
+        1024,
+        1024
+      ],
+      "icon_group_transform": "translate(66.5, 27.5)",
+      "plate_center_svg": [
+        157.0,
+        202.5
+      ],
+      "plate_radius_svg": 55.5
+    },
+    "rolling_plate_centered": {
+      "viewBox": "0 0 360 360",
+      "png_resolution": [
+        1024,
+        1024
+      ],
+      "rotation_pivot_svg": [
+        180.0,
+        180.0
+      ],
+      "plate_radius_svg": 140.0,
+      "scale_to_horizontal": 0.396429
+    }
+  },
+  "layers": [
+    {
+      "order": 1,
+      "id": "layer-01-passport-back-cover",
+      "name_zh": "护照后封面",
+      "position_svg_horizontal": [
+        63.0,
+        32.5
+      ],
+      "bbox_svg_horizontal": [
+        63.0,
+        32.5,
+        252.0,
+        112.5
+      ],
+      "rotation_pivot_svg": [
+        63.0,
+        77.5
+      ],
+      "initial_state": {
+        "translate": [
+          0,
+          6
+        ],
+        "rotate_deg": -4,
+        "scale": 0.96,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": []
+    },
+    {
+      "order": 2,
+      "id": "layer-02-gold-inner-pages",
+      "name_zh": "金色内页及其阴影",
+      "position_svg_horizontal": [
+        94.0,
+        47.5
+      ],
+      "bbox_svg_horizontal": [
+        94.0,
+        47.5,
+        276.0,
+        303.5
+      ],
+      "rotation_pivot_svg": [
+        63.0,
+        77.5
+      ],
+      "initial_state": {
+        "translate": [
+          -12,
+          0
+        ],
+        "rotate_deg": -2,
+        "scale": 0.98,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-01-passport-back-cover"
+      ]
+    },
+    {
+      "order": 3,
+      "id": "layer-03-passport-front-cover",
+      "name_zh": "护照前封面",
+      "position_svg_horizontal": [
+        63.0,
+        77.5
+      ],
+      "bbox_svg_horizontal": [
+        63.0,
+        77.5,
+        262.0,
+        326.5
+      ],
+      "rotation_pivot_svg": [
+        162.5,
+        202.0
+      ],
+      "initial_state": {
+        "translate": [
+          0,
+          8
+        ],
+        "rotate_deg": 0,
+        "scale": 0.96,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-01-passport-back-cover",
+        "layer-02-gold-inner-pages"
+      ]
+    },
+    {
+      "order": 4,
+      "id": "layer-04-passport-spine-edge-shadows",
+      "name_zh": "护照书脊及边缘阴影",
+      "position_svg_horizontal": [
+        63.0,
+        77.5
+      ],
+      "bbox_svg_horizontal": [
+        63.0,
+        77.5,
+        262.0,
+        326.5
+      ],
+      "rotation_pivot_svg": [
+        162.5,
+        202.0
+      ],
+      "initial_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-03-passport-front-cover",
+        "clip-fc-master"
+      ]
+    },
+    {
+      "order": 5,
+      "id": "layer-05-plate-contact-shadow",
+      "name_zh": "餐盘接触阴影",
+      "position_svg_horizontal": [
+        149.2,
+        205.7
+      ],
+      "bbox_svg_horizontal": [
+        93.7,
+        150.2,
+        204.7,
+        261.2
+      ],
+      "rotation_pivot_svg": [
+        149.2,
+        205.7
+      ],
+      "initial_state": {
+        "translate": [
+          -4,
+          -4
+        ],
+        "rotate_deg": 0,
+        "scale": 0.95,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-03-passport-front-cover",
+        "layer-07-plain-circular-plate"
+      ]
+    },
+    {
+      "order": 6,
+      "id": "layer-06-spoon-contact-shadow",
+      "name_zh": "勺子接触阴影",
+      "position_svg_horizontal": [
+        226.1,
+        206.0
+      ],
+      "bbox_svg_horizontal": [
+        211.4,
+        150.5,
+        240.8,
+        261.5
+      ],
+      "rotation_pivot_svg": [
+        226.1,
+        206.0
+      ],
+      "initial_state": {
+        "translate": [
+          -3,
+          -3
+        ],
+        "rotate_deg": 0,
+        "scale": 0.96,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-03-passport-front-cover",
+        "layer-09-spoon-body"
+      ]
+    },
+    {
+      "order": 7,
+      "id": "layer-07-plain-circular-plate",
+      "name_zh": "普通圆形餐盘",
+      "position_svg_horizontal": [
+        146.5,
+        202.5
+      ],
+      "bbox_svg_horizontal": [
+        91.0,
+        147.0,
+        202.0,
+        258.0
+      ],
+      "rotation_pivot_svg": [
+        146.5,
+        202.5
+      ],
+      "initial_state": {
+        "translate": [
+          -260,
+          0
+        ],
+        "rotate_deg": -360,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-03-passport-front-cover"
+      ]
+    },
+    {
+      "order": 8,
+      "id": "layer-08-plate-inner-c-shadow",
+      "name_zh": "餐盘内部 C 形阴影",
+      "position_svg_horizontal": [
+        146.5,
+        202.5
+      ],
+      "bbox_svg_horizontal": [
+        106.7,
+        162.7,
+        176.1,
+        242.3
+      ],
+      "rotation_pivot_svg": [
+        146.5,
+        202.5
+      ],
+      "initial_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": -12,
+        "scale": 0.96,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-07-plain-circular-plate"
+      ]
+    },
+    {
+      "order": 9,
+      "id": "layer-09-spoon-body",
+      "name_zh": "勺子主体",
+      "position_svg_horizontal": [
+        223.5,
+        203.0
+      ],
+      "bbox_svg_horizontal": [
+        208.8,
+        147.5,
+        238.2,
+        258.5
+      ],
+      "rotation_pivot_svg": [
+        223.5,
+        203.0
+      ],
+      "initial_state": {
+        "translate": [
+          0,
+          16
+        ],
+        "rotate_deg": 0,
+        "scale": 0.95,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-03-passport-front-cover",
+        "layer-07-plain-circular-plate"
+      ]
+    },
+    {
+      "order": 10,
+      "id": "layer-10-spoon-inner-shadow",
+      "name_zh": "勺头内部阴影",
+      "position_svg_horizontal": [
+        223.5,
+        169.0
+      ],
+      "bbox_svg_horizontal": [
+        212.2,
+        153.5,
+        227.8,
+        184.1
+      ],
+      "rotation_pivot_svg": [
+        223.5,
+        169.0
+      ],
+      "initial_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-09-spoon-body",
+        "layer-08-plate-inner-c-shadow"
+      ]
+    },
+    {
+      "order": 11,
+      "id": "layer-11-wordmark-culipassia",
+      "name_zh": "Culipassia 品牌文字",
+      "position_svg_horizontal": [
+        336.0,
+        228.0
+      ],
+      "bbox_svg_horizontal": [
+        341.0,
+        123.0,
+        984.0,
+        258.0
+      ],
+      "rotation_pivot_svg": [
+        662.5,
+        190.5
+      ],
+      "initial_state": {
+        "translate": [
+          -18,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 0.0
+      },
+      "final_state": {
+        "translate": [
+          0,
+          0
+        ],
+        "rotate_deg": 0,
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "dependencies": [
+        "layer-08-plate-inner-c-shadow",
+        "layer-10-spoon-inner-shadow"
+      ]
+    }
+  ]
+}

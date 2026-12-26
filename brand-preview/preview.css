@@ -1,0 +1,20 @@
+:root {
+  color-scheme: light dark;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+body { margin: 0; }
+main { max-width: 60rem; margin: auto; padding: clamp(1rem, 4vw, 2.5rem); }
+a { color: LinkText; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.controls { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+button, select { font: inherit; padding: .45em .7em; }
+#stage {
+  margin: 1.25rem 0 0;
+  padding: 2.5%;
+  background: light-dark(#fff8e7, #121817);
+  border-radius: 1rem;
+}
+#stage[data-surface="light"] { background: #fff8e7; }
+#stage[data-surface="dark"] { background: #121817; }
+#stage[data-surface="transparent"] { background: transparent; }
+#stage img, #stage svg { display: block; width: 100%; height: auto; }

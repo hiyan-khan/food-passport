@@ -1,0 +1,4 @@
+# Preserve exact release bytes for SHA256 verification.
+assets/brand/v1.0/** -text whitespace=-blank-at-eol
+brand-preview/release/** -text whitespace=-blank-at-eol
+docs/brand/v1.0/** -text whitespace=-blank-at-eol

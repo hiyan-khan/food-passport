@@ -273,6 +273,7 @@ window.addEventListener("online", pollVersion);
 
 if (offlineEnabled && "serviceWorker" in navigator) {
   const worker = new URL(`../offline-worker.js?v=${currentBuild}`, import.meta.url);
+  const warmStaticCache = () => navigator.serviceWorker.controller?.postMessage({ type: "FOOD_PASSPORT_WARM_STATIC" });
   const register = () => {
     registrationPromise = navigator.serviceWorker.register(worker, {
       scope: new URL("./", worker).href, updateViaCache: "none"
@@ -284,6 +285,7 @@ if (offlineEnabled && "serviceWorker" in navigator) {
           if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate();
         });
       });
+      warmStaticCache();
       return registration;
     }).catch((error) => {
       console.warn("Offline preparation unavailable", error);
@@ -292,6 +294,7 @@ if (offlineEnabled && "serviceWorker" in navigator) {
   };
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (hadController) reloadForUpdate();
+    else warmStaticCache();
   });
   navigator.serviceWorker.addEventListener("message", (event) => {
     if (hadController && event.data?.type === "FOOD_PASSPORT_UPDATED") showUpdate();
