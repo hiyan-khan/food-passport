@@ -158,9 +158,14 @@ async function pwaUpgrade(keepOpen = false) {
     page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
     const cdp = await context.newCDPSession(page);
     if (keepOpen) {
-      // Simulate returning to an already-open RC6.23 tab. Its own version
-      // poll displays the update action and checks the existing registration.
-      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      if (process.env.BRAND_CASES === "hot-browser-check") {
+        // Diagnose the browser's update check separately from RC6.23's
+        // visibility polling. Leave the document and its app controls live.
+        await cdp.send("ServiceWorker.enable");
+        await cdp.send("ServiceWorker.updateRegistration", { scopeURL: base + "/" });
+      } else {
+        await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      }
       const update = page.locator(".app-update button");
       await page.waitForFunction(build => document.querySelector('meta[name="food-passport-build"]').content === build ||
         !document.querySelector(".app-update").hidden, build, { timeout: 30000 });
@@ -262,7 +267,7 @@ try {
     catch (error) { failures.push(entry[0]); console.error(entry[0], error); }
   }
   if (baseline) {
-    const checks = process.env.BRAND_CASES === "hot" ? [function openTabUpgrade() { return pwaUpgrade(true); }] :
+    const checks = process.env.BRAND_CASES?.startsWith("hot") ? [function openTabUpgrade() { return pwaUpgrade(true); }] :
       [pwaUpgrade, function openTabUpgrade() { return pwaUpgrade(true); }, comparePageLoad];
     for (const check of checks) {
       try { await check(); }

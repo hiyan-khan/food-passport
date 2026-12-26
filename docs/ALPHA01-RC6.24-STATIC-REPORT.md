@@ -8,12 +8,14 @@ RC6.24 静态版已构建，生产仍为 RC6.23。候选基于生产分支 `0f23
 
 ## 发布前验收
 
-- 数据校验、构建与项目 Node.js 回归，另行执行 workerd 运行时和构建验收。workerd 13 项、构建 3 项、本地 PostgreSQL 1 项通过。
+- 数据校验、构建与项目 Node.js 回归 288 项通过，另行执行 workerd 运行时和构建验收。workerd 13 项、构建 3 项、本地 PostgreSQL 1 项通过。
 - Edge 通过游客流程、邀请拒绝与提示、模拟账户同步、打卡和印章、旧域导入导出以及 17 项管理浏览器验收。地理位置测试会修改同一 URL 返回的测试数据，因此该测试禁用 Service Worker，PWA 另有独立验收。
 - Chrome、Firefox、WebKit 桌面及 Android / iPhone 模拟通过静态 SVG 渲染、显示尺寸、深浅底资产、游客首页和资源加载验收。真实设备与原生 Safari 尚未验证。
 - Chromium 重开 RC6.23 的已安装会话并触发浏览器更新检查后，进入 RC6.24，保留 IndexedDB、localStorage 和无关缓存。Maskable 图标进入新缓存，已缓存的导航 SVG 可离线读取。
-- Chromium 保留 RC6.23 旧标签页的热更新仍超时，观察到旧 Worker 保持 active。候选使新版 Worker 的激活独立于预缓存，并为新版更新按钮保留有界的页面导航，但尚未证实从旧标签页原地升级可靠。此项阻断生产发布。
+- Chromium 保留 RC6.23 旧标签页的热更新仍超时，观察到旧 Worker 保持 active。候选使新版 Worker 的激活独立于预缓存，并为新版更新按钮保留有界的页面导航，但尚未证实从旧标签页原地升级可靠。单独通过 Chromium 的浏览器更新检查触发后，旧标签页正常切换，缓存更新且本地记录保留。常规回到旧标签页触发的升级仍未通过，此项阻断生产发布。
 - 生产基线只读检查确认 `https://culipassia.com/` 匿名 200，账户状态报告 Google 登录已启用，匿名个人状态接口返回 401，旧域首页 301。真实 Google 登录、真实邀请注册、已存在用户云端记录及社交平台抓取未执行。
+
+静态候选 [PR #21](https://github.com/hiyan-khan/food-passport/pull/21) 已生成 [Cloudflare 分支预览（现有 Access 策略）](https://release-culipassia-static-rc.food-passport-preview.pages.dev/)。生产部署使用另一个 Pages 项目。
 
 ## 发布与回滚
 
