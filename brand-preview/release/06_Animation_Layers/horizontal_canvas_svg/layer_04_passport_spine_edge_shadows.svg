@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="720" viewBox="0 0 1100 360" fill="none">
+  <title>Culipassia Animation Layer 04_passport_spine_edge_shadows (Horizontal Canvas)</title>
+  <defs><clipPath id="clip-fc-master"><path d="M 17 50 L 185 50 Q 206 50 206 71 L 206 278 Q 206 299 185 299 L 19 299 Q 7 299 7 287 L 7 58 Q 7 50 17 50 Z"/></clipPath></defs>
+  
+  <g transform="translate(56, 27.5)"><g id="layer-04-passport-spine-edge-shadows" clip-path="url(#clip-fc-master)"><rect x="7" y="48" width="5.5" height="254" fill="#1E5A50"/><path d="M 199 54 L 207 54 L 207 300 L 7 300 L 7 294.5 L 185 294.5 Q 201.5 294.5 201.5 278 L 201.5 68 Z" fill="#113F37"/></g></g>
+</svg>

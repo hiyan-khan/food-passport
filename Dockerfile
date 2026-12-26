@@ -1,6 +1,6 @@
 FROM node:22-alpine AS build
 WORKDIR /build
-COPY package.json index.html manifest.webmanifest ./
+COPY package.json index.html legacy-migration.html sitemap.xml manifest.webmanifest ./
 COPY app app
 COPY assets assets
 COPY data data

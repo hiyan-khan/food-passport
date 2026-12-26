@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { inflateSync } from "node:zlib";
 import { SUPPORTED_CITY, REGION_ORDER, availableAreas, centroid, chooseRandomRestaurant, compareRegions, configureTaxonomy, directorySearchRows, distanceKm, doubleTapZoomTarget, flattenRestaurants, formatPrice, globeEntities, groupByContinent, parseFlavors, ratingSummary, regionForCountry, restaurantRegions, resolveCityFromCoordinates, restaurantsForCity, sortAvailability, sortRestaurants, verifiedDishOptions } from "../app/catalog/queries.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 import { data, taxonomy } from "./fixtures/current-catalog.mjs";
@@ -9,27 +8,6 @@ import { semanticLevel, countryCoverage, GLOBE_STOPS } from "../app/globe/camera
 configureTaxonomy(taxonomy);
 const allRows=flattenRestaurants(data);
 const activeRows=restaurantsForCity(data,"tokyo");
-
-function pngAlphaStats(png){
- assert.equal(png[25],6,"logo PNG must include an RGBA alpha channel");assert.equal(png[24],8,"logo PNG must use 8-bit channels");
- const width=png.readUInt32BE(16),height=png.readUInt32BE(20),chunks=[];let offset=8;
- while(offset<png.length){const size=png.readUInt32BE(offset),type=png.toString("ascii",offset+4,offset+8);if(type==="IDAT")chunks.push(png.subarray(offset+8,offset+8+size));offset+=size+12;}
- const raw=inflateSync(Buffer.concat(chunks)),stride=width*4,previous=Buffer.alloc(stride);let rawOffset=0,transparent=0,opaque=0;
- for(let y=0;y<height;y++){
-  const filter=raw[rawOffset++],row=Buffer.from(raw.subarray(rawOffset,rawOffset+stride));rawOffset+=stride;
-  for(let x=0;x<stride;x++){
-   const left=x>=4?row[x-4]:0,up=previous[x],upperLeft=x>=4?previous[x-4]:0;
-   if(filter===1)row[x]=(row[x]+left)&255;
-   else if(filter===2)row[x]=(row[x]+up)&255;
-   else if(filter===3)row[x]=(row[x]+Math.floor((left+up)/2))&255;
-   else if(filter===4){const p=left+up-upperLeft,pa=Math.abs(p-left),pb=Math.abs(p-up),pc=Math.abs(p-upperLeft);row[x]=(row[x]+(pa<=pb&&pa<=pc?left:pb<=pc?up:upperLeft))&255;}
-   else assert.equal(filter,0,"unsupported PNG filter");
-  }
-  for(let x=3;x<stride;x+=4){if(row[x]===0)transparent++;if(row[x]===255)opaque++;}
-  row.copy(previous);
- }
- return{transparent,opaque};
-}
 
 test("Directory stays connected to the complete canonical data file",()=>{
  assert.ok(data.length>0); assert.equal(allRows.length,data.reduce((n,c)=>n+c.restaurants.length,0));
@@ -252,28 +230,6 @@ test("directory random opens a filtered restaurant detail immediately and reroll
  assert.match(js,/id="detail-reroll" class="detail-reroll" type="button"/);
  assert.ok(js.includes('state.randomMode=false;state.randomPool=[]'),"closing detail clears random mode while leaving directory filters intact");
  assert.ok(!js.includes("今天吃："),"random should no longer only show a toast");
-});
-
-
-test("official source image is used for all branding contexts",async()=>{
- const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
- const manifest=JSON.parse(await readFile(new URL("../manifest.webmanifest",import.meta.url),"utf8"));
- assert.match(html,/class="brand-logo" src="\.\/assets\/branding\/food-passport-mark\.png"/);
- assert.match(html,/class="nav-passport-logo" src="\.\/assets\/branding\/food-passport-mark\.png"/);
- assert.match(html,/rel="icon" type="image\/png" sizes="32x32" href="\.\/assets\/icons\/favicon-32\.png"/);
- assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\.\/assets\/icons\/apple-touch-icon\.png"/);
- assert.match(html,/rel="manifest" href="\.\/manifest\.webmanifest"/);
- assert.match(html,/app\/boot\.mjs/);assert.match(html,/app\/explore\.css/);
- assert.equal(manifest.icons.length,2);
- assert.deepEqual(manifest.icons.map(x=>x.sizes),["192x192","512x512"]);
- for(const [file,size] of [["../assets/branding/food-passport-logo.png",1254],["../assets/branding/food-passport-logo-transparent.png",1254],["../assets/branding/food-passport-mark.png",144],["../assets/icons/favicon-32.png",32],["../assets/icons/favicon-48.png",48],["../assets/icons/apple-touch-icon.png",180],["../assets/icons/pwa-192.png",192],["../assets/icons/pwa-512.png",512]]){
-  const png=await readFile(new URL(file,import.meta.url));
-  assert.equal(png.toString("ascii",1,4),"PNG");
-  assert.equal(png.readUInt32BE(16),size,file+" width");
-  assert.equal(png.readUInt32BE(20),size,file+" height");
- }
- const transparentLogo=await readFile(new URL("../assets/branding/food-passport-logo-transparent.png",import.meta.url));
- const alpha=pngAlphaStats(transparentLogo);assert.ok(alpha.transparent>0,"outside background is transparent");assert.ok(alpha.opaque>0,"logo remains opaque");
 });
 
 

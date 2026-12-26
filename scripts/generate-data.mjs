@@ -8,6 +8,9 @@ const args = process.argv.slice(2);
 const offline = args.at(-1) === "--offline";
 if (offline) args.pop();
 const acceptance = args[0] === "--acceptance" ? args[1] : null;
+const brandRoot = "assets/brand/v1.0/";
+const favicon = `${brandRoot}03_Web_Favicon/favicon.ico`;
+const includeBrandPreview = process.env.FOOD_PASSPORT_BRAND_PREVIEW === "1";
 const accountPilot = process.env.FOOD_PASSPORT_ACCOUNT_PILOT === "1";
 if (accountPilot && acceptance) throw new Error("Account and anonymous acceptance builds must use separate deployments.");
 if (args.length && (args.length !== 2 || !/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || ""))) {
@@ -44,8 +47,9 @@ function legalPage(kind) {
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>Culipassia · ${titles[kind]}</title>
     <link rel="canonical" href="https://culipassia.com/${kind}.html">
+    <link rel="icon" type="image/svg+xml" href="./${brandRoot}03_Web_Favicon/favicon.svg">
     <style>body{max-width:760px;margin:0 auto;padding:32px 20px;font:16px/1.7 system-ui,sans-serif;color:#1f2937;background:#faf8f2}section{margin:0 0 32px;padding:20px;background:#fff;border:1px solid #e5e0d5;border-radius:12px}h1,h2{line-height:1.3}.draft{color:#8a5a00;font-weight:600}a{color:#075985}</style>
-    </head><body><h1>Culipassia</h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
+    </head><body><h1><img src="./${brandRoot}03_Web_Favicon/web_navbar_logo_light.svg" width="160" style="height:auto;display:block" alt="Culipassia"></h1><p><a href="/">返回网站 · サイトへ戻る · Back to site</a></p>${blocks}</body></html>\n`;
 }
 
 const publishedFields = [
@@ -66,6 +70,14 @@ for (const path of ["index.html", "legacy-migration.html", "sitemap.xml", "manif
   await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) =>
     (acceptance || basename(source) !== "acceptance.mjs") &&
     !/[\\/]commemorative[\\/](?:continents|world)[\\/][^\\/]+\.png$/i.test(source) });
+}
+// Browsers without an explicit icon link fall back to the origin root.
+await cp(fromSource(favicon), fromBuild("favicon.ico"));
+if (includeBrandPreview) {
+  for (const file of ["index.html", "preview.css", "preview.mjs", "release/00_Master/culipassia_animation_master.svg"]) {
+    const path = `brand-preview/${file}`;
+    await cp(fromSource(path), fromBuild(path));
+  }
 }
 if (acceptance || offline || accountPilot) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
@@ -128,7 +140,7 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
 await write("data/manifest.json", manifest);
 const versionPaths = (await readdir(pending, { recursive: true }))
   .map((path) => path.replaceAll("\\", "/"))
-  .filter((path) => /\.(?:html|mjs|css|json|webmanifest|png|svg|webp|geojson)$/.test(path))
+  .filter((path) => /\.(?:html|mjs|css|json|webmanifest|png|svg|webp|geojson|ico)$/.test(path))
   .filter((path) => path !== "version.json" && path !== "offline-worker.js")
   .sort();
 const versionHashes = await Promise.all(versionPaths.map(async (path) => createHash("sha256").update(path)
@@ -151,9 +163,10 @@ await writeFile(fromBuild("version.json"), JSON.stringify({
 if (offline) {
   const paths = (await readdir(pending, { recursive: true })).map((path) => path.replaceAll("\\", "/"))
     .filter((path) => /^(?:app\/|data\/).+\.(?:json|mjs|css)$/.test(path) ||
-      /^assets\/(?:icons|passports)\/.+\.(?:png|svg|webp)$/.test(path))
+      /^assets\/passports\/.+\.(?:png|svg|webp)$/.test(path) ||
+      /^assets\/brand\/v1\.0\/(?:01_Standard_Logo|03_Web_Favicon|04_App_PWA)\/.+\.(?:png|svg|ico)$/.test(path))
     .filter((path) => !/(^|\/)(?:api|auth|private|backups|staging|profile)(?:\/|$)/.test(path))
-    .concat(...(accountPilot ? [] : ["index.html"]), "manifest.webmanifest", "assets/branding/food-passport-mark.png",
+    .concat(...(accountPilot ? [] : ["index.html"]), "manifest.webmanifest", "favicon.ico",
       "assets/maps/country-ownership.png", "assets/maps/ne-50m-admin0.geojson").sort();
   await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", () => JSON.stringify(paths))
     .replace("/* noindex */ false", String(accountPilot))

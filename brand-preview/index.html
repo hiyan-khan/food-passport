@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Culipassia · Logo V1.0 动画预览</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/v1.0/03_Web_Favicon/favicon.svg">
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="./preview.mjs"></script>
+</head>
+<body>
+  <main>
+    <a href="../">返回网站预览</a>
+    <h1>Logo V1.0 动画预览</h1>
+    <div class="controls">
+      <button type="button" id="play" disabled>播放动画</button>
+      <label>背景
+        <select id="surface">
+          <option value="system">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+          <option value="transparent">透明</option>
+        </select>
+      </label>
+    </div>
+    <figure id="stage" data-surface="system" aria-label="Culipassia" role="img">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/v1.0/01_Standard_Logo/culipassia_horizontal_for_dark_bg_transparent.svg">
+        <img src="../assets/brand/v1.0/00_Master/culipassia_master_horizontal.svg" width="1100" height="360" alt="Culipassia">
+      </picture>
+    </figure>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

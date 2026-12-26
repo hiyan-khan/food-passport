@@ -187,9 +187,12 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   const worker = await readFile(join(directory, "dist/offline-worker.js"), "utf8");
   const bundle = JSON.parse(worker.match(/^const PUBLIC_FILES = (\[.*\]);$/m)[1]);
   for (const publicFile of ["app/passport/reader.css", "app/passport/config.json", "assets/passports/marks.svg",
-    "assets/passports/antarctica/page-01.webp", "assets/passports/asia/emblem.webp", "assets/branding/food-passport-mark.png"]) {
+    "assets/passports/antarctica/page-01.webp", "assets/passports/asia/emblem.webp",
+    "assets/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg", "favicon.ico", "manifest.webmanifest",
+    "assets/brand/v1.0/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png"]) {
     assert.ok(bundle.includes(publicFile), publicFile);
   }
+  assert.ok(bundle.every((path) => !path.startsWith("brand-preview/")));
   assert.ok(bundle.some((path) => /^data\/global\/cameraIndex-/.test(path)));
   assert.ok(bundle.some((path) => /^data\/cities\/tokyo\//.test(path)));
   assert.ok(bundle.every((path) => !/(^|\/)(?:\.\.|private|backups|staging|profile)(?:\/|$)/.test(path)));
