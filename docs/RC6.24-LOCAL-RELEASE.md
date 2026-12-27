@@ -26,7 +26,7 @@
 | 真实 Google 与历史数据 | 负责人在发布前确认 Google 登录正常、页面数据与原记录一致；浏览器已有会话，只读核对 |
 | 生产与回滚 | 当前 RC6.23 build `324c0b618c65d7fa5bc1`；指定部署成功且为当前生产；RC6.23 ZIP 431 文件校验通过 |
 
-Windows 首轮品牌单元测试和新版 PWA fixture 因路径分隔符失败；修正测试路径后分别复跑通过。没有延长超时或删减断言。沙箱首次无法启动本地 PostgreSQL，完整测试在允许本地子进程的环境重跑通过。
+Windows 首轮品牌单元测试和新版 PWA fixture 因路径分隔符失败；修正测试路径后分别复跑通过。没有延长超时或删减断言。首次沙箱内完整测试未结束，随后在允许本地子进程的环境重跑，289 项全部通过。
 
 ## 产物复现
 
@@ -47,4 +47,25 @@ Windows 首轮品牌单元测试和新版 PWA fixture 因路径分隔符失败�
 
 回滚目标：`2cd6d77b-2f89-48ae-8aa7-dcf3e02c20ca`。固定 pages.dev 地址保持现有 Access 保护，API 已确认部署存在且成功，正式域名当前正常提供同一部署。发生严重故障立即切回此部署，不清理用户数据。
 
-发布状态：最终验收完成，等待此提交 GitHub 检查通过后合并并 Direct Upload；此记录尚不代表已上线。
+## 正式发布结果
+
+- PR #21 已由草稿转为正式审核并合并；合并提交 `79fdccd3301393095e4a24593bf01df224507b25`。
+- 分支头 `75327946be243c3f4453b569b02026d4d7022cba` 的 push、pull_request 两项 GitHub Actions 和 Cloudflare Pages 预览检查全部成功。Actions PR run：`52067708403`。
+- 使用既有认证和部署脚本 Direct Upload，从独立临时目录上传、`--no-bundle`。生产部署：`affed55e-ce72-4606-a4cd-74663e900598`。
+- Cloudflare API 已确认其为 `food-passport` 当前 canonical production deployment；正式和旧域绑定均 active，production branch 仍为 main。
+- 正式站 `https://culipassia.com/version.json` 返回 `cb3b3979a7c650646eb4`。保留已验收产物中的 RC6.24 release-candidate manifest 字符串，避免改变构建；正式发布状态由本报告、CHANGELOG 和 release/releases.json 登记。
+- 29 项公开关键文件（正式品牌、favicon 引用、Apple Touch/PWA/分享图、入口、更新脚本、robots、sitemap 等）SHA256 与部署清单一致。
+- 正式站桌面 Chromium、iPhone WebKit 模拟的深浅色、游客 Google 登录入口、布局与图片加载全部通过，无 pageerror。PWA 控制器、正常刷新、离线已有页面检查通过。
+- 正式站既有账户页面由旧版通过正常刷新和「更新并刷新」进入 RC6.24，无白屏或刷新循环；登录会话保留，昵称、UID、到访、收藏和三个护照档案与负责人确认的发布前基线一致。没有增删改真实记录。Google 重新登录由负责人在发布前确认；上线后检查的是会话延续与账户显示，不虚报再次执行 OAuth 认证。未创建真实未受邀账户；邀请限制以隔离回归、生产游客入口及未改动的服务端/数据库代码共同核查。
+- `foodpassport.net/` 返回 301 → `https://culipassia.com/`；robots、sitemap 返回 200。生产管理和诊断路径仍受现有 Access 保护。
+- 正式 ZIP 无 brand-preview、动画脚本或动画图层；PR #20 仍独立、未合并。
+- RC6.23 指定回滚部署在上线后再次确认存在且成功，未触发回滚。
+
+## 剩余非关键事项
+
+- 根路径 `/favicon.ico` 被既有 Cloudflare Access 规则重定向到登录页。页面明确引用的 `/assets/brand/v1.0/03_Web_Favicon/` 图标均公开 200 且字节正确。为遵守授权边界，本次未修改 Access。根路径回退请求不记为通过。
+- `/brand-preview/` 在生产边缘也被现有 Access 保护，因此不以其 HTTP 状态证明不存在；无动画结论依据部署清单、源码及隔离构建 404 断言。
+- RC6.23 旧标签页即时自动发现的限制保留。手机既有系统图标缓存与社交平台抓取缓存未宣称已刷新。
+- 首次生产命令因自动审批服务额度不足而未执行；负责人要求继续后通过正常审批完成，未绕过审批。
+
+本地证据保存在工作区上级的 `rc624-*-tests.log`、`rc624-pwa-*.log`、`rc624-deployment.log`、`rc624-production-after.json` 与 `rc624-production/`。后者含正式站截图和结构化验收结果；截图均为无个人信息的游客页面。
