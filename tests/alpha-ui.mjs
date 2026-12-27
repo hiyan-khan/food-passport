@@ -85,7 +85,8 @@ try {
 
   // Public browsing remains open to guests without any account state read or write.
   await page.locator('[data-tab="restaurants"]').click();
-  await page.locator("#directory-nearby").click();
+  await page.locator("#directory-advanced > summary").click();
+  await page.locator("#filter-distance").selectOption("5");
   await page.waitForFunction(() => document.querySelector("#filter-distance").value === "5");
   await page.locator("#all-restaurants").getByText("餐厅坐标尚待核验", { exact:false }).waitFor();
   fixtureCoordinates = true;
@@ -93,12 +94,12 @@ try {
   await page.reload();
   await page.waitForFunction(() => Boolean(window.foodPassportExplore));
   await page.locator('[data-tab="restaurants"]').click();
-  await page.locator("#directory-nearby").click();
-  await page.waitForFunction(() => document.querySelector("#sort-tabs .is-selected")?.textContent.includes("距离最近"), { timeout: 5000 });
+  await page.locator("#sort-tabs button").nth(1).click();
+  await page.waitForFunction(() => document.querySelector("#sort-tabs .is-selected")?.textContent.includes("在你附近"), { timeout: 5000 });
   assert.match(await page.locator("#sort-note").innerText(), /197\/232.*近似直线距离/);
   assert.ok(await page.locator("#all-restaurants .feed-card").count() > 0);
   assert.match(await page.locator("#all-restaurants").innerText(), /约 [\d.]+ km（直线）/);
-  await page.locator("#directory-advanced summary").click();
+  await page.locator("#directory-advanced > summary").click();
   await page.locator("#filter-distance").selectOption("");
   await page.locator("#directory-random").click();
   await page.locator("#detail-overlay").waitFor({ state: "visible" });
@@ -174,16 +175,21 @@ try {
   await page.waitForFunction(() => document.querySelector(".world-label h1")?.textContent === "Find your next meal around the globe");
   assert.equal(await page.evaluate(() => localStorage.getItem("food-passport-locale")), null);
   assert.equal((await guestState()).locale, "zh-CN");
-  await page.locator("#global-halal").check();
-  assert.match(await page.locator("#global-filter-status").innerText(), /Active: Halal at this location/);
+  await page.locator("#global-exploration-filters").click();
+  await page.waitForFunction(() => document.querySelector("#restaurants-view")?.hidden === false);
+  assert.equal(await page.locator("#directory-advanced").evaluate(node => node.open), true);
+  await page.locator("#diet-picker > summary").click();
+  await page.locator('#diet-options input[value="halal_friendly"]').check();
+  assert.match(await page.locator("#filter-status").innerText(), /1 active filters/);
+  assert.match(await page.locator("#diet-selection").innerText(), /Halal Friendly/);
   assert.equal((await guestState()).settings.dietaryPreferences.halal, false);
-  await page.locator("#global-menu-close").click();
   await page.reload();
   await page.waitForFunction(() => Boolean(window.foodPassportExplore));
   assert.equal(await page.locator(".world-label h1").innerText(), "从地球，找到下一餐");
-  await page.locator("#global-menu-button").click();
-  assert.equal(await page.locator("#global-halal").isChecked(), false);
-  await page.locator("#global-menu-close").click();
+  await page.locator('[data-tab="restaurants"]').click();
+  await page.locator("#directory-advanced > summary").click();
+  await page.locator("#diet-picker > summary").click();
+  assert.equal(await page.locator('#diet-options input[value="halal_friendly"]').isChecked(), false);
 
   // Uninvited Google callback landing: trilingual in-site notice with return-to-explore.
   const inviteCases = [

@@ -29,9 +29,9 @@ English: **Alpha 0.1 RC6.22 review draft, not in effect**.\
 - 界面语言、城市、饮食偏好和筛选状态；
 - 护照、印章、收藏、到访日期、备注和设置；
 - 用户主动选择的照片（仅保留在本机，不上传）；
-- 经用户操作后取得的粗略位置，用于本机城市判断和距离功能。
+- 一个防止重复自动请求定位的布尔标记。
 
-清除站点数据、使用无痕模式或更换设备可能导致本机记录丢失。请先导出 JSON 备份。位置权限仅在用户点击后申请；拒绝后仍可使用网站。
+清除站点数据、使用无痕模式或更换设备可能导致本机记录丢失。请先导出 JSON 备份。网站首次访问时会在浏览器允许的情况下自动请求定位；已授权时获取当前位置，拒绝后不再自动请求，可在距离功能中主动重试。精确坐标仅在当前页面内存中保存，用于本机近似距离计算，不写入本机存储或上传；与定位有关而写入本机存储的仅是该防重复请求布尔标记（存储受限时仅保留在内存中）。不会根据位置自动切换城市或限制目录；拒绝定位或获取失败不影响浏览及其他功能。
 
 离线缓存只包含构建后的公开静态资源（页面、脚本、样式、目录和护照美术），不包含账户 API 响应、会话 Cookie、密码、照片或同步记录。缓存按站点来源和构建版本隔离；退出账户不会删除游客本机记录。
 
@@ -107,9 +107,9 @@ Alpha 0.1 不面向儿童单独设计，也不主动收集儿童数据。服务�
 - 表示言語、都市、食事条件、フィルター状態
 - パスポート、スタンプ、お気に入り、訪問日、メモ、設定
 - 利用者が選択した写真（端末内のみ、アップロードなし）
-- 利用者の操作後に取得したおおよその位置（端末内の都市判定と距離機能）
+- 位置情報の自動要求の重複を防ぐためのブール値のフラグ
 
-サイトデータの削除、プライベートモード、端末変更により記録が失われる場合があります。事前に JSON バックアップを書き出してください。位置情報は操作時のみ許可を求め、拒否しても利用できます。
+サイトデータの削除、プライベートモード、端末変更により記録が失われる場合があります。事前に JSON バックアップを書き出してください。初回訪問時に、ブラウザーが許可する場合は位置情報を自動的に要求し、許可済みの場合は現在地を取得します。拒否後は自動要求を繰り返さず、距離機能から再試行できます。正確な座標は現在のページのメモリー内にのみ保持し、端末内の距離計算に使用します。端末に保存したり送信したりせず、位置情報に関して端末に保存するのは重複した自動要求を防ぐための上記のブール値のフラグのみです（ストレージが制限されている場合はメモリー内のみ）。位置による都市の自動切替や一覧の制限は行いません。位置情報を拒否した場合や取得に失敗した場合も、閲覧やその他の機能は利用できます。
 
 オフラインキャッシュには、ビルド済みの公開静的資産（ページ、スクリプト、スタイル、店舗データ、パスポート画像）のみを含み、アカウント API の応答、セッション Cookie、パスワード、写真、同期記録は含みません。キャッシュはオリジンとビルド単位で分離され、ログアウトしてもゲストの端末内記録は削除されません。
 
@@ -185,9 +185,9 @@ Guest mode does not require an email address. Depending on the feature, the foll
 - interface language, city, dietary preferences, and filter state;
 - passports, stamps, favorites, visit dates, notes, and settings;
 - photos you choose to add (kept on the device; not uploaded);
-- approximate location obtained after your action, used on the device for city selection and distance features.
+- a boolean flag used only to prevent repeated automatic location requests.
 
-Clearing site data, using private browsing, or changing devices may remove local records. Export a JSON backup first. Location permission is requested only after you act; declining does not block the site.
+Clearing site data, using private browsing, or changing devices may remove local records. Export a JSON backup first. On the first visit, the site automatically requests location when the browser permits it; if permission was already granted, it obtains a current position. After a refusal, it does not repeat the automatic request; you can retry from the distance controls. Precise coordinates are held only in current page memory and used for on-device distance calculations; they are never written to local storage or uploaded. The only location-related item stored on the device is the boolean flag described above to prevent repeated automatic requests (held in memory only if storage is blocked). The site does not automatically switch the city or restrict the catalogue based on location. Refusing location or failing to obtain it does not affect browsing or other features.
 
 The offline cache contains only built public static assets (pages, scripts, styles, catalog data, and passport artwork). It does not contain account API responses, session cookies, passwords, photos, or synced records. Caches are isolated by origin and build version. Signing out does not delete guest records stored on the device.
 
