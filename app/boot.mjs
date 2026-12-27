@@ -1,4 +1,5 @@
-import { offlineEnabled, preferenceKey } from "./release-mode.mjs";
+import { preferenceKey } from "./release-mode.mjs";
+import { mountPwaUpdate } from "./pwa-update.mjs";
 import { fetchJsonWithFallback, prepareCityCatalog, resolveCity } from "./catalog/runtime.mjs";
 import { validateAbout, validateManifest } from "./catalog/validation.mjs";
 
@@ -50,33 +51,11 @@ banner.append(message, retry);
 document.querySelector(".app-shell").prepend(banner);
 
 const currentBuild = document.querySelector('meta[name="food-passport-build"]')?.content || "dev";
-const updateCopies = {
-  "zh-CN": { message: "发现新版本。更新会保留本机护照、收藏和打卡。", action: "更新并刷新", version: "版本" },
-  "ja-JP": { message: "新しいバージョンがあります。端末のパスポート、お気に入り、訪問記録は保持されます。", action: "更新して再読み込み", version: "バージョン" },
-  "en-US": { message: "A new version is available. Your passport, favorites, and visits stay on this device.", action: "Update and reload", version: "Version" }
-};
-const updateBanner = document.createElement("div");
-updateBanner.className = "app-update";
-updateBanner.hidden = true;
-updateBanner.setAttribute("role", "status");
-const updateMessage = document.createElement("span");
-const updateButton = document.createElement("button");
-updateButton.type = "button";
-updateBanner.append(updateMessage, updateButton);
-document.querySelector(".app-shell").prepend(updateBanner);
-
-function updateCopy() {
-  return updateCopies[window.__FOOD_PASSPORT_LOCALE || document.documentElement.lang] || updateCopies["zh-CN"];
-}
 function showVersion() {
+  const locale = window.__FOOD_PASSPORT_LOCALE || document.documentElement.lang;
+  const label = { "zh-CN": "版本", "ja-JP": "バージョン", "en-US": "Version" }[locale] || "版本";
   const node = document.querySelector("#app-version");
-  if (node) node.textContent = `${updateCopy().version} ${currentBuild.slice(0, 8)}`;
-}
-function showUpdate() {
-  const copy = updateCopy();
-  updateMessage.textContent = copy.message;
-  updateButton.textContent = copy.action;
-  updateBanner.hidden = false;
+  if (node) node.textContent = `${label} ${currentBuild.slice(0, 8)}`;
 }
 showVersion();
 window.addEventListener("food-passport:language", showVersion);
@@ -218,7 +197,7 @@ if (!(await loading) && !current) {
     install({ ...release, city, usedFallback: true, groups: prepareCityCatalog(release.catalog, city, release.geography, release.cuisines) });
   } catch { /* the retry banner remains available */ }
 }
-await Promise.all([explore, shell]);
+const [, { updateBlocked }] = await Promise.all([explore, shell]);
 showStatus();
 
 document.querySelector(".bottom-nav")?.removeAttribute("inert");
@@ -227,80 +206,4 @@ performance.mark("app-ready");
 
 window.dispatchEvent(new Event("food-passport:ui-ready"));
 
-let registrationPromise = null;
-let reloadingForUpdate = false;
-function reloadForUpdate() {
-  if (reloadingForUpdate) return;
-  reloadingForUpdate = true;
-  location.reload();
-}
-function applyUpdate() {
-  updateButton.disabled = true;
-  // Do not make the update button wait for a browser update job or an
-  // installing worker before it can navigate to the network-first entry.
-  setTimeout(reloadForUpdate, 2000);
-  registrationPromise?.then(registration => {
-    if (registration?.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
-    else return registration?.update();
-  }).catch(() => {});
-}
-updateButton.addEventListener("click", applyUpdate);
-
-async function pollVersion() {
-  try {
-    const response = await fetch(new URL("../version.json", import.meta.url), {
-      cache: "no-store", credentials: "same-origin", redirect: "error"
-    });
-    if (!response.ok) return;
-    const value = await response.json();
-    if (value?.build && value.build !== currentBuild) {
-      showUpdate();
-      return true;
-    }
-  } catch { /* offline or protected network */ }
-}
-pollVersion();
-setInterval(pollVersion, 5 * 60 * 1000);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return;
-  pollVersion();
-  registrationPromise?.then((registration) => registration?.update()).catch(() => {});
-});
-window.addEventListener("online", pollVersion);
-
-if (offlineEnabled && "serviceWorker" in navigator) {
-  const worker = new URL("../offline-worker.js", import.meta.url);
-  const warmStaticCache = () => navigator.serviceWorker.controller?.postMessage({ type: "FOOD_PASSPORT_WARM_STATIC" });
-  const register = () => {
-    const scope = new URL("./", worker).href;
-    registrationPromise = navigator.serviceWorker.getRegistration(scope).then(registration => {
-      const existing = registration?.active || registration?.waiting || registration?.installing;
-      if (registration?.scope === scope && existing &&
-          new URL(existing.scriptURL).pathname === worker.pathname) return registration;
-      return navigator.serviceWorker.register(worker, { scope, updateViaCache: "none" });
-    }).then(registration => {
-      registration.addEventListener("updatefound", () => {
-        const installing = registration.installing;
-        if (!installing) return;
-        installing.addEventListener("statechange", () => {
-          if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate();
-        });
-      });
-      warmStaticCache();
-      return registration;
-    }).catch((error) => {
-      console.warn("Offline preparation unavailable", error);
-      return null;
-    });
-  };
-  navigator.serviceWorker.addEventListener("controllerchange", async () => {
-    warmStaticCache();
-    if (await pollVersion()) reloadForUpdate();
-  });
-  navigator.serviceWorker.addEventListener("message", event => {
-    if (event.data?.type === "FOOD_PASSPORT_UPDATED") pollVersion();
-  });
-  // Let the catalog and first map frame finish before fetching the offline bundle.
-  const idle = () => typeof requestIdleCallback === "function" ? requestIdleCallback(register, { timeout: 1800 }) : setTimeout(register, 300);
-  if (document.readyState === "complete") idle(); else window.addEventListener("load", idle, { once: true });
-}
+mountPwaUpdate(currentBuild, updateBlocked);

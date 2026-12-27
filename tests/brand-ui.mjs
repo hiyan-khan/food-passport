@@ -147,35 +147,53 @@ async function pwaUpgrade(keepOpen = false) {
       return state.favorites;
     });
     assert.notEqual(build, oldBuild);
-    if (!keepOpen) {
-      const reopened = await context.newPage();
-      await page.close();
-      page = reopened;
-    }
     dist = candidate;
     traceUpgrade = true;
     let navigations = 0;
     page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
-    const cdp = await context.newCDPSession(page);
-    if (keepOpen) {
-      if (process.env.BRAND_CASES === "hot-browser-check") {
-        // Diagnose the browser's update check separately from RC6.23's
-        // visibility polling. Leave the document and its app controls live.
-        await cdp.send("ServiceWorker.enable");
-        await cdp.send("ServiceWorker.updateRegistration", { scopeURL: base + "/" });
-      } else {
-        await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-      }
-      const update = page.locator(".app-update button");
-      await page.waitForFunction(build => document.querySelector('meta[name="food-passport-build"]').content === build ||
-        !document.querySelector(".app-update").hidden, build, { timeout: 30000 });
-      if (await update.isVisible()) await update.click();
+    if (process.env.BRAND_CASES === "legacy-versioned-check") {
+      // Diagnostic only: ask the browser to fetch the exact published
+      // worker without reload, activation or synthetic consent.
+      await page.evaluate(async () => {
+        const { build } = await (await fetch("/version.json", { cache: "no-store" })).json();
+        void navigator.serviceWorker.register(`/offline-worker.js?v=${build}`,
+          { scope: "/", updateViaCache: "none" });
+      });
+    } else if (process.env.BRAND_CASES?.includes("browser-check")) {
+      const diagnostics = await context.newCDPSession(page);
+      await diagnostics.send("ServiceWorker.enable");
+      await diagnostics.send("ServiceWorker.updateRegistration", { scopeURL: base + "/" });
     } else {
-      await cdp.send("ServiceWorker.enable");
-      await cdp.send("ServiceWorker.setForceUpdateOnPageLoad", { forceUpdateOnPageLoad: true });
-      await page.goto(base);
-      await cdp.send("ServiceWorker.setForceUpdateOnPageLoad", { forceUpdateOnPageLoad: false });
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     }
+    // A published version is not a ready worker. RC6.23 can display its
+    // banner while update() is still checking or the worker is installing.
+    await until(page, async () => page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return registration?.waiting?.state === "installed";
+    }));
+    assert.equal(navigations, 0);
+    if (keepOpen) {
+      await page.locator(".app-update button").click();
+    } else {
+      const waitingScript = await page.evaluate(async () =>
+        (await navigator.serviceWorker.getRegistration()).waiting.scriptURL);
+      const reopened = await context.newPage();
+      const observer = await context.newCDPSession(reopened);
+      let released = false, closed = false;
+      observer.on("ServiceWorker.workerVersionUpdated", ({ versions }) => {
+        if (closed && versions.some(worker => worker.scriptURL === waitingScript && worker.status === "activated")) {
+          released = true;
+        }
+      });
+      await observer.send("ServiceWorker.enable");
+      closed = true;
+      await page.close();
+      await until(reopened, () => released);
+      page = reopened;
+      await page.goto(base);
+    }
+    const cdp = await context.newCDPSession(page);
     try {
       await page.waitForFunction(build =>
         document.querySelector('meta[name="food-passport-build"]').content === build &&
@@ -233,6 +251,128 @@ async function pwaUpgrade(keepOpen = false) {
   }
 }
 
+async function until(page, predicate) {
+  const end = Date.now() + 12000;
+  while (Date.now() < end) {
+    if (await predicate()) return;
+    await delay(100);
+  }
+  const state = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    return { version: document.querySelector('meta[name="food-passport-build"]')?.content,
+      installed: reg?.waiting?.state, installing: reg?.installing?.state,
+      active: reg?.active?.scriptURL, online: navigator.onLine };
+  });
+  assert.fail(`PWA state not reached: ${JSON.stringify(state)}`);
+}
+
+async function consentUpgrade() {
+  const { worker, assets } = builds.get(candidate);
+  const current = JSON.parse(assets.get(resolve(candidate, "version.json"))).build;
+  // Simulate the next RC6.24 package with the same app code and a new
+  // generated build fingerprint. No production URL or state is used.
+  const next = current.replace(/^./, current[0] === "a" ? "b" : "a");
+  const nextDir = candidate + "-next-fixture";
+  builds.set(nextDir, { worker, assets: new Map([...assets].map(([path, bytes]) => {
+    const relative = path.slice(candidate.length + 1);
+    return [resolve(nextDir, relative), ["version.json", "index.html", "offline-worker.js"].includes(relative)
+      ? Buffer.from(bytes.toString().replaceAll(current, next)) :
+      relative === "app/shell.css" ? Buffer.from(bytes.toString() + "\n/* next-build-fixture */") : bytes];
+  })) });
+  const browser = await launch(chromium);
+  try {
+    const context = await browser.newContext();
+    const peer = await context.newPage(), page = await context.newPage();
+    for (const tab of [peer, page]) {
+      await tab.goto(base);
+      await appReady(tab);
+      await tab.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    }
+    const original = await page.evaluate(async () => {
+      await (await fetch("/app/shell.css")).text();
+      await caches.open("independent-test-cache");
+      localStorage.setItem("rc624-fixture", "local setting");
+      const { createUserStore } = await import("/app/passport/store.mjs");
+      const store = createUserStore();
+      const state = await store.getState();
+      state.favorites.push({ restaurantId: "update-fixture" });
+      await store.saveState(state);
+      return state.favorites;
+    });
+    await until(page, () => page.evaluate(async () => Boolean(await caches.match("/app/shell.css"))));
+    let peerNavigations = 0, navigations = 0;
+    peer.on("framenavigated", frame => { if (frame === peer.mainFrame()) peerNavigations++; });
+    page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
+    await context.setOffline(true);
+    dist = nextDir;
+    await peer.bringToFront();
+    await page.bringToFront();
+    assert.equal(await page.locator(".app-update").isVisible(), false);
+    await context.setOffline(false);
+    // Focus/resume requests a check even on browsers that do not dispatch
+    // an online event until the next network operation.
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await until(page, async () => page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return registration?.waiting?.state === "installed";
+    }));
+    await page.locator(".app-update").waitFor({ state: "visible" });
+    await page.getByRole("button", { name: "立即更新", exact: true }).waitFor();
+    assert.equal(navigations, 0);
+    assert.equal(peerNavigations, 0);
+    await page.evaluate(() => {
+      window.__FOOD_PASSPORT_LOCALE = "ja-JP";
+      window.dispatchEvent(new Event("food-passport:language"));
+    });
+    await page.getByRole("button", { name: "後で", exact: true }).click();
+    assert.equal(await page.locator(".app-update").isVisible(), false);
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    assert.equal(await page.locator(".app-update").isVisible(), false);
+
+    await peer.bringToFront();
+    await peer.evaluate(() => {
+      window.__FOOD_PASSPORT_LOCALE = "en-US";
+      window.dispatchEvent(new Event("food-passport:language"));
+      window.dispatchEvent(new Event("focus"));
+    });
+    const apply = peer.getByRole("button", { name: "Update now", exact: true });
+    await apply.waitFor({ state: "visible" });
+    await peer.evaluate(() => {
+      document.querySelector(".account-dialog").showModal();
+      document.querySelector(".app-update button").click();
+    });
+    await peer.getByText("Finish the current action or close the editing window before updating.").waitFor();
+    assert.equal(peerNavigations, 0);
+    await peer.evaluate(() => document.querySelector(".account-dialog").close());
+    await apply.click();
+    await until(peer, async () => {
+      const version = await peer.locator('meta[name="food-passport-build"]').getAttribute("content");
+      if (version === next) return true;
+      const notice = await peer.locator(".app-update [role=status]").textContent();
+      assert.doesNotMatch(notice, /Finish work in your other tabs|still pending/,
+        `confirmed update failed while the second tab was open: ${notice}`);
+      return false;
+    });
+    await appReady(peer);
+    assert.equal(peerNavigations, 1);
+    assert.equal(navigations, 0);
+    assert.equal(await page.locator('meta[name="food-passport-build"]').getAttribute("content"), current);
+    const css = async tab => tab.evaluate(async () => (await fetch("/app/shell.css")).text());
+    assert.match(await css(peer), /next-build-fixture/);
+    assert.doesNotMatch(await css(page), /next-build-fixture/, "existing tab retains its scoped stylesheet");
+    assert.deepEqual(await peer.evaluate(async () => {
+      const { createUserStore } = await import("/app/passport/store.mjs");
+      return { favorites: (await createUserStore().getState()).favorites,
+        local: localStorage.getItem("rc624-fixture"), independent: (await caches.keys()).includes("independent-test-cache") };
+    }), { favorites: original, local: "local setting", independent: true });
+    console.log("PASS waiting worker, background/online discovery, later, Japanese/English controls, account dialog guard, single-tab consent, peer and local data retention");
+  } finally {
+    dist = candidate;
+    builds.delete(nextDir);
+    await browser.close();
+  }
+}
+
 async function comparePageLoad() {
   const browser = await launch(chromium);
   try {
@@ -267,8 +407,11 @@ try {
     catch (error) { failures.push(entry[0]); console.error(entry[0], error); }
   }
   if (baseline) {
-    const checks = process.env.BRAND_CASES?.startsWith("hot") ? [function openTabUpgrade() { return pwaUpgrade(true); }] :
-      [pwaUpgrade, function openTabUpgrade() { return pwaUpgrade(true); }, comparePageLoad];
+    const openTab = () => pwaUpgrade(true);
+    const checks = process.env.BRAND_CASES?.startsWith("legacy-") ? [openTab, pwaUpgrade] :
+      process.env.BRAND_CASES?.startsWith("hot") ? [openTab] :
+      process.env.BRAND_CASES === "consent" ? [consentUpgrade] :
+      [pwaUpgrade, openTab, consentUpgrade, comparePageLoad];
     for (const check of checks) {
       try { await check(); }
       catch (error) { failures.push(check.name); console.error(error); }

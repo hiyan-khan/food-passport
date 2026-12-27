@@ -46,6 +46,13 @@ new MutationObserver((records) => {
 watchCountryStamps(document);
 const guestStore = createUserStore({ namespace: acceptanceNamespace });
 let store = guestStore, accountController;
+let writesInFlight = 0, checkInInFlight = false;
+
+export function updateBlocked() {
+  return writesInFlight > 0 || checkInInFlight || importingBackup || Boolean(migratingPassports) ||
+    accountController?.updateBlocked() ||
+    Boolean(document.querySelector("dialog[open], #detail-overlay:not([hidden]) .v02-checkin[open]"));
+}
 const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
 let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: false, geographicRegionCommemorativeStamps: false, continentCommemorativeStamps: false, worldExplorationStamp: false } };
 const [initialUser, suppliedConfig, acceptance] = await Promise.all([
@@ -120,11 +127,12 @@ function localSaved(target, saved) {
 }
 async function persist(next = user) {
   const target = store;
+  writesInFlight++;
   try { return localSaved(target, await (typeof next === "function" ? target.mutateState(next) : target.saveState(next))); }
   catch (error) {
     if (error.message === "profile_changed_after_import") window.alert(t("backupProfileUpdated"));
     throw error;
-  }
+  } finally { writesInFlight--; }
 }
 // Guests can browse everything public and preview passport/stamp styles, but
 // personal records need an account. The standalone acceptance preview build is
@@ -806,10 +814,11 @@ function addDetailTools() {
     const submit = q('button[type="submit"]', form);
     if (submit.disabled) return;
     submit.disabled = true;
+    checkInInFlight = true;
     const target = store;
-    let photoData = null; const file = form.elements.photo.files?.[0];
-    if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
     try {
+      let photoData = null; const file = form.elements.photo.files?.[0];
+      if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
       if (target !== store) throw new Error("profile_changed");
       let result;
       await persist(current => {
@@ -825,7 +834,7 @@ function addDetailTools() {
       toast(t("checkInSaved"));
     }
     catch { toast(t("saveFailed")); }
-    finally { submit.disabled = false; }
+    finally { checkInInFlight = false; submit.disabled = false; }
   });
 }
 

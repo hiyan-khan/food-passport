@@ -69,7 +69,7 @@ test("the offline worker falls back to its scoped bundle only after a network fa
     listeners.get(type)({ request: { url, method: "GET", headers: new Headers(), ...props }, waitUntil: callback, respondWith: callback });
     return pending;
   };
-  await delivered("install");
+  assert.equal(listeners.has("install"), false);
   let warming;
   listeners.get("message")({ data: { type: "FOOD_PASSPORT_WARM_STATIC" }, waitUntil: promise => { warming = promise; } });
   await warming;
@@ -151,9 +151,9 @@ test("offline worker activates even when a restricted PWA cannot precache every 
       clients: { claim() {}, matchAll: async () => [] }, skipWaiting: () => { skipped = true; },
       addEventListener: (type, fn) => listeners.set(type, fn) } });
   let pending;
-  listeners.get("install")({ waitUntil: (promise) => { pending = promise; } });
+  listeners.get("activate")({ waitUntil: (promise) => { pending = promise; } });
   await pending;
-  assert.equal(skipped, true);
+  assert.equal(skipped, false);
   listeners.get("message")({ data: { type: "FOOD_PASSPORT_WARM_STATIC" }, waitUntil: promise => { pending = promise; } });
   await pending;
   assert.deepEqual(stored, [root]);
@@ -271,9 +271,8 @@ test("a stalled static download cannot block an update and is retried on demand"
       skipWaiting: () => { skipped = true; }, addEventListener: (type, fn) => listeners.set(type, fn) }
   });
   let pending;
-  listeners.get("install")({ waitUntil: promise => { pending = promise; } });
-  await pending;
-  assert.ok(skipped);
+  assert.equal(listeners.has("install"), false);
+  assert.equal(skipped, false);
   assert.equal(stalledSignal, undefined);
   listeners.get("message")({ data: { type: "FOOD_PASSPORT_WARM_STATIC" }, waitUntil: promise => { pending = promise; } });
   await pending;
@@ -289,4 +288,36 @@ test("a stalled static download cannot block an update and is retried on demand"
   assert.equal(await (await response).text(), "asset");
   await cacheWrite;
   assert.ok(files.has(root + artwork));
+});
+
+test("a confirmed update waits if another in-scope tab would reload itself", async () => {
+  const root = "https://example.com/app/";
+  const worker = (await readFile(new URL("../scripts/offline-worker.js", import.meta.url), "utf8"))
+    .replace("/* offline-files */ []", JSON.stringify(["app/boot.mjs"]))
+    .replace("offline-build-version", "candidate");
+  const listeners = new Map();
+  const requester = { id: "owner", url: root };
+  const legacy = { id: "legacy", url: root, postMessage() {} };
+  const modern = { id: "modern", url: root, postMessage(data, [port]) { port.postMessage({ supported: true }); } };
+  const sibling = { id: "sibling", url: "https://example.com/other/" };
+  let windows = [requester, legacy, sibling], skips = 0;
+  vm.runInNewContext(worker, { URL, MessageChannel, clearTimeout,
+    setTimeout: (callback) => setTimeout(callback, 25),
+    self: { location: { href: root + "offline-worker.js" }, registration: { scope: root },
+      clients: { matchAll: async () => windows }, skipWaiting: async () => { skips++; },
+      addEventListener: (type, fn) => listeners.set(type, fn) } });
+  const send = async (type, source = requester) => {
+    let pending, reply;
+    listeners.get("message")({ data: { type }, source, ports: [{ postMessage(value) { reply = value; } }],
+      waitUntil(promise) { pending = promise; } });
+    await pending;
+    return reply;
+  };
+  assert.equal((await send("FOOD_PASSPORT_BUILD")).build, "candidate");
+  assert.equal((await send("SKIP_WAITING", sibling)).accepted, false);
+  assert.equal((await send("SKIP_WAITING")).blocked, true);
+  assert.equal(skips, 0);
+  windows = [requester, modern, sibling];
+  assert.equal((await send("SKIP_WAITING")).accepted, true);
+  assert.equal(skips, 1);
 });

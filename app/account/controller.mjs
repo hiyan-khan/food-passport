@@ -374,7 +374,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (!store || !enabled) return;
     setPending(true);
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(() => void runSync().catch(() => {}), wait);
+    retryTimer = setTimeout(() => {
+      retryTimer = 0;
+      void runSync().catch(() => {});
+    }, wait);
   }
 
   async function runSync() {
@@ -632,6 +635,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
 
   async function leaveAccount(remove) {
     clearTimeout(retryTimer);
+    retryTimer = 0;
     const previous = store;
     store = null;
     profile = null;
@@ -1022,7 +1026,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     void resume();
   }
   return {
-    resume, localChanged: scheduleSync, nickname: () => profile?.nickname || null,
+    resume, localChanged: scheduleSync,
+    updateBlocked: () => Boolean(busy || job || mergeInFlight || retryTimer),
+    nickname: () => profile?.nickname || null,
     identity: () => profile ? { nickname: profile.nickname || "", uid: profile.uid || null,
       email: profile.email || "" } : null,
     async languageChanged() {
