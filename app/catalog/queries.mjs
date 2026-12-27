@@ -1,3 +1,5 @@
+import { verifiedPrice } from "./attributes.mjs";
+import { validAddressCoordinates } from "./validation.mjs";
 import { SUPPORTED_LOCALES, translate, localizedTaxonomyLabel } from "../i18n.mjs";
 import { isPublicRestaurant } from "./eligibility.mjs";
 
@@ -280,15 +282,13 @@ export function distanceKm(a, b) {
   const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
 }
-function hasCoordinates(row) { return Number.isFinite(row?.lat)&&Number.isFinite(row?.lon)&&Math.abs(row.lat)<=90&&Math.abs(row.lon)<=180&&!(row.lat===0&&row.lon===0); }
-function effectiveScoreSource(row) { return row.scoreSource||row.source||""; }
+function hasCoordinates(row) { return Number.isFinite(row?.lat) && Number.isFinite(row?.lon) && validAddressCoordinates(row); }
 export function sortAvailability(rows, userLocation = null) {
   return {
     recommended: true,
     recent: Boolean(userLocation && rows.some(hasCoordinates)),
-    rating: rows.some(row=>Number.isFinite(row.rating)),
-    price: rows.some(row=>Number.isFinite(row.min)),
-    newest: rows.some(row=>Number.isFinite(Date.parse(row.added_on||row.created_on||""))),
+    rating: false,
+    price: true,
   };
 }
 export function chooseRandomRestaurant(rows, previousId = null, random = Math.random) {
@@ -313,38 +313,23 @@ export function sortRestaurants(rows, sort = "recommended", { userLocation = nul
   const result=original.sort((a,b)=>{
     const x=a.row,y=b.row;
     if(sort==="recent")return missingLast(a,b,distanceKm(userLocation,x),distanceKm(userLocation,y));
-    if(sort==="rating"){
-      const xs=effectiveScoreSource(x),ys=effectiveScoreSource(y);
-      if(Boolean(xs)!==Boolean(ys))return xs?-1:1;
-      if(xs&&ys&&xs!==ys)return xs.localeCompare(ys,"zh-CN")||byIndex(a,b);
-      const rated=missingLast(a,b,x.rating,y.rating,true);
-      if(rated)return rated;
-      return missingLast(a,b,x.count,y.count,true);
-    }
-    if(sort==="price")return missingLast(a,b,x.min,y.min);
-    if(sort==="newest")return missingLast(a,b,Date.parse(x.added_on||x.created_on||""),Date.parse(y.added_on||y.created_on||""),true);
+    if(sort==="price")return missingLast(a,b,verifiedPrice(x)?.min,verifiedPrice(y)?.min);
     const quality=(row)=>[row.verification_level==="店铺与菜系已核实"?1:0,row.official_source?1:0,Array.isArray(row.source_links)?row.source_links.length:0];
     const qx=quality(x),qy=quality(y);
     for(let i=0;i<qx.length;i++)if(qx[i]!==qy[i])return qy[i]-qx[i];
-    const xs=effectiveScoreSource(x),ys=effectiveScoreSource(y);
-    if(xs&&xs===ys){const rated=missingLast(a,b,x.rating,y.rating,true);if(rated)return rated;const counted=missingLast(a,b,x.count,y.count,true);if(counted)return counted;}
     return byIndex(a,b);
   });
   return result.map(({row})=>row);
 }
 export function formatPrice(restaurant, locale = "zh-CN") {
-  const { min, max } = restaurant;
+  const { min, max } = verifiedPrice(restaurant) || {};
   if (!Number.isFinite(min)) return translate(locale, "budgetUnknown");
   return translate(locale, Number.isFinite(max) ? "priceRange" : "priceFrom", {
     min: min.toLocaleString(locale), max: max?.toLocaleString(locale), unit: translate(locale, "perPerson")
   });
 }
 export function ratingSummary(restaurant, locale = "zh-CN") {
-  if (!Number.isFinite(restaurant.rating)) return translate(locale, "ratingUnknown");
-  const source = restaurant.scoreSource || restaurant.source || translate(locale, "ratingSourceUnknown");
-  const count = Number.isFinite(restaurant.count) ? translate(locale, "ratingCount", { count: restaurant.count.toLocaleString(locale) }) : null;
-  const checked = restaurant.checked ? translate(locale, "checkedDate", { date: restaurant.checked }) : null;
-  return [`${source} ${restaurant.rating} / 5`, count, checked, translate(locale, "historicRating")].filter(Boolean).join(" · ");
+  return translate(locale, "sortUnavailable");
 }
 export function resolveCityFromCoordinates(lat,lon) {
   if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;

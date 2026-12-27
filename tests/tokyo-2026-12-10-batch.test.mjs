@@ -19,7 +19,7 @@ const heldNames = [
 ];
 
 test("the 2026-12-10 Tokyo batch adds 82 verified stores with complete publication evidence", () => {
-  assert.equal(catalog.dataVersion, "tokyo-2026-12-21-r3");
+  assert.equal(catalog.dataVersion, "tokyo-2026-12-27-rc6.25");
   assert.equal(manifest.dataVersion, catalog.dataVersion);
   assert.equal(catalog.publishedRecordCount, catalog.restaurants.length);
   assert.equal(imported.length, 82);

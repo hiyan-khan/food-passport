@@ -1,3 +1,4 @@
+import { coordinateFixture } from "./fixtures/exploration.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -58,7 +59,7 @@ test("distance excludes placeholder restaurant coordinates and invalid bounds", 
   const loc = { lat: 35.6, lon: 139.7 };
   assert.equal(distanceKm(loc, {lat:0,lon:0}), null);
   assert.equal(distanceKm(loc, {lat:95,lon:10}), null);
-  const rows = [{id:"unknown",lat:0,lon:0}, {id:"known", ...loc}];
+  const rows = [{id:"unknown",lat:0,lon:0}, {id:"known", ...coordinateFixture(loc.lat,loc.lon)}];
   assert.equal(sortRestaurants(rows,"recent",{userLocation:loc})[0].id, "known");
 });
 import { handleAccount } from "../server/account.mjs";

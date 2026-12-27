@@ -275,11 +275,11 @@ test("V0.2 keeps the five-tab shell, Tokyo entry, Osaka unavailable, and the fou
   assert.doesNotMatch(scripts, /merchantOnboarding|publicProfile/i);
   assert.match(fs.readFileSync(new URL("../app/release-mode.mjs", import.meta.url), "utf8"), /accountPilot = false/);
 });
-test("global menu is the shared language and dietary preference entry with intentional location/reset actions", () => {
+test("global menu links to the single dietary picker and keeps manual location/reset actions", () => {
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const scripts = fs.readFileSync(new URL("../app/shell.mjs", import.meta.url), "utf8");
   const v1 = fs.readFileSync(new URL("../app/explore.mjs", import.meta.url), "utf8");
-  for (const id of ["global-menu-button", "global-language", "global-halal", "global-vegetarian", "global-locate", "global-reset-globe", "global-about-open"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ["global-menu-button", "global-language", "global-exploration-filters", "global-locate", "global-reset-globe", "global-about-open"]) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(scripts, /foodPassportExplore\?\.setDietaryFilters/);
   assert.match(scripts, /foodPassportExplore\.locate\(\)/);
   assert.match(scripts, /foodPassportExplore\?\.resetGlobe\(\)/);

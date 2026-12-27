@@ -1,3 +1,4 @@
+import { coordinateFixture, priceFixture } from "./fixtures/exploration.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -131,21 +132,21 @@ test("origin map anchors are labeled as representative, sourced centers and neve
  assert.equal(shaanxi.address,"東京都中央区新川1-13-6 中央精器ビル1F");assert.equal(shaanxi.rating,null);assert.equal(shaanxi.min,null);
 });
 test("distance sorting requires authorized location and restaurant coordinates",()=>{
- const rows=[{name:"near",lat:35.68,lon:139.76},{name:"far",lat:35.7,lon:139.8},{name:"unknown"}],loc={lat:35.68,lon:139.76};
+ const rows=[{name:"near",...coordinateFixture(35.68,139.76)},{name:"far",...coordinateFixture(35.7,139.8)},{name:"unknown"}],loc={lat:35.68,lon:139.76};
  assert.equal(sortAvailability(rows,null).recent,false);assert.equal(sortAvailability(rows,loc).recent,true);
  assert.deepEqual(sortRestaurants(rows,"recent",{userLocation:loc}).map(r=>r.name),["near","far"]);
  assert.ok(Math.abs(distanceKm(loc,rows[1])-4.2)<1);
 });
-test("rating and price sort stably, keep missing values last, and never compare ratings across sources",()=>{
+test("third-party ratings have no sorting effect; verified prices sort stably with unknown last",()=>{
  const rows=[{name:"B higher",scoreSource:"B",rating:5,count:20},{name:"A lower",scoreSource:"A",rating:3,count:10},{name:"A higher",scoreSource:"A",rating:4,count:2},{name:"A higher tie",scoreSource:"A",rating:4,count:2},{name:"missing",rating:null,count:null},{name:"unknown source",rating:5,count:99}];
- assert.deepEqual(sortRestaurants(rows,"rating").map(r=>r.name),["A higher","A higher tie","A lower","B higher","unknown source","missing"]);
- const prices=[{name:"unknown"},{name:"mid",min:2000},{name:"low",min:800},{name:"low tie",min:800}];
+ assert.deepEqual(sortRestaurants(rows,"rating").map(r=>r.name),rows.map(r=>r.name));
+ const prices=[{name:"unknown"},{name:"mid",...priceFixture(2000)},{name:"low",...priceFixture(800)},{name:"low tie",...priceFixture(800)}];
  assert.deepEqual(sortRestaurants(prices,"price").map(r=>r.name),["low","low tie","mid","unknown"]);
 });
-test("newest sort uses only explicit collection dates and recommendation uses source quality",()=>{
- const noDates=[{name:"a",checked:"2026-12-06"},{name:"b",checked:"2020-01-01"}];assert.equal(sortAvailability(noDates).newest,false);
+test("removed newest sort falls back to stable recommendation using source quality",()=>{
+ const noDates=[{name:"a",checked:"2026-12-06"},{name:"b",checked:"2020-01-01"}];assert.equal(sortAvailability(noDates).newest,undefined);
  const dates=[{name:"old",added_on:"2024-01-01"},{name:"new",added_on:"2026-01-01"},{name:"unknown"}];
- assert.deepEqual(sortRestaurants(dates,"newest").map(r=>r.name),["new","old","unknown"]);
+ assert.deepEqual(sortRestaurants(dates,"newest").map(r=>r.name),["old","new","unknown"]);
  const quality=[{name:"legacy",source:"A",rating:5},{name:"checked",verification_level:"店铺与菜系已核实",official_source:"https://example.test",source_links:["https://example.test"],source:"B",rating:4}];
  assert.deepEqual(sortRestaurants(quality,"recommended").map(r=>r.name),["checked","legacy"]);
 });
@@ -161,17 +162,18 @@ test("random restaurant stays inside confirmed filtered results and avoids an im
  assert.equal(chooseRandomRestaurant([{id:"closed",operating_status:"permanently_closed"}],null,()=>0),null);
 });
 test("prices, rating provenance, and missing values remain explicit",()=>{
- assert.equal(formatPrice({min:null,max:null}),"预算暂无资料");assert.match(ratingSummary({rating:4.1,count:12,source:"Tabelog",checked:"2025-01-01"}),/历史网页快照/);assert.match(ratingSummary({rating:null}),/待核查/);
+ assert.equal(formatPrice({min:null,max:null}),"预算暂无资料");assert.match(ratingSummary({rating:4.1,count:12,source:"Tabelog",checked:"2025-01-01"}),/自有评分尚未开放/);assert.match(ratingSummary({rating:null}),/自有评分尚未开放/);
 });
 test("location resolution only recognizes the supported city and does not save coordinates",()=>{
  assert.equal(resolveCityFromCoordinates(35.68,139.76),"东京");assert.equal(resolveCityFromCoordinates(40.7,-74),null);assert.equal(resolveCityFromCoordinates(NaN,0),null);
 });
 test("dish filters require current menu evidence and only return confirmed-open restaurants",()=>{
  const plov=activeRows.find(row=>row.id==="tokyo-samarkand-terrace-9ad8-7530-9a6c-573a"),lamb=activeRows.find(row=>row.id==="tokyo-tr-e9053c68857f485c");
- assert.deepEqual(plov.verified_menu_items.map(item=>item.id),["uz.plov"]);const unverifiedLamb=allRows.find(row=>row.id==="tokyo-tr-e9053c68857f485c");assert.ok(lamb && isPublicRestaurant(lamb)); assert.equal(unverifiedLamb.verified_menu_items?.length || 0, 0);
+ assert.deepEqual(plov.verified_menu_items.map(item=>item.id),["uz.plov","samarkand.vegetarian-plov","samarkand.lamb-shashlik","samarkand.lamb-manti","samarkand.beef-samsa","samarkand.fried-lagman"]);const unverifiedLamb=allRows.find(row=>row.id==="tokyo-tr-e9053c68857f485c");assert.ok(lamb && isPublicRestaurant(lamb)); assert.equal(unverifiedLamb.verified_menu_items?.length || 0, 0);
  for(const row of [plov])for(const item of row.verified_menu_items){assert.ok(item.source.startsWith("https://"));assert.match(item.checked_on,/^\d{4}-\d{2}-\d{2}$/);assert.ok(item.menu_item)}
  const options=verifiedDishOptions([...activeRows, {...plov,id:"closed-test",operating_status:"permanently_closed"}]);
- assert.deepEqual(options.map(item=>item.id),["cn.ice-boiled-lamb","cn.uyghur-polo","uz.plov"]);assert.deepEqual(options.find(item=>item.id==="uz.plov").rows.map(row=>row.id),[plov.id]);
+ assert.deepEqual(options.map(item=>item.id).sort(),["cn.ice-boiled-lamb","cn.uyghur-polo","cous-cous.steamed","little-ethiopia.beyayinetu","little-ethiopia.doro","little-ethiopia.misir","little-ethiopia.roast-chicken","little-ethiopia.sambusa","little-ethiopia.shiro","little-ethiopia.tibs","losbarbados.fonio","losbarbados.maffe","losbarbados.maffe-meal","losbarbados.matzza","malaychan.vegetarian-set","newgrand.seafood-doria","samarkand.beef-samsa","samarkand.fried-lagman","samarkand.lamb-manti","samarkand.lamb-shashlik","samarkand.vegetarian-plov","tacos-trap.vegan-tacos","tashidelek.cheese-momo","tashidelek.chicken-tikka","tashidelek.fried-beef-momo","tashidelek.shogo-momo","tashidelek.shogog-khatsa","tsunahachi-keio.sashimi","tsunahachi-keio.tempura","uz.plov","yurtuz.boiled-dumplings","yurtuz.dingding","yurtuz.kawap","yurtuz.manta","yurtuz.samsa"].sort());
+ for(const item of options)assert.ok(!item.rows.some(row=>row.id==="closed-test"));assert.deepEqual(options.find(item=>item.id==="uz.plov").rows.map(row=>row.id),[plov.id]);
  assert.deepEqual(verifiedDishOptions([{operating_status:"confirmed_open",verified_menu_items:[{id:"unverified",label:"假菜",source:"",checked_on:"2026-12-06"}]}]),[]);
 });
 test("dish descriptions, restaurant menu evidence, and local cuisine copy are source-backed",()=>{
@@ -200,7 +202,7 @@ test("explore layout uses the full dynamic stage and its dish tags are real cont
 });
 test("round-two UI preserves the brand while adding gestures, sort controls, and automatic zoom",async()=>{
  const html=await readFile(new URL("../index.html",import.meta.url),"utf8"),css=await readFile(new URL("../app/explore.css",import.meta.url),"utf8"),js=await readFile(new URL("../app/explore.mjs",import.meta.url),"utf8"),core=await readFile(new URL("../app/catalog/queries.mjs",import.meta.url),"utf8");
- for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","directory-advanced","directory-query","directory-random","filter-local","filter-dish","filter-budget","filter-distance","sort-tabs","sort-note","panel-close","nav-passport-logo"])assert.ok(html.includes(s),s);
+ for(const s of ["从地球，找到下一餐","点亮地区，发现餐厅","detail-overlay","region-tabs","country-tabs","directory-advanced","directory-query","directory-random","diet-options","method-options","filter-budget","filter-distance","sort-tabs","sort-note","panel-close","nav-passport-logo"])assert.ok(html.includes(s),s);
  for(const s of ["#05090f","env(safe-area-inset-bottom)","@media(prefers-reduced-motion:reduce)","@keyframes rise","directory-sort","is-swipe-active","flex-wrap:wrap","touch-action:pan-x pan-y","position:sticky"])assert.ok(css.includes(s),s);
  for(const s of ["memorialStatus","restaurantDetails","directoryCounts","emptyDirectory","pixelGlobe","prefers-reduced-motion","pointercancel","popstate","history.pushState","openDetail","restoreExploreState","requestAnimationFrame","updateCamera","semanticLevel","doubleTapZoomTarget","directorySearchResults","noRandom","sortRestaurants","swipeDownStart","closeFocusPanel","configureTaxonomy","refreshCanonicalDirectory","resetAndRefresh","startInertia","countryTabs.style.top"])assert.ok(js.includes(s),s);
  assert.match(js,/function swipeDownStart\(e,kind\)\{const target=e\.target;if\(target\.closest\("button,a,input,select,textarea,summary"\)\)return;/);

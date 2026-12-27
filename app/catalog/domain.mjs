@@ -1,4 +1,5 @@
 import { isPublicRestaurant } from "./eligibility.mjs";
+import { validateAttributes } from "./attributes.mjs";
 
 export const METRO_AREAS = [
   { id: "jp-13", key: "tokyo", name: "东京都", localeKey: "prefecture.tokyo", status: "open", legacyCity: "Tokyo" },
@@ -121,6 +122,7 @@ export function validateImportRows(inputRows, { existingRows = [], knownCountryI
     const at = index + 1, id = stableRestaurantId(row);
     if (!row || typeof row !== "object" || Array.isArray(row)) { errors.push({ row: at, code: "invalid_row" }); continue; }
     if (!id) { errors.push({ row: at, code: "missing_stable_id" }); continue; }
+    for (const error of validateAttributes(row)) errors.push({ row: at, id, code: "invalid_exploration_evidence", value: error });
     if (seen.has(id)) { duplicates.push({ row: at, id, reason: "duplicate_in_import" }); continue; }
     seen.add(id);
     if (typeof row.name !== "string" || !row.name.trim()) errors.push({ row: at, id, code: "missing_name" });

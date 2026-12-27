@@ -1,5 +1,5 @@
+import { verifiedPrice } from "./attributes.mjs";
 import { localizedField, translate } from "../i18n.mjs";
-import { dietaryEligible } from "./domain.mjs";
 import { distanceKm, formatPrice } from "./queries.mjs";
 
 function webUrl(value) {
@@ -44,17 +44,12 @@ export function localizedRestaurantField(row, field, locale, fallback = "") {
 
 export function restaurantDetails(row, locale, userLocation) {
   const field = (key) => localizedRestaurantField(row, key, locale);
-  const dietary = [
-    ["halal", typeof row.halal_status === "object" ? row.halal_status?.status : row.halal_status],
-    ["vegetarian", row.vegetarian_vegan_options === true ? "verified_vegan_options" : "verified_friendly"]
-  ].filter(([diet]) => dietaryEligible(row, { [diet]: true })).map(([, status]) => translate(locale, `diet.${status}`));
   const distance = distanceKm(userLocation, row);
   const facts = [
     ["address", field("address")], ["nearestStation", field("station_names")],
-    ["budget", Number.isFinite(row.min) ? formatPrice(row, locale) : ""],
+    ["budget", verifiedPrice(row) ? formatPrice(row, locale) : ""],
     ["hours", field("hours")], ["closedDays", field("closed_days")],
-    ["distance", Number.isFinite(distance) ? translate(locale, "approximateDistance", { km: distance.toLocaleString(locale, { maximumFractionDigits: 1 }) }) : ""],
-    ["dietaryInformation", dietary.join(" · ")]
+    ["distance", Number.isFinite(distance) ? translate(locale, "approximateDistance", { km: distance.toLocaleString(locale, { maximumFractionDigits: 1 }) }) : ""]
   ].filter(([, value]) => Array.isArray(value) ? value.some(Boolean) : Boolean(value));
   const venues = (row.venue_services || []).map((key) => translate(locale, `venue.${key}`)).filter(Boolean);
   return { facts, venues, description: field("description") || (locale === "zh-CN" ? row.dish : ""), ...restaurantLinks(row) };
