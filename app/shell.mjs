@@ -147,8 +147,9 @@ function applyShellLanguage() {
   document.documentElement.lang = user.locale;
   document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q(":scope > span:last-child", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
   const explore = q("#explore-view"); if (explore) { const h = q(".world-label h1", explore), p = q(".world-label p", explore); if (h) h.textContent = t("exploreTitle"); if (p) p.textContent = t("exploreSubtitle"); }
-  const directory = q("#restaurants-view"); if (directory) { const h = q(".directory-heading h1", directory), input = q("#directory-query", directory), random = q("#directory-random", directory), summary = q("#directory-advanced summary", directory); if (h) h.textContent = t("restaurants"); if (input) { input.placeholder = t("search"); input.setAttribute("aria-label", t("search")); } if (random) random.textContent = t("random"); if (summary) summary.textContent = t("advanced"); }
-  const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-diet-title":"dietaryFilters", "global-halal-label":"halalMode", "global-halal-help":"halalHelp", "global-vegetarian-label":"vegetarianFriendly", "global-vegetarian-help":"vegetarianHelp", "global-filter-clear":"clearDietFilters", "global-locate-label":"useLocation", "global-locate-help":"locationPermissionNote", "global-reset-label":"resetGlobe", "global-reset-help":"resetGlobeHelp", "global-about-label":"aboutFoodPassport", "global-about-help":"aboutFoodPassportHelp" };
+  const directory = q("#restaurants-view"); if (directory) { const h = q(".directory-heading h1", directory), input = q("#directory-query", directory), random = q("#directory-random", directory), summary = q("#advanced-title", directory); if (h) h.textContent = t("restaurants"); if (input) { input.placeholder = t("search"); input.setAttribute("aria-label", t("search")); } if (random) random.textContent = t("random"); if (summary) summary.textContent = t("advanced"); }
+  const filterLink=q("#global-exploration-filters"); if(filterLink)filterLink.textContent=t("dietaryFilters");
+  const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-locate-label":"useLocation", "global-locate-help":"locationPermissionNote", "global-reset-label":"resetGlobe", "global-reset-help":"resetGlobeHelp", "global-about-label":"aboutFoodPassport", "global-about-help":"aboutFoodPassportHelp" };
   for (const [id,key] of Object.entries(labels)) { const node=q(`#${id}`); if(node)node.textContent=t(key); }
   window.__FOOD_PASSPORT_LOCALE = user.locale;
   window.__FOOD_PASSPORT_TRANSLATE = t;
@@ -161,11 +162,6 @@ function applyShellLanguage() {
   q("#global-menu-button")?.setAttribute("aria-label", t("globalMenu"));
   q("#global-menu-close")?.setAttribute("aria-label", t("close"));
   q("#global-language") && (q("#global-language").value=user.locale);
-  q("#global-halal") && (q("#global-halal").checked=user.settings.dietaryPreferences.halal);
-  q("#global-vegetarian") && (q("#global-vegetarian").checked=user.settings.dietaryPreferences.vegetarian);
-  const enabled=Object.entries(user.settings.dietaryPreferences).filter(([,value])=>value).map(([key])=>t(key==="halal"?"halalMode":"vegetarianFriendly"));
-  const filterStatus=q("#global-filter-status"); if(filterStatus)filterStatus.textContent=enabled.length?t("activeDietFilters",{items:enabled.join(" · ")}):t("noDietFilters");
-  const clear=q("#global-filter-clear"); if(clear)clear.hidden=!enabled.length;
   const reset=q("#global-reset-globe"); if(reset)reset.disabled=activeTab!=="explore";
   if (q("#about-page").open) renderAbout();
 }
@@ -252,19 +248,8 @@ function openGlobalMenu() {
   menuOpen = true; menuReturnFocus = document.activeElement; q("#global-menu-backdrop").hidden = false; q("#global-menu-button").setAttribute("aria-expanded", "true");
   history.pushState({ ...(history.state || {}), foodPassportMenu: true }, "", "#menu"); q("#global-menu-close").focus({ preventScroll: true }); applyShellLanguage();
 }
-async function updateDietaryPreferences() {
-  const preferences = { halal: q("#global-halal").checked, vegetarian: q("#global-vegetarian").checked };
-  if (guestRestricted()) {
-    user = { ...user, settings: { ...(user.settings || {}), dietaryPreferences: preferences } };
-    window.foodPassportExplore?.setDietaryFilters(preferences); applyShellLanguage();
-    return;
-  }
-  try {
-    await persist(current => ({ ...current, settings: { ...current.settings, dietaryPreferences: preferences } }));
-    window.foodPassportExplore?.setDietaryFilters(preferences); applyShellLanguage();
-  } catch { q("#global-halal").checked = user.settings.dietaryPreferences.halal; q("#global-vegetarian").checked = user.settings.dietaryPreferences.vegetarian; toast(t("invalidBackup")); }
-}
 function bindGlobalMenu() {
+  q("#global-exploration-filters")?.addEventListener("click", () => { closeGlobalMenu(); document.querySelector('.nav-item[data-tab="restaurants"]').click(); q("#directory-advanced").open = true; q("#diet-picker summary").focus(); });
   q("#global-menu-button")?.addEventListener("click", openGlobalMenu);
   q("#global-menu-close")?.addEventListener("click", () => closeGlobalMenu());
   q("#global-menu-backdrop")?.addEventListener("click", (event) => { if (event.target.id === "global-menu-backdrop") closeGlobalMenu(); });
@@ -291,9 +276,6 @@ function bindGlobalMenu() {
     await accountController?.languageChanged();
   };
   q("#global-language").addEventListener("change", updateLanguage);
-  q("#global-halal")?.addEventListener("change", updateDietaryPreferences);
-  q("#global-vegetarian")?.addEventListener("change", updateDietaryPreferences);
-  q("#global-filter-clear")?.addEventListener("click", async () => { q("#global-halal").checked = false; q("#global-vegetarian").checked = false; await updateDietaryPreferences(); });
   q("#global-locate")?.addEventListener("click", () => { closeGlobalMenu(); if (window.foodPassportExplore) window.foodPassportExplore.locate(); else toast(t("unknown")); });
   q("#global-reset-globe")?.addEventListener("click", () => { if (activeTab !== "explore") return; closeGlobalMenu(); window.foodPassportExplore?.resetGlobe(); });
   const aboutPage = q("#about-page");

@@ -1,7 +1,9 @@
 // Real browser acceptance for the RC6.20 admin console. Not shipped.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { writeFile, rm } from "node:fs/promises";
+import { mkdir, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, request } from "playwright";
 
@@ -9,6 +11,7 @@ const port = 4180;
 const base = `http://127.0.0.1:${port}`;
 const password = "e2e-test-password-1234567890-abcdef";
 const credentials = { username: "foodpassport", password };
+const screenshotDir = process.env.ADMIN_UI_SCREENSHOTS || join(tmpdir(), "food-passport-admin-ui");
 const results = [];
 
 function pass(name, detail = "") {
@@ -197,7 +200,8 @@ try {
   await mobilePage.locator("#addButton").click();
   await mobilePage.waitForSelector("#addResult:not([hidden])");
   assert.match(await mobilePage.locator("#addResult").textContent(), /mobile1@example\.com/);
-  await mobilePage.screenshot({ path: "docs/screenshots/rc6.20/mobile-add.png", fullPage: true });
+  await mkdir(screenshotDir, { recursive: true });
+  await mobilePage.screenshot({ path: join(screenshotDir, "mobile-add.png"), fullPage: true });
   pass("iPhone 移动端布局", "390×844 无横向溢出，添加流程通过");
   await mobile.close();
 } finally {

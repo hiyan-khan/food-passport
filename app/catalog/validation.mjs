@@ -1,7 +1,8 @@
+import { validateAttributes } from "./attributes.mjs";
 const SUPPORTED_STATUS = new Set(["confirmed_open", "relocated", "unknown", "permanently_closed"]);
 const WEB_PROTOCOLS = new Set(["https:", "http:"]);
 
-function validAddressCoordinates(row) {
+export function validAddressCoordinates(row) {
   const provenance = row.coordinate_provenance;
   if (row.lat == null && row.lon == null && provenance == null) return true;
   const date = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -87,6 +88,7 @@ export function validateCityCatalog(catalog, { expectedCityId, expectedVersion, 
   const legacyKeys = new Set();
   for (const row of rows) {
     const id = row.id;
+    errors.push(...validateAttributes(row).map(error => `${id}: ${error}`));
     if (typeof id !== "string" || !id.trim() || ids.has(id)) errors.push(`missing or duplicate stable restaurant id: ${id}`);
     ids.add(id);
     if (row.legacy_favorite_key) {

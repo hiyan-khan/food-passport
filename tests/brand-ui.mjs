@@ -174,7 +174,7 @@ async function pwaUpgrade(keepOpen = false) {
     }));
     assert.equal(navigations, 0);
     if (keepOpen) {
-      await page.locator(".app-update button").click();
+      await page.locator(".app-update button:not(.app-update-later)").click();
     } else {
       const waitingScript = await page.evaluate(async () =>
         (await navigator.serviceWorker.getRegistration()).waiting.scriptURL);
@@ -242,7 +242,7 @@ async function pwaUpgrade(keepOpen = false) {
     assert.equal(await page.evaluate(async url => (await fetch(url)).status,
       `/${brand}/03_Web_Favicon/web_navbar_logo_dark.svg`), 200);
     assert.ok(navigations <= 2, "the reopened app does not enter a refresh loop");
-    console.log(`PASS RC6.23 → RC6.24 PWA upgrade (${keepOpen ? "existing tab" : "reopened"}), installability, cached icon and local data`);
+    console.log(`PASS ${baseline} → ${candidate} PWA upgrade (${keepOpen ? "existing tab" : "reopened"}), installability, cached icon and local data`);
   } finally {
     dist = candidate;
     traceUpgrade = false;

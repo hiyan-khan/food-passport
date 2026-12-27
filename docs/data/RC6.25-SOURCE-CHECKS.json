@@ -1,0 +1,888 @@
+{
+  "checked_on": "2026-12-27",
+  "note": "Source reachability only, not factual verification. No labels assigned automatically.",
+  "sources": [
+    {
+      "url": "https://grandsamarkand.owst.jp/",
+      "status": 200,
+      "final_url": "https://grandsamarkand.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.sungari.jp/sanchome",
+      "status": 200,
+      "final_url": "https://www.sungari.jp/sanchome",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://samarkandterrace.jp/",
+      "status": 200,
+      "final_url": "https://samarkandterrace.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://chaika.co.jp/",
+      "status": 200,
+      "final_url": "https://chaika.co.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bolbol.jp/",
+      "status": 200,
+      "final_url": "https://bolbol.jp/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://saigon.tokyo/",
+      "status": 200,
+      "final_url": "https://saigon.tokyo/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.palmyra-japan.com/",
+      "status": 200,
+      "final_url": "https://www.palmyra-japan.com/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://xin-chao.owst.jp/",
+      "status": 200,
+      "final_url": "https://xin-chao.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://nong-inlay.com/",
+      "status": 200,
+      "final_url": "https://nong-inlay.com/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://comsaigon-hachiouji.owst.jp/",
+      "status": 200,
+      "final_url": "https://comsaigon-hachiouji.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://monsoon111.owst.jp/",
+      "status": 200,
+      "final_url": "https://monsoon111.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.mail.hotpepper.jp/strJ001266890/",
+      "error": "TypeError"
+    },
+    {
+      "url": "https://www.nirvanam.jp/ja/branches",
+      "status": 200,
+      "final_url": "https://www.nirvanam.jp/ja/branches",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://thailanna.foodre.jp/",
+      "status": 200,
+      "final_url": "https://thailanna.foodre.jp/",
+      "type": "text/html;charset=utf-8"
+    },
+    {
+      "url": "https://namamen.com/kichijoji/",
+      "status": 200,
+      "final_url": "https://namamen.com/kichijoji/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://little-ethiopia.net/",
+      "status": 200,
+      "final_url": "https://little-ethiopia.net/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.balilax.com/shinjyuku/",
+      "status": 200,
+      "final_url": "https://www.balilax.com/shinjyuku/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.pleasure-company.com/asian_bistro/",
+      "status": 200,
+      "final_url": "https://www.pleasure-company.com/asian_bistro/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.sscy.co.jp/business_restaurant/krungsiam/",
+      "status": 200,
+      "final_url": "https://www.sscy.co.jp/business_restaurant/krungsiam/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.chattyburger.com/chatty.html",
+      "status": 200,
+      "final_url": "https://www.chattyburger.com/chatty.html",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.tacos-trap.jp/",
+      "status": 200,
+      "final_url": "https://www.tacos-trap.jp/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.lostacosazules.jp/",
+      "status": 200,
+      "final_url": "https://www.lostacosazules.jp/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://aangan-tokyo.com/",
+      "status": 200,
+      "final_url": "https://aangan-tokyo.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://fonda-tokyo.com/",
+      "status": 200,
+      "final_url": "https://fonda-tokyo.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://gocchibatta.com/ikebukuro-nishigutiten/",
+      "status": 200,
+      "final_url": "https://gocchibatta.com/ikebukuro-nishigutiten",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://alegria-shinjuku.owst.jp/",
+      "status": 200,
+      "final_url": "https://alegria-shinjuku.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bone-shinjuku.owst.jp/",
+      "status": 200,
+      "final_url": "https://bone-shinjuku.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.bepocah.com/",
+      "status": 200,
+      "final_url": "https://www.bepocah.com/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://barbacoa.jp/pages/shinjuku",
+      "status": 200,
+      "final_url": "https://barbacoa.jp/pages/shinjuku",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://kutabalicafe.jp/info/",
+      "status": 200,
+      "final_url": "https://kutabalicafe.jp/info/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://aldo-minamiaoyama.owst.jp/",
+      "status": 200,
+      "final_url": "https://aldo-minamiaoyama.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://greek-taverna-milieu.foodre.jp/",
+      "status": 200,
+      "final_url": "https://greek-taverna-milieu.foodre.jp/",
+      "type": "text/html;charset=utf-8"
+    },
+    {
+      "url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/",
+      "status": 200,
+      "final_url": "https://tabelog.com/tokyo/A1311/A131101/13314700/dtlmenu/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://shimokita1ban.com/one-love-jamaican-kitchen/",
+      "status": 200,
+      "final_url": "https://shimokita1ban.com/one-love-jamaican-kitchen/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.instagram.com/cristianos.1215",
+      "status": 200,
+      "final_url": "https://www.instagram.com/cristianos.1215",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://www.zenshutoku.com/marunouchi",
+      "status": 200,
+      "final_url": "https://www.zenshutoku.com/marunouchi",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.zenshutoku.com/shinjuku",
+      "status": 200,
+      "final_url": "https://www.zenshutoku.com/shinjuku",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://jamejam.jp/",
+      "status": 200,
+      "final_url": "https://jamejam.jp/",
+      "type": "text/html;charset=UTF-8"
+    },
+    {
+      "url": "https://akr9336997773.owst.jp/foods",
+      "status": 200,
+      "final_url": "https://akr9336997773.owst.jp/foods",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://gateiyushima.owst.jp/",
+      "status": 200,
+      "final_url": "https://gateiyushima.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://kazumori.com/",
+      "status": 200,
+      "final_url": "https://kazumori.com/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.hotpepper.jp/strJ000839180/",
+      "status": 200,
+      "final_url": "https://www.hotpepper.jp/strJ000839180/",
+      "type": "text/html;charset=UTF-8"
+    },
+    {
+      "url": "https://www.tunahachi.co.jp/store/5.html",
+      "status": 200,
+      "final_url": "https://www.tunahachi.co.jp/store/5.html",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.nadaman.co.jp/pages/restaurant_kojimachi",
+      "status": 200,
+      "final_url": "https://www.nadaman.co.jp/pages/restaurant_kojimachi",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://le-bretagne.com/",
+      "status": 200,
+      "final_url": "https://le-bretagne.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://shop.biangbiang-men.com/about",
+      "status": 200,
+      "final_url": "https://shop.biangbiang-men.com/about",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://auxamis.com/brasserie",
+      "status": 200,
+      "final_url": "https://auxamis.com/brasserie",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.mothersgroup.jp/shop/pep.html",
+      "status": 200,
+      "final_url": "https://mothers-place.com/shop/pep_kichijoji/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://tashidelek.jp/",
+      "status": 200,
+      "final_url": "https://tashidelek.jp/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.esogie.com/menu.html",
+      "status": 200,
+      "final_url": "https://www.esogie.com/menu.html",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.nefertititokyo.com/access/",
+      "status": 200,
+      "final_url": "https://www.nefertititokyo.com/access/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.zato.co.jp/restaurant/steinhaus/steinhaus_ginza/",
+      "status": 200,
+      "final_url": "https://www.zato.co.jp/restaurant/steinhaus/steinhaus_ginza/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.instagram.com/da.isa_nakameguro/",
+      "status": 200,
+      "final_url": "https://www.instagram.com/da.isa_nakameguro/",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://serendib.jp/",
+      "status": 200,
+      "final_url": "https://serendib.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.billsjapan.com/jp/locations/ginza",
+      "status": 200,
+      "final_url": "https://www.billsjapan.com/jp/locations/ginza",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://route9g.com/1358/",
+      "status": 200,
+      "final_url": "https://route9g.com/1358/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.bandaralanka.jp/",
+      "status": 200,
+      "final_url": "https://www.bandaralanka.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://azfinom.foodre.jp/",
+      "status": 200,
+      "final_url": "https://azfinom.foodre.jp/",
+      "type": "text/html;charset=utf-8"
+    },
+    {
+      "url": "https://alltgott2002.com/information.html",
+      "status": 200,
+      "final_url": "https://alltgott2002.com/information.html",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://dobro.co.jp/",
+      "status": 200,
+      "final_url": "https://dobro.co.jp/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://info.erickcurry.jp/yaesu/",
+      "status": 200,
+      "final_url": "https://info.erickcurry.jp/yaesu/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.gatemotabum.com/",
+      "status": 200,
+      "final_url": "https://www.gatemotabum.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.kraiany.org/ja/cafe-kraiany/",
+      "status": 200,
+      "final_url": "https://www.kraiany.org/ja/cafe-kraiany/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://rey-kawasaki.com/",
+      "status": 200,
+      "final_url": "https://rey-kawasaki.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://ginza-habsburg.com/",
+      "status": 200,
+      "final_url": "https://ginza-habsburg.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://chegamais-kawasaki.owst.jp/",
+      "status": 200,
+      "final_url": "https://chegamais-kawasaki.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://poland.saleshop.jp/about",
+      "status": 200,
+      "final_url": "https://poland.saleshop.jp/about",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://sabaideekouenji.owst.jp/",
+      "status": 200,
+      "final_url": "https://sabaideekouenji.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.instagram.com/thaiskykitchenueno",
+      "status": 200,
+      "final_url": "https://www.instagram.com/thaiskykitchenueno",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://mehmansaraye.com/",
+      "status": 200,
+      "final_url": "https://mehmansaraye.com/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://bardasenka.blog34.fc2.com/",
+      "status": 200,
+      "final_url": "http://bardasenka.blog34.fc2.com/",
+      "type": "text/html;charset=utf-8"
+    },
+    {
+      "url": "https://maltarestaurant.jp/",
+      "status": 200,
+      "final_url": "https://maltarestaurant.jp/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.eatstyle.jp/brand/ta-im/",
+      "status": 200,
+      "final_url": "https://www.eatstyle.jp/brand/ta-im/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.noroc2014.com/",
+      "status": 200,
+      "final_url": "https://www.noroc2014.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://costalatina.owst.jp/",
+      "status": 200,
+      "final_url": "https://costalatina.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.calabash.co.jp/",
+      "status": 200,
+      "final_url": "https://www.calabash.co.jp/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.instagram.com/caravansarai_pao",
+      "status": 200,
+      "final_url": "https://www.instagram.com/caravansarai_pao",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://champdesoleil.com/",
+      "status": 200,
+      "final_url": "https://champdesoleil.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.zagorie.jp/",
+      "status": 200,
+      "final_url": "https://www.zagorie.jp/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://elrancho-official.com/",
+      "status": 200,
+      "final_url": "https://elrancho-official.com/",
+      "type": ""
+    },
+    {
+      "url": "https://lamihai.com/",
+      "status": 200,
+      "final_url": "https://lamihai.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://bananasbistrojp.owst.jp/",
+      "status": 200,
+      "final_url": "https://bananasbistrojp.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.mkkopitiam.com/",
+      "status": 200,
+      "final_url": "https://www.mkkopitiam.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://rasamalaysiacuisine-ginza.owst.jp/",
+      "status": 200,
+      "final_url": "https://rasamalaysiacuisine-ginza.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.malayasiancuisine.com/",
+      "status": 200,
+      "final_url": "https://www.malayasiancuisine.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.instagram.com/newnanays_roppongi/",
+      "status": 200,
+      "final_url": "https://www.instagram.com/newnanays_roppongi/",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://malaychan.com/",
+      "status": 200,
+      "final_url": "https://malaychan.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://bisan.biz/",
+      "status": 200,
+      "final_url": "https://bisan.biz/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.suyaolitujp.com/restaurant-1",
+      "status": 200,
+      "final_url": "https://www.suyaolitujp.com/restaurant-1",
+      "type": "text/html;charset=utf-8"
+    },
+    {
+      "url": "https://byblos-lebanese-restaurant-middle-eastern.com/ja",
+      "status": 200,
+      "final_url": "https://byblos-lebanese-restaurant-middle-eastern.com/ja",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.ta-im.com/",
+      "status": 200,
+      "final_url": "https://www.ta-im.com/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://amigo.food-site.net/",
+      "status": 200,
+      "final_url": "https://amigo.food-site.net/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.cous-cous.tokyo/",
+      "status": 200,
+      "final_url": "https://www.cous-cous.tokyo/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://shake-and-chips.tokyo/",
+      "status": 200,
+      "final_url": "https://shake-and-chips.tokyo/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://losbarbados-tokyo.com/",
+      "status": 200,
+      "final_url": "https://losbarbados-tokyo.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://yinega.wixsite.com/yinega",
+      "status": 200,
+      "final_url": "https://yinega.wixsite.com/yinega",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.s-garaku.com/shoplist.php",
+      "status": 200,
+      "final_url": "https://www.s-garaku.com/shoplist.php",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://kushinobo-isetan8.owst.jp/",
+      "status": 200,
+      "final_url": "https://kushinobo-isetan8.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.a-bisaikan.jp/",
+      "status": 200,
+      "final_url": "https://www.a-bisaikan.jp/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://cambodian-restaurant-bayon.com/",
+      "status": 200,
+      "final_url": "https://cambodian-restaurant-bayon.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://micchan.jp/",
+      "status": 200,
+      "final_url": "https://micchan.jp/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.instagram.com/nuttyscaff/",
+      "status": 200,
+      "final_url": "https://www.instagram.com/nuttyscaff/",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://www.fukagawajuku.com/",
+      "status": 200,
+      "final_url": "https://www.fukagawajuku.com/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.yabaton.com/stores/tokyo-ginza",
+      "status": 200,
+      "final_url": "https://www.yabaton.com/stores/tokyo-ginza",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.instagram.com/ginzarengatei_official/",
+      "status": 200,
+      "final_url": "https://www.instagram.com/ginzarengatei_official/",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://www.smachnogotokyo.com/news/",
+      "status": 200,
+      "final_url": "https://www.smachnogotokyo.com/news/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://nagasaki-hanten.jp/shibuya.html",
+      "status": 200,
+      "final_url": "https://nagasaki-hanten.jp/shibuya.html",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://shop.myojinmaru.jp/shop_guide/",
+      "status": 200,
+      "final_url": "https://shop.myojinmaru.jp/shop_guide/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.hotel-newgrand.co.jp/the-cafe/",
+      "status": 200,
+      "final_url": "https://www.hotel-newgrand.co.jp/the-cafe/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.yurtuz.com/",
+      "status": 200,
+      "final_url": "https://www.yurtuz.com/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.instagram.com/pokhara.shinokubo/",
+      "status": 200,
+      "final_url": "https://www.instagram.com/pokhara.shinokubo/",
+      "type": "text/html; charset=\"utf-8\""
+    },
+    {
+      "url": "https://www.sscy.co.jp/business_restaurant/thaistreetfood/",
+      "status": 200,
+      "final_url": "https://www.sscy.co.jp/business_restaurant/thaistreetfood/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://dozeu.com/",
+      "status": 200,
+      "final_url": "https://dozeu.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.midtown-bbq.com/",
+      "status": 200,
+      "final_url": "https://www.midtown-bbq.com/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://sapporo-jingisukan.info/ueno-okatimati",
+      "status": 200,
+      "final_url": "https://sapporo-jingisukan.info/ueno-okatimati",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://pirabkao-tokyo.com/",
+      "status": 200,
+      "final_url": "https://pirabkao-tokyo.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://newzea-platform.com/",
+      "error": "TypeError"
+    },
+    {
+      "url": "https://meating-bbq.com/meating/",
+      "status": 200,
+      "final_url": "https://meating-bbq.com/meating/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://zoogunzoo.com/food/",
+      "status": 200,
+      "final_url": "https://zoogunzoo.com/food/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.animrumru.tokyo/",
+      "status": 200,
+      "final_url": "https://www.animrumru.tokyo/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://michoripan.com/",
+      "status": 200,
+      "final_url": "https://michoripan.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.yomiuriland.com/restaurant_shop/green_stage/",
+      "status": 200,
+      "final_url": "https://www.yomiuriland.com/restaurant_shop/green_stage/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.yashizake.net",
+      "status": 200,
+      "final_url": "https://www.yashizake.net/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.noborikaiseki.jp/ja",
+      "status": 404,
+      "final_url": "https://www.noborikaiseki.jp/ja",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hylifepork.com/table/",
+      "status": 200,
+      "final_url": "https://hylifepork.com/table/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.yushimatenjin-raclette.com/",
+      "status": 200,
+      "final_url": "https://www.yushimatenjin-raclette.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://pie-byronbay.jp/access/pie-byronbay-tokyo/",
+      "status": 200,
+      "final_url": "https://pie-byronbay.jp/access/pie-byronbay-tokyo/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://soulfoodhouse.com/?lang=ja",
+      "status": 200,
+      "final_url": "https://soulfoodhouse.com/?lang=ja",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://casadeeduardo.foodre.jp/",
+      "status": 200,
+      "final_url": "https://casadeeduardo.foodre.jp/",
+      "type": "text/html;charset=utf-8"
+    },
+    {
+      "url": "https://ogohawaii.net/",
+      "status": 200,
+      "final_url": "https://ogohawaii.net/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://lima-grill.com/",
+      "status": 200,
+      "final_url": "https://lima-grill.com/",
+      "type": ""
+    },
+    {
+      "url": "https://www.devilcraft.jp/",
+      "status": 200,
+      "final_url": "https://www.devilcraft.jp/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.new-classic.co.jp/pages/new-classic-tortilla-club",
+      "status": 200,
+      "final_url": "https://www.new-classic.co.jp/pages/new-classic-tortilla-club",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://la-panza.com/",
+      "status": 200,
+      "final_url": "https://www.la-panza.com/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/",
+      "status": 200,
+      "final_url": "https://www.wakanui.jp/grill_dining_bar_tokyo/menu/",
+      "type": "text/html"
+    },
+    {
+      "url": "https://arossa.jp/arossaginza/",
+      "status": 200,
+      "final_url": "https://arossa.jp/arossaginza/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.cibi.jp/en-jp/pages/menu",
+      "status": 200,
+      "final_url": "https://www.cibi.jp/en-jp/pages/menu",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://iki-espresso.com/pages/eateries",
+      "status": 200,
+      "final_url": "https://iki-espresso.com/pages/eateries",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.blauerengel-restaurant.com/",
+      "status": 403,
+      "final_url": "https://www.blauerengel-restaurant.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://kagawa-ippuku.jp/store/",
+      "status": 200,
+      "final_url": "https://kagawa-ippuku.jp/store/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://asakusa-quebom.com/",
+      "status": 200,
+      "final_url": "https://asakusa-quebom.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.mia-mia.tokyo/shoplocation",
+      "status": 200,
+      "final_url": "https://www.mia-mia.tokyo/shoplocation",
+      "type": "text/html;charset=utf-8"
+    },
+    {
+      "url": "https://lyondelyon.com/",
+      "status": 200,
+      "final_url": "https://lyondelyon.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://misky-hachioji.owst.jp/",
+      "status": 200,
+      "final_url": "https://misky-hachioji.owst.jp/",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://mirafloresshibuya.com/",
+      "status": 200,
+      "final_url": "https://mirafloresshibuya.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.akowa.jp/jp",
+      "status": 200,
+      "final_url": "https://www.akowa.jp/jp",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://kushari-kohpea.com/",
+      "status": 200,
+      "final_url": "https://kushari-kohpea.com/",
+      "type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.rikyu-gyutan.co.jp/",
+      "error": "TimeoutError"
+    }
+  ]
+}
