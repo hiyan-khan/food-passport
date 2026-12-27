@@ -2,6 +2,8 @@
 
 ## Alpha 0.1 RC6.24（候选）
 
+本地最终验收及负责人 Google/历史数据确认已完成，详见 [本地发布验收](docs/RC6.24-LOCAL-RELEASE.md)。正式部署状态以发布登记为准。
+
 - 接入正式 Culipassia Logo V1.0 静态素材，覆盖导航、账户、关于、空态与页脚，并更新浏览器图标、PWA 图标及 Open Graph 分享图。
 - PWA 保留安装标识和作用域。Service Worker 激活与预缓存分离，更新操作可以在静态资源仍在下载时继续。
 - 动画开发保留在 `development/culipassia-brand-v1`。静态候选不包含动画代码、图层或预览页面。

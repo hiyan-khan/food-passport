@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
+import { relative as relativePath } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const brand = "assets/brand/v1.0/";
@@ -16,8 +18,8 @@ test("vendored brand assets and license files match the release SHA256", async (
     const files = await readdir(new URL(directory, root), { recursive: true, withFileTypes: true });
     for (const file of files.filter(entry => entry.isFile())) {
       if (file.name === "SHA256SUMS.txt") continue;
-      const prefix = new URL(directory, root).pathname;
-      const path = file.parentPath.slice(prefix.length).replace(/^\//, "");
+      const prefix = fileURLToPath(new URL(directory, root));
+      const path = relativePath(prefix, file.parentPath).replaceAll("\\", "/");
       const relative = [path, file.name].filter(Boolean).join("/");
       const digest = createHash("sha256").update(await read(directory + relative)).digest("hex");
       assert.equal(digest, hashes.get(relative), relative);

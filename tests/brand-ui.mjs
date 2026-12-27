@@ -274,7 +274,7 @@ async function consentUpgrade() {
   const next = current.replace(/^./, current[0] === "a" ? "b" : "a");
   const nextDir = candidate + "-next-fixture";
   builds.set(nextDir, { worker, assets: new Map([...assets].map(([path, bytes]) => {
-    const relative = path.slice(candidate.length + 1);
+    const relative = path.slice(candidate.length + 1).replaceAll("\\", "/");
     return [resolve(nextDir, relative), ["version.json", "index.html", "offline-worker.js"].includes(relative)
       ? Buffer.from(bytes.toString().replaceAll(current, next)) :
       relative === "app/shell.css" ? Buffer.from(bytes.toString() + "\n/* next-build-fixture */") : bytes];

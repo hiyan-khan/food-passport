@@ -531,8 +531,9 @@
             }
         },
         "rc6.24": {
-            "zip": "../culipassia-alpha01-rc6.24-1b3c480.zip",
-            "sha256": "3E08052C04FB28765B9F219357D6060C8338F1A7E22683AB9DCFC0930D81E3BE",
+            "zip": "../culipassia-alpha01-rc6.24-1b3c480-local.zip",
+            "sha256": "C5E8297A629CEAABF0457E90053B3B90C3A8C2DA1B3E74D033DBE389748BCACD",
+            "cloudCandidateZipSha256": "3E08052C04FB28765B9F219357D6060C8338F1A7E22683AB9DCFC0930D81E3BE",
             "commit": "1b3c4801057c1ab0d7fdb697ae1cf4da68f498d2",
             "fileCount": 443,
             "manifest": "rc6.24-files.json",
