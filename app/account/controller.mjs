@@ -1,3 +1,4 @@
+import { brandLockup } from "../brand.mjs";
 import { accountCopy } from "./copy.mjs";
 import { accountSnapshot, attachLocalPhotos, guestMergeConflicts, hasAccountData, mergeGuestIntoAccount, reconcileAccount, replaceAccountWithGuest, resolveGuestMerge, sameAccountSnapshot, syncAccount } from "./sync.mjs";
 import { createUserState } from "../passport/model.mjs";
@@ -276,7 +277,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
         ["welcome", "password", "register", "register-verify"].includes(screen) ? "googleOnly" : screen;
       markup = `<header class="about-header"><h2 id="account-title">${esc(profile ? t.account : t.signIn)}</h2>
       <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(t.close)}">×</button></header>
-      <div class="about-body account-body">${screens[view]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
+      <div class="about-body account-body">${profile ? "" : brandLockup}${screens[view]()}<p data-account-feedback role="status">${esc(feedback)}</p></div>`;
     } catch (error) {
       // Never leave a modal open with no controls when a screen fails to render.
       console.error("account_render_error", error?.name || "Error");
@@ -290,7 +291,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       } catch { /* keep literal fallback labels */ }
       markup = `<header class="about-header"><h2 id="account-title">${esc(title)}</h2>
       <button class="icon-button" type="button" data-account-action="close" aria-label="${esc(closeLabel)}">×</button></header>
-      <div class="about-body account-body"><p class="account-empty">${esc(message)}</p>
+      <div class="about-body account-body">${brandLockup}<p class="account-empty">${esc(message)}</p>
       <div class="account-inline-actions"><button class="v02-secondary" type="button" data-account-action="close">${esc(closeLabel)}</button></div></div>`;
     }
     dialog.innerHTML = markup;
@@ -373,7 +374,10 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     if (!store || !enabled) return;
     setPending(true);
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(() => void runSync().catch(() => {}), wait);
+    retryTimer = setTimeout(() => {
+      retryTimer = 0;
+      void runSync().catch(() => {});
+    }, wait);
   }
 
   async function runSync() {
@@ -631,6 +635,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
 
   async function leaveAccount(remove) {
     clearTimeout(retryTimer);
+    retryTimer = 0;
     const previous = store;
     store = null;
     profile = null;
@@ -1021,7 +1026,9 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     void resume();
   }
   return {
-    resume, localChanged: scheduleSync, nickname: () => profile?.nickname || null,
+    resume, localChanged: scheduleSync,
+    updateBlocked: () => Boolean(busy || job || mergeInFlight || retryTimer),
+    nickname: () => profile?.nickname || null,
     identity: () => profile ? { nickname: profile.nickname || "", uid: profile.uid || null,
       email: profile.email || "" } : null,
     async languageChanged() {

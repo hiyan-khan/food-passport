@@ -107,8 +107,17 @@ function walkFiles(dir, base = dir) {
 }
 function extract(zip) {
   const temp = mkdtempSync(join(tmpdir(), "food-passport-deploy-"));
-  execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-    `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(${quotePowerShell(zip)}, ${quotePowerShell(temp)})`], { stdio: "pipe" });
+  try {
+    if (process.platform === "win32") {
+      execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+        `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(${quotePowerShell(zip)}, ${quotePowerShell(temp)})`], { stdio: "pipe" });
+    } else {
+      execFileSync("unzip", ["-q", zip, "-d", temp], { stdio: "pipe" });
+    }
+  } catch (error) {
+    rmSync(temp, { recursive: true, force: true });
+    throw error;
+  }
   return temp;
 }
 function verifyExtracted(id, state) {
@@ -185,6 +194,8 @@ async function checkUrls(id) {
   const urls = [
     `https://${domain}/`,
     `https://${domain}/api/account/status`,
+    `https://${domain}/admin/`,
+    `https://${domain}/api/diagnostic/status`,
     `https://${oldDomain}/`,
     `https://${oldDomain}/api/account/status`,
     `https://${short}.${pagesSuffix}/`,
@@ -202,7 +213,13 @@ async function checkUrls(id) {
       const accessProtected = response.status === 302 && target?.hostname === "tight-poetry-e14f.cloudflareaccess.com" && target.pathname.startsWith("/cdn-cgi/access/login/");
       const oldEntry = url === `https://${oldDomain}/`;
       const officialRedirect = oldEntry && response.status === 301 && target?.href === `https://${domain}/`;
-      const pass = accessProtected || officialRedirect;
+      const hostname = new URL(url).hostname;
+      const management = /^\/(?:admin|api\/diagnostic)(?:\/|$)/.test(new URL(url).pathname);
+      const publicResponse = response.status === 200 && /noindex/.test(robots) && /no-store/.test(cache);
+      const protectedResponse = response.status === 401 && /no-store/.test(cache) &&
+        /^Basic /i.test(response.headers.get("www-authenticate") || "");
+      const pass = oldEntry ? officialRedirect : hostname.endsWith(".pages.dev") ? accessProtected :
+        management ? (accessProtected || protectedResponse) : publicResponse;
       if (!pass) ok = false;
       console.log(`${pass ? "PASS" : "FAIL"} ${response.status} ${url}`);
       console.log(`     robots=${robots || "-"} cache=${cache || "-"}`);

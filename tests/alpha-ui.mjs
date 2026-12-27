@@ -62,7 +62,8 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const base = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ["geolocation"], geolocation: { latitude: 35.6812, longitude: 139.7671 } });
+  // This fixture toggles coordinates behind an unchanged catalog URL. PWA caching has its own upgrade suite.
+  const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ["geolocation"], geolocation: { latitude: 35.6812, longitude: 139.7671 } });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));

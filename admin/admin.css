@@ -37,17 +37,7 @@ body {
 
 .brand { display: flex; align-items: center; gap: 14px; }
 
-.mark {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #d8b25a;
-  color: #102635;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
+.mark { display: block; flex: none; }
 
 .topbar h1 { margin: 0; font-size: 19px; font-weight: 700; }
 .sub { margin: 2px 0 0; color: #a9bcc9; font-size: 12px; }

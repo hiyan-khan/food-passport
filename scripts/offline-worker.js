@@ -13,45 +13,120 @@ const publicUrls = new Set(PUBLIC_FILES
     path !== "offline-worker.js" && !path.split("/").includes(".."))
   .map((path) => new URL(path === "index.html" ? "./" : path, root).href));
 
-if (self.registration.scope === root.href && PUBLIC_FILES.length) {
-  self.addEventListener("install", (event) => {
-    event.waitUntil((async () => {
-      const cache = await caches.open(cacheName);
-      // A restricted launch may use a first-party Access cookie. Only the
-      // build's static allowlist is eligible for precaching.
-      const credentials = NOINDEX ? "same-origin" : "omit";
-      const requests = [...publicUrls].map((url) => new Request(url, { cache: "reload", credentials, redirect: "error" }));
-      try {
-        await cache.addAll(requests);
-      } catch {
-        // A PWA without a current Basic Auth credential must still install the
-        // new worker. Cache whatever is reachable and let navigation/network
-        // recover the rest instead of staying on an old worker forever.
-        await Promise.allSettled(requests.map(async (request) => {
-          try {
-            const response = await fetch(request);
-            if (response.ok && response.status !== 206) await cache.put(request, response);
-          } catch { /* offline or unauthorized asset */ }
-        }));
-      }
-      // Activate only after the new cache attempt. Without this, an installed
-      // iOS home-screen app can keep an old worker indefinitely.
-      await self.skipWaiting();
-    })());
+async function warmStaticCache() {
+  const cache = await caches.open(cacheName);
+  const credentials = NOINDEX ? "same-origin" : "omit";
+  const priority = (url) => {
+    const path = url.slice(root.href.length);
+    if (!path || path === "manifest.webmanifest" || path.startsWith("assets/brand/")) return 0;
+    return path.startsWith("app/") || path.startsWith("data/") || path.startsWith("assets/maps/") ? 1 : 2;
+  };
+  const saved = new Set((await cache.keys()).map(request => request.url));
+  const urls = [...publicUrls].filter(url => !saved.has(url)).sort((left, right) => priority(left) - priority(right));
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  let timer, expired = false;
+  const deadline = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      expired = true;
+      controller?.abort();
+      resolve();
+    }, 20000);
   });
+  const warm = async () => {
+    const batchSize = 8;
+    for (let offset = 0; offset < urls.length && !expired; offset += batchSize) {
+      await Promise.allSettled(urls.slice(offset, offset + batchSize).map(async (url) => {
+        const request = new Request(url, { cache: "reload", credentials, redirect: "error", signal: controller?.signal });
+        const response = await fetch(request);
+        if (response.ok && response.status !== 206 && !expired) await cache.put(request, response);
+      }));
+    }
+  };
+  try {
+    await Promise.race([warm(), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
+async function siteWindows() {
+  return (await self.clients.matchAll({ type: "window", includeUncontrolled: true }))
+    .filter(client => client.url.startsWith(root.href));
+}
+
+const clientBuilds = new Map();
+function rememberBuild(id, build) {
+  if (id && typeof build === "string" && /^[a-f0-9]{20}$/.test(build)) clientBuilds.set(id, build);
+}
+
+async function retireStaticCaches() {
+  const names = await caches.keys();
+  await Promise.all(names.filter(name => name.startsWith(prefix) && name !== cacheName).map(name => caches.delete(name)));
+}
+
+function canKeepOpen(client) {
+  return new Promise(resolve => {
+    const channel = new MessageChannel();
+    const finish = supported => {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(supported);
+    };
+    const timer = setTimeout(() => finish(false), 900);
+    channel.port1.onmessage = event => {
+      if (event.data?.supported) rememberBuild(client.id, event.data.build);
+      finish(Boolean(event.data?.supported));
+    };
+    try { client.postMessage({ type: "FOOD_PASSPORT_PEER" }, [channel.port2]); }
+    catch { finish(false); }
+  });
+}
+
+async function confirmActivation(event) {
+  const reply = value => event.ports?.[0]?.postMessage(value);
+  const windows = await siteWindows();
+  const requester = windows.find(client => client.id === event.source?.id);
+  if (!requester) return reply({ accepted: false });
+  const peers = windows.filter(client => client.id !== requester.id);
+  // RC6.23 and early RC6.24 tabs reload on controllerchange. Do not
+  // change their controller because someone confirmed in a different tab.
+  const supported = await Promise.all(peers.map(canKeepOpen));
+  const inspected = new Set(windows.map(client => client.id));
+  const current = await siteWindows();
+  if (!supported.every(Boolean) || current.some(client => !inspected.has(client.id))) {
+    return reply({ blocked: true });
+  }
+  await self.skipWaiting();
+  reply({ accepted: true });
+}
+
+if (self.registration.scope === root.href && PUBLIC_FILES.length) {
+  let warming;
+  // A fresh installation activates naturally. An update waits until all
+  // controlled tabs close or a client explicitly confirms the switch.
   self.addEventListener("activate", (event) => {
     event.waitUntil((async () => {
-      const names = await caches.keys();
-      await Promise.all(names.filter((name) => name.startsWith(prefix) && name !== cacheName).map((name) => caches.delete(name)));
       await self.clients.claim();
-      const clients = await self.clients.matchAll({ type: "window" });
-      for (const client of clients) client.postMessage({ type: "FOOD_PASSPORT_UPDATED" });
+      const clients = await siteWindows();
+      if (!clients.length) await retireStaticCaches();
+      for (const client of clients) client.postMessage({ type: "FOOD_PASSPORT_UPDATED", build: BUILD });
     })());
   });
 
   self.addEventListener("message", (event) => {
-    if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+    if (event.data?.type === "FOOD_PASSPORT_BUILD") event.ports?.[0]?.postMessage({ build: BUILD });
+    if (event.data?.type === "SKIP_WAITING") event.waitUntil(confirmActivation(event));
+    if (event.data?.type === "FOOD_PASSPORT_PAGE_BUILD") rememberBuild(event.source?.id, event.data.build);
+    if (event.data?.type === "FOOD_PASSPORT_WARM_STATIC") {
+      rememberBuild(event.source?.id, event.data.build);
+      warming ??= (async () => {
+        // Keep caches used by open documents. Only a freshly loaded current
+        // document with no peers can retire this scope's older builds.
+        if (event.data.build === BUILD && (await siteWindows()).length <= 1) await retireStaticCaches();
+        await warmStaticCache();
+      })().catch(() => {}).finally(() => { warming = null; });
+      event.waitUntil(warming);
+    }
     if (event.data?.type === "FOOD_PASSPORT_SIGNED_OUT") {
       event.waitUntil(caches.delete(cacheName));
     }
@@ -104,11 +179,25 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
       }
       return;
     }
+    const pageBuild = clientBuilds.get(event.clientId);
+    const cacheableQuery = !url.search || url.search === `?v=${pageBuild || BUILD}`;
     url.search = "";
-    if (!publicUrls.has(url.href)) return;
+    if (!cacheableQuery || !publicUrls.has(url.href)) return;
     event.respondWith((async () => {
+      if (pageBuild && pageBuild !== BUILD) {
+        const previous = await caches.match(url.href, { cacheName: prefix + pageBuild });
+        return previous || fetch(request);
+      }
       const cache = await caches.open(cacheName);
-      return await cache.match(url.href) || fetch(request);
+      const saved = await cache.match(url.href);
+      if (saved) return saved;
+      const response = await fetch(request);
+      // Complete a partial installation on demand, using only the build's
+      // static allowlist and a full, unredirected response for the canonical URL.
+      if (response.ok && response.status !== 206 && !response.redirected) {
+        event.waitUntil(cache.put(url.href, response.clone()).catch(() => {}));
+      }
+      return response;
     })());
   });
 }

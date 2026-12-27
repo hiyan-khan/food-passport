@@ -38,7 +38,7 @@ export function mountDebug({ namespace, globe, labels, catalog }) {
   const badge = document.createElement("small");
   badge.id = "acceptance-badge";
   badge.style.cssText = "display:block;margin-top:3px;font:400 .65rem system-ui;color:var(--gold,#e6c384);";
-  document.querySelector(".brand-name")?.append(badge);
+  document.querySelector(".brand")?.append(badge);
   const update = () => {
     const { mode, badge: badgeText, toggle } = labels();
     badge.textContent = badgeText;

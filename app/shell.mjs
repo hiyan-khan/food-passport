@@ -1,3 +1,4 @@
+import { brandLockup } from "./brand.mjs";
 import { openReviewDialog } from "./catalog/review.mjs";
 import { acceptanceNamespace, accountPilot, feedbackEmail } from "./release-mode.mjs";
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
@@ -45,6 +46,13 @@ new MutationObserver((records) => {
 watchCountryStamps(document);
 const guestStore = createUserStore({ namespace: acceptanceNamespace });
 let store = guestStore, accountController;
+let writesInFlight = 0, checkInInFlight = false;
+
+export function updateBlocked() {
+  return writesInFlight > 0 || checkInInFlight || importingBackup || Boolean(migratingPassports) ||
+    accountController?.updateBlocked() ||
+    Boolean(document.querySelector("dialog[open], #detail-overlay:not([hidden]) .v02-checkin[open]"));
+}
 const acceptanceModule = acceptanceNamespace ? import("./acceptance.mjs") : null;
 let config = { prototype: { pageCount: 8, pageCountRange: [1, 64], layout: "free-normalized", allowStampOverlap: true }, awards: { journeyBegins: true, firstCountryVisit: true, firstVerifiedLocalCuisineVisit: true, localCuisineStampsEnabled: false, geographicRegionCommemorativeStamps: false, continentCommemorativeStamps: false, worldExplorationStamp: false } };
 const [initialUser, suppliedConfig, acceptance] = await Promise.all([
@@ -119,11 +127,12 @@ function localSaved(target, saved) {
 }
 async function persist(next = user) {
   const target = store;
+  writesInFlight++;
   try { return localSaved(target, await (typeof next === "function" ? target.mutateState(next) : target.saveState(next))); }
   catch (error) {
     if (error.message === "profile_changed_after_import") window.alert(t("backupProfileUpdated"));
     throw error;
-  }
+  } finally { writesInFlight--; }
 }
 // Guests can browse everything public and preview passport/stamp styles, but
 // personal records need an account. The standalone acceptance preview build is
@@ -805,10 +814,11 @@ function addDetailTools() {
     const submit = q('button[type="submit"]', form);
     if (submit.disabled) return;
     submit.disabled = true;
+    checkInInFlight = true;
     const target = store;
-    let photoData = null; const file = form.elements.photo.files?.[0];
-    if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
     try {
+      let photoData = null; const file = form.elements.photo.files?.[0];
+      if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
       if (target !== store) throw new Error("profile_changed");
       let result;
       await persist(current => {
@@ -824,7 +834,7 @@ function addDetailTools() {
       toast(t("checkInSaved"));
     }
     catch { toast(t("saveFailed")); }
-    finally { submit.disabled = false; }
+    finally { checkInInFlight = false; submit.disabled = false; }
   });
 }
 
@@ -848,7 +858,7 @@ function renderMine(reopenVisits = false) {
   const accountAction = identity ?
     `<button id="mine-settings" class="v02-secondary v02-mine-settings" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z"/><path d="m19 13.5 1.4 1.1-1.8 3.1-1.7-.7a7 7 0 0 1-1.8 1l-.2 1.9h-3.6l-.2-1.9a7 7 0 0 1-1.8-1l-1.7.7-1.8-3.1L8 13.5a7 7 0 0 1 0-2.1L6.6 10.3l1.8-3.1 1.7.7a7 7 0 0 1 1.8-1l.2-1.9h3.6l.2 1.9a7 7 0 0 1 1.8 1l1.7-.7 1.8 3.1-1.4 1.1a7 7 0 0 1 0 2.1Z"/></svg><span>${esc(copy.settings)}</span></button>` :
     `<button id="mine-account" class="v02-secondary v02-mine-login" type="button" aria-haspopup="dialog">${esc(copy.signInRegister)}</button>`;
-  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-mine-head"><div class="v02-mine-profile"><span class="v02-mine-avatar${identity ? "" : " is-guest"}" aria-hidden="true">${avatar}</span><div class="v02-mine-copy"><h1 title="${esc(displayName)}">${esc(displayName)}</h1>${subline ? `<p>${esc(subline)}</p>` : ""}</div></div>${accountAction}</header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.geographicRegions}</strong><small>${esc(t("regionsExplored"))}</small></article><article><strong>${summary.exploredCountries}</strong><small>${esc(t("countriesExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section>${store === guestStore ? `<section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section>` : ""}<dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog></div>`;
+  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-mine-head"><div class="v02-mine-profile"><span class="v02-mine-avatar${identity ? "" : " is-guest"}" aria-hidden="true">${avatar}</span><div class="v02-mine-copy"><h1 title="${esc(displayName)}">${esc(displayName)}</h1>${subline ? `<p>${esc(subline)}</p>` : ""}</div></div>${accountAction}</header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.geographicRegions}</strong><small>${esc(t("regionsExplored"))}</small></article><article><strong>${summary.exploredCountries}</strong><small>${esc(t("countriesExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section>${store === guestStore ? `<section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section>` : ""}<dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog><footer class="mine-brand-footer">${brandLockup}</footer></div>`;
   q("#mine-settings")?.addEventListener("click", () => accountController.openSettings());
   q("#mine-account")?.addEventListener("click", () => accountController.open());
   q("#mine-passport").addEventListener("click", () => enterPassport("mine"));
@@ -976,7 +986,7 @@ function renderV02Screen(tab) {
   showOnly(tab); const token = ++renderToken;
   if (tab === "passport") renderPassport();
   else if (tab === "mine") renderMine();
-  else q("#placeholder-view").innerHTML = `<div class="v02-screen v02-community"><span class="v02-kicker">CULIPASSIA</span><h1>${esc(t("community"))}</h1><p>${esc(t("communityUnavailable"))}</p></div>`;
+  else q("#placeholder-view").innerHTML = `<div class="v02-screen v02-community">${brandLockup}<h1>${esc(t("community"))}</h1><p>${esc(t("communityUnavailable"))}</p></div>`;
   if (token !== renderToken) return;
 }
 function renderPassportIfVisible() { if (activeTab === "passport") renderPassport(); if (activeTab === "mine") renderMine(); }
