@@ -1,6 +1,6 @@
 # Culipassia 产品路线图
 
-更新：2026-12-27。生产基线为 Alpha 0.1 RC6.24（构建 cb3b3979a7c650646eb4）；RC6.25 为独立开发候选，未部署预览、未获生产发布验收。以下后续计划是任务登记，不是同时开发的授权，评分规则和新增产品设计仍待负责人确认。
+更新：2026-12-28。生产基线为 Alpha 0.1 RC6.25（构建 `3eac4deead7ae5df6c32`，部署 `f6bd7389-de0e-4697-9561-11c0e4652a75`；发布验收见 [RC6.25 发布报告](RC6.25-LOCAL-RELEASE.md)），上一生产版本 RC6.24 保留为回滚基线。以下后续计划是任务登记，不是同时开发的授权，评分规则和新增产品设计仍待负责人确认。
 
 ## 已有能力与去重
 
@@ -58,4 +58,4 @@ GitHub 已核查：[#18](https://github.com/hiyan-khan/food-passport/issues/18) 
 - 商家认证流程完善、自主上传 Logo、商家资料管理。
 - 更多国家与城市、独立 App 发展计划。
 
-当前实施与验收状态见 [RC6.25 开发报告](RC6.25-DEVELOPMENT-REPORT.md)，数据欠项见 [独立核验报告](RC6.25-RESTAURANT-AUDIT.md)。
+当前实施与验收状态见 [RC6.25 发布报告](RC6.25-LOCAL-RELEASE.md) 与 [RC6.25 开发报告](RC6.25-DEVELOPMENT-REPORT.md)，数据欠项见 [独立核验报告](RC6.25-RESTAURANT-AUDIT.md)。
