@@ -553,6 +553,28 @@
                 "app/passport/reader.css": "11964ead2ea4149f173e343219efae0d7af381d4",
                 "app/pwa-update.mjs": "7c163f3c6972096504e49c6bdf2babd3a36f86c1"
             }
+        },
+        "rc6.25": {
+            "zip": "../culipassia-alpha01-rc6.25-99f3805.zip",
+            "sha256": "E069891BA6284E7B2B8C6C600868F7ACE37AE54791209916A8C809750CF49B7A",
+            "commit": "99f3805429b74adabf897daa533772db331ed85c",
+            "mergeCommit": "b16e6f6f02cbe1e3b3b6d88971d80f76deae3116",
+            "fileCount": 447,
+            "manifest": "rc6.25-files.json",
+            "build": "3eac4deead7ae5df6c32",
+            "previousDeployment": "affed55e-ce72-4606-a4cd-74663e900598",
+            "sourceBlobs": {
+                "app/boot.mjs": "9ee30bc84ea0a5c3e462a45a278f1ad738e2cc2b",
+                "app/brand.mjs": "dc8e022c8b288dc7248257e89d3a8254f4d1c717",
+                "app/shell.mjs": "2ffc36369f70714889dbf7da1d790d889b5fca3a",
+                "app/explore.mjs": "a910622e3aa28a98039d15ae7ca9d7d39471f1fa",
+                "app/catalog/location.mjs": "20a4d9bec7dda8d1bdf77da2cd60f24ee3540066",
+                "app/catalog/attributes.mjs": "f0b32c3d0a91ad745d49fe1177e1a2cd809ca4d2",
+                "app/catalog/discovery.mjs": "44bc77e18c56b43908427eb0ec6f421ecb5b816c",
+                "app/catalog/queries.mjs": "ebd3792b1db251f3030a0e082db582c1dedcee2c",
+                "app/account/controller.mjs": "68e65ca42293b642b3f39c992c0af3a4153e3c5a",
+                "app/pwa-update.mjs": "7c163f3c6972096504e49c6bdf2babd3a36f86c1"
+            }
         }
     }
 }
