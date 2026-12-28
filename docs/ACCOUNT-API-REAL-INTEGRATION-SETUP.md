@@ -11,7 +11,7 @@
 
 ## 0. 开始前：环境隔离现状与历史 Preview 风险
 
-### 0.1 只读盘点结果（2026-12-29，未修改任何配置）
+### 0.1 盘点与整改结果（2026-12-29）
 
 | Cloudflare 项目 | 环境 | 当前情况 | 结论 |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@
 
 ### 0.2 开始前必须补上的两处客户端/网络前提
 
-1. **Android 当前硬编码生产 API 地址**：`app/build.gradle.kts` 的 `API_BASE_URL` 固定为 `https://culipassia.com`，`CulipassiaAccountApiClient` 默认也指向生产。联调前需由 Antigravity 增加**仅 Debug 生效**的 `culipassia.apiBaseUrl` Gradle 属性覆盖（详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节），Debug 包指向预览域名，Release 保持 `https://culipassia.com`。
+1. **Android Debug 默认拒绝账户网络（Antigravity 最新加固）**：Debug 未配置 `culipassia.apiBaseUrl` 时 `BuildConfig.API_BASE_URL=""`，不发起任何账户网络请求、不回退生产；只有显式配置规范属性 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev`（允许 `*.food-passport-preview.pages.dev`）时才允许账户请求；生产 `culipassia.com`/`foodpassport.net`/旧 `food-passport-dyk.pages.dev` 一律禁止；Release 固定 `https://culipassia.com`。联调前核对 Debug 构建常量与请求地址，详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节与第 4.2 节。
 2. **预览站受 Cloudflare Access 保护**：OkHttp 无法完成浏览器 Access 登录。需由负责人在 Cloudflare Zero Trust 为**仅指定预览分支域名的 `/api/account/*`** 设置公共路径例外（见第 5.2 节），绝不对通配预览域名/其他预览/生产域名设置例外，也绝不在 APK 中嵌入 Access Service Token。
 
 ### 0.3 不要一次性修改所有环境
