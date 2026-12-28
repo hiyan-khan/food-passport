@@ -1,9 +1,10 @@
 # 历史开发数据库 `food-passport-dev` 只读核查与隔离联调复用方案
 
-日期：2026-12-29  
-目标项目：`food-passport-dev` / ref `cvamoknezejnuqloxpat`（`https://cvamoknezejnuqloxpat.supabase.co`，Tokyo，Free）  
-关联分支：`development/unified-account-api`（独立分支，不合并 `main`、不进入 RC6.26、不部署生产）  
+日期：2026-12-29（后续更新：分支已合并正式 RC6.26 `46593f0` → `dd0f331`；Android 精确单主机加固完成；Preview 基础变量已由负责人配置但四个开关保持 false；旧 dev 完整只读 SQL/加密备份/隔离恢复待安全入口凭据）
+目标项目：`food-passport-dev` / ref `cvamoknezejnuqloxpat`（`https://cvamoknezejnuqloxpat.supabase.co`，Tokyo，Free）
+关联分支：`development/unified-account-api`（独立分支，不合并 `main`、不部署生产）
 状态：**已完成本机与 Cloudflare/旧 dev 公开 Data API 的只读核查，并形成待批准方案；未修改、未删除旧数据库，未触碰生产数据库/生产 Cloudflare/Google/Resend，未执行任何付费升级。**
+> 后续状态（2026-12-29）：生产已正式发布 RC6.26（部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`，build `51c8e9ba56d68d28f851`），旧 dev 公开设置仍为 `google=false`、`fp_alpha_review_requests`/`fp_account_read` 404；负责人已人工确认旧 dev `fp_account` 不存在、账户函数 0、旧私人数据与 Auth 用户 0、Hooks 空；其余实际只读 SQL、DPAPI/EFS 加密备份与本地隔离恢复尚未执行，完成后另行产出执行报告。Android 已收紧为精确单主机 `development-unified-account.food-passport-preview.pages.dev`（见下文 5.3 的后续更新说明）。Preview 配置核对见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)。
 
 > 本文中的“已确认”均来自只读文件/Git/Cloudflare API/旧 dev REST GET；旧 dev 的私有 `fp_internal`、`fp_account` 残留、认证用户/Hook 与迁移历史需要负责人执行只读 SQL 后确认，已单独列为待办。**本文不是执行记录，方案获批前不执行任何写操作。**
 
@@ -190,15 +191,10 @@
 - **旧目录数据边界**：旧 dev 的 21 张 public 表中公开目录数据继续按旧 RLS 向 anon 提供只读；旧 9 张账户/私人表仍拒绝 anon（已验证 401）。新账户数据只进入 `fp_account` 及 `public.fp_alpha_review_requests`，两者均不在旧的 `fp_internal`/旧私人表内。**不要**将旧 `public.fp_profiles` 当作账户表使用；它们只是历史目录 schema 的空表（前提是 SQL 确认 0 行）。
 - **旧 publishable key**：`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY` 当前值已验证属于旧 dev；方案 A 可将其明确配置为新的 `SUPABASE_PUBLISHABLE_KEY`（或从旧 dev Dashboard 重新复制），作为公开 key 使用；Service Role/Secret key 仅由负责人从旧 dev Dashboard 复制到 Cloudflare Secret，不入仓库/APK/聊天。`FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`/遗留变量当前代码不读取，建议在获批配置窗口评估移除，避免继续保留隐式旧 dev 关联。
 
-### 5.3 Android 最新候选 `b3b6518` 只读核对（重要待确认项）
+### 5.3 Android 最新候选核对（2026-12-29 后续已收紧为精确单主机）
 
-- 本地 `D:\projects\culipassia-android` 分支 `feature/phase-1.3-full-web-parity` HEAD = `b3b6518559a79040d5c10fca8fb4ed9fa39028b3`（`security(account): enforce Debug fail-closed culipassia.apiBaseUrl isolation and session-bound challenge hardening`），工作树干净；本轮未修改 Android 文件、未运行 Android 测试/构建。
-- `app/build.gradle.kts` 与 `core/data/.../AccountApiOriginPolicy.kt` 已实现：
-  - Debug 未配置/非法/旧属性名/拼写错误 → `API_BASE_URL=""`，不发起账户网络请求，不回退生产；
-  - 禁止 `culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev`；
-  - Debug 允许的 host 当前是 **`food-passport-preview.pages.dev` 及其任意子域后缀 `*.food-passport-preview.pages.dev`**（`isApprovedStagingHost`/Gradle 逻辑仍是后缀匹配）；
-  - Release 固定 `https://culipassia.com`。
-- **与“最终联调 APK 仅允许精确批准的测试 API 主机名”的差异**：当前 Android 代码级白名单是整后缀，不是精确单主机；服务端 `ACCOUNT_TEST_ALLOWED_HOSTS` 会拒绝其他预览 host，所以最终 APK 只要按精确属性 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev` 构建即可联调。但如果验收要求 **APK 本身**只能接受该精确主机名（即使误配成其他预览子域也拒绝），需要 Antigravity 在 `b3b6518` 之后再收紧 Android 策略并测试；本轮不代改，列为待确认项。
+- 历史核查基线：`b3b6518` 时 Debug 白名单为后缀匹配；**后续 Antigravity 已在独立开发分支完成精确单主机收紧**：Debug 未配置/非法/旧属性名/拼写错误 → `API_BASE_URL=""`；仅允许 `https://development-unified-account.food-passport-preview.pages.dev`；拒绝 apex `food-passport-preview.pages.dev`、其他分支/子域、其他路径/参数、非 443 端口；`https://...:443/` 规范化为无端口；禁止 `culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev`；Release 固定 `https://culipassia.com`。服务端 `ACCOUNT_TEST_ALLOWED_HOSTS` 同样只含该精确主机，形成双层 fail-closed。
+- 详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节与 Android 端测试结果；不再存在“客户端后缀白名单与精确主机名差异”的待确认项。
 
 ---
 
@@ -287,7 +283,7 @@
    - 撤销 Resend 测试 Key，删除 Staging Web/Android Debug OAuth Client（生产 Client 未动）；Android 移除本地 Gradle 属性/重建；
    - 旧 dev 中新增的 `fp_account` 账户表为空/只含测试账号时可不做 drop（避免无谓破坏）；若必须恢复旧 dev 到改造前快照，使用步骤 1 已验证备份在**负责人批准的维护窗口**恢复到旧 dev/新项目，并记录数据影响；**不要**在复用旧 dev 上运行 `supabase/rollback/initial_migrations.sql`（会删除旧目录表）。
 3. **联调结束**：撤销测试 Resend Key、删除/停用精确 Access override、移除 Cloudflare 测试变量并重试部署；旧 dev 可保持原状或按负责人决定暂停/保留；测试账号与其数据只存在于旧 dev（按测试清理流程处理），生产零影响。
-4. **生产/RC6.26 回滚基线**：本轮从未改动生产；生产仍为 RC6.25 部署 `f6bd7389-de0e-4697-9561-11c0e4652a75`（build `3eac4deead7ae5df6c32`），RC6.26 预览候选 `f59ebc8f-abb5-4c10-a7bf-a77e86e6eb14`/分支 `development/hk-mo-tw-l4-classification` 保持不动。
+4. **生产/RC6.26 回滚基线**：本轮从未改动生产；当前生产已正式发布 RC6.26 部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`（build `51c8e9ba56d68d28f851`），RC6.25 部署 `f6bd7389-de0e-4697-9561-11c0e4652a75`（build `3eac4deead7ae5df6c32`）完整保留为回滚基线。
 
 ---
 
@@ -307,7 +303,7 @@
 | Free 项目自动暂停或 Unhealthy | 联调前 Dashboard 确认状态并 Restore；备份与恢复演练通过；如项目不可用时改用方案 B（暂停+新 Free 项目） |
 | 旧 dev Auth 当前开放注册 | 启用 Before User Created / Custom Access Token / Send Email 三个 Hooks 并验证非受邀拒绝后，才允许 Preview 账户开启 |
 | 备份不可用/恢复失败 | 先做 `pg_dump` + SHA-256 + `pg_restore --list` + 本地隔离恢复验证；未通过不写入；备份外置 EFS，不进 Git |
-| Android 后缀白名单与“精确主机名”要求差异 | 最终联调包显式传精确 `culipassia.apiBaseUrl`，由 BFF host 白名单兜底；若要求客户端也精确限制，Antigravity 在 `b3b6518` 后补收紧并测试 |
+| Android 客户端与服务端主机白名单一致性 | **已统一**：Android Debug 与服务端 `ACCOUNT_TEST_ALLOWED_HOSTS` 均只允许精确主机 `development-unified-account.food-passport-preview.pages.dev`（无通配/apex/其他分支子域） |
 | 旧 dev 误运行旧回滚脚本 | 明确禁止运行 `supabase/rollback/initial_migrations.sql`（会删除旧 catalog 数据）；统一用备份恢复/前滚方案 |
 
 ---
@@ -333,8 +329,8 @@
 2. 确认选择 **方案 A（复用旧 dev，推荐）** 还是 **方案 B（备份验证后暂停旧 dev + 新建 Free 测试项目）**；确认不删除旧 dev、不升级付费。
 3. 批准并完成旧 dev 加密备份 + 本地隔离恢复演练（提供备份 SHA/演练结论，不含密钥）。
 4. 批准后按教程执行：必要时清理确认空的误迁移残留 → 应用 16 个账户迁移 → 配置 3 个 Auth Hooks/Test 邀请 → Google Staging Web/Android Debug Client → 测试 Resend Sending Key → Cloudflare `food-passport-preview` Preview 测试变量（含精确 `ACCOUNT_TEST_ALLOWED_HOSTS`）→ 精确 hostname Access `/api/account/*` override。
-5. 确认是否要求 Android `b3b6518` 将 Debug 白名单从 `*.food-passport-preview.pages.dev` 收紧为精确单主机；否则按最终联调包精确 Gradle 属性执行并在验收记录中注明。
-6. 之后由 Antigravity 构建精确测试地址的 Debug APK，按教程 §6 与负责人逐步开展真机联调；联调完成撤销测试 Key/override/variables。
+5. ~~确认是否要求 Android 将 Debug 白名单从后缀收紧为精确单主机~~ **已完成**：Android Debug 现仅允许精确主机 `development-unified-account.food-passport-preview.pages.dev`。
+6. 之后由 Antigravity 构建精确测试地址的 Debug APK，按教程 §6 与负责人逐步开展真机联调；联调完成撤销测试 Key/override/variables。当前 2026-12-29 后续已完成：合并 RC6.26、Android 精确主机、Preview 基础变量核对与 `staging.culipassia.com` 发信域代码支持；待旧 dev 安全凭据 → 只读 SQL/加密备份/隔离恢复 → 审批迁移/开关/Access。
 
 ---
 

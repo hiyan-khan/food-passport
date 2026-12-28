@@ -1,8 +1,8 @@
 # 统一跨平台账户 API 实现与安全复核报告
 
-日期：2026-12-29（第二轮复核 + 隔离联调前 8 项核查）
-分支：`development/unified-account-api`（基线 `origin/main` = `30be210f146335aa2ef5111405544b77b5ed519d`，独立于 RC6.26 地图分支）
-状态：**后端实现、第二轮安全复核、隔离测试、受限范围云配置整改（`food-passport` Preview 关闭账户/移除生产密钥/删除 6 个历史 Preview 部署）与逐步联调教程完成；未部署生产、未修改生产环境变量/生产部署/生产数据库/Google Cloud/Supabase/Auth 配置或真实用户数据。** `development/hk-mo-tw-l4-classification` 与 RC6.26 候选构建/预览保持原样，未混入本分支改动。
+日期：2026-12-29（第二轮复核 + 隔离联调前 8 项核查；后续已合并正式 RC6.26 基线）
+分支：`development/unified-account-api`（已合并正式 RC6.26 `origin/main` `46593f0`，合并提交 `dd0f331`；仍为独立开发分支，不合并 `main`、不部署生产）
+状态：**后端实现、第二轮安全复核、隔离测试、受限范围云配置整改（`food-passport` Preview 关闭账户/移除生产密钥/删除 6 个历史 Preview 部署）、逐步联调教程与 RC6.26 基线合并（回归 342/342 + Workers 17 + built 3）已完成；负责人已配置 Google Staging/Android Debug OAuth、Resend `staging.culipassia.com` 最小权限 Key 与 Preview 基础变量，但四个 `ACCOUNT_*` 开关保持 false，旧 dev 审计/加密备份/隔离恢复与迁移待执行/审批；未部署生产、未修改生产环境变量/生产部署/生产数据库/Google Cloud/Supabase/Auth 配置或真实用户数据。**
 
 ## 一、第二轮复核交付
 
@@ -15,7 +15,7 @@
 | `tests/native-account-postgres.test.mjs` | 新增真实 PostgreSQL 并发测试：`fp_account_take_limit` 共享重放桶两连接并发仅一个成功、2 天前旧 bucket 机会式清理而近期记录保留；`fp_account_write` 同 revision 并发一个成功一个冲突，合并重试保留双方收藏，过期 revision 继续冲突。 |
 | `docs/ACCOUNT-API-REAL-INTEGRATION-SETUP.md` | 逐步操作教程（第三版）：Staging Web OAuth Client 隔离、Supabase Free 额度核对、Google Cloud/Supabase/Cloudflare Preview 环境变量、精确主机名 Access `/api/account/*` 例外及负向验证、Android Debug/Release SHA-1、API 地址覆盖、每步验证与回滚。 |
 | `docs/ACCOUNT-API-ISOLATION-REVIEW.md` | 隔离联调前 8 项核查：历史 Preview 部署盘点与整改方案、测试 Supabase 免费额度、Google OAuth/正式站影响、邀请撤销接口矩阵、PostgreSQL 重放清理与增长、Access 匹配范围、待批准事项。 |
-| `docs/ACCOUNT-API-ANDROID-ALIGNMENT.md` | Web ↔ Android（Antigravity）对齐契约：Snapshot v3 冲突合并、Token 单飞刷新与 challenge 绑定边界、Debug 默认拒绝账户网络/仅允许 `*.food-passport-preview.pages.dev`/Release 固定生产、错误码与验收清单。 |
+| `docs/ACCOUNT-API-ANDROID-ALIGNMENT.md` | Web ↔ Android（Antigravity）对齐契约：Snapshot v3 冲突合并、Token 单飞刷新与 challenge 绑定边界、Debug 默认拒绝账户网络/仅允许精确主机 `development-unified-account.food-passport-preview.pages.dev`/Release 固定生产、错误码与验收清单。 |
 | `docs/ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md` | 限定范围整改报告：`food-passport` Preview 关闭账户/移除生产密钥、删除 6 个历史 Preview 部署（Production 未动）、整改前后正式站/Google 登录/账户状态核对、`ACCOUNT_TEST_MODE`/host 白名单加固、Resend 最小权限指导、Google `azp` 与 Supabase 校验源码核实。 |
 | `docs/UNIFIED-ACCOUNT-API.md` | 更新第二轮审计结论、`azp`/`test origin`/邀请守卫/并发刷新说明、完整契约与配置摘要；修正 Supabase reuse interval 指引为保留默认 10 秒。 |
 | `README.md` | 增加统一账户 API 契约与真实隔离联调教程入口。 |

@@ -1,8 +1,8 @@
 # Web ↔ Android（Antigravity）统一账户 API 联调对齐契约
 
 日期：2026-12-29
-Web 后端分支：`development/unified-account-api`（复核基线提交 `b96da76`；独立于 RC6.26，不进入正式发布）
-Android 基线：`feature/phase-1.3-full-web-parity` 提交 `51fc05e` 及其后 `6951777`（最新工作区另有 `AccountApiOriginPolicy`/`SecureTokenStore.clearIfMatches` 等未提交安全加固；详情以 Antigravity 提交为准）
+Web 后端分支：`development/unified-account-api`（已合并 RC6.26 正式基线 `46593f0`，合并提交 `dd0f331`；独立开发分支，不合并 `main`、不进入正式发布）
+Android 基线：`feature/phase-1.3-full-web-parity` 提交 `b3b6518` 及其后安全与 Web Parity 加固（Debug 精确单主机 `development-unified-account.food-passport-preview.pages.dev`、Release 固定生产；详情以 Android 提交为准）
 用途：与 Antigravity 对齐三方（Snapshot v3 冲突合并、Token 单飞刷新、Debug API 地址覆盖）；Android 侧改动由 Antigravity 实施并自行编译/真机验证，本仓库不修改 Android 文件。
 
 ---
@@ -100,8 +100,8 @@ after 4 conflicts: throw AccountApiException("sync_retry", 409)
 
 ### 3.1 现状与目标
 
-- Android 最新工作区已加入 `AccountApiOriginPolicy` + debug build config 加固：**Debug 默认 `API_BASE_URL=""`，默认拒绝所有账户网络请求，零回退生产**；仅显式设置合规的隔离预览 origin 才允许账户请求。`CulipassiaAccountApiClient` 运行时也使用同一 origin 策略校验（测试保留 `127.0.0.1/localhost` loopback 例外，仅测试使用）。Release 固定 `https://culipassia.com`。
-- 与 Web 测试环境对齐：只有 `*.food-passport-preview.pages.dev` 下的**精确分支别名** `development-unified-account.food-passport-preview.pages.dev` 获准；该 host 同时必须列入 BFF 环境变量 `ACCOUNT_TEST_ALLOWED_HOSTS`。其余 `*.food-passport-preview.pages.dev`（RC6.26 分支别名、部署 hash 子域）在服务端会被拒绝（`available:false`/503），在 Debug 客户端上也不应配置成联调地址。
+- Android 最新提交已收紧 `AccountApiOriginPolicy` + debug build config：**Debug 默认 `API_BASE_URL=""`，默认拒绝所有账户网络请求，零回退生产**；仅显式设置**唯一精确隔离预览主机** `https://development-unified-account.food-passport-preview.pages.dev` 才允许账户请求；apex `food-passport-preview.pages.dev`、其他分支/子域、其他路径/查询/用户信息与非 443 端口全部拒绝（`:443` 规范化为无端口）。`CulipassiaAccountApiClient` 运行时也使用同一 origin 策略校验（测试保留 `127.0.0.1/localhost` loopback 例外，仅测试使用）。Release 固定 `https://culipassia.com`。
+- 与 Web 测试环境对齐：客户端与服务端 `ACCOUNT_TEST_ALLOWED_HOSTS` 均只允许精确主机 `development-unified-account.food-passport-preview.pages.dev`（无通配）；其他预览 host（RC6.26 分支别名、`main`、部署 hash 子域）在服务端被拒绝（`available:false`/503），在 Debug 客户端也被拒绝。
 
 ### 3.2 约定字段与校验
 
@@ -109,7 +109,7 @@ after 4 conflicts: throw AccountApiException("sync_retry", 409)
 | --- | --- |
 | Gradle 属性名 | `culipassia.apiBaseUrl`（唯一规范名；仅 Debug 生效；旧名 `culipassia.debugApiBaseUrl` 及拼写变体被忽略并保持账户网络禁用；建议写在用户级 `~/.gradle/gradle.properties`，不提交仓库） |
 | Debug 默认值 | **空字符串 `""`**（未配置/配置非法 → Debug 账户网络请求全部拒绝，零回退生产） |
-| 允许值（Debug） | 仅 `https://` 绝对 origin：无用户名/密码、无路径/查询/片段；host 必须是 `food-passport-preview.pages.dev` 或 `*.food-passport-preview.pages.dev`；禁止 `culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev` 及其子域 |
+| 允许值（Debug） | 仅 `https://` 绝对 origin：无用户名/密码、无路径（仅可选 `/`）/查询/片段、无自定义端口（443 规范化）；host **必须精确等于** `development-unified-account.food-passport-preview.pages.dev`；拒绝 apex `food-passport-preview.pages.dev`、其他分支/子域、`culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev` 及其子域 |
 | Release 约束 | Release 忽略 `culipassia.apiBaseUrl`，固定 `https://culipassia.com`；`IS_DEBUG_ISOLATED_API=false` |
 | Debug 构建 | `BuildConfig.API_BASE_URL` = 通过策略校验的规范化 origin，否则 `""`；`IS_DEBUG_ISOLATED_API=true` |
 | 客户端校验 | `CulipassiaAccountApiClient` 运行时再校验 `baseUrl`（Debug 仅允许批准预览 host；Release 仅允许 `https://culipassia.com`）；空/未批准时**不得发起任何 OkHttp 请求**；禁止明文 HTTP（除单元测试 loopback 特例）；保留 `followRedirects(false)`/`followSslRedirects(false)` |
@@ -129,7 +129,7 @@ culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.
 验收：
 
 1. **默认拒绝**：删除/不设 `culipassia.apiBaseUrl` 构建 Debug，`BuildConfig.API_BASE_URL` == `""`；App 启动/点击账户动作**不产生任何账户网络请求**（抓包无 `/api/account/*`），游客/离线功能正常。
-2. **错误配置拒绝**：将 `culipassia.apiBaseUrl` 设为 `https://culipassia.com`、`https://foodpassport.net`、`https://5f9f84ca.food-passport-dyk.pages.dev`、`http://...`、含路径/查询的 URL 或拼写错误的属性名 → 构建警告且 `API_BASE_URL=""`，零账户请求。
+2. **错误配置拒绝**：将 `culipassia.apiBaseUrl` 设为 `https://culipassia.com`、`https://foodpassport.net`、`https://5f9f84ca.food-passport-dyk.pages.dev`、`https://food-passport-preview.pages.dev`（apex）、`https://main.food-passport-preview.pages.dev`、`https://foo.food-passport-preview.pages.dev`、`http://...`、非 443 端口、含路径/查询的 URL 或拼写错误的属性名 → 构建警告且 `API_BASE_URL=""`，零账户请求；`https://development-unified-account.food-passport-preview.pages.dev:443/` 规范化为精确 origin 允许。
 3. **正确联调配置**：设置 `https://development-unified-account.food-passport-preview.pages.dev` 后，Debug `BuildConfig.API_BASE_URL` == 该精确 origin、`GOOGLE_SERVER_CLIENT_ID` == staging Web Client ID；App `/api/account/status` 命中该预览域名（而非 `https://culipassia.com`），状态返回 `nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`。
 4. Release 构建（或 `assembleRelease` 配置检查）`BuildConfig.API_BASE_URL` == `https://culipassia.com`，`IS_DEBUG_ISOLATED_API=false`，`GOOGLE_SERVER_CLIENT_ID` == 生产 Web Client ID（尚未配置 release 签名时不发布，仅验证构建常量）。
 5. 预览域名只对 `/api/account/*` 有 Cloudflare Access 公共路径例外；`/privacy.html`、`/terms.html` 等外链仍按现有正式地址打开（保持现状，不改生产链接）。
@@ -164,7 +164,7 @@ Headers 约定：已认证请求仅 `Authorization: Bearer` + `Accept: applicati
 
 ## 5. 联调前 Antigravity 侧验收清单
 
-- [ ] Debug 默认 `API_BASE_URL=""` 拒绝全部账户网络请求；仅显式合规 `*.food-passport-preview.pages.dev` origin 允许；生产/`-dyk`/非法属性/HTTP 全部拒绝且零网络调用；Release 固定 `https://culipassia.com`；HTTPS 校验/no-redirect 保持。
+- [ ] Debug 默认 `API_BASE_URL=""` 拒绝全部账户网络请求；仅显式精确主机 `https://development-unified-account.food-passport-preview.pages.dev` 允许（apex/其他预览/通配子域/非 443/路径/查询全部拒绝）；生产/`-dyk`/非法属性/HTTP 全部拒绝且零网络调用；Release 固定 `https://culipassia.com`；HTTPS 校验/no-redirect 保持。
 - [ ] `GOOGLE_SERVER_CLIENT_ID` Debug = staging Web Client ID；Android Debug Client ID 只在 Cloudflare 环境变量中，不填 `setServerClientId`。
 - [ ] 单飞 Mutex 覆盖并发 401 + 主动提前 60 秒刷新；429/5xx/网络异常不清 Token；401/403 session_expired 清 Token。
 - [ ] `delete-code`/`delete`、`password-code`/`password-set` 在同一 Access Token 生命周期内提交；若中途刷新，重新申请验证码/challenge；不自动刷新破坏 challengeToken。

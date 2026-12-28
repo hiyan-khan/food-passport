@@ -1,7 +1,7 @@
 # 统一账户 API 真实隔离联调配置教程（负责人逐步操作）
 
-日期：2026-12-29（第四版：历史 Preview 整改已完成 + 测试模式/主机白名单加固 + Debug 默认拒绝账户网络 + Resend 最小权限）
-适用分支：`development/unified-account-api`（独立开发分支，不进入 RC6.26 发布）
+日期：2026-12-29（第五版：合并 RC6.26 基线 `46593f0`；记录负责人已完成的 Google Staging/Android Debug OAuth、Resend `staging.culipassia.com` 最小权限 Key 与 Preview 基础变量；四个开关保持 false）
+适用分支：`development/unified-account-api`（独立开发分支，已合并 RC6.26 基线 `dd0f331`，不合并 `main`、不进入 RC6.26 发布）
 原则：**先隔离测试后端，后真机联调；不修改生产配置、不写入生产用户数据；复用现有 Google Cloud 项目与统一账户架构，不建立第二套产品用户系统。**
 
 > 本文所有后台操作由负责人手动完成；OpenCode 不执行 Google Cloud / Supabase / Cloudflare 配置变更，也不连接或修改生产用户数据。**不要一次性修改所有环境；按第 0～6 节一步一步执行并逐步验证，任何一步异常先停下按对应回滚处理。**
@@ -15,27 +15,27 @@
 
 | Cloudflare 项目 | 环境 | 当前情况 | 结论 |
 | --- | --- | --- | --- |
-| `food-passport-preview` | Preview（RC6.26 / unified-account-api 等分支预览） | 只有 `FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`、`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY`，无 `ACCOUNT_*` / `SUPABASE_*`；账户 API 关闭；全站受 Cloudflare Access 保护（匿名 302） | **当前不能写任何数据库**，是安全的联调起点；按第 5 节仅在该项目 Preview 环境添加独立测试后端变量，并用 `ACCOUNT_TEST_ALLOWED_HOSTS` 锁定精确分支 hostname |
-| `food-passport` | Production（`culipassia.com` / `foodpassport.net`） | 生产部署与生产 Supabase `ntlovpzuiurbhfnxgbql.supabase.co` | **严禁改动、严禁用于联调** |
-| `food-passport` | Preview（历史 6 个 `alpha01-qa` 部署） | **整改已完成（2026-12-29）**：Preview 环境仅保留 `ACCOUNT_ENABLED=false`、`ALPHA_ADMIN_DIRECTORY_ENABLED=false`、`ALPHA_REVIEW_DB_ENABLED=false`、`RESTRICTED_SITE_PASSWORD`；生产 Supabase URL / Publishable / Service Role Key / Resend / Pilot / Rate Secret 已移除；6 个历史 Preview 部署已删除（`preview=0`，`production=39`） | 已不再持有生产数据库访问能力；详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md) |
+| `food-passport-preview` | Preview（RC6.26 / unified-account-api 等分支预览） | **2026-12-29 负责人已完成基础测试变量配置（15 键）**：`ACCOUNT_TEST_MODE=true`、测试旧 dev Supabase URL、精确 `ACCOUNT_TEST_ALLOWED_HOSTS`、Google Staging Web `aud` / Android Debug `azp`、`ACCOUNT_EMAIL_DELIVERY=resend-api`、`ACCOUNT_EMAIL_FROM_DOMAIN=staging.culipassia.com`、`RESEND_API_KEY` Secret 等；**四个开关 `ACCOUNT_ENABLED`/`ACCOUNT_NATIVE_ENABLED`/`ACCOUNT_GOOGLE_ENABLED`/`ACCOUNT_AUTH_MAIL_HOOK_READY` 仍为 `false`**；仍缺 `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、邀请闸门（`ACCOUNT_INVITE_DB_ENABLED`/`ACCOUNT_PILOT_EMAILS`）；全站仍受 Cloudflare Access 保护（精确主机 `/api/account/status` 匿名仍 302） | **当前不能写任何数据库**；先完成旧 dev 只读审计/加密备份/隔离恢复并获审批，再补齐缺失变量、应用迁移、`ACCOUNT_*` 开启与精确 Access 例外；详见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md) |
+| `food-passport` | Production（`culipassia.com` / `foodpassport.net`） | 生产部署与生产 Supabase `ntlovpzuiurbhfnxgbql.supabase.co`（正式 RC6.26） | **严禁改动、严禁用于联调** |
+| `food-passport` | Preview（历史 6 个 `alpha01-qa` 部署） | **整改已完成（2026-12-29）**：Preview 环境仅保留 `ACCOUNT_ENABLED=false`、`ALPHA_ADMIN_DIRECTORY_ENABLED=false`、`ALPHA_REVIEW_DB_ENABLED=false`、`RESTRICTED_SITE_PASSWORD`；生产 Supabase URL / Publishable / Service Role Key / Resend / Pilot / Rate Secret 已移除；6 个历史 Preview 部署已删除 | 已不再持有生产数据库访问能力；详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md) |
 
-- 整改后核对：`food-passport` 项目当前只剩 39 个 Production 部署（最新 `f6bd7389-de0e-4697-9561-11c0e4652a75`，分支 `main`，`culipassia.com`/`foodpassport.net`），0 个 Preview 部署；Production 环境变量与整改前逐键一致，生产版本/Google 登录配置/账户状态未变。历史 6 个部署清单与整改细节见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。
-- `food-passport-preview` 最新分支部署仍只有 2 个非账户变量，安全；全站受 Cloudflare Access 保护（匿名 302）。
+- 整改后核对：`food-passport` 最新生产部署为 RC6.26 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`（提交 `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`，`culipassia.com`/`foodpassport.net`），0 个 Preview 部署；Production 环境 17 键未变，Preview 仅 4 键（账户关闭）；生产版本/Google 登录配置/旧版账户状态响应未变。历史 6 个部署清单与整改细节见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。
+- `food-passport-preview` Production 环境仍只有两个历史非账户变量；Preview 已配置 15 个基础测试变量但账户开关全部 false，不能启用账户 API；全站受 Cloudflare Access 保护（匿名 302）。
 
 ### 0.2 开始前必须补上的两处客户端/网络前提
 
-1. **Android Debug 默认拒绝账户网络（Antigravity 最新加固）**：Debug 未配置 `culipassia.apiBaseUrl` 时 `BuildConfig.API_BASE_URL=""`，不发起任何账户网络请求、不回退生产；只有显式配置规范属性 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev`（允许 `*.food-passport-preview.pages.dev`）时才允许账户请求；生产 `culipassia.com`/`foodpassport.net`/旧 `food-passport-dyk.pages.dev` 一律禁止；Release 固定 `https://culipassia.com`。联调前核对 Debug 构建常量与请求地址，详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节与第 4.2 节。
+1. **Android Debug 默认拒绝账户网络（Antigravity 加固，精确单主机）**：Debug 未配置 `culipassia.apiBaseUrl` 时 `BuildConfig.API_BASE_URL=""`，不发起任何账户网络请求、不回退生产；只有显式配置规范属性 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev`（**仅此精确主机**，apex `food-passport-preview.pages.dev`、其他分支/子域、其他路径/参数与非 443 端口全部拒绝）时才允许账户请求；生产 `culipassia.com`/`foodpassport.net`/旧 `food-passport-dyk.pages.dev` 一律禁止；Release 固定 `https://culipassia.com`。联调前核对 Debug 构建常量与请求地址，详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节与第 4.2 节。
 2. **预览站受 Cloudflare Access 保护**：OkHttp 无法完成浏览器 Access 登录。需由负责人在 Cloudflare Zero Trust 为**仅指定预览分支域名的 `/api/account/*`** 设置公共路径例外（见第 5.2 节），绝不对通配预览域名/其他预览/生产域名设置例外，也绝不在 APK 中嵌入 Access Service Token。
 
 ### 0.3 不要一次性修改所有环境
 
 建议顺序（每步验证通过后再下一步）：
 1. ~~负责人批准并执行历史 Preview 整改~~ **已完成（2026-12-29）**：`food-passport` Preview 已关闭账户功能/移除生产账户密钥，6 个历史 Preview 部署已删除；Production 未动。遗留仅需负责人确认是否在后续另行轮换生产 Service Role Key（非本次授权，未做）。
-2. 新建测试 Supabase（Free）并完成迁移/Hooks（只影响新测试项目）。
-3. 在现有 Google Cloud 项目创建 **Staging Web OAuth Client** 与 **Android Debug OAuth Client**（不修改生产 Web Client）。
-4. 配置 `food-passport-preview` 的 Preview 环境变量并重部署验证 `status`。
-5. 只对**选定分支域名**添加 Access `/api/account/*` 公共路径例外并做正/负向验证。
-6. Antigravity 构建 Debug 包（预览 API 地址 + staging Web Client ID），最后真机联调。
+2. **旧 dev 复用（方案 A，待审批执行）**：先完成只读 SQL 审计、DPAPI/EFS 加密 `pg_dump` 备份与本地隔离恢复验证；获审批后才清理误迁移残留并应用 16 个账户迁移/Hooks/Google Provider 测试配置（只影响旧 dev，不新建付费项目）。
+3. ~~Staging Web / Android Debug OAuth Client~~ **负责人已完成（2026-12-29）**；生产 Web Client 未改。
+4. ~~`food-passport-preview` Preview 基础变量~~ **负责人已完成（2026-12-29）**，但 `ACCOUNT_ENABLED`/`ACCOUNT_NATIVE_ENABLED`/`ACCOUNT_GOOGLE_ENABLED`/`ACCOUNT_AUTH_MAIL_HOOK_READY` 仍为 `false`；启用前还需补齐第 5.1 节缺失的 `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、邀请闸门与 `ACCOUNT_EMAIL_UI_ENABLED=false`。
+5. 获批后补齐缺失 Preview 变量、翻开关并重部署验证 `status`；只对**精确分支域名**添加 Access `/api/account/*` 公共路径例外并做正/负向验证。
+6. Antigravity 构建 Debug 包（精确预览 API 地址 + staging Web Client ID）并完成真机联调。
 
 ---
 
@@ -297,7 +297,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 
 ### 4.2 配置 Android Debug 的 Staging Web Client ID 与预览 API 地址（Debug 默认拒绝账户网络）
 
-**安全基线（与 Antigravity 最新加固一致）**：Debug 构建**默认拒绝一切账户网络请求**（`API_BASE_URL=""`，零账户请求、不回退生产）；只有显式配置合规的隔离预览 origin 才允许账户请求；Debug **禁止连接** `culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev` 及任何非 `*.food-passport-preview.pages.dev` 地址。Release 固定 `https://culipassia.com`，忽略覆盖属性。当前 Android 侧（最新提交 `6951777` + 工作区 `AccountApiOriginPolicy` 加固）已按此实现，详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节。
+**安全基线（与 Antigravity 最新加固一致）**：Debug 构建**默认拒绝一切账户网络请求**（`API_BASE_URL=""`，零账户请求、不回退生产）；只有显式配置**唯一精确主机** `https://development-unified-account.food-passport-preview.pages.dev` 才允许账户请求；Debug **禁止连接** `culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev`、apex `food-passport-preview.pages.dev`、其他分支/预览子域及任何非 443/带路径/查询的地址。Release 固定 `https://culipassia.com`，忽略覆盖属性。当前 Android 侧（`b3b6518` 之后的精确单主机加固）已按此实现，详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节。
 
 1. 用户级 Gradle 属性（Windows：`C:\Users\Administrator\.gradle\gradle.properties`，不提交仓库；仅 Debug 联调时显式配置）：
    ```properties
@@ -306,9 +306,9 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
    ```
    - `googleServerClientId` 必须填 **Staging Web Client ID**（`aud`），不是 Android Client ID；Release 构建未来换回生产 Web Client ID。
    - 规范属性名只能是 `culipassia.apiBaseUrl`；`culipassia.debugApiBaseUrl` 等旧名/拼写错误会被忽略并保持账户网络禁用（fail-closed）。
-   - 仅允许 `https://`、无用户名密码、无路径/查询/片段、host 必须是 `*.food-passport-preview.pages.dev`（如精确分支别名 `development-unified-account.food-passport-preview.pages.dev`）；填生产域名/旧 `-dyk` 域名/其他域名会被拒绝并输出构建警告，`BuildConfig.API_BASE_URL` 保持空字符串（Debug 账户功能禁用）。
+   - 仅允许 `https://`、无用户名密码、无路径（仅可选 `/`）/查询/片段、无自定义端口（443 规范化）、host 必须**精确等于** `development-unified-account.food-passport-preview.pages.dev`；填生产域名/旧 `-dyk` 域名/apex `food-passport-preview.pages.dev`/其他预览子域/非 443 端口会被拒绝并输出构建警告，`BuildConfig.API_BASE_URL` 保持空字符串（Debug 账户功能禁用）。
 2. **Antigravity 需保持/完成的 Android 侧契约**（详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节）：
-   - `AccountApiOriginPolicy`：Debug 默认空；仅允许 `*.food-passport-preview.pages.dev`；禁用生产与 `food-passport-dyk.pages.dev` 别名；Release 固定生产；运行时 `CulipassiaAccountApiClient` 对空/未批准的 baseUrl 直接拒绝账户网络请求（不发起 OkHttp 调用），保留禁止重定向/HTTPS 校验。
+   - `AccountApiOriginPolicy`：Debug 默认空；仅允许精确主机 `development-unified-account.food-passport-preview.pages.dev`；拒绝 apex/其他预览/通配子域、生产与 `food-passport-dyk.pages.dev` 别名；Release 固定生产；运行时 `CulipassiaAccountApiClient` 对空/未批准的 baseUrl 直接拒绝账户网络请求（不发起 OkHttp 调用），保留禁止重定向/HTTPS 校验。
    - `MainViewModel` 已读 `BuildConfig.API_BASE_URL`，无需额外更改调用方式；如果 baseUrl 为空，账号 UI 显示未配置/待联调，不尝试网络。
 3. 构建 Debug APK：
    ```powershell
@@ -335,6 +335,8 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 
 ### 5.1 添加 `food-passport-preview` Preview 环境变量
 
+> **当前状态（2026-12-29 核对）**：负责人已配置下表中的测试 URL、`ACCOUNT_TEST_MODE=true`、精确 `ACCOUNT_TEST_ALLOWED_HOSTS`、Google ID 白名单、`ACCOUNT_EMAIL_DELIVERY=resend-api`、`ACCOUNT_EMAIL_FROM_DOMAIN=staging.culipassia.com`、`RESEND_API_KEY` Secret 等 15 键；**`ACCOUNT_ENABLED`、`ACCOUNT_NATIVE_ENABLED`、`ACCOUNT_GOOGLE_ENABLED`、`ACCOUNT_AUTH_MAIL_HOOK_READY` 必须保持 `false` 直到审批通过**。仍缺 `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、`ACCOUNT_INVITE_DB_ENABLED`/`ACCOUNT_PILOT_EMAILS` 与 `ACCOUNT_EMAIL_UI_ENABLED=false`。详见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)。
+
 项目 `food-passport-preview` → **Settings → Variables and Secrets** → 环境选 **Preview**（不是 Production）→ 逐条添加：
 
 | 变量名 | 值 | 类型 |
@@ -349,7 +351,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 | `ACCOUNT_PILOT_EMAILS` | `<TEST_INVITED_EMAIL_1>`（可加第 2 个，逗号分隔） | Secret |
 | `ACCOUNT_AUTH_MAIL_HOOK_READY` | `true` | Plain text |
 | `ACCOUNT_EMAIL_DELIVERY` | `resend-api` | Plain text |
-| `ACCOUNT_EMAIL_FROM_DOMAIN` | `culipassia.com`（或现有已验证发信域） | Plain text |
+| `ACCOUNT_EMAIL_FROM_DOMAIN` | `staging.culipassia.com`（测试专用发信域；仅 `ACCOUNT_TEST_MODE=true` 时采用，`from` 为 `noreply@staging.culipassia.com`，站点/反馈链接仍为 `culipassia.com`） | Plain text |
 | `ACCOUNT_EMAIL_UI_ENABLED` | `false` | Plain text |
 | `RESEND_API_KEY` | `<RESEND_TEST_API_KEY>`（第 1.3 节新建独立 Sending access Key，**不复用生产全权限 Key**） | Secret |
 | `ACCOUNT_RATE_SECRET` | 第 1 节新生成测试专用 32+ 位随机串 | Secret |
@@ -375,7 +377,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 
 **原则：只在一个精确的预览分支域名上放开 `/api/account/*`；不要用通配域名、不要放开其他路径/其他预览/生产域名。**
 
-> 与第 5.1 节 `ACCOUNT_TEST_ALLOWED_HOSTS` 配合：`food-passport-preview` 的 Preview 环境变量虽由所有分支共享，但服务端在 `ACCOUNT_TEST_MODE=true` 下要求请求 hostname 精确命中 `ACCOUNT_TEST_ALLOWED_HOSTS`（`development-unified-account.food-passport-preview.pages.dev`）。RC6.26 分支别名、其他分支别名、任何 `<hash>.food-passport-preview.pages.dev` 部署域名即使被访问到，`liveConfig` 也返回 null（status `available:false`，账户接口 503）；因此不要新建重复 Pages 项目（$0），也无需修改 Android 允许的预览域后缀。
+> 与第 5.1 节 `ACCOUNT_TEST_ALLOWED_HOSTS` 配合：`food-passport-preview` 的 Preview 环境变量虽由所有分支共享，但服务端在 `ACCOUNT_TEST_MODE=true` 下要求请求 hostname 精确命中 `ACCOUNT_TEST_ALLOWED_HOSTS`（`development-unified-account.food-passport-preview.pages.dev`）。RC6.26 分支别名、其他分支别名、任何 `<hash>.food-passport-preview.pages.dev` 部署域名即使被访问到，`liveConfig` 也返回 null（status `available:false`，账户接口 503）；因此不要新建重复 Pages 项目（$0），Android Debug 客户端也同步只允许该精确单主机。
 
 当前 `food-passport-preview` 的预览域名很可能被一个覆盖 `*.food-passport-preview.pages.dev` 的 Access 应用整体保护（例如 RC6.26 预览 `f59ebc8f...` 与账户分支预览都 302 到 Access）。如果直接对通配应用加 override，可能影响所有 `*.food-passport-preview.pages.dev` 预览；必须使用**精确主机名**的 Access 应用/目的地：
 
@@ -407,7 +409,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
    # 4) 关键隔离：其他预览分支（如 RC6.26 f59ebc8f 或旧部署）仍全部 302，不能因为本例外被开放
    curl.exe -I https://f59ebc8f.food-passport-preview.pages.dev/api/account/status
    curl.exe -I https://f59ebc8f.food-passport-preview.pages.dev/
-   # 5) 关键隔离：生产站不受影响（返回现有旧 RC6.25 status，无 native 字段；version 仍 3eac4...）
+   # 5) 关键隔离：生产站不受影响（返回 RC6.26 生产旧字段 status，无 native 字段；version 仍 build 51c8e9ba56d68d28f851）
    curl.exe https://culipassia.com/api/account/status
    curl.exe https://culipassia.com/version.json
    ```
@@ -417,7 +419,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 
 ### 5.3 历史高风险 Preview 整改（已完成，2026-12-29）
 
-`food-passport` 的 Preview 环境已改为只保留 `ACCOUNT_ENABLED=false`、`ALPHA_ADMIN_DIRECTORY_ENABLED=false`、`ALPHA_REVIEW_DB_ENABLED=false`、`RESTRICTED_SITE_PASSWORD`（生产 Supabase URL/Publishable/Service Role/Resend/Pilot/Rate Secret 已移除）；6 个 `alpha01-qa` Preview 部署已删除（含 `alpha01-qa` 别名），项目现为 39 个 Production / 0 Preview；Production 环境与部署 `f6bd7389-de0e-4697-9561-11c0e4652a75` 未变。详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。**不要使用任何 `food-passport-dyk.pages.dev` 历史 Preview 地址。**
+`food-passport` 的 Preview 环境已改为只保留 `ACCOUNT_ENABLED=false`、`ALPHA_ADMIN_DIRECTORY_ENABLED=false`、`ALPHA_REVIEW_DB_ENABLED=false`、`RESTRICTED_SITE_PASSWORD`（生产 Supabase URL/Publishable/Service Role/Resend/Pilot/Rate Secret 已移除）；6 个 `alpha01-qa` Preview 部署已删除（含 `alpha01-qa` 别名），项目当前 0 个 Preview 部署，最新 Production 为 RC6.26 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`（提交 `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`）；Production 环境 17 键与旧版账户状态响应未变。详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md) 与 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)。**不要使用任何 `food-passport-dyk.pages.dev` 历史 Preview 地址。**
 
 ### 5.4 配置成功验证
 
@@ -467,7 +469,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 | `nativeGoogleIdTokenEnabled=false` | `ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 非空（Staging Web Client ID）、`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS` 非空（Android Debug Client ID） |
 | Google 登录 401 `invalid_credentials` | token `aud` 是否 Staging Web Client ID、`azp` 是否 Android Debug Client ID、nonce 是否 SHA-256(rawNonce) 小写 hex；包名 `com.culipassia.app.debug` 与 SHA-1 是否匹配 Debug keystore；设备时间。**不得为通过而删除 azp 校验** |
 | DeveloperError / 凭据失败 | `setServerClientId` 误填 Android Client ID；包名/SHA-1 不匹配；未创建 Debug Android Client；Debug 包仍用生产 Web Client ID |
-| Debug 包完全不发账户请求 / 提示未配置 | 预期安全行为：未设置 `culipassia.apiBaseUrl`、属性拼写错误或填了生产/非 `*.food-passport-preview.pages.dev` 地址时，Debug `API_BASE_URL=""` 且账户网络禁用；只有显式配置精确预览分支别名才允许请求 |
+| Debug 包完全不发账户请求 / 提示未配置 | 预期安全行为：未设置 `culipassia.apiBaseUrl`、属性拼写错误或填了生产/apex/其他预览子域/非精确主机地址时，Debug `API_BASE_URL=""` 且账户网络禁用；只有显式配置精确主机 `development-unified-account.food-passport-preview.pages.dev` 才允许请求 |
 | 测试 Resend 发信失败/401/403 | 确认使用的是独立 `culipassia-account-staging` Sending access Key（未选错/撤销）；不要改用生产全权限 Key 排查 |
 | 403 `invite_required` | 测试邮箱未加入测试项目 `fp_account.invited_emails` 或已被移除 |
 | 刷新后突然要求重新登录 | 是否把 reuse interval 设为 0；Android 并发刷新未单飞；旧 Refresh Token 在 10 秒 reuse interval 外重放触发重用检测；429/5xx 被误清 Token |
@@ -476,6 +478,8 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 | 测试 Supabase 被暂停 | Free 项目 1 周不活动自动暂停；Dashboard Restore project（不收费）；不升级套餐 |
 
 **联调前最终检查（全部打勾后才可开始真机写入测试数据）：**
+
+> 2026-12-29 进度：Staging Web / Android Debug OAuth Client、Resend `staging.culipassia.com` Sending access Key 与 Preview 基础变量已由负责人配置（见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)）；**旧 dev 复用所依赖的只读审计/加密备份/隔离恢复、16 个迁移、Hooks、Google Provider 启用、缺失 Preview 变量、四个开关与 Access 例外仍待执行/审批，上述清单未全部完成。**
 - [ ] `food-passport` 历史 Preview 整改已完成并复核：Preview 环境仅 `ACCOUNT_ENABLED=false` + 非账户变量；项目 0 个 Preview 部署；Production 未动（本轮已完成，见整改报告）。
 - [ ] 测试 Supabase 为独立 Free 项目 `<TEST_REF>`（$0，active 项目数 ≤2，未点升级/未加支付）；迁移 7 表/9 函数/RLS、Hooks、Google Provider、测试邮箱、Sessions（900s、Rotation、默认 10s reuse interval、Single session 关）完成。
 - [ ] 现有 Google Cloud 项目内**新建** Staging Web Client（回调 `https://<TEST_REF>.supabase.co/auth/v1/callback`）+ Android Debug Client（`com.culipassia.app.debug` + Debug SHA-1）；生产 Web Client/Secret 未被编辑。
@@ -483,5 +487,5 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 - [ ] `food-passport-preview` 仅 Preview 环境配置测试变量（含 `ACCOUNT_TEST_MODE=true`、测试 Supabase URL、`ACCOUNT_TEST_ALLOWED_HOSTS=development-unified-account.food-passport-preview.pages.dev`、测试 Rate Secret、测试 Resend Key），保存后 Retry deployment；Production 环境未动；`food-passport` 生产项目未动。
 - [ ] 精确分支域名 Access `/api/account/*` public path override 生效，`/`、`/admin`、`/api/admin/*`、`/api/internal/*` 仍 302/401；其他预览（RC6.26 等）与生产均不受影响（且服务端 host 白名单会拒绝其他分支 host）。
 - [ ] `/api/account/status` 返回 200 且两个 native 开关 true；测试 Supabase 初始无用户/profile；测试模式拒绝生产 Supabase 地址/缺失或不一致测试地址/非白名单 host（自动化测试已覆盖）。
-- [ ] Antigravity Debug 包符合最新加固：默认 `API_BASE_URL=""` 拒绝所有账户网络请求；仅在显式配置精确预览分支别名（`*.food-passport-preview.pages.dev`）时允许；禁止生产/`food-passport-dyk.pages.dev`；`GOOGLE_SERVER_CLIENT_ID` = Staging Web Client ID；Release 固定生产地址；Token 单飞与 challenge 不跨刷新契约保持。
+- [ ] Antigravity Debug 包符合最新加固：默认 `API_BASE_URL=""` 拒绝所有账户网络请求；仅在显式配置精确主机 `development-unified-account.food-passport-preview.pages.dev` 时允许（apex/其他预览子域/非 443 全部拒绝）；禁止生产/`food-passport-dyk.pages.dev`；`GOOGLE_SERVER_CLIENT_ID` = Staging Web Client ID；Release 固定生产地址；Token 单飞与 challenge 不跨刷新契约保持。
 - [ ] 已阅读并确认第 5.5 节回滚步骤可立即执行。
