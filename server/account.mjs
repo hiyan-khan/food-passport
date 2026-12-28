@@ -2,6 +2,7 @@ import { validateReview } from "./alpha-review.mjs";
 import { accountSnapshot } from "../app/account/sync.mjs";
 import { accountEmailLocale } from "./account-locale.mjs";
 import { accountEmail, accountMailProfile } from "./account-email.mjs";
+import { GoogleIdTokenError, verifyGoogleIdToken } from "./google-id-token.mjs";
 
 const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", setup: "__Host-fp-setup", reset: "__Host-fp-reset", oauth: "__Host-fp-oauth" };
 const DAY = 86400;
@@ -10,6 +11,13 @@ const OAUTH_AGE = 600;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const codePattern = /^\d{6}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NATIVE_CLIENT = /^(?:android|ios)\/[A-Za-z0-9._+-]{1,40}$/;
+const NATIVE_NONCE = /^[A-Za-z0-9_-]{32,128}$/;
+const NATIVE_REFRESH = /^[^\s\u0000-\u001f\u007f]{8,2048}$/;
+const NATIVE_ONLY = new Set(["google-id-token", "token-refresh"]);
+const NATIVE_BEARER_ACTIONS = new Set(["session", "state", "nickname", "locale", "review", "logout",
+  "delete-code", "delete", "password-code", "password-set"]);
+const NATIVE_PREAUTH_ACTIONS = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login"]);
 const encoder = new TextEncoder();
 
 function respond(data, status = 200, cookies = []) {
@@ -69,6 +77,17 @@ function readCookie(request, name) {
   const prefix = name + "=";
   const part = (request.headers.get("cookie") || "").split(";").map((item) => item.trim()).find((item) => item.startsWith(prefix));
   try { return part ? decodeURIComponent(part.slice(prefix.length)) : ""; } catch { return ""; }
+}
+function hasAccountCookie(request) {
+  const parts = (request.headers.get("cookie") || "").split(";").map((item) => item.trim());
+  return Object.values(COOKIE).some((name) => parts.some((part) => part.startsWith(name + "=")));
+}
+function readBearer(request) {
+  const value = request.headers.get("Authorization");
+  if (value === null) return { present: false, valid: false, token: "" };
+  const match = /^Bearer\s+([A-Za-z0-9._~+/=-]{8,4096})$/i.exec(value.trim());
+  if (!match) return { present: true, valid: false, token: "" };
+  return { present: true, valid: true, token: match[1] };
 }
 async function deletionKey(secret) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
@@ -167,6 +186,26 @@ async function validSetupChallenge(secret, request, id, email, token) {
     setupMessage(id, email, match[2], issuedAt, await sessionBinding(token)));
   return ok ? match[2] : null;
 }
+async function bearerChallenge(secret, value, purpose, id, email, code, token) {
+  const match = /^v1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(typeof value === "string" ? value : "");
+  if (!match || !codePattern.test(code || "")) return false;
+  const issuedAt = Number(match[1]), age = Math.floor(Date.now() / 1000) - issuedAt;
+  if (age < 0 || age > DELETE_CODE_AGE) return false;
+  const signature = Uint8Array.from(match[3].match(/../g), (part) => parseInt(part, 16));
+  const ok = await crypto.subtle.verify("HMAC", await deletionKey(secret), signature,
+    challengeMessage(purpose, id, email, code, match[2], issuedAt, await sessionBinding(token)));
+  return ok ? match[2] : false;
+}
+async function bearerResetChallenge(secret, value, id, email, token) {
+  const match = /^v1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(typeof value === "string" ? value : "");
+  if (!match) return null;
+  const issuedAt = Number(match[1]), age = Math.floor(Date.now() / 1000) - issuedAt;
+  if (age < 0 || age > DELETE_CODE_AGE) return null;
+  const signature = Uint8Array.from(match[3].match(/../g), (part) => parseInt(part, 16));
+  const ok = await crypto.subtle.verify("HMAC", await deletionKey(secret), signature,
+    resetMessage(id, email, match[2], issuedAt, await sessionBinding(token)));
+  return ok ? match[2] : null;
+}
 function allowedEmail(value) {
   if (typeof value !== "string") return "";
   const email = value.trim().toLowerCase();
@@ -195,6 +234,13 @@ export function validNickname(value) {
   const name = value.trim();
   return Boolean(name) && [...name].length <= 32 && !unsafeNickname.test(name);
 }
+function defaultNickname(user, email) {
+  const raw = [user.user_metadata?.full_name, user.user_metadata?.name,
+    user.user_metadata?.preferred_username, email.split("@")[0]]
+    .find((value) => typeof value === "string" && value.trim()) || "Culipassia";
+  const clean = raw.replace(unsafeNickname, "").trim();
+  return [...clean].slice(0, 32).join("").trim() || "Culipassia";
+}
 
 function registrationState(value) {
   return ["pending", "password_set", "complete"].includes(value) ? value : "legacy";
@@ -214,11 +260,15 @@ function liveConfig(env) {
     const databaseInvites = env.ACCOUNT_INVITE_DB_ENABLED === "true";
     const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
     if (!databaseInvites && !users.size) return null;
+    const googleIdTokenAudiences = [...new Set(String(env.ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES || "").split(",")
+      .map((value) => value.trim()).filter((value) => /^[A-Za-z0-9._-]{10,256}$/.test(value)))];
     return { origin: origin.origin, users, databaseInvites, captchaRequired,
       captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "",
       passwordEnabled: env.ACCOUNT_PASSWORD_ENABLED === "true",
       googleEnabled: env.ACCOUNT_GOOGLE_ENABLED === "true",
-      emailUiEnabled: env.ACCOUNT_EMAIL_UI_ENABLED !== "false" };
+      emailUiEnabled: env.ACCOUNT_EMAIL_UI_ENABLED !== "false",
+      nativeEnabled: env.ACCOUNT_NATIVE_ENABLED === "true",
+      googleIdTokenAudiences };
   } catch { return null; }
 }
 
@@ -375,11 +425,7 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
     let profile;
     try { profile = await read.json(); } catch { return fail(); }
     if (!profile?.nickname) {
-      const raw = [user.user_metadata?.full_name, user.user_metadata?.name,
-        user.user_metadata?.preferred_username, email.split("@")[0]]
-        .find((value) => typeof value === "string" && value.trim()) || "Culipassia";
-      const clean = raw.replace(unsafeNickname, "").trim();
-      const name = [...clean].slice(0, 32).join("").trim() || "Culipassia";
+      const name = defaultNickname(user, email);
       stage = "oauth_nickname";
       const named = await upstreamRequest(fetcher, `${config.origin}/rest/v1/rpc/fp_account_nickname`, {
         method: "POST", redirect: "manual",
@@ -400,19 +446,47 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
 export async function handleAccount(request, env, action, fetcher = fetch) {
   let stage = "request";
   const config = liveConfig(env);
+  const hasAuthHeader = request.headers.has("Authorization");
+  const hasCookies = hasAccountCookie(request);
+  const bearer = readBearer(request);
+  if (hasAuthHeader && hasCookies) return respond({ error: "invalid_auth_mode" }, 400);
+  if (hasAuthHeader && !bearer.valid) return respond({ error: "invalid_auth_mode" }, 400);
   if (action === "status" && request.method === "GET") return respond({ available: Boolean(config),
     captchaRequired: Boolean(config?.captchaRequired), captchaSiteKey: config?.captchaSiteKey || "",
     passwordEnabled: Boolean(config?.passwordEnabled), googleEnabled: Boolean(config?.googleEnabled),
-    emailUiEnabled: config ? config.emailUiEnabled : true });
+    emailUiEnabled: config ? config.emailUiEnabled : true,
+    nativeBearerEnabled: Boolean(config?.nativeEnabled),
+    nativeGoogleIdTokenEnabled: Boolean(config?.nativeEnabled && config.googleEnabled &&
+      config.googleIdTokenAudiences.length > 0) });
   if (!config) {
     reportFailure(new AccountFailure("config", "unavailable"), stage);
     return respond({ error: "account_unavailable" }, 503);
   }
+  if (NATIVE_ONLY.has(action) && (hasAuthHeader || hasCookies)) return respond({ error: "invalid_auth_mode" }, 400);
+  const bearerMode = hasAuthHeader && bearer.valid;
+  if (bearerMode && !NATIVE_BEARER_ACTIONS.has(action)) return respond({ error: "invalid_auth_mode" }, 400);
+  if ((bearerMode || NATIVE_ONLY.has(action)) && !config.nativeEnabled) {
+    reportFailure(new AccountFailure("native", "unavailable"), "native");
+    return respond({ error: "account_unavailable" }, 503);
+  }
+  const nativeClient = NATIVE_CLIENT.test(request.headers.get("X-Culipassia-Client") || "");
+  const nativePreAuthCandidate = !bearerMode && !NATIVE_ONLY.has(action) && NATIVE_PREAUTH_ACTIONS.has(action) &&
+    !hasCookies && !request.headers.has("Origin") && nativeClient;
+  if (nativePreAuthCandidate && !config.nativeEnabled) {
+    reportFailure(new AccountFailure("native", "unavailable"), "native");
+    return respond({ error: "account_unavailable" }, 503);
+  }
+  const nativePreAuth = nativePreAuthCandidate && config.nativeEnabled;
   const mutations = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login", "password-code", "password-set",
     "oauth-start", "nickname", "locale", "state", "logout", "delete-code", "delete", "review"]);
   const read = request.method === "GET" && ["session", "state"].includes(action);
-  if (!read && (request.method !== "POST" || !mutations.has(action))) return respond({ error: "invalid_action" }, 405);
-  if (!read && request.headers.get("Origin") !== new URL(request.url).origin) return respond({ error: "invalid_origin" }, 403);
+  if (!read && (request.method !== "POST" || (!mutations.has(action) && !NATIVE_ONLY.has(action)))) {
+    return respond({ error: "invalid_action" }, 405);
+  }
+  if (!read && !bearerMode && !nativePreAuth && !NATIVE_ONLY.has(action) &&
+      request.headers.get("Origin") !== new URL(request.url).origin) {
+    return respond({ error: "invalid_origin" }, 403);
+  }
 
   const exposedKey = env.SUPABASE_PUBLISHABLE_KEY, serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   const upstream = (pathname, { token, body, method = body === undefined ? "GET" : "POST", admin = false, requestStage = "upstream" } = {}) => {
@@ -494,6 +568,87 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     }
     return value === true;
   }
+  // Native login needs to distinguish an explicit rejection from an unknown
+  // upstream result so it can revoke the fresh session and fail closed.
+  async function inviteStatus(email) {
+    if (!config.databaseInvites) return config.users.has(email);
+    const response = await upstream("/rest/v1/rpc/fp_account_invite_check",
+      { admin: true, requestStage: "allowlist", body: { p_email: email } });
+    if (!response.ok) return null;
+    try {
+      const value = await response.json();
+      return value === true ? true : value === false ? false : null;
+    } catch {
+      return null;
+    }
+  }
+  async function authUser(token) {
+    stage = "session";
+    const response = await upstream("/auth/v1/user", { token, requestStage: "session" });
+    if (response?.status >= 500) throw new AccountFailure("session", "auth_unavailable", response.status);
+    if (!response?.ok) return null;
+    try {
+      return await response.json();
+    } catch {
+      throw new AccountFailure("session", "invalid_json", response.status);
+    }
+  }
+  async function readAccountProfile(token) {
+    stage = "state_read";
+    const response = await rpc("fp_account_read", {}, { token, requestStage: "state_read" });
+    if (!response.ok) throw new AccountFailure("state_read", "upstream_rejected", response.status);
+    try {
+      return await response.json();
+    } catch {
+      throw new AccountFailure("state_read", "invalid_json", response.status);
+    }
+  }
+  function profileFor(user, record) {
+    const google = isGoogleUser(user);
+    const hasPassword = hasRealPassword(user);
+    return {
+      authenticated: true,
+      id: user.id,
+      email: allowedEmail(user.email),
+      nickname: record?.nickname || null,
+      uid: record?.uid || null,
+      emailLocale: accountEmailLocale(user.user_metadata?.email_locale),
+      registration: registrationState(user.app_metadata?.food_passport_registration),
+      hasPassword,
+      google,
+      passwordRequired: config.passwordEnabled && !hasPassword && !google,
+      passwordSetup: false
+    };
+  }
+  function tokenPayload(session, userProfile = null) {
+    const expiresIn = Math.max(1, Math.min(3600, Number(session.expires_in) || 900));
+    const payload = {
+      authenticated: true,
+      tokenType: "Bearer",
+      accessToken: session.access_token,
+      refreshToken: session.refresh_token,
+      expiresIn,
+      expiresAt: Math.floor(Date.now() / 1000) + expiresIn
+    };
+    if (userProfile) payload.user = userProfile;
+    return payload;
+  }
+  async function nativeLoginPayload(session) {
+    const user = await authUser(session.access_token);
+    if (!user) return null;
+    const email = allowedEmail(user.email);
+    if (!uuidPattern.test(user.id || "") || !emailPattern.test(email)) return null;
+    if (session.user?.id && user.id !== session.user.id) return null;
+    const record = await readAccountProfile(session.access_token);
+    return { user, record, payload: tokenPayload(session, profileFor(user, record)) };
+  }
+  async function revokeGlobal(token) {
+    try {
+      await upstream("/auth/v1/logout?scope=global", { method: "POST", token, requestStage: "oauth_revoke" });
+    } catch (error) {
+      reportFailure(error, "oauth_revoke");
+    }
+  }
   const address = request.headers.get("CF-Connecting-IP") || "unavailable";
   // Cloudflare Turnstile protects the email-sending entry point only. Other
   // authenticated actions keep their existing rate limits and session checks.
@@ -528,7 +683,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       return null;
     }
   }
-  async function issueOtp(email, createUser, locale, purpose = "login", userId = "", sessionToken = "") {
+  async function issueOtp(email, createUser, locale, purpose = "login", userId = "", sessionToken = "",
+    { native = false } = {}) {
     // Always acknowledge a syntactically valid request using the same shape.
     // The authoritative invite list lives in Supabase; lookup failures deny.
     stage = "rate_limit_ip";
@@ -620,12 +776,24 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         subject: message.subject, html: message.html, text: message.text }) }, "resend");
     if (!delivered.ok) throw new AccountFailure("resend", "upstream_rejected", delivered.status);
     stage = "delete_challenge";
-    const cookies = purpose === "delete" ?
-      [cookie(COOKIE.delete, await deletionChallenge(env.ACCOUNT_RATE_SECRET, userId, email, generated.email_otp), DELETE_CODE_AGE)] :
-      purpose === "password" ?
-        [cookie(COOKIE.password, await passwordChallenge(env.ACCOUNT_RATE_SECRET, userId, email,
-          generated.email_otp, sessionToken), DELETE_CODE_AGE)] : [];
-    return respond({ accepted: true, retryAfter: 60 }, 202, cookies);
+    const cookies = [];
+    let challengeToken = "";
+    if (purpose === "delete") {
+      if (native) {
+        challengeToken = await challenge(env.ACCOUNT_RATE_SECRET, "delete", userId, email,
+          generated.email_otp, await sessionBinding(sessionToken));
+      } else {
+        cookies.push(cookie(COOKIE.delete,
+          await deletionChallenge(env.ACCOUNT_RATE_SECRET, userId, email, generated.email_otp), DELETE_CODE_AGE));
+      }
+    } else if (purpose === "password") {
+      const value = await passwordChallenge(env.ACCOUNT_RATE_SECRET, userId, email,
+        generated.email_otp, sessionToken);
+      if (native) challengeToken = value;
+      else cookies.push(cookie(COOKIE.password, value, DELETE_CODE_AGE));
+    }
+    return respond({ accepted: true, retryAfter: 60, ...(native && challengeToken ? { challengeToken } : {}) },
+      202, cookies);
   }
   async function verifyOtp(email, code, type = "email") {
     stage = "verify";
@@ -645,28 +813,35 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     await syncPasswordGate(session.user);
     return session;
   }
-  async function actor() {
+  async function actor(mode = "web", nativeToken = "") {
     stage = "session";
-    let token = readCookie(request, COOKIE.access), cookies = [];
-    let result = token ? await upstream("/auth/v1/user", { token, requestStage: "session" }) : null;
-    const refresh = readCookie(request, COOKIE.refresh);
-    if ((!result || [401, 403].includes(result.status)) && refresh) {
-      stage = "refresh";
-      const response = await upstream("/auth/v1/token?grant_type=refresh_token",
-        { requestStage: "refresh", body: { refresh_token: refresh } });
-      if (response.status >= 500) throw new AccountFailure("refresh", "auth_unavailable", response.status);
-      if (!response.ok) return null;
-      let session;
-      try {
-        session = await response.json();
-      } catch {
-        throw new AccountFailure("refresh", "invalid_json", response.status);
-      }
-      if (!session.access_token || !session.refresh_token) return null;
-      token = session.access_token;
-      cookies = sessionCookies(session);
-      stage = "session";
+    let token = "", cookies = [];
+    let result = null;
+    if (mode === "native") {
+      token = nativeToken;
       result = await upstream("/auth/v1/user", { token, requestStage: "session" });
+    } else {
+      token = readCookie(request, COOKIE.access);
+      result = token ? await upstream("/auth/v1/user", { token, requestStage: "session" }) : null;
+      const refresh = readCookie(request, COOKIE.refresh);
+      if ((!result || [401, 403].includes(result.status)) && refresh) {
+        stage = "refresh";
+        const response = await upstream("/auth/v1/token?grant_type=refresh_token",
+          { requestStage: "refresh", body: { refresh_token: refresh } });
+        if (response.status >= 500) throw new AccountFailure("refresh", "auth_unavailable", response.status);
+        if (!response.ok) return null;
+        let session;
+        try {
+          session = await response.json();
+        } catch {
+          throw new AccountFailure("refresh", "invalid_json", response.status);
+        }
+        if (!session.access_token || !session.refresh_token) return null;
+        token = session.access_token;
+        cookies = sessionCookies(session);
+        stage = "session";
+        result = await upstream("/auth/v1/user", { token, requestStage: "session" });
+      }
     }
     if (result?.status >= 500) throw new AccountFailure("session", "auth_unavailable", result.status);
     if (!result?.ok) return null;
@@ -697,7 +872,187 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
   }
   try {
     stage = "body";
-    const input = read ? {} : await jsonBody(request, action === "state" ? 272000 : action === "review" ? 10000 : 4096);
+    const input = read ? {} : await jsonBody(request, action === "state" ? 272000 :
+      action === "review" ? 10000 : action === "google-id-token" ? 8192 : 4096);
+    if (action === "google-id-token") {
+      stage = "google_id_token_validate";
+      if (!config.googleEnabled) return respond({ error: "oauth_unavailable" }, 403);
+      if (config.googleIdTokenAudiences.length === 0) {
+        reportFailure(new AccountFailure("google_id_token_config", "unavailable"), stage);
+        return respond({ error: "account_unavailable" }, 503);
+      }
+      const { idToken, nonce, platform } = input;
+      if ((platform !== "android" && platform !== "ios") ||
+          typeof nonce !== "string" || !NATIVE_NONCE.test(nonce) ||
+          typeof idToken !== "string" || idToken.length < 32 || idToken.length > 4096) {
+        return respond({ error: "invalid_request" }, 400);
+      }
+      stage = "google_id_token_rate_limit";
+      if (!await take([["google_id_token_ip", address]], 10, 20, "google_id_token_rate_limit")) {
+        return respond({ error: "rate_limited" }, 429);
+      }
+      stage = "google_id_token_verify";
+      try {
+        await verifyGoogleIdToken({ idToken, rawNonce: nonce, audiences: config.googleIdTokenAudiences,
+          fetcher, now: Date.now() });
+      } catch (error) {
+        if (error instanceof GoogleIdTokenError && error.category === "invalid_token") {
+          return respond({ error: "invalid_credentials" }, 401);
+        }
+        reportFailure(new AccountFailure("google_id_token_verify", "keys_unavailable"), stage);
+        return respond({ error: "account_unavailable" }, 503);
+      }
+      stage = "google_id_token_replay";
+      if (!await take([["google_id_token", idToken]], 65, 1, "google_id_token_replay")) {
+        return respond({ error: "invalid_credentials" }, 401);
+      }
+      stage = "google_id_token_exchange";
+      const exchanged = await upstream("/auth/v1/token?grant_type=id_token", {
+        requestStage: "google_id_token_exchange",
+        body: { provider: "google", id_token: idToken, nonce }
+      });
+      if (exchanged.status === 429) return respond({ error: "rate_limited" }, 429);
+      if ([400, 401, 403, 422].includes(exchanged.status)) {
+        return respond({ error: "invalid_credentials" }, 401);
+      }
+      if (!exchanged.ok) {
+        throw new AccountFailure("google_id_token_exchange", "upstream_rejected", exchanged.status);
+      }
+      let session;
+      try {
+        session = await exchanged.json();
+      } catch {
+        throw new AccountFailure("google_id_token_exchange", "invalid_json", exchanged.status);
+      }
+      if (!session?.access_token || !session?.refresh_token || !uuidPattern.test(session.user?.id || "")) {
+        throw new AccountFailure("google_id_token_exchange", "invalid_provider_response", exchanged.status);
+      }
+      let revoked = false;
+      const revoke = async () => {
+        if (revoked) return;
+        revoked = true;
+        await revokeGlobal(session.access_token);
+      };
+      try {
+        const user = await authUser(session.access_token);
+        if (!user || user.id !== session.user.id) {
+          await revoke();
+          return respond({ error: "invalid_credentials" }, 401);
+        }
+        const email = allowedEmail(user.email);
+        const verified = Boolean(user.email_confirmed_at || user.confirmed_at);
+        if (!isGoogleUser(user) || !verified || !emailPattern.test(email)) {
+          await revoke();
+          return respond({ error: "invalid_credentials" }, 401);
+        }
+        stage = "allowlist";
+        const invited = await inviteStatus(email);
+        if (invited !== true) {
+          if (invited === null) reportFailure(new AccountFailure("allowlist", "upstream_rejected"), stage);
+          await revoke();
+          return invited === false ? respond({ error: "invite_required" }, 403) :
+            respond({ error: "account_unavailable" }, 503);
+        }
+        let metadata = user.app_metadata || {};
+        let userMetadata = null;
+        if (metadata.food_passport_registration !== "complete" ||
+            metadata.food_passport_password_required === true) {
+          stage = "google_registration";
+          const appMetadata = { ...metadata, food_passport_registration: "complete",
+            food_passport_password_required: false,
+            ...(metadata.food_passport_password_set === true ? {} : { food_passport_passwordless: true }) };
+          if (!user.user_metadata?.email_locale) {
+            userMetadata = { ...(user.user_metadata || {}), email_locale: accountEmailLocale(input.locale) };
+          }
+          const saved = await upstream(`/auth/v1/admin/users/${user.id}`, {
+            method: "PUT", admin: true, requestStage: "google_registration",
+            body: { app_metadata: appMetadata, ...(userMetadata ? { user_metadata: userMetadata } : {}) }
+          });
+          if (!saved.ok) throw new AccountFailure("google_registration", "upstream_rejected", saved.status);
+          metadata = appMetadata;
+        }
+        stage = "google_profile";
+        let record = await readAccountProfile(session.access_token);
+        if (!record?.nickname) {
+          stage = "google_nickname";
+          const name = defaultNickname(user, email);
+          const named = await rpc("fp_account_nickname", { p_name: name },
+            { token: session.access_token, requestStage: "google_nickname" });
+          if (!named.ok) throw new AccountFailure("google_nickname", "upstream_rejected", named.status);
+          let savedName;
+          try { savedName = await named.json(); } catch { savedName = name; }
+          record = { ...record, nickname: typeof savedName === "string" && savedName ? savedName : name };
+        }
+        const profile = profileFor({ ...user, app_metadata: metadata,
+          ...(userMetadata ? { user_metadata: userMetadata } : {}) }, record);
+        return respond(tokenPayload(session, profile), 200);
+      } catch (error) {
+        await revoke();
+        throw error;
+      }
+    }
+    if (action === "token-refresh") {
+      stage = "token_refresh_validate";
+      const refresh = input.refreshToken;
+      if (typeof refresh !== "string" || !NATIVE_REFRESH.test(refresh)) {
+        return respond({ error: "invalid_request" }, 400);
+      }
+      stage = "token_refresh_rate_limit";
+      if (!await take([["token_refresh_ip", address]], 10, 120, "token_refresh_rate_limit") ||
+          !await take([["token_refresh", refresh]], 10, 20, "token_refresh_rate_limit")) {
+        return respond({ error: "rate_limited" }, 429);
+      }
+      stage = "token_refresh";
+      const refreshed = await upstream("/auth/v1/token?grant_type=refresh_token", {
+        requestStage: "token_refresh", body: { refresh_token: refresh }
+      });
+      if (refreshed.status === 429) return respond({ error: "rate_limited" }, 429);
+      if ([400, 401, 403, 422].includes(refreshed.status)) {
+        return respond({ error: "session_expired" }, 401);
+      }
+      if (!refreshed.ok) throw new AccountFailure("token_refresh", "upstream_rejected", refreshed.status);
+      let session;
+      try {
+        session = await refreshed.json();
+      } catch {
+        throw new AccountFailure("token_refresh", "invalid_json", refreshed.status);
+      }
+      if (typeof session?.access_token !== "string" || !session.access_token ||
+          typeof session?.refresh_token !== "string" || !session.refresh_token ||
+          !uuidPattern.test(session.user?.id || "")) {
+        throw new AccountFailure("token_refresh", "invalid_provider_response", refreshed.status);
+      }
+      let revoked = false;
+      const revoke = async () => {
+        if (revoked) return;
+        revoked = true;
+        await revokeGlobal(session.access_token);
+      };
+      try {
+        const user = await authUser(session.access_token);
+        if (!user || user.id !== session.user.id) {
+          await revoke();
+          return respond({ error: "session_expired" }, 401);
+        }
+        const email = allowedEmail(user.email);
+        if (!emailPattern.test(email)) {
+          await revoke();
+          return respond({ error: "session_expired" }, 401);
+        }
+        stage = "allowlist";
+        const invited = await inviteStatus(email);
+        if (invited !== true) {
+          if (invited === null) reportFailure(new AccountFailure("allowlist", "upstream_rejected"), stage);
+          await revoke();
+          return invited === false ? respond({ error: "session_expired" }, 401) :
+            respond({ error: "account_unavailable" }, 503);
+        }
+        return respond(tokenPayload(session), 200);
+      } catch (error) {
+        await revoke();
+        throw error;
+      }
+    }
     if (action === "oauth-start") {
       if (!config.googleEnabled) return respond({ error: "oauth_unavailable" }, 403);
       stage = "oauth_start_rate_limit";
@@ -729,6 +1084,11 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
       const session = await verifyOtp(email, input.code);
       if (!session) return respond({ error: "invalid_code" }, 400);
+      if (nativePreAuth) {
+        const login = await nativeLoginPayload(session);
+        if (!login) return respond({ error: "authentication_required" }, 401);
+        return respond(login.payload, 200);
+      }
       const cookies = sessionCookies(session);
       if (config.passwordEnabled && !hasRealPassword(session.user) && !isGoogleUser(session.user)) {
         cookies.push(cookie(COOKIE.setup,
@@ -762,6 +1122,12 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         if (!codePattern.test(input.code || "")) return respond({ error: "invalid_code" }, 400);
         const session = await verifyOtp(email, input.code, "recovery");
         if (!session) return respond({ error: "invalid_code" }, 400);
+        if (nativePreAuth) {
+          const login = await nativeLoginPayload(session);
+          if (!login) return respond({ error: "authentication_required" }, 401);
+          const reset = await resetChallenge(env.ACCOUNT_RATE_SECRET, session.user.id, email, session.access_token);
+          return respond({ ...login.payload, reset: true, resetToken: reset }, 200);
+        }
         const reset = await resetChallenge(env.ACCOUNT_RATE_SECRET, session.user.id, email, session.access_token);
         return respond({ authenticated: true, reset: true }, 200,
           [...sessionCookies(session), cookie(COOKIE.reset, reset, DELETE_CODE_AGE)]);
@@ -782,8 +1148,9 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         email, password: input.password,
         ...(input.captchaToken ? { gotrue_meta_security: { captcha_token: input.captchaToken } } : {})
       } });
-      if ([400, 401].includes(result.status)) return respond({ error: "invalid_credentials" }, 400, clearCookies());
-      if (result.status === 429) return respond({ error: "rate_limited" }, 429, clearCookies());
+      const cleared = nativePreAuth ? [] : clearCookies();
+      if ([400, 401].includes(result.status)) return respond({ error: "invalid_credentials" }, 400, cleared);
+      if (result.status === 429) return respond({ error: "rate_limited" }, 429, cleared);
       if (!result.ok) throw new AccountFailure("password_login", "upstream_rejected", result.status);
       let session;
       try {
@@ -793,13 +1160,23 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       }
       const sessionEmail = allowedEmail(session.user?.email) || email;
       if (!session.access_token || !session.refresh_token || !uuidPattern.test(session.user?.id || "") ||
-          !(await inviteLookup(sessionEmail))) return respond({ error: "authentication_required" }, 401, clearCookies());
+          !(await inviteLookup(sessionEmail))) return respond({ error: "authentication_required" }, 401, cleared);
+      if (nativePreAuth) {
+        const login = await nativeLoginPayload(session);
+        if (!login) return respond({ error: "authentication_required" }, 401);
+        return respond(login.payload, 200);
+      }
       return respond({ authenticated: true }, 200, sessionCookies(session));
     }
-    const user = await actor();
-    if (!user && action === "logout") return respond({ signedOut: true, sessionRevoked: false }, 200, clearCookies());
-    if (!user) return action === "session" ? respond({ authenticated: false }, 200, clearCookies()) :
-      respond({ error: "authentication_required" }, 401, clearCookies());
+    const user = await actor(bearerMode ? "native" : "web", bearer.token);
+    if (user && bearerMode) user.cookies = [];
+    const clearedCookies = bearerMode ? [] : clearCookies();
+    if (!user && action === "logout" && !bearerMode) {
+      return respond({ signedOut: true, sessionRevoked: false }, 200, clearedCookies);
+    }
+    if (!user) return action === "session" && !bearerMode ?
+      respond({ authenticated: false }, 200, clearedCookies) :
+      respond({ error: "authentication_required" }, 401, clearedCookies);
     if (action === "state" &&
         (["pending", "password_set"].includes(user.registration) || user.passwordRequired))
       return respond({ error: "registration_incomplete" }, 403, user.cookies);
@@ -824,7 +1201,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       if (!captcha) return respond({ error: "captcha_required" }, 403, user.cookies);
       stage = "password_code";
       const preferred = accountEmailLocale(input.locale);
-      const response = await issueOtp(user.email, false, preferred, "password", user.id, user.token);
+      const response = await issueOtp(user.email, false, preferred, "password", user.id, user.token,
+        { native: bearerMode });
       for (const value of user.cookies) response.headers.append("Set-Cookie", value);
       return response;
     }
@@ -836,20 +1214,26 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
           (typeof input.currentPassword !== "string" || input.currentPassword.length > 256))
         return respond({ error: "invalid_credentials" }, 400, user.cookies);
       const resetNonce = input.reset === true
-        ? await validResetChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, user.token) : null;
+        ? (bearerMode
+          ? await bearerResetChallenge(env.ACCOUNT_RATE_SECRET, input.challengeToken, user.id, user.email, user.token)
+          : await validResetChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, user.token))
+        : null;
       if (input.reset === true && !resetNonce)
         return respond({ error: "reauthentication_required" }, 403, user.cookies);
       if (resetNonce && !await take([["reset_consume", resetNonce]], 15, 1, "reset_consume"))
         return respond({ error: "reauthentication_required" }, 403, user.cookies);
       const firstSet = !user.hasPassword;
-      const setupNonce = firstSet && !resetNonce
+      const setupNonce = firstSet && !resetNonce && !bearerMode
         ? await validSetupChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, user.token) : null;
       if (firstSet && !resetNonce && !setupNonce) {
         // A pending placeholder must prove mailbox ownership too; registration
         // state alone is never sufficient to set the first real password.
         stage = "password_challenge";
-        const passwordNonce = await validPasswordChallenge(env.ACCOUNT_RATE_SECRET, request,
-          user.id, user.email, input.code || "", user.token);
+        const passwordNonce = bearerMode
+          ? await bearerChallenge(env.ACCOUNT_RATE_SECRET, input.challengeToken, "password",
+            user.id, user.email, input.code || "", user.token)
+          : await validPasswordChallenge(env.ACCOUNT_RATE_SECRET, request,
+            user.id, user.email, input.code || "", user.token);
         // The 15-minute fixed window outlives the 10-minute challenge TTL, so a
         // window reset cannot make the same challenge valid again.
         if (!passwordNonce || !await take([["password_consume", passwordNonce]], 15, 1, "password_consume"))
@@ -904,7 +1288,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         // The password may already be active. Burn the challenge, report
         // failure, and require a fresh OTP; never retry the old challenge.
         reportFailure(new AccountFailure("password_metadata", "upstream_rejected", metadata.status), stage);
-        return respond({ error: "account_unavailable" }, 503,
+        return respond({ error: "account_unavailable" }, 503, bearerMode ? [] :
           [...user.cookies, cookie(COOKIE.password, "", 0), cookie(COOKIE.setup, "", 0), cookie(COOKIE.reset, "", 0)]);
       }
       if (resetNonce) {
@@ -912,10 +1296,10 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         const revoked = await upstream("/auth/v1/logout?scope=global",
           { method: "POST", token: user.token, requestStage: "password_revoke" });
         if (!revoked.ok) throw new AccountFailure("password_revoke", "upstream_rejected", revoked.status);
-        return respond({ passwordSet: true, signedOut: true }, 200,
-          [...clearCookies(), cookie(COOKIE.password, "", 0), cookie(COOKIE.reset, "", 0)]);
+        return respond({ passwordSet: true, signedOut: true }, 200, bearerMode ? [] :
+          [...clearedCookies, cookie(COOKIE.password, "", 0), cookie(COOKIE.reset, "", 0)]);
       }
-      return respond({ passwordSet: true, hasPassword: true }, 200,
+      return respond({ passwordSet: true, hasPassword: true }, 200, bearerMode ? [] :
         [...user.cookies, cookie(COOKIE.password, "", 0), cookie(COOKIE.setup, "", 0)]);
     }
     if (action === "delete-code") {
@@ -925,7 +1309,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       const saved = await upstream("/auth/v1/user", { method: "PUT", token: user.token, requestStage: "locale",
         body: { data: { ...user.userMetadata, email_locale: preferred } } });
       if (!saved.ok) throw new AccountFailure("locale", "upstream_rejected", saved.status);
-      const response = await issueOtp(user.email, false, preferred, "delete", user.id);
+      const response = await issueOtp(user.email, false, preferred, "delete", user.id, user.token,
+        { native: bearerMode });
       for (const value of user.cookies) response.headers.append("Set-Cookie", value);
       return response;
     }
@@ -933,11 +1318,25 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "logout";
       const response = await upstream("/auth/v1/logout?scope=local",
         { method: "POST", token: user.token, requestStage: "logout" });
-      return respond({ signedOut: true, sessionRevoked: response.ok }, 200, clearCookies());
+      return respond({ signedOut: true, sessionRevoked: response.ok }, 200, clearedCookies);
     }
     if (action === "delete") {
       // A regular sign-in OTP cannot authorize deletion, even if Auth would accept it.
       stage = "delete_challenge";
+      if (bearerMode) {
+        const deleteNonce = await bearerChallenge(env.ACCOUNT_RATE_SECRET, input.challengeToken,
+          "delete", user.id, user.email, input.code, user.token);
+        if (!deleteNonce) return respond({ error: "invalid_code" }, 400, user.cookies);
+        const fresh = await verifyOtp(user.email, input.code);
+        if (fresh?.user.id !== user.id) return respond({ error: "invalid_code" }, 400, user.cookies);
+        if (!await take([["delete_consume", deleteNonce]], 15, 1, "delete_consume"))
+          return respond({ error: "invalid_code" }, 400, user.cookies);
+        stage = "delete_user";
+        const result = await upstream(`/auth/v1/admin/users/${user.id}`,
+          { method: "DELETE", admin: true, requestStage: "delete_user" });
+        if (!result.ok) throw new AccountFailure("delete_user", "upstream_rejected", result.status);
+        return respond({ deleted: true }, 200, []);
+      }
       if (!await validDeletionChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, input.code))
         return respond({ error: "invalid_code" }, 400, user.cookies);
       const fresh = await verifyOtp(user.email, input.code);
@@ -946,7 +1345,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       const result = await upstream(`/auth/v1/admin/users/${user.id}`,
         { method: "DELETE", admin: true, requestStage: "delete_user" });
       if (!result.ok) throw new AccountFailure("delete_user", "upstream_rejected", result.status);
-      return respond({ deleted: true }, 200, clearCookies());
+      return respond({ deleted: true }, 200, clearedCookies);
     }
     if (action === "session" || action === "state" && read) {
       stage = "state_read";
@@ -962,7 +1361,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         nickname: record.nickname || null, uid: record.uid || null,
         emailLocale: user.emailLocale, registration: user.registration, hasPassword: user.hasPassword,
         google: user.google, passwordRequired: user.passwordRequired,
-        passwordSetup: user.passwordRequired &&
+        passwordSetup: !bearerMode && user.passwordRequired &&
           Boolean(await validSetupChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, user.token)) } : record,
       200, user.cookies);
     }

@@ -13,10 +13,27 @@ it("built artifact serves the public site while protecting management paths", as
   expect(status.status).toBe(200);
   expect(status.headers.get("X-Robots-Tag")).toContain("noindex");
   expect(await status.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "",
-    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
+    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true,
+    nativeBearerEnabled: false, nativeGoogleIdTokenEnabled: false });
   const callback = await SELF.fetch("https://culipassia.com/api/account/oauth-callback", { redirect: "manual" });
   expect(callback.status).toBe(302);
   expect(callback.headers.get("Location")).toContain("account_error=oauth");
+  for (const request of [
+    new Request("https://culipassia.com/api/account/google-id-token", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+    }),
+    new Request("https://culipassia.com/api/account/token-refresh", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+    }),
+    new Request("https://culipassia.com/api/account/session", {
+      headers: { Authorization: "Bearer access-initial" }
+    })
+  ]) {
+    const nativeDisabled = await SELF.fetch(request);
+    expect(nativeDisabled.status).toBe(503);
+    expect(await nativeDisabled.json()).toEqual({ error: "account_unavailable" });
+    expect(nativeDisabled.headers.getSetCookie()).toEqual([]);
+  }
   for (const path of ["/privacy.html", "/terms.html"]) {
     const legal = await SELF.fetch("https://culipassia.com" + path);
     expect(legal.status).toBe(200);

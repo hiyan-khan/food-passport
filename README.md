@@ -45,4 +45,5 @@ python -m http.server 3000 --directory dist
 
 使用 [现有护照标志](assets/branding/food-passport-logo.png) 或等比例透明版。代码为 MIT，第三方素材和数据按其来源授权使用。地图见[署名](assets/maps/ATTRIBUTION.md)。
 
-[Culipassia 域名迁移与回滚](docs/CULIPASSIA-DOMAIN-MIGRATION.md)
+- [Culipassia 域名迁移与回滚](docs/CULIPASSIA-DOMAIN-MIGRATION.md)
+- [跨平台统一账户 API：契约、安全审计与人工配置](docs/UNIFIED-ACCOUNT-API.md)
