@@ -28,6 +28,21 @@ export function projectedCountry(feature, cameraLat, cameraLon) {
   return { minX, maxX, minY, maxY };
 }
 
+export function projectedCountries(features, cameraLat, cameraLon) {
+  let bounds = null;
+  for (const feature of features || []) {
+    const box = projectedCountry(feature, cameraLat, cameraLon);
+    if (!box) continue;
+    bounds = bounds ? {
+      minX: Math.min(bounds.minX, box.minX),
+      maxX: Math.max(bounds.maxX, box.maxX),
+      minY: Math.min(bounds.minY, box.minY),
+      maxY: Math.max(bounds.maxY, box.maxY)
+    } : { ...box };
+  }
+  return bounds;
+}
+
 export function countryCoverage(bounds, radius, width, height) {
   if (!bounds) return { size: 0, visible: false };
   const { minX, maxX, minY, maxY } = bounds;

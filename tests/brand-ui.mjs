@@ -223,7 +223,8 @@ async function pwaUpgrade(keepOpen = false) {
         return { favorites: state.favorites, legacy: localStorage.getItem("tokyo-food-fav"), names,
           files: requests.map(request => new URL(request.url).pathname) };
       }, build);
-      if (result.files.includes(maskable)) break;
+      const currentCaches = result.names.filter(name => name.startsWith("food-passport-public:")).length;
+      if (result.files.includes(maskable) && currentCaches === 1) break;
       await delay(200);
     } while (Date.now() < deadline);
     assert.deepEqual(result.favorites, original);

@@ -108,7 +108,9 @@ async function loadRelease(preferredCity) {
   const city = candidate?.status === "open" ? candidate : manifest.cities.find((item) => item.status === "open");
   if (!city) throw new Error("No open city is configured");
   const [geography, cuisines, next] = await Promise.all([
-    sharedRequest(manifest, "geography", (value) => Array.isArray(value?.countries) && Array.isArray(value?.culturalRegions)),
+    sharedRequest(manifest, "geography", (value) => Array.isArray(value?.countries) && Array.isArray(value?.culturalRegions) &&
+      (value?.archivedCountries === undefined || Array.isArray(value.archivedCountries)) &&
+      (value?.archivedGeographicCountryMappings === undefined || Array.isArray(value.archivedGeographicCountryMappings))),
     sharedRequest(manifest, "cuisines", (value) => Array.isArray(value?.cuisineRegions) && Array.isArray(value?.dishes)),
     cityRequest(city)
   ]);

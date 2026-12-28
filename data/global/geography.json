@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "version": "global-geography-2026-12-21-approved",
+  "version": "global-geography-2026-12-28-rc6.26-hk-mo-tw-ownership",
   "culturalRegions": [
     {
       "id": "东亚",
@@ -3710,41 +3710,6 @@
       }
     },
     {
-      "id": "hk",
-      "name": "China, Hong Kong Special Administrative Region",
-      "continent": "亚洲",
-      "regionId": "东亚",
-      "primaryRegionId": "东亚",
-      "productContinent": "亚洲",
-      "culturalTags": [
-        "东亚"
-      ],
-      "classificationStatus": "m49-default-needs-cuisine-review",
-      "mappingBasis": "M49 subregion default; culinary culture needs review before restaurant records are added",
-      "aliases": [],
-      "isoAlpha2Code": "HK",
-      "isoAlpha3Code": "HKG",
-      "m49Code": "344",
-      "m49": {
-        "globalCode": "001",
-        "globalName": "World",
-        "regionCode": "142",
-        "regionName": "Asia",
-        "subregionCode": "030",
-        "subregionName": "Eastern Asia",
-        "intermediateRegionCode": null,
-        "intermediateRegionName": null,
-        "m49Code": "344",
-        "isoAlpha2Code": "HK",
-        "isoAlpha3Code": "HKG",
-        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
-      },
-      "mapAnchor": {
-        "lat": 22.449,
-        "lon": 114.098
-      }
-    },
-    {
       "id": "hu",
       "name": "匈牙利",
       "continent": "欧洲",
@@ -4746,41 +4711,6 @@
       "mapAnchor": {
         "lat": 49.734,
         "lon": 6.078
-      }
-    },
-    {
-      "id": "mo",
-      "name": "China, Macao Special Administrative Region",
-      "continent": "亚洲",
-      "regionId": "东亚",
-      "primaryRegionId": "东亚",
-      "productContinent": "亚洲",
-      "culturalTags": [
-        "东亚"
-      ],
-      "classificationStatus": "m49-default-needs-cuisine-review",
-      "mappingBasis": "M49 subregion default; culinary culture needs review before restaurant records are added",
-      "aliases": [],
-      "isoAlpha2Code": "MO",
-      "isoAlpha3Code": "MAC",
-      "m49Code": "446",
-      "m49": {
-        "globalCode": "001",
-        "globalName": "World",
-        "regionCode": "142",
-        "regionName": "Asia",
-        "subregionCode": "030",
-        "subregionName": "Eastern Asia",
-        "intermediateRegionCode": null,
-        "intermediateRegionName": null,
-        "m49Code": "446",
-        "isoAlpha2Code": "MO",
-        "isoAlpha3Code": "MAC",
-        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
-      },
-      "mapAnchor": {
-        "lat": 22.13,
-        "lon": 113.556
       }
     },
     {
@@ -8968,6 +8898,78 @@
       }
     }
   ],
+  "archivedCountries": [
+    {
+      "id": "hk",
+      "name": "China, Hong Kong Special Administrative Region",
+      "continent": "亚洲",
+      "regionId": "东亚",
+      "primaryRegionId": "东亚",
+      "productContinent": "亚洲",
+      "culturalTags": [
+        "东亚"
+      ],
+      "classificationStatus": "m49-default-needs-cuisine-review",
+      "mappingBasis": "M49 subregion default; culinary culture needs review before restaurant records are added",
+      "aliases": [],
+      "isoAlpha2Code": "HK",
+      "isoAlpha3Code": "HKG",
+      "m49Code": "344",
+      "m49": {
+        "globalCode": "001",
+        "globalName": "World",
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "030",
+        "subregionName": "Eastern Asia",
+        "intermediateRegionCode": null,
+        "intermediateRegionName": null,
+        "m49Code": "344",
+        "isoAlpha2Code": "HK",
+        "isoAlpha3Code": "HKG",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 22.449,
+        "lon": 114.098
+      }
+    },
+    {
+      "id": "mo",
+      "name": "China, Macao Special Administrative Region",
+      "continent": "亚洲",
+      "regionId": "东亚",
+      "primaryRegionId": "东亚",
+      "productContinent": "亚洲",
+      "culturalTags": [
+        "东亚"
+      ],
+      "classificationStatus": "m49-default-needs-cuisine-review",
+      "mappingBasis": "M49 subregion default; culinary culture needs review before restaurant records are added",
+      "aliases": [],
+      "isoAlpha2Code": "MO",
+      "isoAlpha3Code": "MAC",
+      "m49Code": "446",
+      "m49": {
+        "globalCode": "001",
+        "globalName": "World",
+        "regionCode": "142",
+        "regionName": "Asia",
+        "subregionCode": "030",
+        "subregionName": "Eastern Asia",
+        "intermediateRegionCode": null,
+        "intermediateRegionName": null,
+        "m49Code": "446",
+        "isoAlpha2Code": "MO",
+        "isoAlpha3Code": "MAC",
+        "source": "https://unstats.un.org/unsd/methodology/m49/overview/"
+      },
+      "mapAnchor": {
+        "lat": 22.13,
+        "lon": 113.556
+      }
+    }
+  ],
   "regionPolicy": {
     "description": "Product cuisine regions are cultural navigation categories, not UN statistical divisions. M49 values are stored separately and follow the UN Statistics Division.",
     "m49Source": "https://unstats.un.org/unsd/methodology/m49/overview/",
@@ -9018,13 +9020,24 @@
       "uz",
       "vn"
     ],
-    "countryCatalogScope": "Complete current UN M49 country/area list (248 entries). M49 geography is separate from Food Passport's primary culinary region. Fallback culinary placements derived from M49 subregions are marked for culinary review.",
+    "countryCatalogScope": "Current UN M49 country/area product catalog: 246 entries after archiving Hong Kong SAR (hk) and Macao SAR (mo) as historical records. The two archived M49 entries remain in archivedCountries for historical user-state, map-ownership and stamp compatibility; current and future Hong Kong, Macao and Taiwan restaurants use country_id \"cn\" with China L4 cuisine regions cn.hong-kong, cn.macao and cn.taiwan. M49 geography is separate from Food Passport's primary culinary region. Fallback culinary placements derived from M49 subregions are marked for culinary review.",
     "countryCatalogSource": "https://unstats.un.org/unsd/methodology/m49/overview/",
     "countryCatalogUpdated": "2026-12-06",
-    "mappingPolicy": "Restaurant records use an explicit primaryRegionId and optional culturalTags. M49 region fields only describe geographic/statistical affiliation. M49-derived fallback assignments use intermediate regions where available and must be culturally reviewed before being presented as verified cuisine origins."
+    "mappingPolicy": "Restaurant records use an explicit primaryRegionId and optional culturalTags. M49 region fields only describe geographic/statistical affiliation. M49-derived fallback assignments use intermediate regions where available and must be culturally reviewed before being presented as verified cuisine origins.",
+    "archivedCountryPolicy": "Hong Kong (hk) and Macao (mo) are archived from the active restaurant and country-stamp catalog. Their original country objects, geographic mappings and stamp artwork are preserved for historical awards, placements, reprints, account sync, offline rendering and map ownership lookup, but they are not eligible for new country stamps or restaurant country assignment.",
+    "archivedOn": "2026-12-28"
   },
   "boundaryResourceUrl": "../../assets/maps/ne-50m-admin0.geojson",
   "ownershipResourceUrl": "../../assets/maps/country-ownership.png",
+  "mapOwnership": {
+    "unifiedCountryId": "cn",
+    "featureCountryOverrides": {
+      "HKG": "cn",
+      "MAC": "cn",
+      "TWN": "cn"
+    },
+    "policy": "Product geographic exploration ownership applied over raw Natural Earth features. HKG, MAC and TWN share product country cn for map ownership, selection highlight, click picking, labels and exploration counts. Raw geometry, coastlines, rasterId values and country-ownership.png remain unchanged."
+  },
   "continentIds": {
     "亚洲": "asia",
     "欧洲": "europe",
@@ -10771,17 +10784,6 @@
       "reviewRequired": false
     },
     {
-      "countryId": "hk",
-      "regionIds": [
-        "east-asia"
-      ],
-      "restaurantRegionIds": [
-        "east-asia"
-      ],
-      "status": "geographic-review-approved",
-      "reviewRequired": false
-    },
-    {
       "countryId": "hu",
       "regionIds": [
         "central-europe"
@@ -11085,17 +11087,6 @@
       ],
       "restaurantRegionIds": [
         "central-europe"
-      ],
-      "status": "geographic-review-approved",
-      "reviewRequired": false
-    },
-    {
-      "countryId": "mo",
-      "regionIds": [
-        "east-asia"
-      ],
-      "restaurantRegionIds": [
-        "east-asia"
       ],
       "status": "geographic-review-approved",
       "reviewRequired": false
@@ -12413,6 +12404,30 @@
       ],
       "restaurantRegionIds": [
         "east-africa"
+      ],
+      "status": "geographic-review-approved",
+      "reviewRequired": false
+    }
+  ],
+  "archivedGeographicCountryMappings": [
+    {
+      "countryId": "hk",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
+      ],
+      "status": "geographic-review-approved",
+      "reviewRequired": false
+    },
+    {
+      "countryId": "mo",
+      "regionIds": [
+        "east-asia"
+      ],
+      "restaurantRegionIds": [
+        "east-asia"
       ],
       "status": "geographic-review-approved",
       "reviewRequired": false

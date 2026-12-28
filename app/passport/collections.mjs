@@ -9,6 +9,7 @@
 // not change country placement, restaurant taxonomy or map data. Approved
 // threshold rules remain gated off in the production configuration.
 import { GEOGRAPHIC_REGIONS } from "../geography/regions.mjs";
+import { allGeographicCountryMappings } from "../catalog/archive.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 import { starterContinents, themes } from "./themes.mjs";
 import { continentCommemorativePath, geographicRegionCommemorativePath, WORLD_EXPLORER_ARTWORK, WORLD_EXPLORER_GOLD_ARTWORK } from "./artwork.mjs";
@@ -82,7 +83,7 @@ export const CONTINENT_REGION_THRESHOLDS = Object.freeze(Object.fromEntries(star
 // Pure eligibility check. A restaurant counts once per distinct brand; its
 // geographic assignment comes from the reviewed global directory.
 export function commemorativeEligibility(state, { rows = [], taxonomy = {} } = {}) {
-  const mappings = new Map((taxonomy.geographicCountryMappings || []).map((item) => [item.countryId, item.regionIds || []]));
+  const mappings = new Map(allGeographicCountryMappings(taxonomy).map((item) => [item.countryId, item.regionIds || []]));
   const byId = new Map(rows.filter((row) => row?.id).map((row) => [row.id, row]));
   const countryIds = new Set((state?.awards || []).filter((award) => award.type === "country").map((award) => award.subjectId));
   const brands = new Map();

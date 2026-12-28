@@ -28,10 +28,13 @@ test('approved welcome master is archived unchanged and display has real transpa
  assert.equal(transparent,manifest.transparentPixels);assert.equal(ink,manifest.inkPixels);assert.equal(white,0);
  assert.ok(transparent>manifest.width*manifest.height*.5);
 });
-test('35 independent anchors, six continents, signed bytes and original stable country catalog',()=>{
+test('35 independent anchors, six continents, signed bytes and active-plus-archived country catalog',()=>{
  assert.equal(geography.geographicRegions.length,35);
  assert.equal(new Set(geography.geographicRegions.map(r=>r.id)).size,35);
- assert.equal(geography.countries.length,248);
+ assert.equal(geography.countries.length,246);
+ assert.equal(geography.archivedCountries.length,2);
+ assert.equal(geography.geographicCountryMappings.length,246);
+ assert.equal(geography.archivedGeographicCountryMappings.length,2);
  assert.equal(geography.culturalRegions.length,25);
  assert.deepEqual(Object.fromEntries(['asia','europe','africa','north-america','south-america','oceania'].map(c=>[c,geography.geographicRegions.filter(r=>r.continentId===c).length])),{asia:7,europe:7,africa:5,'north-america':7,'south-america':5,oceania:4});
  const manifest=JSON.parse(fs.readFileSync(new URL('../assets/passports/commemorative/manifest.json',import.meta.url)));
