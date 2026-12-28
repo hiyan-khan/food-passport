@@ -9,6 +9,7 @@ const supa = "https://ntlovpzuiurbhfnxgbql.supabase.co";
 const member = "native@example.invalid";
 const memberId = "aaaa0000-0000-0000-0000-000000000001";
 const audience = "1234567890-web.apps.googleusercontent.com";
+const androidClientId = "1234567890-android-debug.apps.googleusercontent.com";
 const encoder = new TextEncoder();
 
 const keys = await crypto.subtle.generateKey({
@@ -26,6 +27,7 @@ const env = {
   ACCOUNT_NATIVE_ENABLED: "true",
   ACCOUNT_GOOGLE_ENABLED: "true",
   ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES: audience,
+  ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS: androidClientId,
   ACCOUNT_PASSWORD_ENABLED: "true",
   ACCOUNT_INVITE_DB_ENABLED: "true",
   ACCOUNT_PILOT_EMAILS: member,
@@ -55,6 +57,7 @@ async function googleBody({
   const payload = {
     iss: "https://accounts.google.com",
     aud: audience,
+    azp: androidClientId,
     exp: now + 3600,
     iat: now,
     sub: "google-subject-1",
@@ -359,6 +362,93 @@ test("Google ID token login verifies locally, completes invite/profile setup, an
   assert.equal(state.tokenExchanges, 1);
 });
 
+test("Concurrent Google ID token submissions share one atomic replay slot", async () => {
+  const { fetcher, state } = makeProvider({ appMetadata: { provider: "google" } });
+  const input = await googleBody({ rawNonce: "5".repeat(64) });
+  const [left, right] = await Promise.all([
+    handleAccount(nativePost("google-id-token", input), env, "google-id-token", fetcher),
+    handleAccount(nativePost("google-id-token", input), env, "google-id-token", fetcher)
+  ]);
+  assert.deepEqual([left.status, right.status].sort((a, b) => a - b), [200, 401]);
+  const failed = left.status === 401 ? left : right;
+  assert.deepEqual(await failed.json(), { error: "invalid_credentials" });
+  noCookies(failed);
+  assert.equal(state.tokenExchanges, 1);
+  assert.equal(state.profileReads, 1);
+  assert.equal(state.nicknameWrites, 1);
+});
+
+test("Revoked invitations block native mutations before upstream writes", async () => {
+  const { fetcher, state } = makeProvider({
+    invitedEmails: [],
+    appMetadata: { provider: "google", food_passport_registration: "complete",
+      food_passport_passwordless: true, food_passport_password_required: false },
+    nickname: "Existing Alice", uid: "9876543210"
+  });
+  const token = "access-initial";
+  for (const [action, body] of [
+    ["locale", { locale: "en-US" }],
+    ["delete-code", { locale: "en-US" }],
+    ["password-code", { locale: "en-US" }],
+    ["password-set", { password: "new correct horse battery" }]
+  ]) {
+    const response = await handleAccount(nativePost(action, body, { token }), env, action, fetcher);
+    assert.equal(response.status, 403, action);
+    assert.deepEqual(await response.json(), { error: "invite_required" }, action);
+    noCookies(response);
+  }
+  assert.equal(state.mails, 0);
+  assert.equal(state.adminWrites, 0);
+  assert.equal(state.userMetadata.email_locale, undefined);
+  assert.equal(state.password, "");
+});
+
+test("Invite-guarded RPC refusals map to invite_required without exposing upstream details", async () => {
+  const denied = () => Response.json({ message: "account not invited" }, { status: 403 });
+  for (const [failure, request, action] of [
+    ["profileRead", nativeGet("state", "access-initial"), "state"],
+    ["profileRead", nativeGet("session", "access-initial"), "session"],
+    ["write", nativePost("state", { expectedRevision: 0, snapshot: createUserState() },
+      { token: "access-initial" }), "state"],
+    ["nickname", nativePost("nickname", { nickname: "Blocked" }, { token: "access-initial" }), "nickname"]
+  ]) {
+    const { fetcher } = makeProvider({
+      appMetadata: { provider: "google", food_passport_registration: "complete",
+        food_passport_passwordless: true, food_passport_password_required: false },
+      failures: { [failure]: denied }
+    });
+    const response = await handleAccount(request, env, action, fetcher);
+    assert.equal(response.status, 403, `${failure}/${action}`);
+    assert.deepEqual(await response.json(), { error: "invite_required" }, `${failure}/${action}`);
+    noCookies(response);
+  }
+});
+
+test("Isolated test Supabase origins require explicit test mode and an exact matching URL", async () => {
+  const testUrl = "https://abcdefghijklmnopqrst.supabase.co";
+  const status = async (candidate) => handleAccount(new Request(`${origin}/api/account/status`),
+    candidate, "status");
+  const base = { ...env, SUPABASE_URL: testUrl };
+  assert.equal((await (await status(base)).json()).available, false);
+  const configured = { ...base, ACCOUNT_TEST_MODE: "true", ACCOUNT_TEST_SUPABASE_URL: testUrl };
+  const on = await (await status(configured)).json();
+  assert.equal(on.available, true);
+  assert.equal(on.nativeBearerEnabled, true);
+  assert.equal(on.nativeGoogleIdTokenEnabled, true);
+  for (const testUrlValue of [
+    "https://otherproject1234567890.supabase.co",
+    "https://evil.example",
+    "http://abcdefghijklmnopqrst.supabase.co",
+    `${testUrl}/path`
+  ]) {
+    const off = await (await status({ ...configured, ACCOUNT_TEST_SUPABASE_URL: testUrlValue })).json();
+    assert.equal(off.available, false, testUrlValue);
+  }
+  assert.equal((await (await status({ ...env, ACCOUNT_TEST_MODE: "true",
+    ACCOUNT_TEST_SUPABASE_URL: testUrl })).json()).available, true);
+  assert.equal((await (await status({ ...configured, ACCOUNT_TEST_MODE: "false" })).json()).available, false);
+});
+
 test("Google ID token login keeps an existing account UID, nickname and snapshot shared with Web", async () => {
   const snapshot = { ...createUserState(), favorites: [{ restaurantId: "web-fav-1" }] };
   const { fetcher, state } = makeProvider({
@@ -412,6 +502,9 @@ test("Google ID token login rejects wrong nonce, issuer, audience, expiry and si
     await googleBody({ rawNonce: "e".repeat(64), claims: { exp: now - 1 } }),
     await googleBody({ rawNonce: "e".repeat(64), claims: { iss: "https://evil.example" } }),
     await googleBody({ rawNonce: "e".repeat(64), claims: { aud: "other-client.apps.googleusercontent.com" } }),
+    await googleBody({ rawNonce: "e".repeat(64), claims: { azp: "other-android.apps.googleusercontent.com" } }),
+    await googleBody({ rawNonce: "e".repeat(64), claims: { azp: audience } }),
+    await googleBody({ rawNonce: "e".repeat(64), claims: { azp: undefined } }),
     await googleBody({ rawNonce: "e".repeat(64), privateKey: otherKeys.privateKey }),
     await googleBody({ rawNonce: "e".repeat(64), header: { alg: "HS256", kid: "test-kid", typ: "JWT" } })
   ];
@@ -501,6 +594,19 @@ test("Google ID token endpoint honors feature gates, rate limits, key failures a
   assert.equal(missingAud.status, 503);
   assert.deepEqual(await missingAud.json(), { error: "account_unavailable" });
   assert.equal(noAudience.state.calls.length, 0);
+
+  const noAndroid = makeProvider();
+  const statusNoAndroid = await handleAccount(new Request(`${origin}/api/account/status`),
+    { ...env, ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS: "" }, "status", noAndroid.fetcher);
+  assert.deepEqual(await statusNoAndroid.json(), {
+    available: true, captchaRequired: false, captchaSiteKey: "", passwordEnabled: true, googleEnabled: true,
+    emailUiEnabled: true, nativeBearerEnabled: true, nativeGoogleIdTokenEnabled: false
+  });
+  const missingAndroid = await handleAccount(nativePost("google-id-token", input),
+    { ...env, ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS: "" }, "google-id-token", noAndroid.fetcher);
+  assert.equal(missingAndroid.status, 503);
+  assert.deepEqual(await missingAndroid.json(), { error: "account_unavailable" });
+  assert.equal(noAndroid.state.calls.length, 0);
 
   const googleOff = makeProvider();
   const statusGoogleOff = await handleAccount(new Request(`${origin}/api/account/status`),

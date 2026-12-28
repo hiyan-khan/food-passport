@@ -113,7 +113,7 @@ export function clearGoogleKeyCache() {
 }
 
 export async function verifyGoogleIdToken({
-  idToken, rawNonce, audiences, fetcher = fetch, now = Date.now()
+  idToken, rawNonce, audiences, authorizedParties = null, fetcher = fetch, now = Date.now()
 } = {}) {
   if (typeof idToken !== "string" || idToken.length < 32 || idToken.length > 4096) {
     throw new GoogleIdTokenError("invalid_token");
@@ -136,6 +136,14 @@ export async function verifyGoogleIdToken({
   const tokenAudiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
   if (!tokenAudiences.some((value) => typeof value === "string" && audiences.includes(value))) {
     throw new GoogleIdTokenError("invalid_token");
+  }
+  if (authorizedParties !== null) {
+    if (!Array.isArray(authorizedParties) || authorizedParties.length === 0) {
+      throw new GoogleIdTokenError("keys_unavailable");
+    }
+    if (typeof payload.azp !== "string" || !authorizedParties.includes(payload.azp)) {
+      throw new GoogleIdTokenError("invalid_token");
+    }
   }
   if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp) || nowSec >= payload.exp) {
     throw new GoogleIdTokenError("invalid_token");

@@ -7,12 +7,14 @@ const member = "member@example.invalid";
 const outside = "outside@example.invalid";
 const memberId = "aaaa0000-0000-0000-0000-000000000001";
 const audience = "1234567890-web.apps.googleusercontent.com";
+const androidClientId = "1234567890-android-debug.apps.googleusercontent.com";
 const encoder = new TextEncoder();
 const env = {
   ACCOUNT_ENABLED: "true",
   ACCOUNT_NATIVE_ENABLED: "true",
   ACCOUNT_GOOGLE_ENABLED: "true",
   ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES: audience,
+  ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS: androidClientId,
   ACCOUNT_INVITE_DB_ENABLED: "true",
   ACCOUNT_RATE_SECRET: "workers-native-test-secret-1234567890",
   SUPABASE_URL: "https://ntlovpzuiurbhfnxgbql.supabase.co",
@@ -45,8 +47,9 @@ async function googleRequest(email = member, nonce = "a".repeat(64)) {
   const now = Math.floor(Date.now() / 1000);
   const header = encode(JSON.stringify({ alg: "RS256", kid: "test-kid", typ: "JWT" }));
   const payload = encode(JSON.stringify({
-    iss: "https://accounts.google.com", aud: audience, exp: now + 3600, iat: now,
-    sub: "google-sub-1", email, email_verified: true, nonce: await sha256Hex(nonce)
+    iss: "https://accounts.google.com", aud: audience, azp: androidClientId,
+    exp: now + 3600, iat: now, sub: "google-sub-1", email, email_verified: true,
+    nonce: await sha256Hex(nonce)
   }));
   const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privateKey, encoder.encode(`${header}.${payload}`));
   const idToken = `${header}.${payload}.${encode(new Uint8Array(signature))}`;

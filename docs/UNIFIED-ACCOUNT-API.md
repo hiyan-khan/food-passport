@@ -1,9 +1,11 @@
 # Web / Android / iOS 统一账户 API：安全审计、契约与人工配置
 
-日期：2026-12-28  
-状态：**开发分支实现与隔离测试完成；生产未部署，未修改生产数据库/Auth 配置/真实用户数据。**  
-实现分支：`development/unified-account-api`（自 RC6.25 稳定基线 `30be210f146335aa2ef5111405544b77b5ed519d` 建立，未混入 RC6.26 地图提交）。  
+日期：2026-12-29（第二轮复核）
+状态：**开发分支实现、第二轮安全复核与隔离测试完成；生产未部署，未修改生产数据库/Auth 配置/真实用户数据。**
+实现分支：`development/unified-account-api`（自 RC6.25 稳定基线 `30be210f146335aa2ef5111405544b77b5ed519d` 建立，未混入 RC6.26 地图提交；RC6.26 候选保持原样）。
 审计的 Android 基线：`D:\projects\culipassia-android` 的 `feature/phase-1.3-full-web-parity`，提交 `51fc05e31a312f031b88a815cdf71e2de352c9cb`（`NATIVE-ACCOUNT-API-SPEC.md`、`CulipassiaAccountApiClient.kt`、`GoogleCredentialHelper.kt`；当前分支 `330a2bc` 对这三个文件无修改）。
+
+> 逐步后台操作教程（登录哪个后台、菜单、字段、Client ID、Debug/Release SHA-1、验证与回滚）见单独文档：[统一账户 API 真实隔离联调配置教程](ACCOUNT-API-REAL-INTEGRATION-SETUP.md)。本文保留安全审计结论、API 契约与配置摘要。
 
 ---
 
@@ -12,52 +14,59 @@
 - 统一账户仍以 **Supabase Auth + `fp_account` schema + Cloudflare Pages `/api/account/*` BFF** 为唯一权威。Android / iOS 只持有 Supabase 用户级 Access/Refresh Token，**不内置** Google Client Secret、`service_role` 或数据库凭据，也不直连 Supabase。
 - Web 的 HttpOnly Cookie 登录、OAuth PKCE 回调、邀请/密码门槛、snapshot v3 同步、邀请白名单、Auth Hooks、RLS 与既有账户 RPC 均保留；**无数据库迁移、无表结构/权限变更**。
 - 新增原生入口 `POST /api/account/google-id-token`、`POST /api/account/token-refresh`，以及既有 `/api/account/*` 的严格互斥 Bearer 模式。原生请求永不返回 `Set-Cookie`。
-- 原生功能默认关闭：需显式设置 `ACCOUNT_NATIVE_ENABLED=true` 且配置 `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`。未启用时 `/status` 两个开关为 `false`，原生入口 fail-closed 返回 `503 account_unavailable`。
+- 原生功能默认关闭：需显式设置 `ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`（`aud` 白名单）与 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`（`azp` 白名单，未来 iOS 用 `ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）。未启用时 `/status` 两个开关为 `false`，原生入口 fail-closed 返回 `503 account_unavailable`。
 - 同一 Google 账户无论经 Web OAuth 还是 Android/iOS ID Token 登录，都由 Supabase Auth 的同一 Google `sub` / 邮箱关联到同一个 `auth.users.id`，由既有 `fp_account_read` 返回同一永久 10 位 UID 与同一 snapshot；代码未创建第二用户库或第二 UID 体系。
-- **尚未执行**：Google Cloud/Supabase/Cloudflare 人工配置、真实 Google ID Token 真机联调、真实账户/真实邀请验收。上述步骤见第 7 节，必须由负责人在隔离预览环境审批后执行。
+- **隔离测试后端**：当前 `food-passport-preview` 项目没有账户环境变量，账户 API 关闭，不会写任何数据库；`food-passport` 生产项目的 Preview 环境仍指向生产 Supabase（历史预览部署，受 Access 保护但不得用于联调）。真实联调需按教程新建独立测试 Supabase 项目，并显式启用 `ACCOUNT_TEST_MODE=true` + `ACCOUNT_TEST_SUPABASE_URL`，服务端才允许非生产 `*.supabase.co` 源。
+- **尚未执行**：Google Cloud/Supabase/Cloudflare 人工配置、真实 Google ID Token 真机联调、真实账户/真实邀请验收。必须由负责人按教程审批后执行。
 
 ---
 
-## 2. 审计结论与 Android 客户端核对
+## 2. 第二轮复核结论与 Android 客户端核对
 
 ### 2.1 已确认安全的设计（保留并复用）
 
 - Android 使用 AndroidX Credential Manager + `GetGoogleIdOption.setServerClientId(...)`，客户端 `SecureRandom` 生成 32 字节 `rawNonce`（十六进制），将 `SHA-256(rawNonce)` 交给 Google，并把 `rawNonce` 发给 BFF；与 Supabase 文档（Google 场景对 raw nonce 做 SHA-256 并比对 token 的 `nonce`）一致。
-- Android `CulipassiaAccountApiClient` 只访问 `https://culipassia.com/api/account/*`，`followRedirects(false)`，不伪造 Web `Origin`，仅发送 `Authorization: Bearer` 与 `X-Culipassia-Client`；无 Cookie 请求。
+- Android `CulipassiaAccountApiClient` 只访问配置的 BFF `/api/account/*`，`followRedirects(false)`，不伪造 Web `Origin`，仅发送 `Authorization: Bearer` 与 `X-Culipassia-Client`；无 Cookie 请求。其单元测试包含并发请求只触发一次刷新（单飞 Mutex）与乐观锁重试。
 - Android Token 存储 `AndroidKeystoreTokenStore` 使用 Android Keystore AES-256-GCM 加密后写入 `noBackupFilesDir/culipassia_session.enc`；Manifest `allowBackup="false"`，`backup_rules.xml` / `data_extraction_rules.xml` 排除 file/database/sharedpref；未发现日志打印 Token。
-- Refresh 使用协程 `Mutex` 单飞，只有一枚并发请求真正消费 Refresh Token，避免并发触发 Supabase 重放吊销；401 时最多刷新并重放一次。
+- Refresh 使用协程 `Mutex` 单飞，只有一枚并发请求真正消费 Refresh Token；401 时最多刷新并重放一次。
 - 客户端快照序列化与 Web `accountSnapshot()` 对齐（`schemaVersion: 3`，字段白名单），服务端继续以 `accountSnapshot()` + `fp_account_write()` 双重校验。
 
 ### 2.2 审计发现、修正与实现决策
 
 | 发现 | 处理 |
 | --- | --- |
-| Android 规格建议“把 Android OAuth Client ID 登记到 Supabase Authorized Client IDs 作为 `aud`”。实际 Credential Manager `setServerClientId` 生成 token 的 `aud` 是 **Web/server Client ID**，Android OAuth Client ID 体现在 `azp`，用于 Google Play services 校验调用 App 包名/SHA-1。 | 本地 BFF 验签与 `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 按 **aud = Web/server Client ID** 配置；Supabase Authorized Client IDs 同样登记该 Web Client ID。Android OAuth Client ID 仍必须在同一 Google Cloud 项目创建（`com.culipassia.app` + 签名证书 SHA-1），但不是默认 `aud` 白名单。若未来改为让 aud 为 Android Client ID，需同时把该确切 ID 加入两端白名单。 |
+| Android 规格建议“把 Android OAuth Client ID 登记到 Supabase Authorized Client IDs 作为 `aud`”。实际 Credential Manager `setServerClientId` 生成 token 的 `aud` 是 **Web/server Client ID**，Android OAuth Client ID 体现在 `azp`，用于 Google Play services 校验调用 App 包名/SHA-1。 | 本地 BFF 验签同时校验 `aud ∈ ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 与 `azp ∈ ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`（iOS 未来用 `ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）；Supabase Authorized Client IDs 登记 Web/server Client ID。Android 源在 Google Cloud 创建 Android OAuth Client（Debug 包名 `com.culipassia.app.debug` + Debug SHA-1；未来 Release `com.culipassia.app` + Release/Play App Signing SHA-1），其 Client ID 只进 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`，不作为 `setServerClientId`。 |
 | 原规格只列了 `google-id-token` / `token-refresh` 与 Bearer 既有接口，但 Android 客户端已实现 `password-login`、`otp`、`verify` 的原生无 Origin 调用，并期望 JSON Token 回复。 | 不改变 Web 响应；新增“原生预认证模式”：无 `Origin`、无 `__Host-fp-*` Cookie、`Content-Type: application/json` 且带合法 `X-Culipassia-Client: android/...`（未来 `ios/...`）时，既有预认证接口返回 Bearer Token JSON 且不设置 Cookie。Header 仅用于区分响应形态，不作为授权信任依据；浏览器跨站无法设置该自定义头且会带 Origin。 |
-| Android 端未实现密码设置 UI；在 `ACCOUNT_PASSWORD_ENABLED=true` 时，非 Google 无密码邮箱通过原生 OTP 验证会得到 `passwordRequired: true`，随后 `state/nickname/review` 返回 `403 registration_incomplete`。 | 服务端保留 Web 同一密码门槛，不放行绕过。后端已支持原生 `password-code` / `password-set`（及 `reset-verify` 的 `resetToken`）带会话绑定的 `challengeToken`；Android 若开放邮箱验证码登录，需由 Antigravity 补齐设置密码 UI 或明确只开放 Google / 密码登录。 |
+| Android 端未实现密码设置 UI；在 `ACCOUNT_PASSWORD_ENABLED=true` 时，非 Google 无密码邮箱通过原生 OTP 验证会得到 `passwordRequired: true`，随后 `state/nickname/review` 返回 `403 registration_incomplete`。 | 服务端保留 Web 同一密码门槛，不放行绕过。后端已支持原生 `password-code` / `password-set`（及 `reset-verify` 的 `resetToken`）带会话绑定的 `challengeToken`；Android 若开放邮箱验证码登录，需由 Antigravity 补齐设置密码 UI 或明确只开放 Google / 密码登录。首次联调建议测试后端设 `ACCOUNT_PASSWORD_ENABLED=false`。 |
 | Android `logout()` 直接使用当前 Access Token；若已过期，服务端返回 401，客户端仍清除本地 Token（`runCatching`），但服务端会话未被 `scope=local` 吊销，直到 Refresh Token 过期/轮换。 | 不构成数据越权；服务端按规格返回 401。建议 Android 在登出前先尝试刷新一次，或接受该会话自然过期。此客户端改动不在本仓库范围。 |
-| 原规格未明确 Google ID Token 的服务端验签位置；只依赖 Supabase 转发校验虽可行，但缺少 BFF 侧独立的签发方/受众/有效期/重放防线。 | 在 BFF 增加独立 RS256/JWKS 验签模块 `server/google-id-token.mjs`：本地校验 `alg=RS256`、`kid`、`iss`（Google 两种合法值）、`aud` 白名单、`exp/iat/nbf`、`sha256(rawNonce)` 与签名；随后仍转发 Supabase `grant_type=id_token`（双重校验）。同时以 `fp_account_take_limit` 对 ID Token 做 65 分钟一次性消费防重放。 |
-| Refresh Token 重放与邀请撤销需要实际配置才生效。 | BFF 转发 Supabase `grant_type=refresh_token`（依赖 Supabase Refresh Token Rotation + Reuse Detection）；刷新后仍调用 `/auth/v1/user` 并做邀请检查，未受邀/未知一律撤销新会话并返回 401/503。 |
+| 原规格未明确 Google ID Token 的服务端验签位置；只依赖 Supabase 转发校验虽可行，但缺少 BFF 侧独立的签发方/受众/有效期/重放防线。 | 在 BFF 增加独立 RS256/JWKS 验签模块 `server/google-id-token.mjs`：本地校验 `alg=RS256`、`kid`、`iss`（Google 两种合法值）、`aud` 白名单、`azp` 授权方白名单、`exp/iat/nbf`、`sha256(rawNonce)` 与签名；随后仍转发 Supabase `grant_type=id_token`（双重校验）。 |
+| 单实例内存重放缓存无法在多个 Worker 实例间共享；并发重复提交可能同时通过。 | 以现有 PostgreSQL `fp_account_take_limit` 的原子 `INSERT ... ON CONFLICT DO UPDATE ... RETURNING count` 作为共享重放桶：ID Token 原文 HMAC 后 65 分钟最多 1 次；跨 Worker/并发请求由数据库行锁串行化。新增真实 PostgreSQL 并发测试与 BFF 并发测试证明只有一个成功。 |
+| Refresh Token 轮换/并发刷新若配置过严（如 reuse interval=0）会在网络重试或并发时误吊销整个会话；BFF 也不能假设 Supabase 只返回一次。 | 客户端继续单飞；BFF 不缓存 Refresh Token，每次转发 Supabase，刷新后用新 Access Token 调 `/auth/v1/user` 并复检邀请；人工配置**保留 Supabase 默认 10 秒 reuse interval**（不要设为 0），并发/短时重复请求由 Supabase 返回当前有效令牌，超过窗口的旧 Token 重放触发重用检测并被 BFF 映射为 `401 session_expired`。 |
+| 邀请撤销后，既有 Access Token 在过期前仍可能调用不经过 `fp_account_is_invited()` 的 BFF 动作（`locale`、`password-code`、`password-set`、`delete-code` 在 locale 更新前）。 | 新增 `INVITE_GUARDED_ACTIONS`：这些动作先执行 BFF 邀请检查，未受邀返回 `403 invite_required`，不再产生元数据写入/发信/改密；`fp_account_read/write/nickname` 返回 401/403 时映射为 `401 authentication_required` / `403 invite_required`；`review` 原已检查。`logout` 仍允许撤销本地会话。Token Hook 仍阻止刷新；未过期 Access Token 的剩余有效期上限建议设 900 秒。 |
 | 原生敏感操作复用 Web HMAC 挑战时，Web Cookie 挑战未绑定会话且删除挑战未消费 nonce。 | 原生路径使用独立校验函数：`delete`/`password` 挑战绑定 `userId + email + code + SHA-256(access_token)`，`reset` 挑战绑定 `userId + email + SHA-256(access_token)`，600 秒 TTL；`delete`/`password`/`reset` 成功后通过既有 `fp_account_take_limit` 原子消费 nonce（15 分钟/1 次）。Web 既有 Cookie 挑战语义保持不变，避免影响在途 Web 会话。 |
 | 原生模式若只信任请求头或 JSON 字段中的邮箱/UID 会绕过邀请制。 | 原生 Google 登录在写入任何 metadata/profile/UID/昵称前，先以新会话调用 `/auth/v1/user` 获取权威 Google identity、已验证邮箱；`inviteStatus` 三态（true/false/unknown）明确区分，false → 撤销 `scope=global` 后 403 `invite_required`，unknown/错误 → 撤销后 503 fail-closed。profile/UID 由既有 `fp_account_read` 触发器创建。 |
+| Snapshot v3 在并发 Worker 下若只靠先读后写可能丢数据。 | 未改 Web 同步语义：`fp_account_write` 用 `SELECT ... FOR UPDATE` 行锁 + `revision` 乐观锁，冲突返回 `{conflict:true, revision}` 不覆盖；客户端 `syncAccount` 最多 4 次读取-三方合并-重写。新增真实 PostgreSQL 并发测试：两个连接同 revision 写入只有一方成功，另一方冲突；按新 revision 合并重试后两方收藏均保留，过期 revision 继续被拒绝。 |
+| 预览环境可能误连生产 Supabase。 | 只读核对发现 `food-passport-preview` 无账户变量（账户 API 关闭、不能写任何数据）；但 `food-passport` 生产项目的 Preview 环境仍配置生产 Supabase 与生产 Service Role Key，历史预览部署受 Access 保护但仍可被授权用户访问。已记录风险并要求负责人清理/停用旧预览；本轮未改配置。另为测试项目增加显式 `ACCOUNT_TEST_MODE=true` + `ACCOUNT_TEST_SUPABASE_URL` 白名单（必须与 `SUPABASE_URL` 完全一致且为合法 `*.supabase.co` HTTPS 源），否则拒绝非生产项目地址。 |
 
 ### 2.3 安全边界核对清单
 
-- **签发方/受众/有效期**：BFF 校验 Google `iss`、`aud` ∈ `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、`exp > now`、`nbf/iat` 合理且 `exp - iat <= 3660s`；Supabase 再次校验签名、受众白名单与 nonce。
+- **签发方/受众/授权方/有效期**：BFF 校验 Google `iss`、`aud` ∈ `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、`azp` ∈ 对应平台（Android `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`，iOS `ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）、`exp > now`、`nbf/iat` 合理且 `exp - iat <= 3660s`；Supabase 再次校验签名、受众白名单与 nonce。
 - **签名与算法**：仅接受 `RS256`；拒绝 `none`、`HS256`、未知 `kid`、错误签名、畸形 JWT/JWKS。Google JWKS 缓存（生产默认按 `Cache-Control max-age` 限制 60–3600 秒；未知 `kid` 最多每 30 秒强制刷新一次，防放大）。
-- **重放**：Google ID Token 以 HMAC 后的 token 作为 `fp_account_take_limit` key，65 分钟窗口最多 1 次；Supabase Refresh Token Rotation + Reuse Detection 拒绝旧 Refresh Token；原生挑战 token 由 15 分钟 consume 窗口防并发重放。
+- **重放**：Google ID Token 以 HMAC 后的 token 作为 `fp_account_take_limit` key，65 分钟窗口最多 1 次；PostgreSQL 行锁保证多 Worker 并发只有一个请求通过；重复/并发失败返回 `401 invalid_credentials` 且不调用 Supabase 交换。Supabase Refresh Token Rotation + Reuse Detection（默认 10 秒 reuse interval）处理并发/重放；原生挑战 token 由 15 分钟 consume 窗口防并发重放。
 - **邀请名单/Auth Hook/RLS**：
   - 保留 `fp_account.invited_emails`、`fp_account_require_invited_token`、`fp_account_allow_invited_user`、`fp_account_deny_direct_auth_email` 与所有既有迁移（未新增 SQL）。
   - `fp_account_require_invited_token` 对所有非匿名签发路径（含 `id_token`、`token_refresh`）按邀请表放行/拒绝；`fp_account_read/write/nickname` 内 `fp_account_is_invited()` 二次守卫；表保持 RLS 与角色最小权限。
-  - 原生 Google 登录/刷新额外做 BFF 邀请检查，失败时撤销 Supabase 会话（`logout?scope=global`）。
-- **快照 v3**：`POST /state` 仍经过 `accountSnapshot()` 白名单与 `fp_account_write()`（`schemaVersion===3`、≤256KB、禁止 `photoData/gps/email`、墓碑/重印不变式、乐观锁 revision）。原生与 Web 写同一 `fp_account.profiles` 行。
+  - 原生 Google 登录/刷新额外做 BFF 邀请检查，失败时撤销 Supabase 会话（`logout?scope=global`）；`locale/password-code/password-set/delete-code` 额外 BFF 邀请守卫；RPC 403 映射 `invite_required`。
+  - 残余边界：Supabase Access Token 为短命 JWT，邀请被移除后当前 Access Token 在过期前仍可调用 Supabase 直连 Auth/Storage 能力（不经过 BFF）；建议 JWT expiry 900 秒并保留 Token Hook/RPC 守卫；确需立即吊销全部会话时由负责人在 Supabase 管理端撤用户会话。
+- **快照 v3**：`POST /state` 仍经过 `accountSnapshot()` 白名单与 `fp_account_write()`（`schemaVersion===3`、≤256KB、禁止 `photoData/gps/email`、墓碑/重印不变式、乐观锁 revision）。原生与 Web 写同一 `fp_account.profiles` 行；真实 PostgreSQL 并发测试验证冲突不覆盖、重试合并保留双方数据。
 - **令牌与日志**：Access/Refresh Token、ID Token、nonce、OTP、challengeToken、邮箱不写入 `console.error`；`reportFailure` 仅输出 `event/stage/category/exception/upstreamStatus`。原生响应无 `Set-Cookie`，`Vary: Cookie, Authorization` 保持。
-- **CSRF/模式互斥**：同时携带 `Authorization: Bearer` 与任一 `__Host-fp-*` Cookie → 400 `invalid_auth_mode`；`google-id-token`/`token-refresh` 出现 Bearer 或 Cookie → 400 `invalid_auth_mode`；Web Cookie POST 仍严格校验 `Origin === URL.origin`；Web OAuth PKCE/state/cookie 流程未改。
+- **CSRF/模式互斥**：同时携带 `Authorization: Bearer` 与任一 `__Host-fp-*` Cookie → 400 `invalid_auth_mode`（含 `/status`）；`google-id-token`/`token-refresh` 出现 Bearer 或 Cookie → 400 `invalid_auth_mode`；Web Cookie POST 仍严格校验 `Origin === URL.origin`；Web OAuth PKCE/state/cookie 流程未改；原生预认证仅在无 Origin、无 Cookie、带合法客户端头时启用，且受 `ACCOUNT_NATIVE_ENABLED` 总开关约束。
 - **限流**（复用 `fp_account_take_limit`，key 均为 HMAC 后 `scope:64hex`）：
   - `google-id-token`：IP 10 分钟 20 次 + ID Token 65 分钟 1 次（重放）。
   - `token-refresh`：IP 10 分钟 120 次 + Refresh Token 10 分钟 20 次。
   - 既有 OTP/密码/验证/删除等限制保持不变；删除/密码/重置 consume 为 15 分钟 1 次。
-- **功能开关**：`ACCOUNT_NATIVE_ENABLED` 未设置或非 `"true"` 时所有新原生路径关闭；`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 为空时 Google 原生登录关闭，但 Bearer 仍可用于密码登录（若启用）。
+- **功能开关**：`ACCOUNT_NATIVE_ENABLED` 未设置或非 `"true"` 时所有新原生路径关闭；`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 或对应平台 `azp` 白名单为空时该平台 Google 原生登录关闭并返回 503；Bearer 仍可用于密码登录（若原生已开启）。
+- **测试源白名单**：默认只接受生产 Supabase 主机；只有 `ACCOUNT_TEST_MODE=true` 且 `ACCOUNT_TEST_SUPABASE_URL` 合法且与 `SUPABASE_URL` 完全一致时才接受独立测试项目。
 
 ---
 
@@ -65,7 +74,7 @@
 
 ### 3.1 通用约定
 
-- Base URL：`https://culipassia.com`（预览环境同路径，生产域名以负责人批准为准）。
+- Base URL：`https://culipassia.com`（正式）；联调用独立预览域名（例如 `https://development-unified-account.food-passport-preview.pages.dev`，仅测试后端）。
 - 原生请求头：
   - `Content-Type: application/json; charset=utf-8`（带 body 的 POST）。
   - `X-Culipassia-Client: android/<version>` 或 `ios/<version>`（仅分类/原生预认证响应识别；正则 `^(android|ios)/[A-Za-z0-9._+-]{1,40}$`）。
@@ -73,8 +82,8 @@
 - 通用响应头：`Cache-Control: no-store`、`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`X-Robots-Tag: noindex, nofollow, noarchive`、`Vary: Cookie, Authorization`。原生模式无 `Set-Cookie`。
 - 错误体统一：`{ "error": "<code>" }`。常见状态码：
   - `400 invalid_request`（字段缺失/格式非法）、`invalid_body`、`invalid_snapshot`、`invalid_credentials`（密码错误）、`invalid_code`（OTP/删除挑战失败）、`invalid_auth_mode`（Cookie/Bearer 混用或原生专用接口携带 Cookie/Bearer）。
-  - `401 authentication_required`（Bearer 无效/过期需刷新）、`invalid_credentials`（Google ID Token 无效）、`session_expired`（Refresh Token 失效/重放/邀请撤销）。
-  - `403 invalid_origin`（Web POST Origin 不匹配）、`oauth_unavailable`、`invite_required`、`registration_incomplete`、`reauthentication_required`、`captcha_required`、`captcha_unavailable`（503）。
+  - `401 authentication_required`（Bearer 无效/过期需刷新、RPC 401）、`invalid_credentials`（Google ID Token 无效）、`session_expired`（Refresh Token 失效/重放）。
+  - `403 invalid_origin`（Web POST Origin 不匹配）、`oauth_unavailable`、`invite_required`（未受邀/邀请撤销/邀请 RPC 403）、`registration_incomplete`、`reauthentication_required`、`captcha_required`、`captcha_unavailable`（503）。
   - `429 rate_limited`；`503 account_unavailable`（原生未启用、配置缺失、上游/网络/邀请查询异常，均 fail-closed）。
 
 ### 3.2 认证模式判定
@@ -85,7 +94,7 @@
 | Bearer 与任一 `__Host-fp-*` Cookie 同时存在 | 冲突 | `400 invalid_auth_mode`（包括 `/status`）。 |
 | 有 `__Host-fp-*` Cookie、无 Authorization | Web | 既有 Cookie 会话/自动刷新/Set-Cookie；POST 必须同源 Origin。 |
 | 无 Authorization、无 Cookie、`Origin === URL.origin` | Web（预认证） | 既有 OTP/注册/密码登录/重置等返回既有 Web JSON + Set-Cookie。 |
-| 无 Authorization、无 Cookie、无 Origin、`X-Culipassia-Client` 合法 | Native 预认证 | 仅 `otp/register/reset/verify/reset-verify/password-login`；返回原生 JSON；无 Set-Cookie。 |
+| 无 Authorization、无 Cookie、无 Origin、`X-Culipassia-Client` 合法 | Native 预认证（仅当 `ACCOUNT_NATIVE_ENABLED=true`） | 仅 `otp/register/reset/verify/reset-verify/password-login`；返回原生 JSON；无 Set-Cookie；原生关闭时 503。 |
 | 无 Origin、无合法客户端头，或 `google-id-token`/`token-refresh` 携带 Cookie/Bearer | 拒绝 | 预认证 → `403 invalid_origin`；原生专用接口 → `400 invalid_auth_mode`。 |
 
 ### 3.3 `GET /api/account/status`
@@ -106,8 +115,8 @@
 ```
 
 - `nativeBearerEnabled = ACCOUNT_NATIVE_ENABLED === "true" && liveConfig 有效`。
-- `nativeGoogleIdTokenEnabled = nativeBearerEnabled && googleEnabled && ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES 非空`。
-- 未配置/配置不完整时上述两字段为 `false`；不会返回任何 secret。
+- `nativeGoogleIdTokenEnabled = nativeBearerEnabled && googleEnabled && ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES 非空 && ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS 非空`。
+- 未配置/配置不完整时上述两字段为 `false`；不会返回任何 secret；不暴露测试后端地址。
 
 ### 3.4 `POST /api/account/google-id-token`
 
@@ -122,7 +131,7 @@
 }
 ```
 
-`platform` 仅接受 `android` / `ios`；`nonce` 匹配 `^[A-Za-z0-9_-]{32,128}$`（Android 当前发送 64 位十六进制）。`idToken` 长度 32–4096。
+`platform` 仅接受 `android` / `ios`；`nonce` 匹配 `^[A-Za-z0-9_-]{32,128}$`（Android 当前发送 64 位十六进制）。`idToken` 长度 32–4096。`aud` 必须在 `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 中；`azp` 必须在平台对应白名单中（Android：`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`；iOS：`ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）。
 
 成功 `200`（无 Cookie）：
 
@@ -153,7 +162,7 @@
 - `expiresIn` 取自 Supabase `expires_in` 并钳制在 1–3600 秒（缺省 900）；`expiresAt = floor(now/1000) + expiresIn`。
 - 首次受邀 Google 用户：先检查邀请，再补全 `app_metadata`（`food_passport_registration:"complete"`、`food_passport_password_required:false`、无真实密码时 `food_passport_passwordless:true`）；若 user_metadata 无 `email_locale` 则写入请求 locale；调用 `fp_account_read` 创建 profile/永久 UID；无昵称时按 Web 同一清洗规则（`defaultNickname`，32 字符、过滤危险 Unicode 控制/双向字符、兜底 `Culipassia`）调用 `fp_account_nickname`。
 - 已有同 Google 账户：沿用原 `auth.users.id`、UID、昵称、snapshot、revision，不重置密码/元数据。
-- 失败：`400 invalid_request`、`401 invalid_credentials`（本地验签失败/过期/受众/签发方/nonce/重放/Supabase 拒绝）、`403 oauth_unavailable`（Google 开关关闭）、`403 invite_required`（明确未受邀，已撤销会话）、`429 rate_limited`、`503 account_unavailable`（原生/受众配置缺失、Google JWKS 不可用、上游 5xx、邀请查询未知，均 fail-closed 并撤销已创建会话）。
+- 失败：`400 invalid_request`、`401 invalid_credentials`（本地验签失败/过期/受众/授权方/签发方/nonce/重放/Supabase 拒绝）、`403 oauth_unavailable`（Google 开关关闭）、`403 invite_required`（明确未受邀，已撤销会话）、`429 rate_limited`、`503 account_unavailable`（原生/受众/授权方配置缺失、Google JWKS 不可用、上游 5xx、邀请查询未知，均 fail-closed 并撤销已创建会话）。
 
 ### 3.5 `POST /api/account/token-refresh`
 
@@ -177,28 +186,29 @@
 ```
 
 - 顺序：校验格式 → IP 与 Refresh Token 限流 → Supabase `grant_type=refresh_token` → 用新 Access Token 调 `/auth/v1/user` 校验同一 userId/邮箱 → 邀请检查 → 返回轮换后的令牌。
-- 旧 Refresh Token 重放 / 失效 / Token Hook 拒绝 → `401 session_expired`；受邀被撤销 → 撤销新会话（`scope=global`）并返回 `401 session_expired`；邀请未知/上游 5xx/网络异常 → 撤销新会话并返回 `503 account_unavailable`；限流 → `429 rate_limited`；格式非法 → `400 invalid_request`。
-- 服务端不保存 Refresh Token；Supabase 必须人工开启 Refresh Token Rotation + Reuse Detection（见第 7 节）。
+- 旧 Refresh Token 失效 / 超出 reuse interval 的重放 / Token Hook 拒绝 → `401 session_expired`；受邀被撤销 → 撤销新会话（`scope=global`）并返回 `401 session_expired`；邀请未知/上游 5xx/网络异常 → 撤销新会话并返回 `503 account_unavailable`；限流 → `429 rate_limited`；格式非法 → `400 invalid_request`。
+- 并发说明：Supabase 默认 10 秒 reuse interval 内重复使用刚轮换的 Refresh Token 属于受容忍的重试；Android 客户端继续用 Mutex 单飞；BFF 不做额外进程内锁，不保存 Refresh Token；超过 reuse interval 的旧 Token 重放由 Supabase 吊销 Token Family。
+- 服务端不保存 Refresh Token；Supabase 必须人工开启 Refresh Token Rotation + Reuse Detection（见第 7 节与教程）。
 
 ### 3.6 Native Bearer 既有接口
 
 | 接口 | 方法 | Native 行为 |
 | --- | --- | --- |
-| `/api/account/session` | GET | 校验 Bearer → `/auth/v1/user` + `fp_account_read`；成功 200 返回与 Web 相同字段（含永久 UID/昵称/`passwordSetup:false`）；无效 → `401 authentication_required`（Web 仍返回 200 `{authenticated:false}`）。 |
-| `/api/account/state` | GET | 校验 Bearer 与注册完成态；返回 `fp_account_read` 的 `{nickname,snapshot,revision,uid}`；未完成 → `403 registration_incomplete`。 |
-| `/api/account/state` | POST | `{expectedRevision, snapshot}`（最大 272000 字节）；`accountSnapshot()` + `fp_account_write`；返回 `{conflict,revision}`；冲突仍 200 `conflict:true`；非法快照 400。 |
-| `/api/account/nickname` | POST | `{nickname}`；`validNickname`；必要时补全注册态（与 Web 同一规则）；调 `fp_account_nickname`；返回 `{nickname}`。 |
-| `/api/account/locale` | POST | `{locale}`；更新 Supabase `user_metadata.email_locale`，返回 `{emailLocale}`。 |
+| `/api/account/session` | GET | 校验 Bearer → `/auth/v1/user` + `fp_account_read`；成功 200 返回与 Web 相同字段（含永久 UID/昵称/`passwordSetup:false`）；无效 → `401 authentication_required`（Web 仍返回 200 `{authenticated:false}`）；RPC 401/403 分别映射 `authentication_required`/`invite_required`。 |
+| `/api/account/state` | GET | 校验 Bearer 与注册完成态；返回 `fp_account_read` 的 `{nickname,snapshot,revision,uid}`；未完成 → `403 registration_incomplete`；RPC 401/403 映射同上。 |
+| `/api/account/state` | POST | `{expectedRevision, snapshot}`（最大 272000 字节）；`accountSnapshot()` + `fp_account_write`；返回 `{conflict,revision}`；冲突仍 200 `conflict:true`；非法快照 400；RPC 403 → `invite_required`。 |
+| `/api/account/nickname` | POST | `{nickname}`；`validNickname`；必要时补全注册态（与 Web 同一规则）；调 `fp_account_nickname`；返回 `{nickname}`；RPC 403 → `invite_required`。 |
+| `/api/account/locale` | POST | 先邀请守卫；`{locale}`；更新 Supabase `user_metadata.email_locale`，返回 `{emailLocale}`。 |
 | `/api/account/review` | POST | 需 `ALPHA_REVIEW_DB_ENABLED=true`、注册完成、邀请有效、限流 10 次/小时；体同 Web `validateReview`，调 `fp_alpha_submit_review`。 |
-| `/api/account/logout` | POST | `{}`；调用 Supabase `/auth/v1/logout?scope=local`，返回 `{signedOut:true, sessionRevoked:boolean}`；不影响其他设备/Web 会话。 |
-| `/api/account/delete-code` | POST | `{locale}`；保存 locale、发送删除 OTP，返回 `202 {accepted:true,retryAfter:60,challengeToken:"v1...."}`（绑定当前会话，600s）。 |
+| `/api/account/logout` | POST | `{}`；调用 Supabase `/auth/v1/logout?scope=local`，返回 `{signedOut:true, sessionRevoked:boolean}`；不影响其他设备/Web 会话；邀请被撤销时仍允许登出。 |
+| `/api/account/delete-code` | POST | 先邀请守卫；`{locale}`；保存 locale、发送删除 OTP，返回 `202 {accepted:true,retryAfter:60,challengeToken:"v1...."}`（绑定当前会话，600s）。 |
 | `/api/account/delete` | POST | `{code, challengeToken}`；校验会话绑定挑战 + `verifyOtp` + `fp_account_take_limit(delete_consume, 15min/1)` → 管理员删除当前 userId；成功 `{deleted:true}`。 |
-| `/api/account/password-code` | POST | 需 `ACCOUNT_PASSWORD_ENABLED=true`；发送密码 OTP，返回 `202 {accepted:true,retryAfter:60,challengeToken}`（绑定当前会话，600s）；Turnstile 开启时需 `captchaToken`。 |
-| `/api/account/password-set` | POST | 需密码开启；普通改密传 `{password,currentPassword}`；首次设密传 `{password,code,challengeToken}`（来自 `password-code`）；重置传 `{password,reset:true,challengeToken}`（来自 `reset-verify` 的 `resetToken`）；成功返回 `{passwordSet:true,hasPassword:true}`，重置返回 `{passwordSet:true,signedOut:true}` 并 `logout?scope=global`。 |
+| `/api/account/password-code` | POST | 先邀请守卫；需 `ACCOUNT_PASSWORD_ENABLED=true`；发送密码 OTP，返回 `202 {accepted:true,retryAfter:60,challengeToken}`（绑定当前会话，600s）；Turnstile 开启时需 `captchaToken`。 |
+| `/api/account/password-set` | POST | 先邀请守卫；需密码开启；普通改密传 `{password,currentPassword}`；首次设密传 `{password,code,challengeToken}`（来自 `password-code`）；重置传 `{password,reset:true,challengeToken}`（来自 `reset-verify` 的 `resetToken`）；成功返回 `{passwordSet:true,hasPassword:true}`，重置返回 `{passwordSet:true,signedOut:true}` 并 `logout?scope=global`。 |
 
 ### 3.7 Native 预认证兼容接口
 
-仅在 3.2 的 Native 预认证条件下启用，响应无 Cookie：
+仅在 3.2 的 Native 预认证条件且 `ACCOUNT_NATIVE_ENABLED=true` 下启用，响应无 Cookie：
 
 | 接口 | 请求 | 原生响应 |
 | --- | --- | --- |
@@ -215,12 +225,12 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 ## 4. Google ID Token 校验实现细节
 
 1. 结构：3 段 base64url；长度与字符集校验；仅 `alg:"RS256"` 且带 `kid`。
-2. 声明：`iss ∈ {https://accounts.google.com, accounts.google.com}`；`aud` 字符串/数组与 `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 有交集；`now < exp`；`nbf <= now+60`；`iat <= now+60` 且 `exp-iat <= 3660`；`sub` 非空；`email_verified` 不得为 false。
+2. 声明：`iss ∈ {https://accounts.google.com, accounts.google.com}`；`aud` 字符串/数组与 `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 有交集；`azp` 必须存在且属于平台授权方列表（Android：`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`；iOS：`ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）；`now < exp`；`nbf <= now+60`；`iat <= now+60` 且 `exp-iat <= 3660`；`sub` 非空；`email_verified` 不得为 false。
 3. nonce：`payload.nonce === lowercaseHex(SHA-256(rawNonce))`；比较使用定长逐字符异或。
 4. 签名：从 `https://www.googleapis.com/oauth2/v3/certs` 获取 JWKS（`redirect:"manual"`、仅 `kty=RSA/use=sig/alg=RS256`），导入 `RSASSA-PKCS1-v1_5 + SHA-256` 公钥验签；生产缓存 60–3600 秒，未知 `kid` 刷新有 30 秒节流。
-5. 重放：验签通过后在调用 Supabase 前以 `fp_account_take_limit` 消费该 ID Token 的 HMAC key（65 分钟/1 次）；重复提交返回 `401 invalid_credentials`。
+5. 重放：验签通过后在调用 Supabase 前以 `fp_account_take_limit` 消费该 ID Token 的 HMAC key（65 分钟/1 次）；PostgreSQL 原子 UPSERT + 行锁保证多 Worker/并发只有一个成功；其余返回 `401 invalid_credentials`。
 6. 换取会话：`POST /auth/v1/token?grant_type=id_token`，体 `{provider:"google", id_token, nonce}`（`apikey` 为可公开 publishable key；绝不使用 service_role 调用户交换）。
-7. 交换后二次校验：用新 `access_token` 调 `/auth/v1/user`，必须 `isGoogleUser`、`food_passport_registration`、邮箱已验证且格式合法、`user.id === session.user.id`；再邀请检查、资料收尾，最后才返回会话。
+7. 交换后二次校验：用新 `access_token` 调 `/auth/v1/user`，必须 `isGoogleUser`、邮箱已验证且格式合法、`user.id === session.user.id`；再邀请检查、资料收尾，最后才返回会话。
 
 ---
 
@@ -229,7 +239,7 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 | 范围 | 窗口 | 上限 | 备注 |
 | --- | ---: | ---: | --- |
 | `google_id_token_ip` | 10 分钟 | 20 | 按 `CF-Connecting-IP` |
-| `google_id_token` | 65 分钟 | 1 | 按 ID Token 原文的 HMAC，防重放 |
+| `google_id_token` | 65 分钟 | 1 | 按 ID Token 原文的 HMAC，防重放；PostgreSQL 原子共享 |
 | `token_refresh_ip` | 10 分钟 | 120 | 按 IP |
 | `token_refresh` | 10 分钟 | 20 | 按 Refresh Token 原文的 HMAC |
 | `delete_consume` / `password_consume` / `reset_consume` | 15 分钟 | 1 | 原生挑战成功后消费 |
@@ -241,78 +251,47 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 
 ## 6. 隔离测试范围
 
-- Node 专项：`tests/google-id-token.test.mjs`（验签/声明/JWKS 失败）、`tests/account-native.test.mjs`（Google 登录、邀请撤销、feature gates、Bearer 既有接口、模式互斥、刷新/重放/撤销、原生密码/OTP、删除/密码/重置挑战、脱敏日志）、既有 `tests/account.test.mjs`（Web 回归）。
+- Node 专项：`tests/google-id-token.test.mjs`（6 项：验签/声明/JWKS/失败/azp）、`tests/account-native.test.mjs`（17 项：Google 登录、并发重放、邀请撤销与守卫、feature gates、test origin 白名单、Bearer 既有接口、模式互斥、刷新/重放/撤销、原生密码/OTP、删除/密码/重置挑战、脱敏日志）、既有 `tests/account.test.mjs`（Web 回归）。
+- 真实 PostgreSQL 专项：`tests/native-account-postgres.test.mjs`（`fp_account_take_limit` 并发重放桶只有一个成功；`fp_account_write` 并发同 revision 一个成功一个冲突，合并重试保留双方收藏，过期 revision 继续冲突）+ `tests/postgres-concurrency.test.mjs`（并发 UID 分配/退役不复用）+ 原有隔离 PostgreSQL 测试。
 - Cloudflare Workers 运行时（workerd）：`workers-tests/account-native.spec.mjs`（真实 WebCrypto RS256 验签、Google 登录、未受邀撤销、Bearer/刷新/互斥、status 开关），连同既有 4 个 Workers 测试文件。
 - 构建产物冒烟：`workers-tests/built-smoke.spec.mjs`（构建后 `dist/_worker.js` 在 workerd 中验证 status 开关与原生关闭时三个入口 503、无 Cookie）。
 - 隔离测试不访问真实 Supabase/Google/Resend，不读取或修改真实账户数据；mock fetcher 仅在测试进程内模拟上游。
 
 ---
 
-## 7. 人工配置步骤（尚未执行，需负责人批准）
+## 7. 人工配置与真实隔离联调摘要（详细逐步教程见单独文档）
 
-> 以下操作会修改 Google Cloud / Supabase / Cloudflare **预览项目** 配置；本仓库提交不执行它们。先在预览项目完成并验收，禁止直接改生产。不要把 Client Secret、`service_role` 或任何 Token 写入 App/仓库/日志。
+> **逐步操作教程**：[ACCOUNT-API-REAL-INTEGRATION-SETUP.md](ACCOUNT-API-REAL-INTEGRATION-SETUP.md)（包含每个后台的菜单路径、字段、Client ID 归属、Debug/Release SHA-1 获取、Cloudflare Access 公共路径例外、验证命令与回滚步骤）。以下只列关键约束与摘要。
 
-### 7.1 Google Cloud Console（项目与现有 Web OAuth 相同）
+### 7.1 环境隔离原则
 
-1. 确认 OAuth consent screen 已配置；scopes 保持 `openid email profile`。
-2. 找到现有 **Web application** OAuth 2.0 Client ID（Supabase Google Provider 正在使用、也是 Android `BuildConfig.GOOGLE_SERVER_CLIENT_ID` 需要填的值）。记下该 Client ID 作为 `aud`；**不要**在 App 内置 Client Secret。
-3. 在同一 Google Cloud 项目 → Credentials → Create Credentials → OAuth client ID → **Android**：
-   - Package name：`com.culipassia.app`（若 debug 使用 `applicationIdSuffix ".debug"`，另建 `com.culipassia.app.debug` 客户端）；
-   - SHA-1：对应签名证书（debug 与 release 分别登记；用 Gradle `signingReport` 或 `keytool -list -v -keystore <keystore>` 获取）。  
-   - 该 Android Client ID 让 Google Play services 验证调用方 App；它通常出现在 token 的 `azp`，不是 `setServerClientId` 产生的 `aud`。
-4. 若未来 iOS 端使用 Google Sign-In，另建 iOS Client ID（bundle ID 对应）；同样不写 Client Secret 到 App。
-5. 无需要修改 Android App 的 `serverClientId` 语义：`culipassia.googleServerClientId` 仍填 Web/server Client ID。
+1. **不使用生产 Supabase 做联调**：新建独立测试 Supabase 项目（同一 schema/migrations，全量 16 个 SQL），仅插入测试邀请邮箱/测试账号；不建立第二套产品用户体系，生产仍是唯一正式用户系统。测试完成可 Pause/Delete 测试项目。
+2. **复用现有 Google Cloud 项目与现有 Web OAuth Client**：只给现有 Web Client 增加测试 Supabase 的 redirect URI `https://<TEST_REF>.supabase.co/auth/v1/callback`；再新建 Android Debug OAuth Client（包名 `com.culipassia.app.debug` + Debug SHA-1）；未来 Release 另建包名 `com.culipassia.app` + Release/Play App Signing SHA-1 的 Android Client。
+3. **客户端 ID 归属**：`aud` = Web/server Client ID（填 Supabase Auth Authorized Client IDs、Cloudflare `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、Android `culipassia.googleServerClientId`）；`azp` = Android Client IDs（填 Cloudflare `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`，可逗号分隔 Debug/未来 Release 多个）。Web Client Secret 只放 Supabase 测试项目。
+4. **Android Debug 联调前提**（Antigravity 侧）：把 `API_BASE_URL` 做成仅 debug 可覆盖的 Gradle 属性，指向预览域名；不要改生产默认地址。当前 Android 硬编码生产地址，需要先补此参数。`GOOGLE_SERVER_CLIENT_ID` 填用户级 `gradle.properties` 的 `culipassia.googleServerClientId=<WEB_CLIENT_ID>`。
+5. **Cloudflare 只改 `food-passport-preview` 的 Preview 环境**：添加测试后端变量（含 `ACCOUNT_TEST_MODE=true`、`ACCOUNT_TEST_SUPABASE_URL=https://<TEST_REF>.supabase.co`、`SUPABASE_URL=https://<TEST_REF>.supabase.co`、测试 `SUPABASE_*`、`ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`、测试 `ACCOUNT_RATE_SECRET` 等），保存后在 Deployments 重试部署使变量生效。不要改 `food-passport` 生产项目变量/部署/域名。
+6. **Cloudflare Access**：预览站整体受 Access 保护，Android 无法完成浏览器登录；只在预览域名的 Access 应用 **Destinations → Public path overrides** 加 `/api/account/*`，其他路径仍 302。不要给生产域名加例外，不要把 Service Token 放进 APK。
+7. **清理高风险旧预览**：`food-passport` 生产项目的 Preview 环境仍指向生产 Supabase；建议负责人删除其历史 Preview 部署或把 Preview 环境 `ACCOUNT_ENABLED=false`/改为测试后端。本轮未改；在清理前不要使用 `food-passport-dyk.pages.dev` 的旧 Preview 做登录/写入。
 
-### 7.2 Supabase Dashboard（项目 `ntlovpzuiurbhfnxgbql`）
+### 7.2 测试 Supabase 关键配置（与生产同架构）
 
-1. Authentication → Providers → Google：Client ID/Secret 保持现有 Web 配置；若界面有 **Authorized Client IDs**，加入与 `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 完全相同的 Web/server Client ID（逗号分隔）。只有当你接受某个额外 `aud`（例如未来把 Android Client ID 当作 aud）时才加入该确切 ID；**不要**把未核对的值加入白名单。
-2. 确认没有开启 “Skip nonce checks”（必须保持关闭，让 Supabase 核对 `SHA-256(rawNonce) === id_token.nonce`）。
-3. Authentication → Sessions / Token：
-   - JWT expiry 建议 900 秒（允许 900–3600 秒；BFF 会钳制至 3600）；Refresh Token 生命周期按产品策略设 7–30 天。
-   - 开启 **Refresh Token Rotation**；**Reuse Detection** 开启；如存在 reuse interval，设为 0（最严格）或最小可用值；确保旧 Refresh Token 重放会被拒绝/吊销 Token Family。
-4. Authentication → Auth Hooks：确认现有 `Before User Created`、`Custom Access Token Hook`、`Send Email` 均已启用并指向既有函数；核验 `fp_account_require_invited_token` 允许受邀用户的 `id_token` / `token_refresh` 签发、拒绝非受邀与匿名。不要关闭 Hook 来“排查”原生登录（关闭会放开非受邀注册/刷新）。
-5. 邀请名单：确认测试邮箱已在 `fp_account.invited_emails` 与 Pages 名单/DB 名单一致；不要使用真实用户做破坏性测试，建议使用明确可删除的受邀测试邮箱。
-6. 权限/RLS：确认所有既有迁移已应用；**本次不需要新 SQL 迁移**。不要修改 `fp_account` 表权限/RLS 或 RPC `grant execute`。
+- 应用 `supabase/migrations` 全部 16 个文件；验证 `fp_account` 7 张表 RLS 开启、9 个函数存在。
+- Authentication → Hooks：Custom Access Token = `public.fp_account_require_invited_token`；Before User Created = `public.fp_account_allow_invited_user`；Send Email = `public.fp_account_deny_direct_auth_email`；全部启用。
+- Authentication → Providers → Google：Client ID = Web Client ID；Client Secret = Web Secret；如显示 Authorized Client IDs 加入 Web Client ID（`aud`）；**Skip nonce checks = OFF**。
+- Authentication → Sessions：JWT expiry 建议 900；**Refresh Token Rotation 开启**；**Reuse interval 保持默认 10 秒（不要设 0）**；Refresh token 生命周期 7–30 天；**Single session per user 保持关闭**（需 Web+Android 同时在线验证同 UID）。
+- 邀请名单 `fp_account.invited_emails` 只插测试邮箱；测试完成后可整体删除测试项目。
 
-### 7.3 Cloudflare Pages（先仅 `food-passport-preview`）
+### 7.3 成功验证与回滚
 
-在预览项目环境变量中添加/确认：
-
-| 变量 | 预览建议值 | 说明 |
-| --- | --- | --- |
-| `ACCOUNT_NATIVE_ENABLED` | `true` | 显式开启原生/Bearer；未配置或 false 时全部 fail-closed |
-| `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` | 现有 Web/server OAuth Client ID（可逗号分隔多个 aud） | 必须与 Supabase Authorized Client IDs 的 aud 对应；不是 Android Client ID（除非未来 aud 就是它） |
-| `ACCOUNT_GOOGLE_ENABLED` | 保持现有 `true` | Google 登录总开关 |
-| `ACCOUNT_PASSWORD_ENABLED` | 按产品策略保持现有值 | 影响非 Google 无密码用户门槛 |
-| 其他既有 `ACCOUNT_*` / Supabase / Resend 变量 | 不改 | 不要把 Google Client Secret 放入 Pages |
-
-- 部署预览候选后先访问 `GET /api/account/status`，确认 `available:true`、`nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`。
-- 生产项目 `food-passport` 的环境变量与部署**暂不修改**，等待预览验收和正式发布批准。
-
-### 7.4 验收检查清单（预览 / 真机）
-
-1. Node：`npm test`、`pnpm run test:workers`、`pnpm run test:built`、`npm run test:postgres`、`npm run data:validate`、`npm run data:build`。
-2. 预览 `status` 开关正确；关闭 `ACCOUNT_NATIVE_ENABLED` 后三个原生入口返回 503 且无 Set-Cookie。
-3. Android debug 包填入 Web/server Client ID，使用受邀 Google 测试账号登录：响应无 Cookie，`uid` 为 10 位数字；记录 `id`/`uid`。
-4. 同一 Google 账号在 Web 完成 OAuth 登录：`auth.users.id`、UID、昵称、护照/收藏 snapshot 一致；在 Android 修改收藏/打卡后 Web 刷新可见，反之亦然（snapshot v3 往返）。
-5. 使用未受邀 Google 账号：返回 `invite_required`；日志无邮箱/Token；DB 未新增 profile/UID（可用测试项目只读检查）。
-6. 等待 Access Token 过期或调低 JWT expiry：Android 自动 `/token-refresh` 单飞成功；人为重放旧 Refresh Token 应 401 `session_expired` 并触发 Supabase 重用保护（按配置）。
-7. 从 `fp_account.invited_emails` 移除测试邮箱（仅测试账号）：刷新应 401 且新会话被撤销；RPC 读写也被拒绝。
-8. 原生注销仅撤销当前设备（`scope=local`），Web 会话仍有效；跨设备/重置密码/删除账号的全局撤销语义符合预期。
-9. 观察日志：无 `idToken`、`accessToken`、`refreshToken`、nonce、邮箱、OTP、challengeToken 泄漏。
-
-### 7.5 回滚
-
-- 首选：Cloudflare 预览项目设 `ACCOUNT_NATIVE_ENABLED=false`（或移除变量）并重新部署；原生路径立即 fail-closed，`status` 开关变 false；Web 登录/会话不受影响。无需数据库回滚。
-- 若 Google 配置异常：先在 Google Cloud/Supabase 撤回新增的 Android Client ID 或 Authorized Client ID，并保持 `ACCOUNT_NATIVE_ENABLED=false`；不要通过关闭 Auth Hooks 恢复服务（会破坏邀请制边界）。
-- 生产尚未部署本次改动；正式发布须另行审批并记录候选构建/ZIP/回滚点。
+- 验证：`GET https://<preview-host>/api/account/status` 返回 200 且 `available:true`、`nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`；`/` 仍 302 到 Access；测试 Supabase `auth.users`/`profiles` 初始为空，登录后只出现测试账号；生产 `version.json` 仍 RC6.25 build `3eac4deead7ae5df6c32`、生产 status 仍无 native 字段。
+- 回滚：预览项目设 `ACCOUNT_NATIVE_ENABLED=false`（只关原生）或 `ACCOUNT_ENABLED=false`/删除测试变量（完全关闭账户），重试部署；移除 Access `/api/account/*` public path override 恢复 302；移除 Android 测试 gradle 属性/Google 测试客户端/删除测试 Supabase 项目。生产未改动无需回滚；不要通过关闭 Supabase Auth Hooks 回滚（会破坏邀请制边界）。
 
 ---
 
-## 8. 后续建议（不阻断本次后端验收）
+## 8. 后续建议（不阻断本次后端复核）
 
-1. Android 端补全密码设置/修改 UI（消费 `password-code` 的 `challengeToken` 调用 `password-set`），或产品上明确 Android 仅开放 Google 登录与已有密码登录。
+1. Android 端补全密码设置/修改 UI（消费 `password-code` 的 `challengeToken` 调用 `password-set`），或产品上明确 Android 仅开放 Google 登录与已有密码登录；首次真机联调建议测试后端先设 `ACCOUNT_PASSWORD_ENABLED=false`。
 2. Android `logout()` 在 Access Token 可能过期时先尝试单飞刷新再调用 `logout`，避免仅清本地而未吊销服务端当前会话。
-3. 未来若把 Android OAuth Client ID 作为 `aud` 或增加 iOS Client ID，同时更新 `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 与 Supabase Authorized Client IDs，并补充 BFF 可选 `azp` 校验。
+3. Android Debug 包增加仅调试用的 `API_BASE_URL` Gradle 覆盖并指向预览域名（当前硬编码生产地址）；未来 Release 签名确定后创建 Release/Play App Signing Android OAuth Client 并追加到 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`。
 4. 可在后续独立变更中把 Web 删除挑战也升级为会话绑定 + nonce 一次性消费（本次为保持 Web 兼容未改）。
-5. 真实手机（Android/iOS）与真实 Google 账号验收、Cloudflare Access 预览审批与生产发布仍需负责人执行。
+5. 真实手机（Android/iOS）与真实 Google 账号验收、Cloudflare Access 预览公共路径例外与生产发布仍需负责人执行；本分支不得混入 RC6.26 发布。

@@ -18,6 +18,7 @@ const NATIVE_ONLY = new Set(["google-id-token", "token-refresh"]);
 const NATIVE_BEARER_ACTIONS = new Set(["session", "state", "nickname", "locale", "review", "logout",
   "delete-code", "delete", "password-code", "password-set"]);
 const NATIVE_PREAUTH_ACTIONS = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login"]);
+const INVITE_GUARDED_ACTIONS = new Set(["locale", "password-code", "password-set", "delete-code"]);
 const encoder = new TextEncoder();
 
 function respond(data, status = 200, cookies = []) {
@@ -245,13 +246,31 @@ function defaultNickname(user, email) {
 function registrationState(value) {
   return ["pending", "password_set", "complete"].includes(value) ? value : "legacy";
 }
+const PRODUCTION_SUPABASE_HOST = "ntlovpzuiurbhfnxgbql.supabase.co";
+function supabaseHostAllowed(hostname, env) {
+  if (hostname === PRODUCTION_SUPABASE_HOST) return true;
+  if (env.ACCOUNT_TEST_MODE !== "true" || typeof env.ACCOUNT_TEST_SUPABASE_URL !== "string") return false;
+  try {
+    const testOrigin = new URL(env.ACCOUNT_TEST_SUPABASE_URL);
+    if (testOrigin.protocol !== "https:" || testOrigin.username || testOrigin.password ||
+        testOrigin.pathname !== "/" || testOrigin.search || testOrigin.hash ||
+        !/^[a-z0-9-]+\.supabase\.co$/i.test(testOrigin.hostname)) return false;
+    return testOrigin.hostname.toLowerCase() === hostname;
+  } catch {
+    return false;
+  }
+}
+function clientIdList(value) {
+  return [...new Set(String(value || "").split(",").map((item) => item.trim())
+    .filter((item) => /^[A-Za-z0-9._-]{10,256}$/.test(item)))];
+}
 function liveConfig(env) {
   if (env.ACCOUNT_ENABLED !== "true" || env.ACCOUNT_RATE_SECRET?.length < 32 || !env.ACCOUNT_RATE_SECRET ||
       !env.SUPABASE_PUBLISHABLE_KEY || !env.SUPABASE_SERVICE_ROLE_KEY ||
       env.ACCOUNT_EMAIL_DELIVERY !== "resend-api" || env.ACCOUNT_AUTH_MAIL_HOOK_READY !== "true" || !env.RESEND_API_KEY) return null;
   try {
     const origin = new URL(env.SUPABASE_URL);
-    if (origin.protocol !== "https:" || origin.hostname !== "ntlovpzuiurbhfnxgbql.supabase.co" ||
+    if (origin.protocol !== "https:" || !supabaseHostAllowed(origin.hostname.toLowerCase(), env) ||
         origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
     // Turnstile is optional. When enabled it must be configured completely;
     // never silently fall back to an unprotected login.
@@ -260,15 +279,15 @@ function liveConfig(env) {
     const databaseInvites = env.ACCOUNT_INVITE_DB_ENABLED === "true";
     const users = new Set((env.ACCOUNT_PILOT_EMAILS || "").split(",").map(allowedEmail).filter((email) => emailPattern.test(email)));
     if (!databaseInvites && !users.size) return null;
-    const googleIdTokenAudiences = [...new Set(String(env.ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES || "").split(",")
-      .map((value) => value.trim()).filter((value) => /^[A-Za-z0-9._-]{10,256}$/.test(value)))];
     return { origin: origin.origin, users, databaseInvites, captchaRequired,
       captchaSiteKey: captchaRequired ? env.TURNSTILE_SITE_KEY : "",
       passwordEnabled: env.ACCOUNT_PASSWORD_ENABLED === "true",
       googleEnabled: env.ACCOUNT_GOOGLE_ENABLED === "true",
       emailUiEnabled: env.ACCOUNT_EMAIL_UI_ENABLED !== "false",
       nativeEnabled: env.ACCOUNT_NATIVE_ENABLED === "true",
-      googleIdTokenAudiences };
+      googleIdTokenAudiences: clientIdList(env.ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES),
+      googleAndroidClientIds: clientIdList(env.ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS),
+      googleIosClientIds: clientIdList(env.ACCOUNT_GOOGLE_IOS_CLIENT_IDS) };
   } catch { return null; }
 }
 
@@ -457,7 +476,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     emailUiEnabled: config ? config.emailUiEnabled : true,
     nativeBearerEnabled: Boolean(config?.nativeEnabled),
     nativeGoogleIdTokenEnabled: Boolean(config?.nativeEnabled && config.googleEnabled &&
-      config.googleIdTokenAudiences.length > 0) });
+      config.googleIdTokenAudiences.length > 0 && config.googleAndroidClientIds.length > 0) });
   if (!config) {
     reportFailure(new AccountFailure("config", "unavailable"), stage);
     return respond({ error: "account_unavailable" }, 503);
@@ -877,15 +896,16 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (action === "google-id-token") {
       stage = "google_id_token_validate";
       if (!config.googleEnabled) return respond({ error: "oauth_unavailable" }, 403);
-      if (config.googleIdTokenAudiences.length === 0) {
-        reportFailure(new AccountFailure("google_id_token_config", "unavailable"), stage);
-        return respond({ error: "account_unavailable" }, 503);
-      }
       const { idToken, nonce, platform } = input;
       if ((platform !== "android" && platform !== "ios") ||
           typeof nonce !== "string" || !NATIVE_NONCE.test(nonce) ||
           typeof idToken !== "string" || idToken.length < 32 || idToken.length > 4096) {
         return respond({ error: "invalid_request" }, 400);
+      }
+      const authorizedParties = platform === "android" ? config.googleAndroidClientIds : config.googleIosClientIds;
+      if (config.googleIdTokenAudiences.length === 0 || authorizedParties.length === 0) {
+        reportFailure(new AccountFailure("google_id_token_config", "unavailable"), stage);
+        return respond({ error: "account_unavailable" }, 503);
       }
       stage = "google_id_token_rate_limit";
       if (!await take([["google_id_token_ip", address]], 10, 20, "google_id_token_rate_limit")) {
@@ -894,7 +914,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       stage = "google_id_token_verify";
       try {
         await verifyGoogleIdToken({ idToken, rawNonce: nonce, audiences: config.googleIdTokenAudiences,
-          fetcher, now: Date.now() });
+          authorizedParties, fetcher, now: Date.now() });
       } catch (error) {
         if (error instanceof GoogleIdTokenError && error.category === "invalid_token") {
           return respond({ error: "invalid_credentials" }, 401);
@@ -1177,6 +1197,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (!user) return action === "session" && !bearerMode ?
       respond({ authenticated: false }, 200, clearedCookies) :
       respond({ error: "authentication_required" }, 401, clearedCookies);
+    if (INVITE_GUARDED_ACTIONS.has(action) && !await inviteLookup(user.email))
+      return respond({ error: "invite_required" }, 403, user.cookies);
     if (action === "state" &&
         (["pending", "password_set"].includes(user.registration) || user.passwordRequired))
       return respond({ error: "registration_incomplete" }, 403, user.cookies);
@@ -1350,7 +1372,11 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
     if (action === "session" || action === "state" && read) {
       stage = "state_read";
       const response = await rpc("fp_account_read", {}, { token: user.token, requestStage: "state_read" });
-      if (!response.ok) throw new AccountFailure("state_read", "upstream_rejected", response.status);
+      if (!response.ok) {
+        if (response.status === 401) return respond({ error: "authentication_required" }, 401, user.cookies);
+        if (response.status === 403) return respond({ error: "invite_required" }, 403, user.cookies);
+        throw new AccountFailure("state_read", "upstream_rejected", response.status);
+      }
       let record;
       try {
         record = await response.json();
@@ -1392,7 +1418,11 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         if (!saved.ok) throw new AccountFailure("registration_complete", "upstream_rejected", saved.status);
       }
       const result = await rpc("fp_account_nickname", { p_name: name }, { token: user.token, requestStage: "nickname" });
-      if (!result.ok) throw new AccountFailure("nickname", "upstream_rejected", result.status);
+      if (!result.ok) {
+        if (result.status === 401) return respond({ error: "authentication_required" }, 401, user.cookies);
+        if (result.status === 403) return respond({ error: "invite_required" }, 403, user.cookies);
+        throw new AccountFailure("nickname", "upstream_rejected", result.status);
+      }
       let nickname;
       try {
         nickname = await result.json();
@@ -1415,6 +1445,8 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       // Authentication and account creation succeeded; a rejected snapshot is
       // a sync problem, not an account outage. Let the client keep the session.
       if (response.status === 400) return respond({ error: "invalid_snapshot" }, 400, user.cookies);
+      if (response.status === 401) return respond({ error: "authentication_required" }, 401, user.cookies);
+      if (response.status === 403) return respond({ error: "invite_required" }, 403, user.cookies);
       throw new AccountFailure("state_write", "upstream_rejected", response.status);
     }
     let saved;

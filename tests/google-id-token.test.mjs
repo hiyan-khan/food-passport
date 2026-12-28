@@ -4,6 +4,7 @@ import { GoogleIdTokenError, clearGoogleKeyCache, sha256Hex, verifyGoogleIdToken
   from "../server/google-id-token.mjs";
 
 const audience = "1234567890-web.apps.googleusercontent.com";
+const androidClientId = "1234567890-android-debug.apps.googleusercontent.com";
 const encoder = new TextEncoder();
 const keys = await crypto.subtle.generateKey({
   name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
@@ -85,6 +86,23 @@ test("Google ID token verifier rejects non-RS256 algorithms and malformed tokens
   for (const idToken of ["", "a.b", `${"a".repeat(20)}.${"b".repeat(20)}.${"c".repeat(20)}`, "a".repeat(5000)]) {
     await assert.rejects(verifyGoogleIdToken({ idToken, rawNonce, audiences: [audience], fetcher: certs() }),
       (error) => error instanceof GoogleIdTokenError && error.category === "invalid_token");
+  }
+});
+
+test("Google ID token verifier enforces authorized party azp when configured", async () => {
+  const rawNonce = "azp-nonce".padEnd(64, "0");
+  const validClaims = payload({ aud: audience, azp: androidClientId, nonce: await sha256Hex(rawNonce) });
+  const verified = await verifyGoogleIdToken({ idToken: await token({ payload: validClaims }), rawNonce,
+    audiences: [audience], authorizedParties: [androidClientId], fetcher: certs() });
+  assert.equal(verified.azp, androidClientId);
+  for (const claims of [
+    payload({ aud: audience, nonce: await sha256Hex(rawNonce) }),
+    payload({ aud: audience, azp: "other-android.apps.googleusercontent.com", nonce: await sha256Hex(rawNonce) }),
+    payload({ aud: audience, azp: audience, nonce: await sha256Hex(rawNonce) })
+  ]) {
+    await assert.rejects(verifyGoogleIdToken({ idToken: await token({ payload: claims }), rawNonce,
+      audiences: [audience], authorizedParties: [androidClientId], fetcher: certs() }),
+    (error) => error instanceof GoogleIdTokenError && error.category === "invalid_token");
   }
 });
 
