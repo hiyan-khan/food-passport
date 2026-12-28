@@ -49,4 +49,5 @@ python -m http.server 3000 --directory dist
 - [跨平台统一账户 API：契约、安全审计与人工配置](docs/UNIFIED-ACCOUNT-API.md)
 - [统一账户 API 真实隔离联调配置教程](docs/ACCOUNT-API-REAL-INTEGRATION-SETUP.md)
 - [统一账户 API 隔离联调前 8 项核查与历史 Preview 整改方案](docs/ACCOUNT-API-ISOLATION-REVIEW.md)
+- [统一账户 API 受限范围隔离整改报告（2026-12-29）](docs/ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)
 - [Web ↔ Android 统一账户联调对齐契约](docs/ACCOUNT-API-ANDROID-ALIGNMENT.md)

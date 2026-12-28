@@ -1,6 +1,6 @@
 # 统一账户 API 真实隔离联调配置教程（负责人逐步操作）
 
-日期：2026-12-29（第三版：独立 Staging OAuth Client + Access 范围收紧 + 免费额度核对）
+日期：2026-12-29（第四版：历史 Preview 整改已完成 + 测试模式/主机白名单加固 + Debug 默认拒绝账户网络 + Resend 最小权限）
 适用分支：`development/unified-account-api`（独立开发分支，不进入 RC6.26 发布）
 原则：**先隔离测试后端，后真机联调；不修改生产配置、不写入生产用户数据；复用现有 Google Cloud 项目与统一账户架构，不建立第二套产品用户系统。**
 
@@ -15,24 +15,12 @@
 
 | Cloudflare 项目 | 环境 | 当前情况 | 结论 |
 | --- | --- | --- | --- |
-| `food-passport-preview` | Preview（RC6.26 / unified-account-api 等分支预览） | 只有 `FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`、`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY`，无 `ACCOUNT_*` / `SUPABASE_*`；账户 API 关闭；全站受 Cloudflare Access 保护（匿名 302） | **当前不能写任何数据库**，是安全的联调起点；按第 5 节仅在该项目 Preview 环境添加独立测试后端变量 |
+| `food-passport-preview` | Preview（RC6.26 / unified-account-api 等分支预览） | 只有 `FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`、`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY`，无 `ACCOUNT_*` / `SUPABASE_*`；账户 API 关闭；全站受 Cloudflare Access 保护（匿名 302） | **当前不能写任何数据库**，是安全的联调起点；按第 5 节仅在该项目 Preview 环境添加独立测试后端变量，并用 `ACCOUNT_TEST_ALLOWED_HOSTS` 锁定精确分支 hostname |
 | `food-passport` | Production（`culipassia.com` / `foodpassport.net`） | 生产部署与生产 Supabase `ntlovpzuiurbhfnxgbql.supabase.co` | **严禁改动、严禁用于联调** |
-| `food-passport` | Preview（6 个历史 `alpha01-qa` 部署，见下） | 每个部署的 `env_vars` 快照都绑定了 **生产 Supabase URL + `SUPABASE_SERVICE_ROLE_KEY` secret + `ACCOUNT_ENABLED=true`**；目前全被 Cloudflare Access 302 拦截 | **仍持有生产数据库访问能力（仅靠 Access 挡在外面）**；不得用于联调，需负责人批准后按整改方案处理（本轮未改） |
+| `food-passport` | Preview（历史 6 个 `alpha01-qa` 部署） | **整改已完成（2026-12-29）**：Preview 环境仅保留 `ACCOUNT_ENABLED=false`、`ALPHA_ADMIN_DIRECTORY_ENABLED=false`、`ALPHA_REVIEW_DB_ENABLED=false`、`RESTRICTED_SITE_PASSWORD`；生产 Supabase URL / Publishable / Service Role Key / Resend / Pilot / Rate Secret 已移除；6 个历史 Preview 部署已删除（`preview=0`，`production=39`） | 已不再持有生产数据库访问能力；详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md) |
 
-**`food-passport` 生产项目下 6 个历史 Preview 部署（全部 branch `alpha01-qa`，当前 HTTP 匿名访问 `/api/account/status` 与 `/` 均为 302 到 `tight-poetry-e14f.cloudflareaccess.com`）：**
-
-| # | 部署 ID | 创建时间 (UTC) | commit | 说明 | URL |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `5f9f84ca-6951-44d8-96e0-fb9519905298` | 2026-12-24T19:04:53Z | `ba36090` | RC6.23 preview；别名 `alpha01-qa.food-passport-dyk.pages.dev` | `https://5f9f84ca.food-passport-dyk.pages.dev` |
-| 2 | `a484c36c-2519-45ff-9411-55293afb6ef7` | 2026-12-21T13:10:21Z | `9dc33b4` | 无提交说明 | `https://a484c36c.food-passport-dyk.pages.dev` |
-| 3 | `ea50d4c0-2d2c-40f8-995b-1ff4fa3ccfe6` | 2026-12-21T12:42:17Z | `4427809` | 无提交说明 | `https://ea50d4c0.food-passport-dyk.pages.dev` |
-| 4 | `a1c82dfb-e86b-444d-a423-1e3970106f4e` | 2026-12-20T16:45:44Z | `8bd5d7b7c5` | RC6.22 protected candidate | `https://a1c82dfb.food-passport-dyk.pages.dev` |
-| 5 | `341c8b7a-0e55-4f8d-9ae2-f929ad4bddf4` | 2026-12-20T11:18:07Z | `c63e004bd3` | RC6.21 protected admin preview | `https://341c8b7a.food-passport-dyk.pages.dev` |
-| 6 | `cdf00c2b-15ef-49ea-9638-1aa09922d753` | 2026-12-20T11:08:54Z | `c63e004bd3` | RC6.21 protected preview（13 个 env vars，无 invite DB 开关但有 pilot secret） | `https://cdf00c2b.food-passport-dyk.pages.dev` |
-
-- 每个部署对象自身保存其 `env_vars` 快照（Cloudflare API 可见）：包含 `SUPABASE_URL=https://ntlovpzuiurbhfnxgbql.supabase.co`、`SUPABASE_SERVICE_ROLE_KEY`（secret_text）、`ACCOUNT_ENABLED=true`（5 个还有 `ACCOUNT_GOOGLE_ENABLED=true`/`ACCOUNT_INVITE_DB_ENABLED=true`）。即使后续修改项目 Preview 环境变量，**已有部署仍保留自己部署时的环境变量绑定**；要真正移除能力，必须删除这些历史 Preview 部署（`food-passport` 的 Production 部署不受影响）。
-- 对比：`food-passport-preview` 最新分支部署 `018af19d-2dc3-47c4-b190-9f9487b6299e` 的 `env_vars` 只有 2 个非账户变量（`FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`、`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY`），安全。
-- 详细整改方案与影响对比见 [ACCOUNT-API-ISOLATION-REVIEW.md](ACCOUNT-API-ISOLATION-REVIEW.md)；**等待负责人批准后才执行，本轮不改**。
+- 整改后核对：`food-passport` 项目当前只剩 39 个 Production 部署（最新 `f6bd7389-de0e-4697-9561-11c0e4652a75`，分支 `main`，`culipassia.com`/`foodpassport.net`），0 个 Preview 部署；Production 环境变量与整改前逐键一致，生产版本/Google 登录配置/账户状态未变。历史 6 个部署清单与整改细节见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。
+- `food-passport-preview` 最新分支部署仍只有 2 个非账户变量，安全；全站受 Cloudflare Access 保护（匿名 302）。
 
 ### 0.2 开始前必须补上的两处客户端/网络前提
 
@@ -42,7 +30,7 @@
 ### 0.3 不要一次性修改所有环境
 
 建议顺序（每步验证通过后再下一步）：
-1. 负责人批准并执行历史 Preview 整改（先改配置与删除旧预览，顺序见整改方案；本轮未做）。
+1. ~~负责人批准并执行历史 Preview 整改~~ **已完成（2026-12-29）**：`food-passport` Preview 已关闭账户功能/移除生产账户密钥，6 个历史 Preview 部署已删除；Production 未动。遗留仅需负责人确认是否在后续另行轮换生产 Service Role Key（非本次授权，未做）。
 2. 新建测试 Supabase（Free）并完成迁移/Hooks（只影响新测试项目）。
 3. 在现有 Google Cloud 项目创建 **Staging Web OAuth Client** 与 **Android Debug OAuth Client**（不修改生产 Web Client）。
 4. 配置 `food-passport-preview` 的 Preview 环境变量并重部署验证 `status`。
@@ -60,7 +48,7 @@
   - 若只有 1 个 active 项目：**可以在 Free 套餐内新建第 2 个测试项目，$0，不产生额外费用**；创建时确认 Plan 显示 **Free**，不要填写支付方式或点升级。
   - 若已有 2 个 active 项目：创建按钮会被限制或提示升级；**不要点升级**。先暂停/删除一个不用的测试项目（暂停不占 active 名额），或按 Supabase 规则使用另一个 Free 组织（若 Dashboard 允许）；不得为此升级到 Pro。
 - 测试项目预计用量：账户表/快照/attempts 极小（< 10 MB），远低于 500 MB；若 7 天无活动被暂停，联调前 Restore 即可。
-- 其他服务：Google Cloud 新建 OAuth 2.0 Client ID（Web/Android）不收费；Cloudflare Pages Preview 变量、Access 公共路径 override 不新增费用（沿用现有套餐）；Resend 复用现有账号/key，仅向负责人测试邮箱发送少量验证码（如已有免费额度内不新增费用；不做批量发信）。若不想测试邮件发送，首次真机联调可只做 Google 登录 + 读写/注销（不触发 Resend 的接口路径）。
+- 其他服务：Google Cloud 新建 OAuth 2.0 Client ID（Web/Android）不收费；Cloudflare Pages Preview 变量、Access 公共路径 override 不新增费用（沿用现有套餐，无需新建额外 Pages 项目）；Resend 使用现有账号内新建的**独立最小权限测试 Key**（Sending access，不复用生产全权限 Key，见第 1.3 节），仅向负责人测试邮箱发送少量验证码；不升级 Resend 套餐、不做批量发信。若首轮只做 Google 登录 + 读写/注销，不会触发 Resend 发信，但仍需在 Preview 配置一个独立的测试 Resend Key 以满足 `liveConfig` 的必填检查（不要用生产全权限 Key 顶替）。
 
 ### 1.2 参数表（记在负责人安全位置，不提交仓库）
 
@@ -78,6 +66,7 @@
 | 测试用 `ACCOUNT_RATE_SECRET` | 新生成 32+ 字符随机串（测试专用） | 下方 PowerShell 命令，不复用生产 |
 | 预览分支域名（精确，非通配） | `https://development-unified-account.food-passport-preview.pages.dev` | Cloudflare Pages 分支别名 |
 | 测试谷歌账号 / 邮箱 | 2 个负责人可控测试邮箱（1 受邀、1 未受邀） | 不要用真实用户做移除/删除 |
+| **Resend 测试 API Key** | `<RESEND_TEST_API_KEY>`（`re_...`，仅存负责人密码库） | 第 1.3 节新建独立 **Sending access** 最小权限 Key，不复用生产全权限 Key |
 | Resend 测试收件 | 负责人可控测试邮箱 | 仅测试项目 |
 
 生成测试专用 `ACCOUNT_RATE_SECRET`（PowerShell，仅本地显示，不提交）：
@@ -87,6 +76,16 @@ $bytes = New-Object byte[] 32
 [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
 [Convert]::ToHexString($bytes).ToLower()
 ```
+
+### 1.3 Resend 测试发信密钥（独立最小权限，不复用生产全权限 Key）
+
+1. 登录 <https://resend.com> → 左侧 **API Keys** → **Create API Key**。
+2. **Name**：`culipassia-account-staging`（清晰区分生产 Key）。
+3. **Permission**：选择 **Sending access**（仅发送权限；不要选 Full access）；如界面提供 Domain 限制，仅勾选已验证的 `culipassia.com`（或专用测试子域）。
+4. 创建后立即复制 `re_...` 到负责人密码库 → 参数表 `<RESEND_TEST_API_KEY>`；**不要**复制/复用生产 `RESEND_API_KEY`，不要写入仓库、日志或截图。
+5. 仅在 `food-passport-preview` 的 **Preview** 环境变量 `RESEND_API_KEY` 中使用此测试 Key（第 5.1 节 Secret）；Production 环境保持原样不动。
+6. 验证：真机/测试脚本触发一次 OTP 或 delete-code（仅向测试受邀邮箱），在 Resend Dashboard **Emails** 日志确认发送成功；不要把测试邮件发到真实用户地址。
+7. 回滚：联调结束后在 Resend → API Keys 撤销/删除 `culipassia-account-staging`；不影响生产 Key/生产发信。
 
 ---
 
@@ -296,23 +295,26 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 ```
 复制 `SHA1:` 行（20 组冒号分隔十六进制）。默认 Debug keystore 仅用于开发，不能用于正式发布。把该 SHA-1 填入第 2.4 节 Android Debug Client，并确认包名 `com.culipassia.app.debug`。
 
-### 4.2 配置 Android Debug 的 Staging Web Client ID 与预览 API 地址
+### 4.2 配置 Android Debug 的 Staging Web Client ID 与预览 API 地址（Debug 默认拒绝账户网络）
 
-1. 用户级 Gradle 属性（Windows：`C:\Users\Administrator\.gradle\gradle.properties`，不提交仓库）：
+**安全基线（与 Antigravity 最新加固一致）**：Debug 构建**默认拒绝一切账户网络请求**（`API_BASE_URL=""`，零账户请求、不回退生产）；只有显式配置合规的隔离预览 origin 才允许账户请求；Debug **禁止连接** `culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev` 及任何非 `*.food-passport-preview.pages.dev` 地址。Release 固定 `https://culipassia.com`，忽略覆盖属性。当前 Android 侧（最新提交 `6951777` + 工作区 `AccountApiOriginPolicy` 加固）已按此实现，详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节。
+
+1. 用户级 Gradle 属性（Windows：`C:\Users\Administrator\.gradle\gradle.properties`，不提交仓库；仅 Debug 联调时显式配置）：
    ```properties
    culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>
    culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev
    ```
    - `googleServerClientId` 必须填 **Staging Web Client ID**（`aud`），不是 Android Client ID；Release 构建未来换回生产 Web Client ID。
-   - `apiBaseUrl` **仅 Debug 生效**；Release 固定 `https://culipassia.com`。
-2. **Antigravity 需完成的 Android 侧代码契约**（详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节）：
-   - 当前 `app/build.gradle.kts` 把 `API_BASE_URL` 写死 `https://culipassia.com`；请增加仅 Debug 构建读取 Gradle 属性 `culipassia.apiBaseUrl`（默认 `https://culipassia.com`；仅允许 `https://` origin，无路径/查询/凭证；Release 忽略并固定生产）；`CulipassiaAccountApiClient` 校验 `baseUrl` 为 HTTPS，保留禁止重定向。
-   - `MainViewModel` 已读 `BuildConfig.API_BASE_URL`，无需额外更改调用方式。
+   - 规范属性名只能是 `culipassia.apiBaseUrl`；`culipassia.debugApiBaseUrl` 等旧名/拼写错误会被忽略并保持账户网络禁用（fail-closed）。
+   - 仅允许 `https://`、无用户名密码、无路径/查询/片段、host 必须是 `*.food-passport-preview.pages.dev`（如精确分支别名 `development-unified-account.food-passport-preview.pages.dev`）；填生产域名/旧 `-dyk` 域名/其他域名会被拒绝并输出构建警告，`BuildConfig.API_BASE_URL` 保持空字符串（Debug 账户功能禁用）。
+2. **Antigravity 需保持/完成的 Android 侧契约**（详见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md) 第 3 节）：
+   - `AccountApiOriginPolicy`：Debug 默认空；仅允许 `*.food-passport-preview.pages.dev`；禁用生产与 `food-passport-dyk.pages.dev` 别名；Release 固定生产；运行时 `CulipassiaAccountApiClient` 对空/未批准的 baseUrl 直接拒绝账户网络请求（不发起 OkHttp 调用），保留禁止重定向/HTTPS 校验。
+   - `MainViewModel` 已读 `BuildConfig.API_BASE_URL`，无需额外更改调用方式；如果 baseUrl 为空，账号 UI 显示未配置/待联调，不尝试网络。
 3. 构建 Debug APK：
    ```powershell
    .\gradlew.bat :app:assembleDebug --console=plain
    ```
-   安装前核对 Debug `BuildConfig.API_BASE_URL` == 预览域名、`GOOGLE_SERVER_CLIENT_ID` == `<STAGING_WEB_CLIENT_ID>`；不得指向 `https://culipassia.com`。
+   安装前核对 Debug `BuildConfig.API_BASE_URL` == 精确预览分支别名、`GOOGLE_SERVER_CLIENT_ID` == `<STAGING_WEB_CLIENT_ID>`；**不得指向 `https://culipassia.com`**。去掉 `culipassia.apiBaseUrl` 后重新构建，应得到空 `API_BASE_URL`，App 不发任何账户网络请求（可用抓包/日志确认无网络调用）。
 
 ### 4.3 未来 Release / Play App Signing 的 SHA-1
 
@@ -349,23 +351,31 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 | `ACCOUNT_EMAIL_DELIVERY` | `resend-api` | Plain text |
 | `ACCOUNT_EMAIL_FROM_DOMAIN` | `culipassia.com`（或现有已验证发信域） | Plain text |
 | `ACCOUNT_EMAIL_UI_ENABLED` | `false` | Plain text |
-| `RESEND_API_KEY` | 负责人 Resend key（测试期间仅向测试邮箱发信） | Secret |
+| `RESEND_API_KEY` | `<RESEND_TEST_API_KEY>`（第 1.3 节新建独立 Sending access Key，**不复用生产全权限 Key**） | Secret |
 | `ACCOUNT_RATE_SECRET` | 第 1 节新生成测试专用 32+ 位随机串 | Secret |
 | `SUPABASE_URL` | `https://<TEST_REF>.supabase.co` | Plain text |
 | `SUPABASE_PUBLISHABLE_KEY` | 测试项目 Publishable key | Plain text |
 | `SUPABASE_SERVICE_ROLE_KEY` | 测试项目 Secret/service_role key | Secret |
-| `ACCOUNT_TEST_MODE` | `true` | Plain text |
-| `ACCOUNT_TEST_SUPABASE_URL` | `https://<TEST_REF>.supabase.co`（必须与 `SUPABASE_URL` 完全一致） | Plain text |
+| `ACCOUNT_TEST_MODE` | `true` | Plain text；必须拒绝生产 Supabase 地址 |
+| `ACCOUNT_TEST_SUPABASE_URL` | `https://<TEST_REF>.supabase.co`（必须与 `SUPABASE_URL` 完全一致；缺失/不一致即 fail-closed） | Plain text |
+| `ACCOUNT_TEST_ALLOWED_HOSTS` | `development-unified-account.food-passport-preview.pages.dev`（精确分支 hostname，逗号分隔；禁止通配/其他分支/生产） | Plain text |
 | `ALPHA_REVIEW_DB_ENABLED` | `true`（若测试 review） | Plain text |
 | `RESTRICTED_SITE_PASSWORD` | 新测试 Basic Auth 密码（32+ 字符，管理路径用） | Secret |
 
 - 已有 `FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`、`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY` 保留不动。
 - Save 后在 **Deployments** 对 `development/unified-account-api` 最新预览部署点 **Retry deployment**（或推送一个文档/空提交触发）使变量进入新部署；等待部署 success。
-- 说明：`ACCOUNT_TEST_MODE=true` + 完全一致的 `ACCOUNT_TEST_SUPABASE_URL` 是服务端允许非生产 `*.supabase.co` 的显式白名单；若仍填生产地址，`liveConfig` 允许生产主机，但只要 `SUPABASE_URL` 是测试项目就必须配对 test mode。**再次确认 `SUPABASE_URL` 是 `<TEST_REF>.supabase.co`，不是 `ntlovpzuiurbhfnxgbql.supabase.co`。**
+- 测试模式加固语义（已实现并测试）：
+  - `ACCOUNT_TEST_MODE=true` 时**必须拒绝生产 Supabase 地址**（即使同时填了测试 URL）；`ACCOUNT_TEST_SUPABASE_URL` 缺失、非法、非 `https://<ref>.supabase.co`、或与 `SUPABASE_URL` 不一致时 `liveConfig` 返回 null（status `available:false`，所有账户接口 503）。
+  - 测试模式还要求请求的精确 hostname 在 `ACCOUNT_TEST_ALLOWED_HOSTS` 中，且**禁止通配 `*`**；缺失或不匹配时 fail-closed。因此即使 `food-passport-preview` 的 Preview 环境变量被所有分支共享，其他分支别名（如 RC6.26）或各部署 hash 子域（如 `f59ebc8f...`、`ed956458...`）也**不会启用账户 API**；只有精确分支别名 `development-unified-account.food-passport-preview.pages.dev` 生效。无需新建额外 Pages 项目（$0）。
+  - `ACCOUNT_TEST_MODE` 若填 `true`/`false` 以外的值视为配置非法（fail-closed）。生产模式（不设或 `false`）只允许生产 Supabase 主机，不接受测试项目 URL。
+- `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` = Staging Web Client ID；`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS` = Android Debug Client ID（未来 Release 追加）；不要把生产 Web Client ID 填进测试预览。
+- **再次确认 `SUPABASE_URL` 是 `<TEST_REF>.supabase.co`，不是 `ntlovpzuiurbhfnxgbql.supabase.co`。**
 
 ### 5.2 Cloudflare Access 公共路径例外：精确匹配范围
 
 **原则：只在一个精确的预览分支域名上放开 `/api/account/*`；不要用通配域名、不要放开其他路径/其他预览/生产域名。**
+
+> 与第 5.1 节 `ACCOUNT_TEST_ALLOWED_HOSTS` 配合：`food-passport-preview` 的 Preview 环境变量虽由所有分支共享，但服务端在 `ACCOUNT_TEST_MODE=true` 下要求请求 hostname 精确命中 `ACCOUNT_TEST_ALLOWED_HOSTS`（`development-unified-account.food-passport-preview.pages.dev`）。RC6.26 分支别名、其他分支别名、任何 `<hash>.food-passport-preview.pages.dev` 部署域名即使被访问到，`liveConfig` 也返回 null（status `available:false`，账户接口 503）；因此不要新建重复 Pages 项目（$0），也无需修改 Android 允许的预览域后缀。
 
 当前 `food-passport-preview` 的预览域名很可能被一个覆盖 `*.food-passport-preview.pages.dev` 的 Access 应用整体保护（例如 RC6.26 预览 `f59ebc8f...` 与账户分支预览都 302 到 Access）。如果直接对通配应用加 override，可能影响所有 `*.food-passport-preview.pages.dev` 预览；必须使用**精确主机名**的 Access 应用/目的地：
 
@@ -405,25 +415,26 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
    - 如使用 `curl.exe --path-as-is` 测试 `/api/account/../admin`、`/api/account/%2e%2e/admin` 等路径穿越：应仍 302/401，且 Worker 管理路径 Basic Auth 继续生效（测试环境设置了 `RESTRICTED_SITE_PASSWORD`）。
    - 如第 1 步 `status` 返回 `available:false`：检查第 5.1 节变量、环境是否为 Preview、是否 Retry deployment；若返回 302：检查 override 保存/模式匹配与 hostname 是否精确一致。
 
-### 5.3 历史高风险 Preview 清理（等待负责人批准，本轮未执行）
+### 5.3 历史高风险 Preview 整改（已完成，2026-12-29）
 
-`food-passport` 生产项目的 6 个历史 Preview 部署均绑定生产 Supabase 与 Service Role Key（第 0.1 节）。整改顺序与影响见 [ACCOUNT-API-ISOLATION-REVIEW.md](ACCOUNT-API-ISOLATION-REVIEW.md)：建议先改 `food-passport` 的 Preview 环境变量（`ACCOUNT_ENABLED=false` 并移除/替换生产 Supabase/Resend secrets，避免后续 preview 再继承生产访问），再逐个删除 6 个 Preview 部署（包括 `alpha01-qa` 别名），保留 Production 部署 `f6bd7389-de0e-4697-9561-11c0e4652a75` 与 `culipassia.com`/`foodpassport.net` 不变。清理前**任何人都不要使用这些 `food-passport-dyk.pages.dev` Preview 地址做账户登录/写入/测试**。
+`food-passport` 的 Preview 环境已改为只保留 `ACCOUNT_ENABLED=false`、`ALPHA_ADMIN_DIRECTORY_ENABLED=false`、`ALPHA_REVIEW_DB_ENABLED=false`、`RESTRICTED_SITE_PASSWORD`（生产 Supabase URL/Publishable/Service Role/Resend/Pilot/Rate Secret 已移除）；6 个 `alpha01-qa` Preview 部署已删除（含 `alpha01-qa` 别名），项目现为 39 个 Production / 0 Preview；Production 环境与部署 `f6bd7389-de0e-4697-9561-11c0e4652a75` 未变。详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。**不要使用任何 `food-passport-dyk.pages.dev` 历史 Preview 地址。**
 
 ### 5.4 配置成功验证
 
-1. Preview 变量表 `SUPABASE_URL` / `ACCOUNT_TEST_SUPABASE_URL` 均为 `https://<TEST_REF>.supabase.co`，不是生产主机。
+1. Preview 变量表 `SUPABASE_URL` / `ACCOUNT_TEST_SUPABASE_URL` 均为 `https://<TEST_REF>.supabase.co`，不是生产主机；`ACCOUNT_TEST_ALLOWED_HOSTS` 只包含精确分支别名（无通配）；`ACCOUNT_TEST_MODE=true`。
 2. 精确分支域名 `/api/account/status` 返回 200 且 `available:true`、`nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`；`/`、`/admin`、`/api/admin/*` 仍 302/401；其他预览与生产不受影响。
 3. 负向：临时把 `ACCOUNT_NATIVE_ENABLED=false` 重试部署后，status 两开关 false、`POST /api/account/google-id-token` 返回 `503 {"error":"account_unavailable"}`；验证后改回 `true`。
-4. 测试 Supabase `auth.users`、`fp_account.profiles` 初始为空；真机登录后只出现测试账号；生产 Supabase 不出现测试账号。
+4. 负向（配置核对）：若把 `ACCOUNT_TEST_MODE=true` 且 `SUPABASE_URL` 改为生产地址，或 `ACCOUNT_TEST_ALLOWED_HOSTS` 不含当前 hostname，status 必须 `available:false` 且账户接口 503；**任何情况下不得用生产 Supabase 做联调**。
+5. 测试 Supabase `auth.users`、`fp_account.profiles` 初始为空；真机登录后只出现测试账号；生产 Supabase 不出现测试账号。
 
 ### 5.5 回滚步骤（预览配置）
 
 1. **只关原生 API**：`food-passport-preview` Preview `ACCOUNT_NATIVE_ENABLED=false`（或删除）→ Save → Retry deployment；原生入口 503，Web 不受影响。
-2. **完全关闭预览账户后端**：`ACCOUNT_ENABLED=false` 或删除全部测试 `ACCOUNT_*`/`SUPABASE_*` 变量 → Save → Retry deployment；预览账户 API 不可用（回到当前状态），不会连接任何数据库。
+2. **完全关闭预览账户后端**：`ACCOUNT_ENABLED=false` 或删除全部测试 `ACCOUNT_*`/`SUPABASE_*`/`ACCOUNT_TEST_*` 变量 → Save → Retry deployment；预览账户 API 不可用（回到当前状态），不会连接任何数据库。
 3. **恢复 Access**：Zero Trust → Access controls → Applications → 精确主机名应用 → Destinations → Public path overrides → 移除 `/api/account/*` → Apply → Save；验证精确主机名 `/api/account/status` 重新 302；如曾新建精确主机名应用且不再需要，可删除该应用（注意不要误删原有覆盖其他预览的 Access 应用）。
-4. **移除测试 Google 配置**：删除新建的 Staging Web Client、Android Debug Client（生产 Web Client 从未改动）；移除用户级 Gradle 属性 `culipassia.apiBaseUrl` 与 staging `culipassia.googleServerClientId`。
-5. **清理测试后端**：Supabase Dashboard → 测试项目 → Settings → General → Pause/Delete project（确认 ref ≠ `ntlovpzuiurbhfnxgbql`）；生产 Supabase 无变更可回滚。
-6. **代码回滚**：本分支仅在 `development/unified-account-api`，未合并 main/未进入 RC6.26；无需回滚生产站点。
+4. **移除测试 Google 配置**：删除新建的 Staging Web Client、Android Debug Client（生产 Web Client 从未改动）；移除用户级 Gradle 属性 `culipassia.apiBaseUrl` 与 staging `culipassia.googleServerClientId`；重建 Debug 包后 `BuildConfig.API_BASE_URL` 应为空（账户网络默认禁用）。
+5. **清理测试后端/Resend**：Supabase Dashboard → 测试项目 → Settings → General → Pause/Delete project（确认 ref ≠ `ntlovpzuiurbhfnxgbql`）；Resend → API Keys 撤销 `<RESEND_TEST_API_KEY>`；生产 Supabase/Resend 无变更可回滚。
+6. **代码回滚**：本分支仅在 `development/unified-account-api`，未合并 main/未进入 RC6.26；无需回滚生产站点。`food-passport` Preview 整改为安全加固，不建议回滚；如确需重新启用 Preview 账户（不建议），须重新配置独立测试后端并再次审批。
 
 ---
 
@@ -434,6 +445,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 1. 安装 Debug APK；确认 `BuildConfig.API_BASE_URL` = 预览域名、`GOOGLE_SERVER_CLIENT_ID` = Staging Web Client ID；Play services 可弹出 Credential Manager。
 2. 未受邀测试 Google 账号 → `403 invite_required`；测试 Supabase Auth Users 不新增；Android 无 Token 日志。
 3. 受邀测试账号登录 → `POST /api/account/google-id-token` 无 Cookie、200 含 access/refresh token 与 `user.uid`（10 位数字）；记录 `user.id` 与 `uid`；测试 Supabase `fp_account.profiles`/`uid_registry` 仅该测试用户。
+   - **Google ID Token `azp` 实测核对**（联调必做，不得为通过而放宽验签）：在隔离测试调试器中只读解码 Credential Manager 返回的 ID Token payload（**不要**打印/上传完整 Token），确认 `aud` = `<STAGING_WEB_CLIENT_ID>`、`azp` = `<ANDROID_DEBUG_CLIENT_ID>`、`nonce` = `SHA-256(rawNonce)` 小写 hex、`iss` = Google 合法签发方；BFF 本地校验与 Supabase 均返回成功。若 `azp` 缺失/不匹配，BFF 会返回 `401 invalid_credentials`：检查 Android Debug OAuth Client 包名必须是 `com.culipassia.app.debug` 且 SHA-1 与 Debug keystore 一致、`setServerClientId` 必须是 Staging Web Client ID；**不要**删除/放宽 BFF 的 `azp` 检查。已知 Supabase GoTrue `IdTokenGrant` 校验签名/issuer/exp、`aud` 白名单与 nonce，但**不校验 `azp`**，因此 `azp` 必须由 BFF 严格校验。
 4. 同一 Google 账号在测试后端 Web/测试脚本验证同 `user.id`/同 UID/snapshot；Android 收藏/打卡后 Web 可见，反之亦然；制造同 revision 并发冲突（两设备/脚本同时写）确认客户端重试合并保留双方数据。
 5. Access Token 到期（测试项目可临时设 expiry 300s）：Android 单飞 `/token-refresh` 轮换成功；并发 401 只触发一次刷新；旧 Refresh Token 超过 10s reuse interval 重放返回 401 `session_expired`；429/5xx/断网不清本地 Token。
 6. 从测试 `fp_account.invited_emails` 移除测试邮箱：Access Token 到期后刷新 401；所有受保护读写接口（session/state GET/POST/nickname/locale/review/delete-code/delete/password-code/password-set）返回 403 `invite_required`；logout 仍可 200 登出；直连测试 RPC `fp_account_read/write/nickname` 报 `account not invited`。
@@ -451,10 +463,12 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 | --- | --- |
 | `/api/account/status` 返回 302 | 精确主机名 Access 应用/Public path override 未保存或匹配错域名；确认访问精确分支域名不是其他预览 |
 | 其他预览也被放开/可匿名访问 | **立即移除 override**；不要把 override 加在通配 `*.food-passport-preview.pages.dev` 应用上；使用精确 hostname 应用，并重跑第 5.2 节第 4 步 |
-| `available=false` / 503 `account_unavailable` | Preview 变量是否填在 Preview 环境；`ACCOUNT_ENABLED=true`、Rate Secret ≥32、Supabase/Resend/邮件配置齐全；`ACCOUNT_TEST_MODE=true` 且 `ACCOUNT_TEST_SUPABASE_URL === SUPABASE_URL`（https 无路径）；保存后 Retry deployment |
-| `nativeGoogleIdTokenEnabled=false` | `ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 非空、`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS` 非空 |
-| Google 登录 401 `invalid_credentials` | token `aud` 是否 Staging Web Client ID、`azp` 是否 Android Debug Client ID、nonce 是否 SHA-256(rawNonce) 小写 hex；包名 `com.culipassia.app.debug` 与 SHA-1 是否匹配 Debug keystore；设备时间 |
+| `available=false` / 503 `account_unavailable` | Preview 变量是否填在 Preview 环境；`ACCOUNT_ENABLED=true`、Rate Secret ≥32、Supabase/Resend/邮件配置齐全；`ACCOUNT_TEST_MODE=true` 且 Supabase 是测试项目（测试模式拒绝生产地址）、`ACCOUNT_TEST_SUPABASE_URL === SUPABASE_URL`（https 无路径）、`ACCOUNT_TEST_ALLOWED_HOSTS` 精确包含当前 hostname；保存后 Retry deployment |
+| `nativeGoogleIdTokenEnabled=false` | `ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 非空（Staging Web Client ID）、`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS` 非空（Android Debug Client ID） |
+| Google 登录 401 `invalid_credentials` | token `aud` 是否 Staging Web Client ID、`azp` 是否 Android Debug Client ID、nonce 是否 SHA-256(rawNonce) 小写 hex；包名 `com.culipassia.app.debug` 与 SHA-1 是否匹配 Debug keystore；设备时间。**不得为通过而删除 azp 校验** |
 | DeveloperError / 凭据失败 | `setServerClientId` 误填 Android Client ID；包名/SHA-1 不匹配；未创建 Debug Android Client；Debug 包仍用生产 Web Client ID |
+| Debug 包完全不发账户请求 / 提示未配置 | 预期安全行为：未设置 `culipassia.apiBaseUrl`、属性拼写错误或填了生产/非 `*.food-passport-preview.pages.dev` 地址时，Debug `API_BASE_URL=""` 且账户网络禁用；只有显式配置精确预览分支别名才允许请求 |
+| 测试 Resend 发信失败/401/403 | 确认使用的是独立 `culipassia-account-staging` Sending access Key（未选错/撤销）；不要改用生产全权限 Key 排查 |
 | 403 `invite_required` | 测试邮箱未加入测试项目 `fp_account.invited_emails` 或已被移除 |
 | 刷新后突然要求重新登录 | 是否把 reuse interval 设为 0；Android 并发刷新未单飞；旧 Refresh Token 在 10 秒 reuse interval 外重放触发重用检测；429/5xx 被误清 Token |
 | `delete` 返回 `400 invalid_code` 但验证码正确 | Access Token 在 `delete-code` 与 `delete` 之间被刷新导致 challengeToken 会话绑定不匹配；见 Android 对齐契约第 2.2 节 |
@@ -462,11 +476,12 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 | 测试 Supabase 被暂停 | Free 项目 1 周不活动自动暂停；Dashboard Restore project（不收费）；不升级套餐 |
 
 **联调前最终检查（全部打勾后才可开始真机写入测试数据）：**
-- [ ] 已获负责人批准并处理/隔离 `food-passport` 的 6 个历史 Preview（或明确禁止使用它们）；生产项目未误改。
+- [ ] `food-passport` 历史 Preview 整改已完成并复核：Preview 环境仅 `ACCOUNT_ENABLED=false` + 非账户变量；项目 0 个 Preview 部署；Production 未动（本轮已完成，见整改报告）。
 - [ ] 测试 Supabase 为独立 Free 项目 `<TEST_REF>`（$0，active 项目数 ≤2，未点升级/未加支付）；迁移 7 表/9 函数/RLS、Hooks、Google Provider、测试邮箱、Sessions（900s、Rotation、默认 10s reuse interval、Single session 关）完成。
 - [ ] 现有 Google Cloud 项目内**新建** Staging Web Client（回调 `https://<TEST_REF>.supabase.co/auth/v1/callback`）+ Android Debug Client（`com.culipassia.app.debug` + Debug SHA-1）；生产 Web Client/Secret 未被编辑。
-- [ ] `food-passport-preview` 仅 Preview 环境配置测试变量（含 `ACCOUNT_TEST_MODE=true`、测试 Supabase URL 与测试 Rate Secret），保存后 Retry deployment；Production 环境未动；`food-passport` 生产项目未动。
-- [ ] 精确分支域名 Access `/api/account/*` public path override 生效，`/`、`/admin`、`/api/admin/*`、`/api/internal/*` 仍 302/401；其他预览（RC6.26 等）与生产均不受影响。
-- [ ] `/api/account/status` 返回 200 且两个 native 开关 true；测试 Supabase 初始无用户/profile。
-- [ ] Antigravity Debug 包已完成 `API_BASE_URL` 覆盖（指向精确预览域名）、`GOOGLE_SERVER_CLIENT_ID` = Staging Web Client ID、Token 单飞与 challenge 不跨刷新契约；Release 仍固定生产地址。
+- [ ] Resend 已新建独立最小权限测试 Key `culipassia-account-staging`（Sending access），未复用生产全权限 Key。
+- [ ] `food-passport-preview` 仅 Preview 环境配置测试变量（含 `ACCOUNT_TEST_MODE=true`、测试 Supabase URL、`ACCOUNT_TEST_ALLOWED_HOSTS=development-unified-account.food-passport-preview.pages.dev`、测试 Rate Secret、测试 Resend Key），保存后 Retry deployment；Production 环境未动；`food-passport` 生产项目未动。
+- [ ] 精确分支域名 Access `/api/account/*` public path override 生效，`/`、`/admin`、`/api/admin/*`、`/api/internal/*` 仍 302/401；其他预览（RC6.26 等）与生产均不受影响（且服务端 host 白名单会拒绝其他分支 host）。
+- [ ] `/api/account/status` 返回 200 且两个 native 开关 true；测试 Supabase 初始无用户/profile；测试模式拒绝生产 Supabase 地址/缺失或不一致测试地址/非白名单 host（自动化测试已覆盖）。
+- [ ] Antigravity Debug 包符合最新加固：默认 `API_BASE_URL=""` 拒绝所有账户网络请求；仅在显式配置精确预览分支别名（`*.food-passport-preview.pages.dev`）时允许；禁止生产/`food-passport-dyk.pages.dev`；`GOOGLE_SERVER_CLIENT_ID` = Staging Web Client ID；Release 固定生产地址；Token 单飞与 challenge 不跨刷新契约保持。
 - [ ] 已阅读并确认第 5.5 节回滚步骤可立即执行。

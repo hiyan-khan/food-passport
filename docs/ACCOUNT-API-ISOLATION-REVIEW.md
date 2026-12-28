@@ -1,7 +1,7 @@
 # 统一账户 API 隔离联调前核查报告（8 项）
 
 日期：2026-12-29
-状态：**只读核查与方案整理完成；未修改任何 Cloudflare/Supabase/Google Cloud 配置、未删除任何部署、未影响 RC6.26 候选、生产环境及真实用户数据。整改方案等待负责人逐项批准后执行。**
+状态：**本文件为 2026-12-29 只读核查与整改方案记录；指定范围整改（`food-passport` Preview 关闭账户/移除生产账户密钥 + 删除 6 个 `alpha01-qa` Preview 部署）随后已获负责人批准并完成，实际执行结果见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。** 生产环境、Production 部署、RC6.26 候选与真实用户数据未受影响；其余步骤仍按教程逐步执行。
 
 ---
 

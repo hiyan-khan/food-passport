@@ -469,29 +469,53 @@ test("Invite-guarded RPC refusals map to invite_required without exposing upstre
   }
 });
 
-test("Isolated test Supabase origins require explicit test mode and an exact matching URL", async () => {
+test("Test mode rejects production Supabase, mismatches, missing origin and non-allowlisted preview hosts", async () => {
   const testUrl = "https://abcdefghijklmnopqrst.supabase.co";
-  const status = async (candidate) => handleAccount(new Request(`${origin}/api/account/status`),
+  const statusAt = async (candidate, site = origin) => handleAccount(new Request(`${site}/api/account/status`),
     candidate, "status");
   const base = { ...env, SUPABASE_URL: testUrl };
-  assert.equal((await (await status(base)).json()).available, false);
-  const configured = { ...base, ACCOUNT_TEST_MODE: "true", ACCOUNT_TEST_SUPABASE_URL: testUrl };
-  const on = await (await status(configured)).json();
+  assert.equal((await (await statusAt(base)).json()).available, false);
+  const configured = { ...base, ACCOUNT_TEST_MODE: "true", ACCOUNT_TEST_SUPABASE_URL: testUrl,
+    ACCOUNT_TEST_ALLOWED_HOSTS: "foodpassport.net" };
+  const on = await (await statusAt(configured)).json();
   assert.equal(on.available, true);
   assert.equal(on.nativeBearerEnabled, true);
   assert.equal(on.nativeGoogleIdTokenEnabled, true);
+
+  // Test address and host allowlist are mandatory.
+  assert.equal((await (await statusAt({ ...configured, ACCOUNT_TEST_SUPABASE_URL: "" })).json()).available, false);
+  assert.equal((await (await statusAt({ ...configured, ACCOUNT_TEST_SUPABASE_URL: undefined })).json()).available, false);
+  for (const allowed of ["", "other.foodpassport.net", "*.foodpassport.net", "foodpassport.net.evil.example"]) {
+    const off = await (await statusAt({ ...configured, ACCOUNT_TEST_ALLOWED_HOSTS: allowed })).json();
+    assert.equal(off.available, false, `allowlist ${allowed}`);
+  }
   for (const testUrlValue of [
     "https://otherproject1234567890.supabase.co",
     "https://evil.example",
     "http://abcdefghijklmnopqrst.supabase.co",
     `${testUrl}/path`
   ]) {
-    const off = await (await status({ ...configured, ACCOUNT_TEST_SUPABASE_URL: testUrlValue })).json();
+    const off = await (await statusAt({ ...configured, ACCOUNT_TEST_SUPABASE_URL: testUrlValue })).json();
     assert.equal(off.available, false, testUrlValue);
   }
-  assert.equal((await (await status({ ...env, ACCOUNT_TEST_MODE: "true",
-    ACCOUNT_TEST_SUPABASE_URL: testUrl })).json()).available, true);
-  assert.equal((await (await status({ ...configured, ACCOUNT_TEST_MODE: "false" })).json()).available, false);
+  for (const candidate of [
+    { ...configured, SUPABASE_URL: env.SUPABASE_URL },
+    { ...configured, ACCOUNT_TEST_SUPABASE_URL: env.SUPABASE_URL },
+    { ...configured, ACCOUNT_TEST_MODE: "yes" },
+    { ...configured, ACCOUNT_TEST_MODE: "false" }
+  ]) {
+    assert.equal((await (await statusAt(candidate)).json()).available, false);
+  }
+
+  // A shared Preview env only activates the allowlisted branch hostname.
+  assert.equal((await (await statusAt(configured, "https://other.foodpassport.net")).json()).available, false);
+  const otherHost = await handleAccount(new Request("https://other.foodpassport.net/api/account/google-id-token", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+  }), configured, "google-id-token");
+  assert.equal(otherHost.status, 503);
+  assert.deepEqual(await otherHost.json(), { error: "account_unavailable" });
+  noCookies(otherHost);
+  assert.equal((await (await statusAt(env)).json()).available, true);
 });
 
 test("Google ID token login keeps an existing account UID, nickname and snapshot shared with Web", async () => {

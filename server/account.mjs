@@ -248,12 +248,23 @@ function registrationState(value) {
   return ["pending", "password_set", "complete"].includes(value) ? value : "legacy";
 }
 const PRODUCTION_SUPABASE_HOST = "ntlovpzuiurbhfnxgbql.supabase.co";
-function supabaseHostAllowed(hostname, env) {
-  if (hostname === PRODUCTION_SUPABASE_HOST) return true;
-  if (env.ACCOUNT_TEST_MODE !== "true" || typeof env.ACCOUNT_TEST_SUPABASE_URL !== "string") return false;
+const HOSTNAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+function requestHostname(request) {
+  try { return new URL(request.url).hostname.toLowerCase(); } catch { return ""; }
+}
+function hostList(value) {
+  return [...new Set(String(value || "").split(",").map((item) => item.trim().toLowerCase())
+    .filter((item) => HOSTNAME_PATTERN.test(item)))];
+}
+function supabaseHostAllowed(hostname, env, testMode) {
+  if (!testMode) return hostname === PRODUCTION_SUPABASE_HOST;
+  // Test mode must never point at the production Supabase project.
+  if (hostname === PRODUCTION_SUPABASE_HOST) return false;
+  if (typeof env.ACCOUNT_TEST_SUPABASE_URL !== "string" || !env.ACCOUNT_TEST_SUPABASE_URL) return false;
   try {
     const testOrigin = new URL(env.ACCOUNT_TEST_SUPABASE_URL);
     if (testOrigin.protocol !== "https:" || testOrigin.username || testOrigin.password ||
+        testOrigin.hostname.toLowerCase() === PRODUCTION_SUPABASE_HOST ||
         testOrigin.pathname !== "/" || testOrigin.search || testOrigin.hash ||
         !/^[a-z0-9-]+\.supabase\.co$/i.test(testOrigin.hostname)) return false;
     return testOrigin.hostname.toLowerCase() === hostname;
@@ -265,14 +276,23 @@ function clientIdList(value) {
   return [...new Set(String(value || "").split(",").map((item) => item.trim())
     .filter((item) => /^[A-Za-z0-9._-]{10,256}$/.test(item)))];
 }
-function liveConfig(env) {
+function liveConfig(env, requestHost = "") {
   if (env.ACCOUNT_ENABLED !== "true" || env.ACCOUNT_RATE_SECRET?.length < 32 || !env.ACCOUNT_RATE_SECRET ||
       !env.SUPABASE_PUBLISHABLE_KEY || !env.SUPABASE_SERVICE_ROLE_KEY ||
       env.ACCOUNT_EMAIL_DELIVERY !== "resend-api" || env.ACCOUNT_AUTH_MAIL_HOOK_READY !== "true" || !env.RESEND_API_KEY) return null;
   try {
+    const rawTestMode = env.ACCOUNT_TEST_MODE;
+    if (rawTestMode !== undefined && rawTestMode !== "true" && rawTestMode !== "false") return null;
+    const testMode = rawTestMode === "true";
     const origin = new URL(env.SUPABASE_URL);
-    if (origin.protocol !== "https:" || !supabaseHostAllowed(origin.hostname.toLowerCase(), env) ||
+    if (origin.protocol !== "https:" || !supabaseHostAllowed(origin.hostname.toLowerCase(), env, testMode) ||
         origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) return null;
+    if (testMode) {
+      // Shared preview projects can carry the same env for every branch; only
+      // explicitly allowlisted hostnames may enable the test account backend.
+      const allowedHosts = hostList(env.ACCOUNT_TEST_ALLOWED_HOSTS);
+      if (!allowedHosts.length || !allowedHosts.includes(requestHost.toLowerCase())) return null;
+    }
     // Turnstile is optional. When enabled it must be configured completely;
     // never silently fall back to an unprotected login.
     const captchaRequired = env.TURNSTILE_ENABLED === "true";
@@ -314,7 +334,7 @@ async function jsonBody(request, maxBytes) {
 
 export async function handleOAuthCallback(request, env, fetcher = fetch) {
   let stage = "oauth_callback";
-  const config = liveConfig(env);
+  const config = liveConfig(env, requestHostname(request));
   const fail = () => oauthFailure();
   async function revokeSession(accessToken) {
     stage = "oauth_revoke";
@@ -465,7 +485,7 @@ export async function handleOAuthCallback(request, env, fetcher = fetch) {
 
 export async function handleAccount(request, env, action, fetcher = fetch) {
   let stage = "request";
-  const config = liveConfig(env);
+  const config = liveConfig(env, requestHostname(request));
   const hasAuthHeader = request.headers.has("Authorization");
   const hasCookies = hasAccountCookie(request);
   const bearer = readBearer(request);

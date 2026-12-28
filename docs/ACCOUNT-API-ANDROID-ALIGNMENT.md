@@ -2,7 +2,7 @@
 
 日期：2026-12-29
 Web 后端分支：`development/unified-account-api`（复核基线提交 `b96da76`；独立于 RC6.26，不进入正式发布）
-Android 基线：`feature/phase-1.3-full-web-parity` 提交 `51fc05e`（当前 HEAD `330a2bc`；`CulipassiaAccountApiClient.kt`、`GoogleCredentialHelper.kt`、`MainViewModel.kt`、`app/build.gradle.kts` 未改动）
+Android 基线：`feature/phase-1.3-full-web-parity` 提交 `51fc05e` 及其后 `6951777`（最新工作区另有 `AccountApiOriginPolicy`/`SecureTokenStore.clearIfMatches` 等未提交安全加固；详情以 Antigravity 提交为准）
 用途：与 Antigravity 对齐三方（Snapshot v3 冲突合并、Token 单飞刷新、Debug API 地址覆盖）；Android 侧改动由 Antigravity 实施并自行编译/真机验证，本仓库不修改 Android 文件。
 
 ---
@@ -96,24 +96,24 @@ after 4 conflicts: throw AccountApiException("sync_retry", 409)
 
 ---
 
-## 3. Debug API 地址覆盖契约（Antigravity 实施）
+## 3. Debug API 地址覆盖契约（与 Antigravity 最新加固一致）
 
 ### 3.1 现状与目标
 
-- 当前 Android `app/build.gradle.kts` 中 `buildConfigField("String", "API_BASE_URL", "\"https://culipassia.com\"")` 写死生产；`CulipassiaAccountApiClient` 默认 `baseUrl = "https://culipassia.com"`；`MainViewModel` 已传入 `BuildConfig.API_BASE_URL`。
-- 联调目标：**仅 Debug 构建**可把 API 基地址覆盖为隔离预览域名（如 `https://development-unified-account.food-passport-preview.pages.dev`），**Release 构建永远固定 `https://culipassia.com`**，避免 Debug 包误连生产或 Release 包误连预览。
+- Android 最新工作区已加入 `AccountApiOriginPolicy` + debug build config 加固：**Debug 默认 `API_BASE_URL=""`，默认拒绝所有账户网络请求，零回退生产**；仅显式设置合规的隔离预览 origin 才允许账户请求。`CulipassiaAccountApiClient` 运行时也使用同一 origin 策略校验（测试保留 `127.0.0.1/localhost` loopback 例外，仅测试使用）。Release 固定 `https://culipassia.com`。
+- 与 Web 测试环境对齐：只有 `*.food-passport-preview.pages.dev` 下的**精确分支别名** `development-unified-account.food-passport-preview.pages.dev` 获准；该 host 同时必须列入 BFF 环境变量 `ACCOUNT_TEST_ALLOWED_HOSTS`。其余 `*.food-passport-preview.pages.dev`（RC6.26 分支别名、部署 hash 子域）在服务端会被拒绝（`available:false`/503），在 Debug 客户端上也不应配置成联调地址。
 
 ### 3.2 约定字段与校验
 
 | 项目 | 契约 |
 | --- | --- |
-| Gradle 属性名 | `culipassia.apiBaseUrl`（仅 Debug 生效；建议写在用户级 `~/.gradle/gradle.properties`，不提交仓库） |
-| 默认值 | `https://culipassia.com`（未配置时保持现状） |
-| 允许值 | 仅 `https://` 绝对 URL，只有 scheme+host+可选端口，无路径/查询/片段/用户名密码；末尾 `/` 由客户端 `trimEnd('/')` 处理 |
-| Release 约束 | Release 构建忽略该属性并固定 `https://culipassia.com`（或构建时断言拒绝非生产地址） |
-| Debug 构建 | `BuildConfig.API_BASE_URL` 取 `culipassia.apiBaseUrl`（未设则默认生产；联调时显式设预览地址） |
-| 客户端校验 | `CulipassiaAccountApiClient` 构造/请求时要求 `baseUrl` 以 `https://` 开头；禁止明文 HTTP；保留 `followRedirects(false)`/`followSslRedirects(false)` |
-| 状态展示/日志 | BuildConfig 地址可通过 Debug 构建信息核对；不要把 Token/Authorization 写入日志 |
+| Gradle 属性名 | `culipassia.apiBaseUrl`（唯一规范名；仅 Debug 生效；旧名 `culipassia.debugApiBaseUrl` 及拼写变体被忽略并保持账户网络禁用；建议写在用户级 `~/.gradle/gradle.properties`，不提交仓库） |
+| Debug 默认值 | **空字符串 `""`**（未配置/配置非法 → Debug 账户网络请求全部拒绝，零回退生产） |
+| 允许值（Debug） | 仅 `https://` 绝对 origin：无用户名/密码、无路径/查询/片段；host 必须是 `food-passport-preview.pages.dev` 或 `*.food-passport-preview.pages.dev`；禁止 `culipassia.com`、`foodpassport.net`、`food-passport-dyk.pages.dev` 及其子域 |
+| Release 约束 | Release 忽略 `culipassia.apiBaseUrl`，固定 `https://culipassia.com`；`IS_DEBUG_ISOLATED_API=false` |
+| Debug 构建 | `BuildConfig.API_BASE_URL` = 通过策略校验的规范化 origin，否则 `""`；`IS_DEBUG_ISOLATED_API=true` |
+| 客户端校验 | `CulipassiaAccountApiClient` 运行时再校验 `baseUrl`（Debug 仅允许批准预览 host；Release 仅允许 `https://culipassia.com`）；空/未批准时**不得发起任何 OkHttp 请求**；禁止明文 HTTP（除单元测试 loopback 特例）；保留 `followRedirects(false)`/`followSslRedirects(false)` |
+| 状态展示/日志 | BuildConfig 地址可通过 Debug 构建信息核对；拒绝时输出不含 Secret 的构建警告；不要把 Token/Authorization 写入日志 |
 
 ### 3.3 联调构建配置（Antigravity 实施后）
 
@@ -122,16 +122,17 @@ after 4 conflicts: throw AccountApiException("sync_retry", 409)
 ```properties
 # Staging Web OAuth Client ID（新创建的 staging Web Client，不是生产 Web Client，也不是 Android Client ID）
 culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>
-# 仅 Debug 构建读取；Release 必须仍为 https://culipassia.com
+# 仅 Debug 构建读取；必须精确为预览分支域名；Release 永远为 https://culipassia.com
 culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev
 ```
 
 验收：
 
-1. `.\gradlew.bat :app:assembleDebug` 后检查 Debug `BuildConfig.API_BASE_URL` == 预览域名，`GOOGLE_SERVER_CLIENT_ID` == staging Web Client ID。
-2. Debug 安装后 `/api/account/status` 请求命中预览（而非 `https://culipassia.com`）；状态返回 `nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`。
-3. Release 构建（或 `assembleRelease` 配置检查）`BuildConfig.API_BASE_URL` == `https://culipassia.com`，`GOOGLE_SERVER_CLIENT_ID` == 生产 Web Client ID（尚未配置 release 签名时不发布，仅验证构建常量）。
-4. 预览域名只对 `/api/account/*` 有 Cloudflare Access 公共路径例外；`/privacy.html`、`/terms.html` 等外链仍按现有正式地址打开（保持现状，不改生产链接）。
+1. **默认拒绝**：删除/不设 `culipassia.apiBaseUrl` 构建 Debug，`BuildConfig.API_BASE_URL` == `""`；App 启动/点击账户动作**不产生任何账户网络请求**（抓包无 `/api/account/*`），游客/离线功能正常。
+2. **错误配置拒绝**：将 `culipassia.apiBaseUrl` 设为 `https://culipassia.com`、`https://foodpassport.net`、`https://5f9f84ca.food-passport-dyk.pages.dev`、`http://...`、含路径/查询的 URL 或拼写错误的属性名 → 构建警告且 `API_BASE_URL=""`，零账户请求。
+3. **正确联调配置**：设置 `https://development-unified-account.food-passport-preview.pages.dev` 后，Debug `BuildConfig.API_BASE_URL` == 该精确 origin、`GOOGLE_SERVER_CLIENT_ID` == staging Web Client ID；App `/api/account/status` 命中该预览域名（而非 `https://culipassia.com`），状态返回 `nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`。
+4. Release 构建（或 `assembleRelease` 配置检查）`BuildConfig.API_BASE_URL` == `https://culipassia.com`，`IS_DEBUG_ISOLATED_API=false`，`GOOGLE_SERVER_CLIENT_ID` == 生产 Web Client ID（尚未配置 release 签名时不发布，仅验证构建常量）。
+5. 预览域名只对 `/api/account/*` 有 Cloudflare Access 公共路径例外；`/privacy.html`、`/terms.html` 等外链仍按现有正式地址打开（保持现状，不改生产链接）。
 
 ### 3.4 Google Client ID 对齐（与 `ACCOUNT-API-REAL-INTEGRATION-SETUP.md` 一致）
 
@@ -163,7 +164,7 @@ Headers 约定：已认证请求仅 `Authorization: Bearer` + `Accept: applicati
 
 ## 5. 联调前 Antigravity 侧验收清单
 
-- [ ] Debug `API_BASE_URL` 可覆盖为预览域名、默认生产；Release 固定生产；HTTPS 校验/no-redirect 保持。
+- [ ] Debug 默认 `API_BASE_URL=""` 拒绝全部账户网络请求；仅显式合规 `*.food-passport-preview.pages.dev` origin 允许；生产/`-dyk`/非法属性/HTTP 全部拒绝且零网络调用；Release 固定 `https://culipassia.com`；HTTPS 校验/no-redirect 保持。
 - [ ] `GOOGLE_SERVER_CLIENT_ID` Debug = staging Web Client ID；Android Debug Client ID 只在 Cloudflare 环境变量中，不填 `setServerClientId`。
 - [ ] 单飞 Mutex 覆盖并发 401 + 主动提前 60 秒刷新；429/5xx/网络异常不清 Token；401/403 session_expired 清 Token。
 - [ ] `delete-code`/`delete`、`password-code`/`password-set` 在同一 Access Token 生命周期内提交；若中途刷新，重新申请验证码/challenge；不自动刷新破坏 challengeToken。

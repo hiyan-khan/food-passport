@@ -16,7 +16,7 @@
 - 新增原生入口 `POST /api/account/google-id-token`、`POST /api/account/token-refresh`，以及既有 `/api/account/*` 的严格互斥 Bearer 模式。原生请求永不返回 `Set-Cookie`。
 - 原生功能默认关闭：需显式设置 `ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`（`aud` 白名单）与 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`（`azp` 白名单，未来 iOS 用 `ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）。未启用时 `/status` 两个开关为 `false`，原生入口 fail-closed 返回 `503 account_unavailable`。
 - 同一 Google 账户无论经 Web OAuth 还是 Android/iOS ID Token 登录，都由 Supabase Auth 的同一 Google `sub` / 邮箱关联到同一个 `auth.users.id`，由既有 `fp_account_read` 返回同一永久 10 位 UID 与同一 snapshot；代码未创建第二用户库或第二 UID 体系。
-- **隔离测试后端**：当前 `food-passport-preview` 项目没有账户环境变量，账户 API 关闭，不会写任何数据库；`food-passport` 生产项目的 Preview 环境仍指向生产 Supabase（历史预览部署，受 Access 保护但不得用于联调）。真实联调需按教程新建独立测试 Supabase 项目，并显式启用 `ACCOUNT_TEST_MODE=true` + `ACCOUNT_TEST_SUPABASE_URL`，服务端才允许非生产 `*.supabase.co` 源。
+- **隔离测试后端**：`food-passport-preview` 当前无账户环境变量，账户 API 关闭，不会写任何数据库；`food-passport` 生产项目的 Preview 环境已完成整改（账户关闭、生产账户密钥移除、6 个历史 Preview 部署删除，现 39 Production / 0 Preview；详见 `ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md`）。真实联调需新建独立测试 Supabase，并显式启用 `ACCOUNT_TEST_MODE=true`（拒绝生产 Supabase）+ `ACCOUNT_TEST_SUPABASE_URL`（与 `SUPABASE_URL` 精确一致）+ `ACCOUNT_TEST_ALLOWED_HOSTS`（精确 host 白名单，防止共享 Preview 环境让其他分支启用账户 API）。
 - **尚未执行**：Google Cloud/Supabase/Cloudflare 人工配置、真实 Google ID Token 真机联调、真实账户/真实邀请验收。必须由负责人按教程审批后执行。
 
 ---
@@ -46,7 +46,7 @@
 | 原生敏感操作复用 Web HMAC 挑战时，Web Cookie 挑战未绑定会话且删除挑战未消费 nonce。 | 原生路径使用独立校验函数：`delete`/`password` 挑战绑定 `userId + email + code + SHA-256(access_token)`，`reset` 挑战绑定 `userId + email + SHA-256(access_token)`，600 秒 TTL；`delete`/`password`/`reset` 成功后通过既有 `fp_account_take_limit` 原子消费 nonce（15 分钟/1 次）。Web 既有 Cookie 挑战语义保持不变，避免影响在途 Web 会话。 |
 | 原生模式若只信任请求头或 JSON 字段中的邮箱/UID 会绕过邀请制。 | 原生 Google 登录在写入任何 metadata/profile/UID/昵称前，先以新会话调用 `/auth/v1/user` 获取权威 Google identity、已验证邮箱；`inviteStatus` 三态（true/false/unknown）明确区分，false → 撤销 `scope=global` 后 403 `invite_required`，unknown/错误 → 撤销后 503 fail-closed。profile/UID 由既有 `fp_account_read` 触发器创建。 |
 | Snapshot v3 在并发 Worker 下若只靠先读后写可能丢数据。 | 未改 Web 同步语义：`fp_account_write` 用 `SELECT ... FOR UPDATE` 行锁 + `revision` 乐观锁，冲突返回 `{conflict:true, revision}` 不覆盖；客户端 `syncAccount` 最多 4 次读取-三方合并-重写。新增真实 PostgreSQL 并发测试：两个连接同 revision 写入只有一方成功，另一方冲突；按新 revision 合并重试后两方收藏均保留，过期 revision 继续被拒绝。 |
-| 预览环境可能误连生产 Supabase。 | 只读核对发现 `food-passport-preview` 无账户变量（账户 API 关闭、不能写任何数据）；但 `food-passport` 生产项目的 Preview 环境仍配置生产 Supabase 与生产 Service Role Key，历史预览部署受 Access 保护但仍可被授权用户访问。已记录风险并要求负责人清理/停用旧预览；本轮未改配置。另为测试项目增加显式 `ACCOUNT_TEST_MODE=true` + `ACCOUNT_TEST_SUPABASE_URL` 白名单（必须与 `SUPABASE_URL` 完全一致且为合法 `*.supabase.co` HTTPS 源），否则拒绝非生产项目地址。 |
+| 预览环境可能误连生产 Supabase / 共享 Preview 环境意外启用其他分支。 | 已执行限定整改：`food-passport` Preview 关闭账户并移除生产密钥、删除 6 个历史 `alpha01-qa` Preview 部署（Production 未动，见整改报告）。代码侧加严：`ACCOUNT_TEST_MODE=true` 时拒绝生产 Supabase（即使同时填测试 URL）、`ACCOUNT_TEST_SUPABASE_URL` 缺失/非法/不一致 fail-closed、必须精确命中 `ACCOUNT_TEST_ALLOWED_HOSTS`（禁止通配；缺失/不匹配 fail-closed），非法 `ACCOUNT_TEST_MODE` 值也 fail-closed；共享 `food-passport-preview` Preview 环境中仅精确联调分支 hostname 生效，其他预览分支/部署 hash 域名的 status available=false / 账户接口 503。 |
 
 ### 2.3 安全边界核对清单
 
@@ -66,7 +66,7 @@
   - `token-refresh`：IP 10 分钟 120 次 + Refresh Token 10 分钟 20 次。
   - 既有 OTP/密码/验证/删除等限制保持不变；删除/密码/重置 consume 为 15 分钟 1 次。
 - **功能开关**：`ACCOUNT_NATIVE_ENABLED` 未设置或非 `"true"` 时所有新原生路径关闭；`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES` 或对应平台 `azp` 白名单为空时该平台 Google 原生登录关闭并返回 503；Bearer 仍可用于密码登录（若原生已开启）。
-- **测试源白名单**：默认只接受生产 Supabase 主机；只有 `ACCOUNT_TEST_MODE=true` 且 `ACCOUNT_TEST_SUPABASE_URL` 合法且与 `SUPABASE_URL` 完全一致时才接受独立测试项目。
+- **测试源白名单**：非测试模式只接受生产 Supabase 主机；`ACCOUNT_TEST_MODE=true` 时必须拒绝生产 Supabase、`ACCOUNT_TEST_SUPABASE_URL` 合法且与 `SUPABASE_URL` 完全一致、请求 hostname 精确在 `ACCOUNT_TEST_ALLOWED_HOSTS` 中；缺失/不一致/非法/非白名单 host 一律 fail-closed（`liveConfig` null）。
 
 ---
 
@@ -268,10 +268,10 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 1. **不使用生产 Supabase 做联调**：新建独立测试 Supabase 项目（同一 schema/migrations，全量 16 个 SQL），仅插入测试邀请邮箱/测试账号；不建立第二套产品用户体系，生产仍是唯一正式用户系统。测试完成可 Pause/Delete 测试项目。
 2. **复用现有 Google Cloud 项目、生产 Web OAuth Client 零改动**：在现有 Google Cloud 项目内**新建 Staging Web OAuth Client**（Web application，redirect URI 仅 `https://<TEST_REF>.supabase.co/auth/v1/callback`）与 Android Debug OAuth Client（包名 `com.culipassia.app.debug` + Debug SHA-1）；未来 Release 另建包名 `com.culipassia.app` + Release/Play App Signing SHA-1 的 Android Client。不编辑生产 Web Client/Secret、不改生产 Supabase，现有生产 Google OAuth 登录与正式网站不受影响。
 3. **客户端 ID 归属**：`aud` = Web/server Client ID（填 Supabase Auth Authorized Client IDs、Cloudflare `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、Android `culipassia.googleServerClientId`）；`azp` = Android Client IDs（填 Cloudflare `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`，可逗号分隔 Debug/未来 Release 多个）。Web Client Secret 只放 Supabase 测试项目。
-4. **Android Debug 联调前提**（Antigravity 侧）：把 `API_BASE_URL` 做成仅 debug 可覆盖的 Gradle 属性，指向预览域名；不要改生产默认地址。当前 Android 硬编码生产地址，需要先补此参数。`GOOGLE_SERVER_CLIENT_ID` 填用户级 `gradle.properties` 的 `culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>`（仅 Debug；Release 继续用生产 Web Client ID）。
-5. **Cloudflare 只改 `food-passport-preview` 的 Preview 环境**：添加测试后端变量（含 `ACCOUNT_TEST_MODE=true`、`ACCOUNT_TEST_SUPABASE_URL=https://<TEST_REF>.supabase.co`、`SUPABASE_URL=https://<TEST_REF>.supabase.co`、测试 `SUPABASE_*`、`ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`、测试 `ACCOUNT_RATE_SECRET` 等），保存后在 Deployments 重试部署使变量生效。不要改 `food-passport` 生产项目变量/部署/域名。
-6. **Cloudflare Access**：预览站整体受 Access 保护，Android 无法完成浏览器登录；只在预览域名的 Access 应用 **Destinations → Public path overrides** 加 `/api/account/*`，其他路径仍 302。不要给生产域名加例外，不要把 Service Token 放进 APK。
-7. **清理高风险旧预览**：`food-passport` 生产项目的 Preview 环境仍指向生产 Supabase；建议负责人删除其历史 Preview 部署或把 Preview 环境 `ACCOUNT_ENABLED=false`/改为测试后端。本轮未改；在清理前不要使用 `food-passport-dyk.pages.dev` 的旧 Preview 做登录/写入。
+4. **Android Debug 联调前提**（Antigravity 最新加固）：Debug 默认 `API_BASE_URL=""`、拒绝全部账户网络请求、禁止生产/`food-passport-dyk.pages.dev`；仅在显式配置规范属性 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev`（允许 `*.food-passport-preview.pages.dev`）时允许请求；Release 固定 `https://culipassia.com`。`GOOGLE_SERVER_CLIENT_ID` 填用户级 `gradle.properties` 的 `culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>`（仅 Debug；Release 用生产 Web Client ID）。
+5. **Cloudflare 只改 `food-passport-preview` 的 Preview 环境**：添加测试后端变量（含 `ACCOUNT_TEST_MODE=true`、`ACCOUNT_TEST_SUPABASE_URL=https://<TEST_REF>.supabase.co`、`ACCOUNT_TEST_ALLOWED_HOSTS=development-unified-account.food-passport-preview.pages.dev`、`SUPABASE_URL=https://<TEST_REF>.supabase.co`、测试 `SUPABASE_*`、`ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、`ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`、测试 `ACCOUNT_RATE_SECRET`、独立最小权限 `RESEND_API_KEY` 等），保存后在 Deployments 重试部署使变量生效。不要改 `food-passport` 生产项目变量/部署/域名。
+6. **Cloudflare Access**：预览站整体受 Access 保护，Android 无法完成浏览器登录；只在**精确预览分支 hostname** 的 Access 应用 **Destinations → Public path overrides** 加 `/api/account/*`，其他路径/其他预览仍 302。不要给生产域名加例外，不要把 Service Token 放进 APK。
+7. **清理高风险旧预览**：已完成（2026-12-29）：`food-passport` Preview 已关闭账户并移除生产账户密钥，6 个历史 Preview 部署已删除，Production 未动。详见 `ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md`。
 
 ### 7.2 测试 Supabase 关键配置（与生产同架构）
 
@@ -292,6 +292,6 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 
 1. Android 端补全密码设置/修改 UI（消费 `password-code` 的 `challengeToken` 调用 `password-set`），或产品上明确 Android 仅开放 Google 登录与已有密码登录；首次真机联调建议测试后端先设 `ACCOUNT_PASSWORD_ENABLED=false`。
 2. Android `logout()` 在 Access Token 可能过期时先尝试单飞刷新再调用 `logout`，避免仅清本地而未吊销服务端当前会话。
-3. Android Debug 包增加仅调试用的 `API_BASE_URL` Gradle 覆盖并指向预览域名（当前硬编码生产地址）；未来 Release 签名确定后创建 Release/Play App Signing Android OAuth Client 并追加到 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`。
+3. Android Debug 包已由 Antigravity 加固为默认 `API_BASE_URL=""` 拒绝账户网络、仅允许显式 `*.food-passport-preview.pages.dev` origin、Release 固定生产；联调使用精确分支别名 `development-unified-account.food-passport-preview.pages.dev`；未来 Release 签名确定后创建 Release/Play App Signing Android OAuth Client 并追加到 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`。
 4. 可在后续独立变更中把 Web 删除挑战也升级为会话绑定 + nonce 一次性消费（本次为保持 Web 兼容未改）。
 5. 真实手机（Android/iOS）与真实 Google 账号验收、Cloudflare Access 预览公共路径例外与生产发布仍需负责人执行；本分支不得混入 RC6.26 发布。
