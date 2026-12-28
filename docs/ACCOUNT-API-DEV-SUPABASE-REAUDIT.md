@@ -4,7 +4,7 @@
 目标项目：`food-passport-dev` / ref `cvamoknezejnuqloxpat`（`https://cvamoknezejnuqloxpat.supabase.co`，Tokyo，Free）
 关联分支：`development/unified-account-api`（独立分支，不合并 `main`、不部署生产）
 状态：**已完成本机与 Cloudflare/旧 dev 公开 Data API 的只读核查，并形成待批准方案；未修改、未删除旧数据库，未触碰生产数据库/生产 Cloudflare/Google/Resend，未执行任何付费升级。**
-> 后续状态（2026-12-29）：生产已正式发布 RC6.26（部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`，build `51c8e9ba56d68d28f851`），旧 dev 公开设置仍为 `google=false`、`fp_alpha_review_requests`/`fp_account_read` 404；负责人已人工确认旧 dev `fp_account` 不存在、账户函数 0、旧私人数据与 Auth 用户 0、Hooks 空；其余实际只读 SQL、DPAPI/EFS 加密备份与本地隔离恢复尚未执行，完成后另行产出执行报告。Android 已收紧为精确单主机 `development-unified-account.food-passport-preview.pages.dev`（见下文 5.3 的后续更新说明）。Preview 配置核对见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)。
+> 后续状态（2026-12-29）：生产已正式发布 RC6.26（部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`，build `51c8e9ba56d68d28f851`），旧 dev 公开设置仍为 `google=false`、`fp_alpha_review_requests`/`fp_account_read` 404。**已完成旧 dev 完整只读 SQL 审计（`fp_account` 不存在、无账户函数残留、旧私人表与 Auth 均 0、31 表/迁移历史核对）、全库 DPAPI+EFS 加密备份与本地 PostgreSQL 17.12 隔离恢复（31 表指纹精确一致）**，详见 [ACCOUNT-API-DEV-SUPABASE-AUDIT-BACKUP-RESTORE-2026-12-29.md](ACCOUNT-API-DEV-SUPABASE-AUDIT-BACKUP-RESTORE-2026-12-29.md)。Android 已收紧为精确单主机 `development-unified-account.food-passport-preview.pages.dev`（见下文 5.3 的后续更新说明）。Preview 配置核对见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)。
 
 > 本文中的“已确认”均来自只读文件/Git/Cloudflare API/旧 dev REST GET；旧 dev 的私有 `fp_internal`、`fp_account` 残留、认证用户/Hook 与迁移历史需要负责人执行只读 SQL 后确认，已单独列为待办。**本文不是执行记录，方案获批前不执行任何写操作。**
 
