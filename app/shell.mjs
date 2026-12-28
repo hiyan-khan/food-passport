@@ -1,4 +1,5 @@
 import { brandLockup } from "./brand.mjs";
+import { allCountries } from "./catalog/archive.mjs";
 import { openReviewDialog } from "./catalog/review.mjs";
 import { acceptanceNamespace, accountPilot, feedbackEmail } from "./release-mode.mjs";
 import { isPublicRestaurant } from "./catalog/eligibility.mjs";
@@ -8,7 +9,7 @@ import { translate, localePreference, saveLocalePreference, normalizeLocale, loc
 import { createUserStore, importLegacyFavorites, parseBackup } from "./passport/store.mjs";
 import { claimPassport, completePassportMigration, recordVisit, removeVisit, pendingAwards, activeVolume, selectPassportVolume, setActivePage, placeAward, stampReprintAvailable, toggleFavorite, explorationSummary, localCuisineStampsEnabled } from "./passport/model.mjs";
 import { COLLECTION_TYPES, GEOGRAPHIC_REGION_COMMEMORATIVE_STAMPS, CONTINENT_COMMEMORATIVE_STAMPS, WORLD_EXPLORER_STAMP, commemorativeStampByAwardId, commemorativeStampTitle } from "./passport/collections.mjs";
-import { JOURNEY_BEGINS_ARTWORK, countryStampPath } from "./passport/artwork.mjs";
+import { JOURNEY_BEGINS_ARTWORK, countryStampArtworkPath, countryStampPath } from "./passport/artwork.mjs";
 import { continents, emblemPath, starterContinents, themeName, themes, watermarkPath } from "./passport/themes.mjs";
 import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
@@ -305,7 +306,7 @@ function showOnly(tab) {
 function stampTitle(award) {
   if (award.titleKey) return t(award.titleKey);
   if (award.type === "country") {
-    const country=(window.__FOOD_TAXONOMY?.countries||[]).find(item=>item.id===award.subjectId);
+    const country=allCountries(window.__FOOD_TAXONOMY).find(item=>item.id===award.subjectId);
     const translated=localizedTaxonomyLabel(user.locale,"countryCuisines",award.subjectId,"",window.__FOOD_TAXONOMY?.countryCuisines?.[award.subjectId]);
     if(translated)return translated;
     const name=localizedTaxonomyLabel(user.locale,"country",country?.id||award.subjectId,country?.name||award.title||award.subjectId,country);
@@ -338,7 +339,7 @@ function stampRarityKey(award) {
 function stampVisual(award) {
   if (award.id === "journey:begins") return `<img class="stamp-welcome-art" src="${JOURNEY_BEGINS_ARTWORK}" alt="${esc(stampTitle(award))}">`;
   if (award.type === COLLECTION_TYPES.country) {
-    const path = countryStampPath(award.subjectId);
+    const path = countryStampArtworkPath(award.subjectId);
     if (path) return `<span class="stamp-formal-art passport-art-mask country-stamp-art" data-art-src="${path}" aria-hidden="true"></span>`;
   }
   const stamp = commemorativeStampByAwardId(award.id);

@@ -1,4 +1,5 @@
 import { DIETARY_KEYS, METHOD_KEYS, verifiedDiet, verifiedMethods, verifiedPrice } from "./catalog/attributes.mjs";
+import { allCountries } from "./catalog/archive.mjs";
 import { createLocationController } from "./catalog/location.mjs";
 import { matchesExploration } from "./catalog/discovery.mjs";
 import { openReviewDialog } from "./catalog/review.mjs";
@@ -24,7 +25,7 @@ const mapResource = (value, file) => new URL(value || file, new URL("global/geog
 let worldBoundaries, ownership, cameraMapIndex, cameraOwners, mapFeatures, mapLoad, mapFailed = false;
 
 function updateGeography() {
-  const countries = new Map((TAXONOMY.countries || []).map((country) => [country.isoAlpha3Code, country]));
+  const countries = new Map(allCountries(TAXONOMY).map((country) => [country.isoAlpha3Code, country]));
   const features = mapFeatures || TAXONOMY.mapIndex || [];
   cameraMapIndex = new Map(features.map((feature) => [feature.iso3, feature]));
   cameraOwners = new Map(features.map((feature) => [feature.owner, countries.get(feature.iso3)]));
@@ -187,7 +188,7 @@ export function globeDiagnostics() {
   };
 }
 function localizedCity(){const locale=window.__FOOD_PASSPORT_LOCALE||"zh-CN";return window.foodPassportData.getCity()?.names[locale]||""}
-function countryMetaForName(name){return (TAXONOMY.countries||[]).find(item=>item.id===name||item.name===name||(item.aliases||[]).includes(name))||null}
+function countryMetaForName(name){return allCountries(TAXONOMY).find(item=>item.id===name||item.name===name||(item.aliases||[]).includes(name))||null}
 function localizedCategory(type,id,name,meta=null){return window.__FOOD_PASSPORT_LOCALIZE_CATEGORY?.(type,id,name,meta)||name}
 function localizedCountryCuisine(meta){if(!meta)return "";const custom=localizedCategory("countryCuisines",meta.id,"__missing__",TAXONOMY.countryCuisines?.[meta.id]);if(custom!=="__missing__")return custom;const name=localizedCategory("country",meta.id,meta.name,meta),locale=window.__FOOD_PASSPORT_LOCALE||"zh-CN";return locale==="en-US"?name+" cuisine":name+(locale==="zh-CN"?"料理":"料理")}
 function globeDisplayName(group){if(group.kind==="continent")return localizedCategory("continent",group.id,group.name,{names:TAXONOMY.continentNames?.[group.id]});if(group.kind==="region")return localizedCategory("region",group.id,group.name,(TAXONOMY.geographicRegions||TAXONOMY.culturalRegions||[]).find(item=>item.id===group.id));if(group.kind==="country"){const meta=countryMetaForName(group.id)||countryMetaForName(group.name);return localizedCategory("country",meta?.id||group.id,group.name,meta)}if(group.kind==="local")return localizedCategory("geography",group.id,group.geographyName||group.name,taxonomyRegions.get(group.id));return group.name}

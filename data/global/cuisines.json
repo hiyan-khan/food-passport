@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "version": "global-cuisine-taxonomy-2026-12-06",
+  "version": "global-cuisine-taxonomy-2026-12-28-rc6.25-hk-mo-tw-l4",
   "cuisineRegions": [
     {
       "id": "bd.bengal",
@@ -863,6 +863,128 @@
       "mapAnchor": {
         "lat": -30.03,
         "lon": -51.23
+      }
+    },
+    {
+      "id": "cn.hong-kong",
+      "countryId": "cn",
+      "name": "香港料理",
+      "culinaryName": "香港料理",
+      "culinaryIntro": "香港特别行政区以粤式点心、茶餐厅、烧味与中西融合的港式饮食见长；作为中国地方料理节点，供未来香港餐厅的料理归类使用。",
+      "aliases": [
+        "港式料理",
+        "香港菜",
+        "港式茶餐厅",
+        "ホンコン料理",
+        "Hong Kong cuisine"
+      ],
+      "sources": [
+        {
+          "label": "香港旅游发展局：香港美食",
+          "url": "https://www.discoverhongkong.com/eng/food-and-drink.html"
+        }
+      ],
+      "reviewedOn": "2026-12-28",
+      "mapAnchor": {
+        "lat": 22.27,
+        "lon": 114.17,
+        "label": "香港 · 区域示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS-84",
+        "source": "https://ungegn.un.org/dashboard/cities/details?id=2089",
+        "note": "以 UNGEGN 城市中心资料中的香港代表点作为菜系原产地示意；非东京店铺地址或餐厅坐标。"
+      },
+      "geographyName": "香港",
+      "geographyNames": {
+        "zh-CN": "香港",
+        "ja-JP": "香港",
+        "en-US": "Hong Kong"
+      },
+      "culinaryNames": {
+        "zh-CN": "香港料理",
+        "ja-JP": "香港料理",
+        "en-US": "Hong Kong Cuisine"
+      }
+    },
+    {
+      "id": "cn.macao",
+      "countryId": "cn",
+      "name": "澳门料理",
+      "culinaryName": "澳门料理",
+      "culinaryIntro": "澳门特别行政区融合粤式饮食与葡语系烹饪传统，形成土生葡菜、葡式蛋挞与手信点心等地方风味；作为中国地方料理节点，供未来澳门餐厅的料理归类使用。",
+      "aliases": [
+        "澳门菜",
+        "澳门土生菜",
+        "澳门土生葡菜",
+        "マカオ料理",
+        "Macanese cuisine"
+      ],
+      "sources": [
+        {
+          "label": "澳门特别行政区政府旅游局：澳门味道·本地美食",
+          "url": "https://www.macaotourism.gov.mo/en/dining/taste-of-macao/local-food"
+        }
+      ],
+      "reviewedOn": "2026-12-28",
+      "mapAnchor": {
+        "lat": 22.2,
+        "lon": 113.55,
+        "label": "澳门 · 区域示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS-84",
+        "source": "https://ungegn.un.org/dashboard/cities/details?id=2240",
+        "note": "以 UNGEGN 城市中心资料中的澳门代表点作为菜系原产地示意；非东京店铺地址或餐厅坐标。"
+      },
+      "geographyName": "澳门",
+      "geographyNames": {
+        "zh-CN": "澳门",
+        "ja-JP": "マカオ",
+        "en-US": "Macao"
+      },
+      "culinaryNames": {
+        "zh-CN": "澳门料理",
+        "ja-JP": "マカオ料理",
+        "en-US": "Macanese Cuisine"
+      }
+    },
+    {
+      "id": "cn.taiwan",
+      "countryId": "cn",
+      "name": "台湾料理",
+      "culinaryName": "台湾料理",
+      "culinaryIntro": "台湾地区的饮食融合闽南、客家、原住民族与战后移民风味，形成牛肉面、卤肉饭、小吃与夜市饮食等地方特色；作为中国地方料理节点，供未来台湾餐厅的料理归类使用。",
+      "aliases": [
+        "台湾菜",
+        "台湾小吃",
+        "タイワン料理",
+        "Taiwanese cuisine"
+      ],
+      "sources": [
+        {
+          "label": "台湾观光署：台湾美食",
+          "url": "https://eng.taiwan.net.tw/m1.aspx?sNo=0002026"
+        }
+      ],
+      "reviewedOn": "2026-12-28",
+      "mapAnchor": {
+        "lat": 25.08,
+        "lon": 121.52,
+        "label": "台北 · 区域示意锚点",
+        "type": "representative-city-center",
+        "coordinateSystem": "WGS-84",
+        "source": "https://ungegn.un.org/dashboard/cities/details?id=2375",
+        "note": "以 UNGEGN 城市中心资料中的台北代表点作为菜系原产地示意；非东京店铺地址或餐厅坐标。"
+      },
+      "geographyName": "台湾",
+      "geographyNames": {
+        "zh-CN": "台湾",
+        "ja-JP": "台湾",
+        "en-US": "Taiwan"
+      },
+      "culinaryNames": {
+        "zh-CN": "台湾料理",
+        "ja-JP": "台湾料理",
+        "en-US": "Taiwanese Cuisine"
       }
     }
   ],

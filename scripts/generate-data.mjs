@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
-import { validateAbout, validateCityCatalog, validateManifest } from "../app/catalog/validation.mjs";
+import { validateAbout, validateArchivedCountryStamps, validateCityCatalog, validateGlobalTaxonomy, validateManifest } from "../app/catalog/validation.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 
 const args = process.argv.slice(2);
@@ -29,6 +29,13 @@ const cuisines = await read("data/" + manifest.global.cuisinesUrl);
 const about = await read("data/" + manifest.global.aboutUrl);
 const validation = validateManifest(manifest);
 if (!validation.valid) throw new Error(validation.errors.join("; "));
+const taxonomyValidation = validateGlobalTaxonomy(geography, cuisines);
+if (!taxonomyValidation.valid) throw new Error(taxonomyValidation.errors.join("; "));
+const archivedStampManifest = await read("assets/passports/stamps/archive/countries/manifest.json");
+const archivedStampValidation = await validateArchivedCountryStamps(archivedStampManifest, {
+  readResource: (resource) => readFile(fromSource(resource))
+});
+if (!archivedStampValidation.valid) throw new Error(archivedStampValidation.errors.join("; "));
 if (!validateAbout(about)) throw new Error("Incomplete trilingual About content");
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
