@@ -4,14 +4,14 @@
   "taxonomyVersion": 3,
   "dataVersion": "tokyo-2026-12-27-rc6.25",
   "global": {
-    "geographyUrl": "global/geography-8a4d2698a5617f8d.json",
+    "geographyUrl": "global/geography-b5d7287952837eab.json",
     "cuisinesUrl": "global/cuisines-95d4d66bf85e87d7.json",
     "aboutUrl": "global/about-3705446cb860092e.json",
-    "geographyVersion": "8a4d2698a5617f8d",
+    "geographyVersion": "b5d7287952837eab",
     "cuisinesVersion": "95d4d66bf85e87d7",
     "aboutVersion": "3705446cb860092e",
-    "cameraIndexUrl": "global/cameraIndex-01b3cfacdd84af91.json",
-    "cameraIndexVersion": "01b3cfacdd84af91"
+    "cameraIndexUrl": "global/cameraIndex-e35ccd0e69a74b94.json",
+    "cameraIndexVersion": "e35ccd0e69a74b94"
   },
   "cities": [
     {

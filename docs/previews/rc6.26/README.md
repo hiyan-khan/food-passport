@@ -1,16 +1,29 @@
 # RC6.26 候选版本截图验收集
 
 生成脚本：`tests/rc626-screenshots.mjs`
-生成日期：2026-12-28
+生成日期：2026-12-28（地球仪归属整改后重新生成）
 格式：WebP（质量 0.92，由 Playwright 全分辨率 PNG 截图转换；PNG 原图保存在仓库外 `..\rc626-candidate\screenshots-png\`）
-数量：52 张，总计约 4.5 MB（WebP）。
+数量：主集 52 张约 4.5 MB + `map-fix/` 整改前后对比 24 张约 2.1 MB（WebP）。
 
 ## 构建与数据来源
 
-- 候选 RC6.26：LF 源提交 `309425972dcb1e075089c55370df1a2534a1086b`，受限构建 `a226739035610f80fbfc`（本地以 `scripts/build-restricted.mjs` 从 LF Git 源码重建）。
+- 当前候选 RC6.26（整改后）：LF 源提交 `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`，受限构建 `51c8e9ba56d68d28f851`（450 文件，含 `mapOwnership` 与 `cameraIndex` `countryId`）。
+- 整改前候选（用于对比）：源提交 `3094259`，受限构建 `a226739035610f80fbfc`（449 文件；已被 2026-12-28 负责人预览验收退回，原因：中国高亮时台湾仍独立亮蓝）。
 - 对比基线 RC6.25：源提交 `30be210f146335aa2ef5111405544b77b5ed519d` / 发布源 `99f3805`，LF 重建构建 `3eac4deead7ae5df6c32`（与 RC6.25 生产构建一致）。
 - 所有截图均为本地构建 + Playwright（Chromium 桌面 1366×900；Pixel 7 移动设备模拟，412×915）生成，不使用真实用户数据，不连接生产账户。护照截图使用脚本内置的**合成测试快照**（仅本机 mock API 提供），包含历史 `country:hk`（已盖章并重印，`reprintId: "reprint-hk-1"`）与 `country:mo`（已盖章）记录。
 - 字体/浏览器均为本机 Playwright Chromium 环境；与受控预览环境同一份构建源码，预览站点本身受 Cloudflare Access 保护。
+
+## 地球仪归属整改前后对比（`map-fix/`，24 张）
+
+生成脚本：`tests/rc626-map-fix-screenshots.mjs`
+
+文件名模式：`map-fix-{before,after}-{desktop,mobile}-{dark,light}-{01-world,02-east-asia,03-china-local}.webp`
+
+- `before-*`：整改前候选构建 `a226739035610f80fbfc`；`after-*`：整改后候选构建 `51c8e9ba56d68d28f851`。
+- `01-world`：世界视角未选中状态（四区域同色）。
+- `02-east-asia`：选择东亚/中国国家视角（选中中国）：整改前中国大陆灰蓝高亮而台湾独立亮蓝；整改后中国大陆、台湾、香港、澳门统一高亮（`selectedOwners [46,196,197,198]`）。
+- `03-china-local`：进入中国 local 地方料理层级（聚焦湖南以便台湾入镜）：整改前台湾仍亮蓝；整改后台湾与大陆、港澳统一高亮；无 hk/mo/tw 国家标签。
+- 颜色规则与完整说明见 `docs/MAP-OWNERSHIP.md`；像素级分类、取消选中、点击拾取与未来 L4 由 `tests/map-ownership-ui.mjs` 自动断言。
 
 ## 文件索引
 

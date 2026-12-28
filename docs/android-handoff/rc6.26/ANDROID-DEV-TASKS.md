@@ -19,12 +19,14 @@
 - [ ] 在 Android 仓库记录当前基线版本/提交、现有数据同步、地球仪/地图、护照/印章/奖励、账户/备份、离线缓存模块位置。
 - [ ] 核对当前客户端与 Web RC6.25 的差异和既有本地数据结构；保留回滚分支/tag。
 - [ ] 确认 Android 不依赖 Web 仓库 `docs/`、测试或 Vite/Node 构建产物路径；只消费本交接包的数据契约与素材路径。
+- [ ] **地球仪归属整改同步（2026-12-28 新规则）**：按 `contract/MAP-OWNERSHIP.md` 与 `NOTICE-MAP-OWNERSHIP-FIX.md` 更新地图渲染，不得沿用旧交接包“HKG/MAC 映射归档元数据”的规则；原始几何/ownership PNG 不改。
 
 **完成标准**：提交基线审计记录与改动计划，无任何生产配置改动。
 
 ## 2. 发布数据与 manifest 同步层
 
 - [ ] 支持 manifest 字段：`manifestVersion`、`taxonomyVersion`、`dataVersion`、`global.geographyUrl`/`geographyVersion`、`global.cuisinesUrl`/`cuisinesVersion`、`global.cameraIndexUrl`/`cameraIndexVersion`、`cities[].catalogUrl`/`dataVersion`/`status`/`names`。
+- [ ] 支持 `geography.mapOwnership`（`unifiedCountryId:"cn"`、`featureCountryOverrides:{HKG:"cn",MAC:"cn",TWN:"cn"}`）与 cameraIndex 每个 feature 的 `countryId`；原始 `iso3`/`owner` 保留但不得直接作为产品地图归属。
 - [ ] manifest `no-cache` 拉取；哈希 global/cuisines/city 文件按 contentVersion 不可变缓存；原子替换 release，避免混用版本。
 - [ ] 网络/解析失败时保留上次有效 release；不静默回退到手工旧分类数据；记录缓存更新与失败回退测试。
 - [ ] 数据 DTO 支持：
@@ -80,14 +82,18 @@
 
 **完成标准**：Android 单元测试覆盖：归档新发放阻断、旧奖励迁移、放置/重印、删除访问重算、纪念章不阻断；与 Web 合成向量结果一致。
 
-## 7. 地球仪、地图与探索显示
+## 7. 地球仪、地图与探索显示（含 2026-12-28 归属整改）
 
-- [ ] 地图 ownership/feature 的 `HKG`/`MAC` 可解析到归档国家元数据，用于历史锚点/历史探索光点和归属识别；不得产生 `hk`/`mo`/`tw` 国家标签或国家节点。
-- [ ] 地球仪层级（world/region/country/local）与缩放可逆；历史归档锚点可点亮；未来 L4 节点无餐厅行时不显示 local 标签。
-- [ ] 目录筛选、搜索、随机、详情、地球仪选中范围使用同一现役目录规则；验证 `Hong Kong` 搜索无国家项/无伪造门店。
-- [ ] 三语、深浅色、桌面/移动布局验证；不要改变 Web 的视觉基线。
+- [ ] **产品归属统一**：原始 `CHN`（rasterId 196）、`TWN`（46）、`HKG`（198）、`MAC`（197）全部解析为现役 `cn`；不得把 `HKG`/`MAC` 映射归档元数据作为地图产品归属；不得产生 `hk`/`mo`/`tw` 地图国家标签或节点。
+- [ ] **保留原始地理**：不修改/删除 `ne-50m-admin0.geojson` 多边形或 `country-ownership.png`；几何哈希保持 `6438fcde...` / `3dc272f5...`；台湾/香港/澳门岛屿与海岸轮廓完整。
+- [ ] **统一着色**：像素模式海洋 `rgb(6,30,56)`、未选中陆地 `rgb(82,192,235)`、选中 `rgb(102,163,171)`（光照 `0.66+0.34*depth`）；矢量模式未选中 `#52c0eb`、选中 `#66a3ab`；选中中国时高亮 owner 集合必须为 `{46,196,197,198}`；取消选中四者同色；深浅色模式使用同一归属规则。
+- [ ] **高亮/聚焦/点击拾取**：`countryAt(lat,lon)` 对台北/高雄/香港/澳门/北京/上海采样返回 `cn` active（非归档）；国家级视角点击相关区域（含台湾/港澳）进入中国 L3 节点（单击与双击缩放不冲突）；中国聚焦/覆盖率 bounds 合并 CHN/TWN/HKG/MAC 四 feature；返回上一级 local→country 保持统一高亮，region/world 取消高亮恢复同色。
+- [ ] **标签/统计/探索进度**：地图标签仅现役节点，无 hk/mo/tw；中国/东亚/亚洲陆地采样与目录、搜索、随机、探索摘要/餐厅计数统一按 `cn` 归并。
+- [ ] **中国 L4 地方料理**：`cn.hong-kong`、`cn.macao`、`cn.taiwan` 保留锚点（22.27,114.17 / 22.2,113.55 / 25.08,121.52）；未来餐厅行存在时在 local 层显示独立标签、可聚焦/筛选，地方料理奖励光点用对应锚点；零餐厅行不伪造 local 标签。
+- [ ] 地球仪层级（world/region/country/local）与缩放可逆；三语、深浅色、桌面/移动布局；不改变 Web 已验收视觉基线（除修复归属着色）。
+- [ ] 历史 `country:hk`/`country:mo` 印章/奖励/重印/账户同步兼容不受地图归属统一影响（归档仅用于护照历史，不用于地图）。
 
-**完成标准**：模拟器/真机/截图验证地图可逆、历史锚点、无归档标签、无 `tw` 节点。
+**完成标准**：Android 端新增地图归属/着色/点击拾取专项自动化测试并全部通过（对照 `tests/map-ownership.test.mjs`、`tests/map-ownership-ui.mjs` 场景）；模拟器/真机/截图验证选中/未选中/深浅色/点击拾取/未来 L4 锚点/三语，无归档标签、无 `tw` 节点，原始几何哈希未变。
 
 ## 8. 账户同步、冲突与多设备
 
@@ -122,6 +128,7 @@
 - [ ] 单元/集成测试：数据解析校验、缓存/失败回退、本地迁移/备份、奖励阻断/历史奖励、访问删除/纪念章重算、同步合并/冲突/重印、UI 三语/主题。
 - [ ] 模拟器测试 + 真机测试（如客户要求）并记录设备型号/系统/版本/构建源提交/APK 版本。
 - [ ] 回归既有 Android 功能：登录/会话、目录、搜索/筛选/随机、地球仪、护照、收藏、打卡、备份、设置；无回归。
+- [ ] 完成新增专项：地图归属（HKG/MAC/TWN→cn）、像素/矢量着色、选中/取消选中、深浅色、点击拾取进入中国 L3、局部 L4 锚点聚焦/筛选/高亮、标签与探索统计；并核对 `contract/MAP-OWNERSHIP.md` 全部条款。
 - [ ] 测试不连接生产数据库/真实账户；使用隔离后端/合成数据。
 
 **完成标准**：输出独立 Android 验收报告（版本、提交、测试命令、结果、截图、已知问题）；在报告中明确与 Web RC6.26 的同步点。

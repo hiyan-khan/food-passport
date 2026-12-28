@@ -7,20 +7,23 @@
 | 项目 | 值 |
 | --- | --- |
 | Web 候选版本 | Alpha 0.1 RC6.26 candidate（港澳台 L4 料理分类整改） |
-| 状态 | 候选预览已部署；**未部署生产、未修改生产数据库或真实用户数据**；等待负责人授权正式发布 |
-| 构建源提交 | `309425972dcb1e075089c55370df1a2534a1086b`（分支 `development/hk-mo-tw-l4-classification`） |
-| 已验收实现提交 | `50edbd2adb4d680911946210820ec71f33f59f05`、`b98ccf7992c44bcb80d887c6811ce2bbb3b76378`（负责人 2026-12-28 阶段验收通过） |
-| 候选准备提交 | `76e2015`（RC6.26 版本标识）、`3094259`（PWA 静态缓存预热队列修复） |
-| 构建标识（受限构建） | `a226739035610f80fbfc`，449 个文件；`_worker.js` SHA-256 `9BDCCF0B985A4B0F1D18D1C4A4D094ED6F5F719E8536C9454246DBF42250F27B` |
+| 状态 | 候选预览已部署（含地球仪渲染归属整改）；**未部署生产、未修改生产数据库或真实用户数据**；等待负责人重新验收正式发布 |
+| 构建源提交 | `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`（分支 `development/hk-mo-tw-l4-classification`，地球仪归属整改后的最终候选源） |
+| 已验收实现提交 | `50edbd2adb4d680911946210820ec71f33f59f05`、`b98ccf7992c44bcb80d887c6811ce2bbb3b76378`（负责人 2026-12-28 阶段验收通过；RC6.26 候选在此基础上整改地球仪渲染归属） |
+| 候选准备提交 | `76e2015`（RC6.26 版本标识）、`3094259`（PWA 静态缓存预热队列修复）、`db2f900`（地球仪归属统一修复） |
+| 构建标识（受限构建） | `51c8e9ba56d68d28f851`，450 个文件；`_worker.js` SHA-256 `5B8D7702934011D22F98AD96FA70B8C0D673B17F0DC8F36AF3F3224ADADAEE7B` |
 | manifestVersion | `2026-12-28-alpha-0.1-rc6.26-preview` |
-| 全球地理 contentVersion | `8a4d2698a5617f8d`（`global/geography-8a4d2698a5617f8d.json`） |
+| 全球地理 contentVersion | `b5d7287952837eab`（`global/geography-b5d7287952837eab.json`，含 `mapOwnership`） |
 | 全球料理 contentVersion | `95d4d66bf85e87d7`（`global/cuisines-95d4d66bf85e87d7.json`） |
+| 相机索引 contentVersion | `e35ccd0e69a74b94`（`global/cameraIndex-e35ccd0e69a74b94.json`，每个 feature 含 `countryId`） |
 | 城市目录内容版本 | `tokyo-2026-12-27-rc6.25`（餐厅数据本轮未改） |
-| 受控预览部署 | `eedcf67d-335d-4b90-93ea-778f256d7565`，源提交 `3094259`，Cloudflare Pages 项目 `food-passport-preview`，环境 `preview`，阶段 `success` |
-| 预览地址（需既有 Cloudflare Access 授权） | 固定地址：`https://eedcf67d.food-passport-preview.pages.dev/`；分支别名：`https://development-hk-mo-tw-l4-clas.food-passport-preview.pages.dev/` |
+| 受控预览部署 | `fada7a44-30de-4cbe-a704-2d20639c287e`，源提交 `db2f900`，Cloudflare Pages 项目 `food-passport-preview`，环境 `preview`，阶段 `success`（2026-12-28T12:29:30Z） |
+| 预览地址（需既有 Cloudflare Access 授权） | 固定地址：`https://fada7a44.food-passport-preview.pages.dev/`；分支别名：`https://development-hk-mo-tw-l4-clas.food-passport-preview.pages.dev/` |
 | 生产状态 | **未改动**；生产仍为 RC6.25 `f6bd7389-de0e-4697-9561-11c0e4652a75`（构建 `3eac4deead7ae5df6c32`） |
 
 > 预览项目与 `*.pages.dev` 预览地址受现有 Cloudflare Access 保护，未登录请求返回 302 到 Cloudflare Access；由负责人使用既有授权访问即可。Android 同步不得连接生产测试账号或写入真实用户数据。
+>
+> **RC6.26 候选修订（地球仪归属整改）**：负责人预览验收发现中国高亮时台湾仍独立亮蓝，已修复。最终产品地图归属规则：原始 `HKG`（rasterId 198）、`MAC`（197）、`TWN`（46）与 `CHN`（196）统一解析为现役 `cn`，用于着色、高亮、点击拾取、标签、聚焦与统计；原始 Natural Earth 几何/海岸线/岛屿轮廓/ownership PNG 未修改（文件哈希保持原样）。详见 [`contract/MAP-OWNERSHIP.md`](contract/MAP-OWNERSHIP.md) 与 [`NOTICE-MAP-OWNERSHIP-FIX.md`](NOTICE-MAP-OWNERSHIP-FIX.md)。此前交接包中“将 HKG/MAC 地图归属映射到归档元数据”的旧表述已废弃；归档 `hk`/`mo` 只用于历史护照印章/奖励/重印兼容，不用于地图国家归属。
 
 ## 1. 交接包文件清单
 
@@ -31,10 +34,10 @@
 | 文件 | 说明 |
 | --- | --- |
 | `data/manifest.json` | 构建后的正式 manifest；`global.geographyUrl` / `cuisinesUrl` 指向内容哈希文件；`global.geographyVersion = 8a4d2698a5617f8d`、`cuisinesVersion = 95d4d66bf85e87d7`；`cameraIndexUrl` 为相机索引；`cities[0].catalogUrl` 指向东京目录哈希文件 |
-| `data/global/geography-8a4d2698a5617f8d.json` | 现役 246 国家/地区 + 归档 2（`hk`、`mo`）、35 地理分区、25 文化分区、246 现役映射 + 2 归档映射、区域政策 |
+| `data/global/geography-b5d7287952837eab.json` | 现役 246 国家/地区 + 归档 2（`hk`、`mo`）、35 地理分区、25 文化分区、246 现役映射 + 2 归档映射、`mapOwnership`（HKG/MAC/TWN → cn）、区域政策 |
 | `data/global/cuisines-95d4d66bf85e87d7.json` | 42 个 L4 料理节点（含中国 17 个，新增 `cn.hong-kong`、`cn.macao`、`cn.taiwan`）、`dishes` 4 项、`countryCuisines` 43 项 |
 | `data/cities/tokyo/tokyo-2026-12-27-rc6.25.json` | 东京公开目录；238 条稳定记录（232 可搜索门店 + 1 纪念条目 + 5 未公开/待处理）；本轮未改任何餐厅记录 |
-| `data/global/cameraIndex-01b3cfacdd84af91.json` | 地图相机轮廓索引（未改） |
+| `data/global/cameraIndex-e35ccd0e69a74b94.json` | 地图相机轮廓索引：每个 feature 保留原始 `iso3`/`owner`/`points`，新增产品归属 `countryId`（`TWN`/`CHN`/`MAC`/`HKG` 均为 `"cn"`） |
 | `data/global/about-3705446cb860092e.json` | 关于页三语内容（未改） |
 
 ### 1.2 归档印章素材（`assets/passports/stamps/archive/countries/`）
@@ -52,7 +55,8 @@
 | 文件 | 说明 |
 | --- | --- |
 | `contract/user-data-v0.3.schema.json` | 用户状态 / 账户快照 schema v3 的 JSON Schema（未改版） |
-| `contract/DATA-CONTRACT.md` | manifest、地理、料理、地图、未来餐厅数据与校验规则 |
+| `contract/DATA-CONTRACT.md` | manifest、地理、料理、地图归属、未来餐厅数据与校验规则 |
+| `contract/MAP-OWNERSHIP.md` | 地图归属、着色、高亮、点击拾取、聚焦、L4 锚点与深浅色/三语规范 |
 | `contract/ACCOUNT-SYNC-CONTRACT.md` | 账户快照 v3 字段投影、同步合并 / 冲突 / 重印 / 归档奖励保留语义、现有服务端 API 参考 |
 
 ### 1.4 开发任务文档
@@ -84,7 +88,7 @@
 
 关键规则（详见 `contract/DATA-CONTRACT.md` 与 `contract/ACCOUNT-SYNC-CONTRACT.md`）：
 
-1. **现役与归档分离**：`countries` / `geographicCountryMappings` 仅现役；`hk`/`mo` 只存在于 `archivedCountries` / `archivedGeographicCountryMappings`。现役目录、国家选择、标签、搜索、未获得国家章目录只使用现役集合。
+1. **现役与地图归属**：`countries` / `geographicCountryMappings` 仅现役；`hk`/`mo` 只存在于 `archivedCountries` / `archivedGeographicCountryMappings`。现役目录、国家选择、标签、搜索、未获得国家章目录只使用现役集合。地图产品归属按 `mapOwnership` 将原始 `HKG`/`MAC`/`TWN` 与 `CHN` 统一解析为 `cn`（rasterId 198/197/46/196），原始 Natural Earth 几何、海岸线、岛屿轮廓、rasterId 与 ownership PNG 不改；选中中国时高亮 owner 集合为 `{46,196,197,198}`，取消选中四者同色，点击拾取/聚焦/统计/标签统一归中国。归档 `hk`/`mo` 不用于地图归属。
 2. **历史兼容**：历史奖励 `country:hk` / `country:mo`、盖章位置、`placementId`、`sourceVisitId`、`reprintId` / `reprintedAt` 必须无损保留、显示与同步；标题使用系统区域名称（`Intl.DisplayNames` 等价，`HK`/`MO`）回退归档国家对象后按现有规则追加「料理」/` cuisine`；渲染使用归档路径。
 3. **不发新章**：`country:hk`、`country:mo`、`country:tw` 永远不新发放；新 L4 地方料理印章仍受 `localCuisineStampsEnabled` 控制（当前 `false`）；三项纪念章开关也保持 `false`。
 4. **未来餐厅**：港澳台餐厅统一 `country_id: "cn"`、`cuisine_country_ids: ["cn"]`、`cuisine_region_ids: ["cn.hong-kong" | "cn.macao" | "cn.taiwan"]`；拒绝 `country_id` / `cuisine_country_ids` 为 `hk`/`mo`/`tw` 以及 L4 与国家不匹配的数据。
@@ -108,6 +112,7 @@ npm run data:validate
 npm run data:build
 pnpm run test:workers
 pnpm run test:built
+node tests/map-ownership-ui.mjs            # 需先构建本地 dist（地图着色/拾取/未来 L4 UI）
 node tests/archive-compatibility-ui.mjs   # 需先按脚本注释构建 acceptance 预览
 ```
 

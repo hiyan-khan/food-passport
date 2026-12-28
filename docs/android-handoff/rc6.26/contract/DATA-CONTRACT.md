@@ -10,7 +10,7 @@
   - `dataVersion`：`tokyo-2026-12-27-rc6.25`；
   - `global.geographyUrl` / `global.geographyVersion`：内容哈希文件与版本；
   - `global.cuisinesUrl` / `global.cuisinesVersion`：内容哈希文件与版本；
-  - `global.cameraIndexUrl` / `global.cameraIndexVersion`：地图相机轮廓索引；
+  - `global.cameraIndexUrl` / `global.cameraIndexVersion`：地图相机轮廓索引；每个 feature 为 `{iso3, owner, countryId, points}`，其中 `iso3`/`owner` 为原始 Natural Earth 标识，`countryId` 为产品归属（`TWN`/`CHN`/`MAC`/`HKG` 均为 `"cn"`）；
   - `cities[]`：`id`、三语 `names`、`status`（`open` / `unavailable`）、`dataVersion`、`catalogUrl`（开放城市为哈希目录路径）。
 - 加载语义与 Web 对齐：manifest 每次 `no-cache` 获取；内容哈希的 global/city JSON 校验 `contentVersion` 后按内容版本缓存；网络失败时使用内存/最近一次有效 release 回退，但不得静默改用手工旧数据。Android 应原子替换整个 release 快照（manifest + geography + cuisines + city），避免混用不同版本文件。
 
@@ -20,7 +20,7 @@
 
 | 字段 | RC6.26 值/说明 |
 | --- | --- |
-| `version` | `global-geography-2026-12-28-rc6.26-hk-mo-archive` |
+| `version` | `global-geography-2026-12-28-rc6.26-hk-mo-tw-ownership` |
 | `countries[]` | **246** 个现役 UN M49 国家/地区；每项含 `id`、`name`、`isoAlpha2Code`、`isoAlpha3Code`、`m49Code`、`m49`、`classificationStatus`、`mappingBasis`、`aliases`、`continent`、`regionId`、`primaryRegionId`、`productContinent`、`culturalTags`、可选 `mapAnchor` |
 | `archivedCountries[]` | **2** 个历史对象：`hk`、`mo`，字段与 RC6.25 原始对象逐字段一致（`name` 为 `China, Hong Kong Special Administrative Region` / `China, Macao Special Administrative Region`，ISO2/ISO3 为 `HK`/`HKG`、`MO`/`MAC`，M49 为 `344`/`446`，`mapAnchor` 为 `{lat:22.449,lon:114.098}` / `{lat:22.13,lon:113.556}`，`regionId`/`primaryRegionId` 为 `"东亚"`，`productContinent` 为 `"亚洲"`） |
 | `geographicCountryMappings[]` | **246** 个现役映射；每项 `countryId`、`regionIds[]`、`restaurantRegionIds[]`、`status`、`reviewRequired`；`regionIds`/`restaurantRegionIds` 只能引用 `geographicRegions[].id` |
@@ -30,14 +30,15 @@
 | `culturalRegions[]` | 25 个文化导航分区（未改） |
 | `continentIds` / `continentNames` | 大洲 id/三语名（未改） |
 | `regionPolicy` | 含 `activeRestaurantCountryIds`（45，不含 `hk`/`mo`/`tw`）、`countryCatalogScope`、`archivedCountryPolicy`、`archivedOn: "2026-12-28"` 等 |
-| `boundaryResourceUrl` / `ownershipResourceUrl` | 地图边界与归属图资源（未改） |
+| `boundaryResourceUrl` / `ownershipResourceUrl` | 地图边界与归属图资源（原始文件未改；哈希见 `MAP-OWNERSHIP.md`） |
+| `mapOwnership` | `{ unifiedCountryId: "cn", featureCountryOverrides: { HKG:"cn", MAC:"cn", TWN:"cn" }, policy: "..." }`；产品地图归属覆盖映射，详见 `MAP-OWNERSHIP.md` |
 
 关键不变量：
 
 - `countries` + `archivedCountries` 合计保留 248 条原 M49 名录；id / M49 / ISO2 / ISO3 在合集内均唯一。
 - `hk`、`mo` 不得出现在 `countries` 或 `geographicCountryMappings`；`tw` 不得作为单独国家对象出现（`countries`/`archivedCountries` 均没有 `tw`；`countryCuisines` 也没有 `hk`/`mo`/`tw`）。
 - 归档国家只用于历史奖励/护照/展示/地图归属与纪念章兼容查询，不得进入国家选择器、国家标签、搜索国家项、目录国家筛选、未获得国家章目录或新奖励逻辑。
-- 地图 ownership/feature 的 `HKG`/`MAC` 可以映射到归档国家元数据用于历史锚点/光点/识别，但不生成 `hk`/`mo` 国家标签或节点。
+- 地图产品归属：原始 feature `HKG`（rasterId 198）、`MAC`（197）、`TWN`（46）、`CHN`（196）经 `mapOwnership.featureCountryOverrides`/`isoAlpha3Code` 统一解析为现役 `cn` 对象，用于着色、高亮、点击拾取、标签、聚焦和统计；原始几何/海岸线/岛屿轮廓/`rasterId`/ownership PNG 不改，也不得删除多边形。选中中国时高亮 owner 集合为 `{46,196,197,198}`；取消选中及未选中状态四者同色；永不生成 `hk`/`mo`/`tw` 地图国家标签或节点。归档 `hk`/`mo` 只用于历史护照/印章兼容（见根目录 `docs/MAP-OWNERSHIP.md` 与本目录 `MAP-OWNERSHIP.md`）。
 
 ## 3. cuisines（料理分类、菜品与地方料理）
 

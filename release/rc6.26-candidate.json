@@ -1,9 +1,10 @@
 {
   "release": "rc6.26",
+  "revision": "r2-globe-ownership-fix",
   "version": "Alpha 0.1 RC6.26 candidate",
   "status": "candidate-preview",
   "generatedOn": "2026-12-28",
-  "sourceCommit": "309425972dcb1e075089c55370df1a2534a1086b",
+  "sourceCommit": "db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2",
   "branch": "development/hk-mo-tw-l4-classification",
   "baseStableCommit": "30be210f146335aa2ef5111405544b77b5ed519d",
   "implementationCommits": [
@@ -12,20 +13,35 @@
   ],
   "candidatePreparationCommits": [
     "76e2015ba58ccf60c7e8657f7bd3bdfe79edd009",
-    "309425972dcb1e075089c55370df1a2534a1086b"
+    "309425972dcb1e075089c55370df1a2534a1086b",
+    "1a6365d61ee8cf82d3e4bf803483fb9c25306d57",
+    "db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2"
   ],
-  "build": "a226739035610f80fbfc",
+  "build": "51c8e9ba56d68d28f851",
   "buildCommand": "node scripts/build-restricted.mjs",
-  "fileCount": 449,
+  "fileCount": 450,
   "filesManifest": "rc6.26-candidate-files.json",
-  "workerSha256": "9BDCCF0B985A4B0F1D18D1C4A4D094ED6F5F719E8536C9454246DBF42250F27B",
+  "workerSha256": "5B8D7702934011D22F98AD96FA70B8C0D673B17F0DC8F36AF3F3224ADADAEE7B",
   "manifestVersion": "2026-12-28-alpha-0.1-rc6.26-preview",
   "data": {
     "cityDataVersion": "tokyo-2026-12-27-rc6.25",
-    "geographyVersion": "global-geography-2026-12-28-rc6.26-hk-mo-archive",
-    "geographyContentVersion": "8a4d2698a5617f8d",
+    "geographyVersion": "global-geography-2026-12-28-rc6.26-hk-mo-tw-ownership",
+    "geographyContentVersion": "b5d7287952837eab",
     "cuisinesVersion": "global-cuisine-taxonomy-2026-12-28-rc6.26-hk-mo-tw-l4",
     "cuisinesContentVersion": "95d4d66bf85e87d7",
+    "cameraIndexContentVersion": "e35ccd0e69a74b94",
+    "mapOwnership": {
+      "unifiedCountryId": "cn",
+      "featureCountryOverrides": { "HKG": "cn", "MAC": "cn", "TWN": "cn" },
+      "rawFeatures": {
+        "CHN": { "rasterId": 196, "countryId": "cn" },
+        "TWN": { "rasterId": 46, "countryId": "cn" },
+        "HKG": { "rasterId": 198, "countryId": "cn" },
+        "MAC": { "rasterId": 197, "countryId": "cn" }
+      },
+      "rawGeometrySha256": "6438fcde55ec409c5dbc81f20ba7a168d9a5b654897a908aacfd5297d095bcb2",
+      "rawOwnershipRasterSha256": "3dc272f53ca95c3ea7f38f378b74873702919d5536d25fd722bf06276c6a6239"
+    },
     "activeCountries": 246,
     "archivedCountries": 2,
     "activeCountryStamps": 245,
@@ -45,15 +61,24 @@
     "project": "food-passport-preview",
     "environment": "preview",
     "branch": "development/hk-mo-tw-l4-classification",
-    "deployment": "eedcf67d-335d-4b90-93ea-778f256d7565",
-    "sourceCommit": "309425972dcb1e075089c55370df1a2534a1086b",
+    "deployment": "fada7a44-30de-4cbe-a704-2d20639c287e",
+    "sourceCommit": "db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2",
     "stage": "deploy",
     "stageStatus": "success",
-    "createdOn": "2026-12-28T12:06:03.54115Z",
-    "fixedUrl": "https://eedcf67d.food-passport-preview.pages.dev/",
+    "createdOn": "2026-12-28T12:29:30.809069Z",
+    "fixedUrl": "https://fada7a44.food-passport-preview.pages.dev/",
     "aliasUrl": "https://development-hk-mo-tw-l4-clas.food-passport-preview.pages.dev/",
     "accessProtected": true,
     "accessCheck": "HTTP 302 to tight-poetry-e14f.cloudflareaccess.com/cdn-cgi/access/login/..."
+  },
+  "previousCandidate": {
+    "status": "superseded-after-manual-preview-rejection",
+    "reason": "负责人预览发现选中中国时台湾仍独立亮蓝；地图渲染层未同步产品归属规则。",
+    "sourceCommit": "309425972dcb1e075089c55370df1a2534a1086b",
+    "build": "a226739035610f80fbfc",
+    "files": 449,
+    "previewDeployment": "eedcf67d-335d-4b90-93ea-778f256d7565",
+    "previewUrl": "https://eedcf67d.food-passport-preview.pages.dev/"
   },
   "production": {
     "deployed": false,
@@ -79,11 +104,13 @@
     "rollbackCommand": "node scripts/deploy-cloudflare.mjs rollback rc6.25 --yes"
   },
   "tests": {
-    "node": "313/313 passed",
-    "dataValidate": "passed (238 unique stable IDs / 238 records; 246 active + 2 archived countries; 42 cuisine regions)",
+    "node": "317/317 passed",
+    "mapOwnershipNode": "tests/map-ownership.test.mjs 4/4 passed",
+    "mapOwnershipUi": "tests/map-ownership-ui.mjs passed (desktop/mobile × dark/light + future China L4)",
+    "dataValidate": "passed (238 unique stable IDs / 238 records; 246 active + 2 archived countries; 42 cuisine regions; mapOwnership validated)",
     "dataBuild": "passed (232 searchable stores, 1 memorial entry; tokyo-2026-12-27-rc6.25)",
     "workers": "4 files / 13 tests passed",
-    "builtSmoke": "1 file / 3 tests passed on build a226739035610f80fbfc",
+    "builtSmoke": "1 file / 3 tests passed on build 51c8e9ba56d68d28f851",
     "postgresFirstWrite": "1/1 passed",
     "adminUi": "17 browser checks passed",
     "explorationUi": "8 groups passed (desktop/android/firefox/webkit/iphone + denied/timeout/restricted)",
@@ -91,13 +118,15 @@
     "alphaUi": "passed",
     "stampDrawerUi": "passed",
     "archiveCompatibilityUi": "3/3 passed (desktop 1366x900, Pixel 7, load fallback/cache update)",
-    "artworkAudit": "passed",
-    "snapshotV3Audit": "passed"
+    "artworkAudit": "passed"
   },
   "artifacts": {
     "report": "docs/RC6.26-CANDIDATE-REPORT.md",
+    "mapOwnershipSpec": "docs/MAP-OWNERSHIP.md",
     "screenshots": "docs/previews/rc6.26/",
+    "mapFixScreenshots": "docs/previews/rc6.26/map-fix/",
     "androidHandoff": "docs/android-handoff/rc6.26/",
+    "androidMapFixNotice": "docs/android-handoff/rc6.26/NOTICE-MAP-OWNERSHIP-FIX.md",
     "candidateFilesManifest": "release/rc6.26-candidate-files.json"
   },
   "notExecuted": [
