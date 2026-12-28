@@ -97,7 +97,7 @@
 
 - Node 专项 `tests/map-ownership.test.mjs`：原始几何/ownership PNG 哈希与多边形数量未变；PNG 解码采样 raw rasterId（台北 46、香港 198、澳门 197、北京/上海/海南 196、东京 136）；映射均解析 `cn`/`jp`；`selectedOwnersForCountry("cn")` = `[46,196,197,198]`；`globeOwnerColor` 选中/未选中统一；`validateGlobalTaxonomy` 强制 `mapOwnership`；未来中国 L4 合成餐厅的独立锚点、本地筛选与探索摘要 1 个中国。
 - 浏览器专项 `tests/map-ownership-ui.mjs`：桌面 1366×900 与 Pixel 7 设备模拟 × dark/light，验证选中中国时大陆/台湾画布像素均为 highlight、取消选中均恢复 land、local 层级仍统一高亮、单击台湾拾取进入中国 L3（标题「中餐」，`filter` 为 `cn`/`country`）、无 hk/mo/tw 标签；并通过路由注入合成未来餐厅验证 `cn.hong-kong`/`cn.macao`/`cn.taiwan` 独立 local 标签/锚点聚焦/筛选与三语标题。
-- 既有 `tests/explore.test.mjs`、`tests/archive-compatibility.test.mjs`、`tests/archive-compatibility-ui.mjs` 与完整回归见 RC6.26 候选报告。
+- 既有 `tests/explore.test.mjs`、`tests/archive-compatibility.test.mjs`、`tests/archive-compatibility-ui.mjs` 与完整回归见 [RC6.26 正式发布报告](../../../RC6.26-RELEASE-REPORT.md) 与候选报告。
 
 ## 7. Android 同步要求
 

@@ -1,5 +1,11 @@
 # Culipassia 发布记录
 
+## Alpha 0.1 RC6.26（2026-12-29 正式发布）
+
+已通过 PR #25 合并（合并提交 `cb0f08614809b075af7b0d9b31f926be2a0e70aa`），经 PR #26 登记生产包（合并提交 `42388bde354c09346d9e82981983189044666c31`）后部署至 https://culipassia.com。生产部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`，构建 `51c8e9ba56d68d28f851`（450 文件），发布源码 `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`，ZIP SHA-256 `D44DB8030933A71325DE408553F2662EC0089DAC511F5D46821C4C77CC05F6FB`；上线后验收、兼容性、Android 同步交接与 RC6.25 回滚方案见 [正式发布报告](docs/RC6.26-RELEASE-REPORT.md)。
+
+完成港澳台 L4 料理分类整改（246 现役 + 2 归档国家/地区；42 个 L4 节点，中国 17 个）与地球仪产品归属统一（HKG/MAC/TWN/CHN 统一归属 `cn`，原始几何与素材未改）；保留 245 现役 + 2 归档历史国家章及历史奖励/快照 v3/重印/盖章兼容；修复 PWA 现有标签页升级静态缓存预热队列。未修改数据库/Auth/RLS/服务端/账户同步/印章发放规则，未合并 `development/unified-account-api`，未启用原生账户接口。网站手动深浅色模式切换登记为后续需求，不阻塞本次发布。
+
 ## Alpha 0.1 RC6.25（2026-12-28 正式发布）
 
 已通过 PR #22 合并（合并提交 `b16e6f6f02cbe1e3b3b6d88971d80f76deae3116`），经 PR #23 登记生产包后部署至 https://culipassia.com。生产部署 `f6bd7389-de0e-4697-9561-11c0e4652a75`，构建 `3eac4deead7ae5df6c32`，发布源码 `99f3805429b74adabf897daa533772db331ed85c`；上线后验收、兼容性边界、遗留事项与回滚方案见 [发布报告](docs/RC6.25-LOCAL-RELEASE.md)。

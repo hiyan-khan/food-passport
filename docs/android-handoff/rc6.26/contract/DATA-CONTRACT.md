@@ -1,11 +1,11 @@
 # RC6.26 全球数据契约（Android 同步参考）
 
-权威实现：Web 仓库 `app/catalog/archive.mjs`、`app/catalog/validation.mjs`、`app/catalog/queries.mjs`、`app/catalog/domain.mjs`、`app/explore.mjs`、`app/passport/artwork.mjs`。本文件为 RC6.26 候选同步说明；构建后的实际数据在 `../data/`。
+权威实现：Web 仓库 `app/catalog/archive.mjs`、`app/catalog/validation.mjs`、`app/catalog/queries.mjs`、`app/catalog/domain.mjs`、`app/explore.mjs`、`app/passport/artwork.mjs`。本文件为 RC6.26 正式发布同步说明；构建后的实际数据在 `../data/`。
 
 ## 1. manifest 与加载
 
 - 入口：`data/manifest.json`。必读字段：
-  - `manifestVersion`：本候选 `2026-12-28-alpha-0.1-rc6.26-preview`；
+  - `manifestVersion`：本正式发布版本 `2026-12-28-alpha-0.1-rc6.26-preview`；
   - `taxonomyVersion`：`3`；
   - `dataVersion`：`tokyo-2026-12-27-rc6.25`；
   - `global.geographyUrl` / `global.geographyVersion`：内容哈希文件与版本；
