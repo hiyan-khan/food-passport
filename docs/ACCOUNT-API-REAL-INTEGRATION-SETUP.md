@@ -46,7 +46,7 @@
 - Supabase 官方 Free 套餐：**$0/月**，每个组织最多 **2 个 active 项目**（暂停项目数量不限，可随时暂停/恢复），含 500 MB 数据库/项目、50,000 MAU、5 GB egress、1 GB 文件存储、500,000 Edge Function 调用；Free 项目**连续 1 周无活动会被自动暂停**（联调前如已暂停，Dashboard 点 Restore project；暂停不收费）。**不使用**付费的 Pro（$25/月起）、Database Branching（按小时计费）、PITR、自定义域名等 Add-on。
 - 当前仓库/凭据无法读取 Supabase 组织项目列表（没有 Management API Token）。已知生产 `ntlovpzuiurbhfnxgbql` 是 1 个 active 项目；请负责人登录 <https://supabase.com/dashboard> → 左上角组织切换 → **Projects** 列表确认该组织 active 项目数：
   - 若只有 1 个 active 项目：**可以在 Free 套餐内新建第 2 个测试项目，$0，不产生额外费用**；创建时确认 Plan 显示 **Free**，不要填写支付方式或点升级。
-  - 若已有 2 个 active 项目：创建按钮会被限制或提示升级；**不要点升级**。先暂停/删除一个不用的测试项目（暂停不占 active 名额），或按 Supabase 规则使用另一个 Free 组织（若 Dashboard 允许）；不得为此升级到 Pro。
+  - 若已有 2 个 active 项目：创建按钮会被限制或提示升级；**不要点升级**，也不要直接删除旧项目。现有 Free 组织已知为生产 + 旧 `food-passport-dev` 两个 active 项目时，先阅读 [历史 dev 数据库只读核查与复用方案](ACCOUNT-API-DEV-SUPABASE-REAUDIT.md)：在负责人完成只读 SQL、备份验证并批准后，可复用旧 dev 作为隔离测试后端（方案 A，推荐），或暂停旧 dev（暂停不占 active 名额）后新建第 2 个 Free 测试项目（方案 B）；两者均 $0，均需另行批准。
 - 测试项目预计用量：账户表/快照/attempts 极小（< 10 MB），远低于 500 MB；若 7 天无活动被暂停，联调前 Restore 即可。
 - 其他服务：Google Cloud 新建 OAuth 2.0 Client ID（Web/Android）不收费；Cloudflare Pages Preview 变量、Access 公共路径 override 不新增费用（沿用现有套餐，无需新建额外 Pages 项目）；Resend 使用现有账号内新建的**独立最小权限测试 Key**（Sending access，不复用生产全权限 Key，见第 1.3 节），仅向负责人测试邮箱发送少量验证码；不升级 Resend 套餐、不做批量发信。若首轮只做 Google 登录 + 读写/注销，不会触发 Resend 发信，但仍需在 Preview 配置一个独立的测试 Resend Key 以满足 `liveConfig` 的必填检查（不要用生产全权限 Key 顶替）。
 
@@ -155,11 +155,11 @@ $bytes = New-Object byte[] 32
 
 ## 3. Supabase 创建隔离测试后端（Free / $0）
 
-**登录后台**：<https://supabase.com/dashboard>。**必须新建独立测试项目**；严禁使用生产 `ntlovpzuiurbhfnxgbql`（`food-passport-auth`）做联调写入。
+**登录后台**：<https://supabase.com/dashboard>。**必须使用独立测试项目**（新建 Free 测试项目，或在负责人批准并完成备份后复用旧 `food-passport-dev`，见 [历史 dev 数据库只读核查与复用方案](ACCOUNT-API-DEV-SUPABASE-REAUDIT.md)）；严禁使用生产 `ntlovpzuiurbhfnxgbql`（`food-passport-auth`）做联调写入。
 
 ### 3.1 核对免费额度并新建 Free 测试项目
 
-1. 在 Dashboard 左上角选择现有组织 → **Projects**，查看 active 项目数量（见第 1.1 节；当前生产占 1 个；Free 最多 2 个 active）。若已有 2 个 active，先暂停/删除不用的测试项目，**不要点升级**。
+1. 在 Dashboard 左上角选择现有组织 → **Projects**，查看 active 项目数量（见第 1.1 节；Free 最多 2 个 active）。若已有生产 + 旧 `food-passport-dev` 两个 active 项目：**不要点升级，也不要删除旧 dev**；先按 [历史 dev 数据库只读核查与复用方案](ACCOUNT-API-DEV-SUPABASE-REAUDIT.md) 选择经负责人批准的方案（复用旧 dev，或暂停旧 dev 后新建第 2 个 Free 测试项目）。
 2. 点击 **New project**：
    - Organization：现有组织（Free 名额允许时）；Project name：`culipassia-account-staging`（或 `food-passport-account-test`）；
    - Database Password：生成强密码存密码库；
@@ -362,7 +362,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 | `ALPHA_REVIEW_DB_ENABLED` | `true`（若测试 review） | Plain text |
 | `RESTRICTED_SITE_PASSWORD` | 新测试 Basic Auth 密码（32+ 字符，管理路径用） | Secret |
 
-- 已有 `FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`、`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY` 保留不动。
+- 已有 `FOOD_PASSPORT_BUILD_CLOUD_PREVIEW`、`FOOD_PASSPORT_DEV_PUBLISHABLE_KEY` 当前分支源码不读取；已核实后者是旧 `food-passport-dev` 的 publishable（匿名公开级别）key，可复用为旧 dev 方案 A 的 `SUPABASE_PUBLISHABLE_KEY`，或在负责人批准的配置窗口移除（方案 B 建议移除旧关联），移除后重试部署并复核 RC6.26 预览与生产未受影响。
 - Save 后在 **Deployments** 对 `development/unified-account-api` 最新预览部署点 **Retry deployment**（或推送一个文档/空提交触发）使变量进入新部署；等待部署 success。
 - 测试模式加固语义（已实现并测试）：
   - `ACCOUNT_TEST_MODE=true` 时**必须拒绝生产 Supabase 地址**（即使同时填了测试 URL）；`ACCOUNT_TEST_SUPABASE_URL` 缺失、非法、非 `https://<ref>.supabase.co`、或与 `SUPABASE_URL` 不一致时 `liveConfig` 返回 null（status `available:false`，所有账户接口 503）。
