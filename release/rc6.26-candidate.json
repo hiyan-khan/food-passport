@@ -1,0 +1,109 @@
+{
+  "release": "rc6.26",
+  "version": "Alpha 0.1 RC6.26 candidate",
+  "status": "candidate-preview",
+  "generatedOn": "2026-12-28",
+  "sourceCommit": "309425972dcb1e075089c55370df1a2534a1086b",
+  "branch": "development/hk-mo-tw-l4-classification",
+  "baseStableCommit": "30be210f146335aa2ef5111405544b77b5ed519d",
+  "implementationCommits": [
+    "50edbd2adb4d680911946210820ec71f33f59f05",
+    "b98ccf7992c44bcb80d887c6811ce2bbb3b76378"
+  ],
+  "candidatePreparationCommits": [
+    "76e2015ba58ccf60c7e8657f7bd3bdfe79edd009",
+    "309425972dcb1e075089c55370df1a2534a1086b"
+  ],
+  "build": "a226739035610f80fbfc",
+  "buildCommand": "node scripts/build-restricted.mjs",
+  "fileCount": 449,
+  "filesManifest": "rc6.26-candidate-files.json",
+  "workerSha256": "9BDCCF0B985A4B0F1D18D1C4A4D094ED6F5F719E8536C9454246DBF42250F27B",
+  "manifestVersion": "2026-12-28-alpha-0.1-rc6.26-preview",
+  "data": {
+    "cityDataVersion": "tokyo-2026-12-27-rc6.25",
+    "geographyVersion": "global-geography-2026-12-28-rc6.26-hk-mo-archive",
+    "geographyContentVersion": "8a4d2698a5617f8d",
+    "cuisinesVersion": "global-cuisine-taxonomy-2026-12-28-rc6.26-hk-mo-tw-l4",
+    "cuisinesContentVersion": "95d4d66bf85e87d7",
+    "activeCountries": 246,
+    "archivedCountries": 2,
+    "activeCountryStamps": 245,
+    "archivedCountryStamps": 2,
+    "cuisineRegions": 42,
+    "chinaCuisineRegions": 17,
+    "cities": {
+      "tokyo": {
+        "catalog": "cities/tokyo/tokyo-2026-12-27-rc6.25.json",
+        "records": 238,
+        "publicSearchable": 232,
+        "memorial": 1
+      }
+    }
+  },
+  "preview": {
+    "project": "food-passport-preview",
+    "environment": "preview",
+    "branch": "development/hk-mo-tw-l4-classification",
+    "deployment": "eedcf67d-335d-4b90-93ea-778f256d7565",
+    "sourceCommit": "309425972dcb1e075089c55370df1a2534a1086b",
+    "stage": "deploy",
+    "stageStatus": "success",
+    "createdOn": "2026-12-28T12:06:03.54115Z",
+    "fixedUrl": "https://eedcf67d.food-passport-preview.pages.dev/",
+    "aliasUrl": "https://development-hk-mo-tw-l4-clas.food-passport-preview.pages.dev/",
+    "accessProtected": true,
+    "accessCheck": "HTTP 302 to tight-poetry-e14f.cloudflareaccess.com/cdn-cgi/access/login/..."
+  },
+  "production": {
+    "deployed": false,
+    "modified": false,
+    "deployment": "f6bd7389-de0e-4697-9561-11c0e4652a75",
+    "status": "production",
+    "build": "3eac4deead7ae5df6c32"
+  },
+  "rollbackBaseline": {
+    "release": "rc6.25",
+    "releaseRecordCommit": "30be210f146335aa2ef5111405544b77b5ed519d",
+    "branch": "docs/rc6.25-release-record",
+    "sourceCommit": "99f3805429b74adabf897daa533772db331ed85c",
+    "mergeCommit": "b16e6f6f02cbe1e3b3b6d88971d80f76deae3116",
+    "build": "3eac4deead7ae5df6c32",
+    "fileCount": 447,
+    "zip": "..\\culipassia-alpha01-rc6.25-99f3805.zip",
+    "zipSha256": "E069891BA6284E7B2B8C6C600868F7ACE37AE54791209916A8C809750CF49B7A",
+    "deployment": "f6bd7389-de0e-4697-9561-11c0e4652a75",
+    "previousDeployment": "affed55e-ce72-4606-a4cd-74663e900598",
+    "previousRelease": "rc6.24",
+    "previousBuild": "cb3b3979a7c650646eb4",
+    "rollbackCommand": "node scripts/deploy-cloudflare.mjs rollback rc6.25 --yes"
+  },
+  "tests": {
+    "node": "313/313 passed",
+    "dataValidate": "passed (238 unique stable IDs / 238 records; 246 active + 2 archived countries; 42 cuisine regions)",
+    "dataBuild": "passed (232 searchable stores, 1 memorial entry; tokyo-2026-12-27-rc6.25)",
+    "workers": "4 files / 13 tests passed",
+    "builtSmoke": "1 file / 3 tests passed on build a226739035610f80fbfc",
+    "postgresFirstWrite": "1/1 passed",
+    "adminUi": "17 browser checks passed",
+    "explorationUi": "8 groups passed (desktop/android/firefox/webkit/iphone + denied/timeout/restricted)",
+    "brandUi": "5 environments + PWA upgrade reopened/existing-tab + consent/peer/cold-load passed",
+    "alphaUi": "passed",
+    "stampDrawerUi": "passed",
+    "archiveCompatibilityUi": "3/3 passed (desktop 1366x900, Pixel 7, load fallback/cache update)",
+    "artworkAudit": "passed",
+    "snapshotV3Audit": "passed"
+  },
+  "artifacts": {
+    "report": "docs/RC6.26-CANDIDATE-REPORT.md",
+    "screenshots": "docs/previews/rc6.26/",
+    "androidHandoff": "docs/android-handoff/rc6.26/",
+    "candidateFilesManifest": "release/rc6.26-candidate-files.json"
+  },
+  "notExecuted": [
+    "production deployment",
+    "production database migration or real user data modification",
+    "real iOS/Android physical device testing",
+    "Android native client implementation and acceptance"
+  ]
+}
