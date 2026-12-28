@@ -1,10 +1,10 @@
-# Culipassia Android 同步开发任务清单（RC6.26 候选）
+# Culipassia Android 同步开发任务清单（RC6.26 正式发布）
 
 交接对象：Antigravity / 原生 Android 客户端开发代理
-交接版本：Alpha 0.1 RC6.26 candidate（Web 构建源提交 `309425972dcb1e075089c55370df1a2534a1086b`，构建 `a226739035610f80fbfc`）
-状态：**待 Android 侧执行；Android 未审计、未修改、未测试、未验收**。
+交接版本：Alpha 0.1 RC6.26（Web 构建源提交 `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`，构建 `51c8e9ba56d68d28f851`，450 文件；正式生产部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`）
+状态：**Web 已正式发布（2026-12-29）；待 Android 侧执行，Android 未审计、未修改、未测试、未验收**。
 
-本清单基于 Web 仓库 `development/hk-mo-tw-l4-classification` 的已验收实现（`50edbd2`、`b98ccf7`）及 RC6.26 候选准备提交（`76e2015`、`3094259`）。Android 仓库不在本仓库内，以下任务由 Android 代理在其仓库完成并提交独立证据。先读本目录 [`README.md`](README.md)、[`contract/DATA-CONTRACT.md`](contract/DATA-CONTRACT.md)、[`contract/ACCOUNT-SYNC-CONTRACT.md`](contract/ACCOUNT-SYNC-CONTRACT.md)。
+本清单基于 Web 仓库 `development/hk-mo-tw-l4-classification` 的已验收实现（`50edbd2`、`b98ccf7`）及 RC6.26 候选准备/正式发布提交（`76e2015`、`3094259`、`db2f900`、`5cc530b`）；正式发布记录见 [`../../RC6.26-RELEASE-REPORT.md`](../../RC6.26-RELEASE-REPORT.md)。Android 仓库不在本仓库内，以下任务由 Android 代理在其仓库完成并提交独立证据。先读本目录 [`README.md`](README.md)、[`contract/DATA-CONTRACT.md`](contract/DATA-CONTRACT.md)、[`contract/ACCOUNT-SYNC-CONTRACT.md`](contract/ACCOUNT-SYNC-CONTRACT.md)。
 
 ## 0. 非协商边界
 
@@ -138,7 +138,7 @@
 - [ ] 更新 Android 端数据契约/同步说明/变更日志/回滚说明；记录本交接包版本与校验和。
 - [ ] 向 Web 负责人报告 Android 实现状态、差异、风险与所需后端配合；不要自行修改 Web 生产配置。
 - [ ] 仅在全部 Android 验收通过且负责人批准后另行安排 Android 发布；在此之前状态保持「待同步 / 未验收」。
-- [ ] 若 Web 候选版本继续更新（新 manifest/资源哈希），Android 按新交接包重新核对，不硬编码本快照的哈希作为唯一允许值（可作为校验/回退参考）。
+- [ ] 若 Web 版本继续更新（新 manifest/资源哈希），Android 按新交接包重新核对，不硬编码本快照的哈希作为唯一允许值（可作为校验/回退参考）。
 
 ## 13. 最终交付报告（Android 侧必须包含）
 

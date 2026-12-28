@@ -1,4 +1,4 @@
-# Culipassia Android 同步交接包 · Alpha 0.1 RC6.26 候选
+# Culipassia Android 同步交接包 · Alpha 0.1 RC6.26 正式发布
 
 面向 **Antigravity / Android 开发代理** 的统一交付清单。本目录是 Web 侧生成的只读交接快照；Android 源码不在此仓库，**Android 端尚未实现、尚未测试、不得标记为已验收**。
 
@@ -6,34 +6,37 @@
 
 | 项目 | 值 |
 | --- | --- |
-| Web 候选版本 | Alpha 0.1 RC6.26 candidate（港澳台 L4 料理分类整改） |
-| 状态 | 候选预览已部署（含地球仪渲染归属整改）；**未部署生产、未修改生产数据库或真实用户数据**；等待负责人重新验收正式发布 |
-| 构建源提交 | `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`（分支 `development/hk-mo-tw-l4-classification`，地球仪归属整改后的最终候选源） |
-| 已验收实现提交 | `50edbd2adb4d680911946210820ec71f33f59f05`、`b98ccf7992c44bcb80d887c6811ce2bbb3b76378`（负责人 2026-12-28 阶段验收通过；RC6.26 候选在此基础上整改地球仪渲染归属） |
-| 候选准备提交 | `76e2015`（RC6.26 版本标识）、`3094259`（PWA 静态缓存预热队列修复）、`db2f900`（地球仪归属统一修复） |
+| Web 正式版本 | Alpha 0.1 RC6.26（港澳台 L4 料理分类整改 + 地球仪归属统一） |
+| 状态 | **已正式发布生产**（2026-12-29；PR #25 合并、PR #26 登记并部署）；未修改生产数据库、真实用户数据或印章发放规则；网站手动深浅色切换登记为后续需求 |
+| 构建源提交 | `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`（分支 `development/hk-mo-tw-l4-classification`，地球仪归属整改后的最终构建源） |
+| 已验收实现提交 | `50edbd2adb4d680911946210820ec71f33f59f05`、`b98ccf7992c44bcb80d887c6811ce2bbb3b76378`（负责人 2026-12-28 阶段验收通过；RC6.26 在此基础上整改地球仪渲染归属） |
+| 候选准备提交 | `76e2015`（RC6.26 版本标识）、`3094259`（PWA 静态缓存预热队列修复）、`db2f900`（地球仪归属统一修复）；交接材料提交 `5cc530b` |
+| 合并 / 登记 | PR #25 合并提交 `cb0f08614809b075af7b0d9b31f926be2a0e70aa`；PR #26 登记合并提交 `42388bde354c09346d9e82981983189044666c31` |
 | 构建标识（受限构建） | `51c8e9ba56d68d28f851`，450 个文件；`_worker.js` SHA-256 `5B8D7702934011D22F98AD96FA70B8C0D673B17F0DC8F36AF3F3224ADADAEE7B` |
 | manifestVersion | `2026-12-28-alpha-0.1-rc6.26-preview` |
+| `data/manifest.json` SHA-256 | `698B2615310CEB68DA0CF1D322600EB380BC3F187AB93EFAC42538720C316ADC` |
+| 生产工件清单 | `release/rc6.26-files.json`（450 项 SHA-256，文件 SHA-256 `F4DADFE0ADF19BA896EEE403AF9949428BBAB8F8A87E0CA791BBACB527A5D1C2`）；生产 ZIP SHA-256 `D44DB8030933A71325DE408553F2662EC0089DAC511F5D46821C4C77CC05F6FB` |
 | 全球地理 contentVersion | `b5d7287952837eab`（`global/geography-b5d7287952837eab.json`，含 `mapOwnership`） |
 | 全球料理 contentVersion | `95d4d66bf85e87d7`（`global/cuisines-95d4d66bf85e87d7.json`） |
 | 相机索引 contentVersion | `e35ccd0e69a74b94`（`global/cameraIndex-e35ccd0e69a74b94.json`，每个 feature 含 `countryId`） |
-| 城市目录内容版本 | `tokyo-2026-12-27-rc6.25`（餐厅数据本轮未改） |
-| 受控预览部署 | `fada7a44-30de-4cbe-a704-2d20639c287e`，源提交 `db2f900`，Cloudflare Pages 项目 `food-passport-preview`，环境 `preview`，阶段 `success`（2026-12-28T12:29:30Z） |
-| 预览地址（需既有 Cloudflare Access 授权） | 固定地址：`https://fada7a44.food-passport-preview.pages.dev/`；分支别名：`https://development-hk-mo-tw-l4-clas.food-passport-preview.pages.dev/` |
-| 生产状态 | **未改动**；生产仍为 RC6.25 `f6bd7389-de0e-4697-9561-11c0e4652a75`（构建 `3eac4deead7ae5df6c32`） |
+| 城市目录内容版本 | `tokyo-2026-12-27-rc6.25`（餐厅数据未改） |
+| 生产部署 | `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`（Cloudflare Pages 项目 `food-passport`，Production，阶段 `success`，2026-12-28T16:20:00Z）；生产域 `https://culipassia.com/`（旧域 `foodpassport.net` 页面 301） |
+| 历史受控预览（已由生产取代） | 候选预览 `fada7a44-30de-4cbe-a704-2d20639c287e`（源 `db2f900`）；分支别名当前指向 `f59ebc8f-abb5-4c10-a7bf-a77e86e6eb14`（`5cc530b`，仅文档/交接材料更新）；项目 `food-passport-preview` 受 Cloudflare Access 保护 |
+| 回滚基线 | RC6.25 部署 `f6bd7389-de0e-4697-9561-11c0e4652a75`（构建 `3eac4deead7ae5df6c32`），完整保留 |
 
-> 预览项目与 `*.pages.dev` 预览地址受现有 Cloudflare Access 保护，未登录请求返回 302 到 Cloudflare Access；由负责人使用既有授权访问即可。Android 同步不得连接生产测试账号或写入真实用户数据。
+> 生产域 `https://culipassia.com/` 是正式联调/发布目标；预览项目与 `*.pages.dev` 预览地址受现有 Cloudflare Access 保护，仅供受控开发预览，Android 不得把预览作为生产 API。Android 同步不得连接或写入真实生产测试账户/真实用户数据；原生 Unified Account API 未进入本次生产发布。
 >
-> **RC6.26 候选修订（地球仪归属整改）**：负责人预览验收发现中国高亮时台湾仍独立亮蓝，已修复。最终产品地图归属规则：原始 `HKG`（rasterId 198）、`MAC`（197）、`TWN`（46）与 `CHN`（196）统一解析为现役 `cn`，用于着色、高亮、点击拾取、标签、聚焦与统计；原始 Natural Earth 几何/海岸线/岛屿轮廓/ownership PNG 未修改（文件哈希保持原样）。详见 [`contract/MAP-OWNERSHIP.md`](contract/MAP-OWNERSHIP.md) 与 [`NOTICE-MAP-OWNERSHIP-FIX.md`](NOTICE-MAP-OWNERSHIP-FIX.md)。此前交接包中“将 HKG/MAC 地图归属映射到归档元数据”的旧表述已废弃；归档 `hk`/`mo` 只用于历史护照印章/奖励/重印兼容，不用于地图国家归属。
+> **RC6.26 正式修订（地球仪归属整改）**：最终产品地图归属规则：原始 `HKG`（rasterId 198）、`MAC`（197）、`TWN`（46）与 `CHN`（196）统一解析为现役 `cn`，用于着色、高亮、点击拾取、标签、聚焦与统计；原始 Natural Earth 几何/海岸线/岛屿轮廓/ownership PNG 未修改（文件哈希保持原样）。详见 [`contract/MAP-OWNERSHIP.md`](contract/MAP-OWNERSHIP.md) 与 [`NOTICE-MAP-OWNERSHIP-FIX.md`](NOTICE-MAP-OWNERSHIP-FIX.md)。归档 `hk`/`mo` 只用于历史护照印章/奖励/重印兼容，不用于地图国家归属。
 
 ## 1. 交接包文件清单
 
-所有文件相对本目录 `docs/android-handoff/rc6.26/`；全部文件 SHA-256 见 [`SHA256SUMS.txt`](SHA256SUMS.txt)（不包含它自身）。本目录由 Web 候选发布的 LF 源构建产物复制生成，权威维护源仍为 Web 仓库 `data/`、`assets/`、`schema/`，不得在本目录手改数据。
+所有文件相对本目录 `docs/android-handoff/rc6.26/`；全部文件 SHA-256 见 [`SHA256SUMS.txt`](SHA256SUMS.txt)（不包含它自身）。本目录由 Web 正式发布（同一已验收候选构建）的 LF 源构建产物复制生成，权威维护源仍为 Web 仓库 `data/`、`assets/`、`schema/`，不得在本目录手改数据。
 
 ### 1.1 正式发布数据与 manifest（`data/`）
 
 | 文件 | 说明 |
 | --- | --- |
-| `data/manifest.json` | 构建后的正式 manifest；`global.geographyUrl` / `cuisinesUrl` 指向内容哈希文件；`global.geographyVersion = 8a4d2698a5617f8d`、`cuisinesVersion = 95d4d66bf85e87d7`；`cameraIndexUrl` 为相机索引；`cities[0].catalogUrl` 指向东京目录哈希文件 |
+| `data/manifest.json` | 构建后的正式 manifest；`global.geographyUrl` / `cuisinesUrl` 指向内容哈希文件；`global.geographyVersion = b5d7287952837eab`、`cuisinesVersion = 95d4d66bf85e87d7`；`cameraIndexUrl` 为相机索引；`cities[0].catalogUrl` 指向东京目录哈希文件 |
 | `data/global/geography-b5d7287952837eab.json` | 现役 246 国家/地区 + 归档 2（`hk`、`mo`）、35 地理分区、25 文化分区、246 现役映射 + 2 归档映射、`mapOwnership`（HKG/MAC/TWN → cn）、区域政策 |
 | `data/global/cuisines-95d4d66bf85e87d7.json` | 42 个 L4 料理节点（含中国 17 个，新增 `cn.hong-kong`、`cn.macao`、`cn.taiwan`）、`dishes` 4 项、`countryCuisines` 43 项 |
 | `data/cities/tokyo/tokyo-2026-12-27-rc6.25.json` | 东京公开目录；238 条稳定记录（232 可搜索门店 + 1 纪念条目 + 5 未公开/待处理）；本轮未改任何餐厅记录 |
@@ -62,11 +65,11 @@
 ### 1.4 开发任务文档
 
 - [`ANDROID-DEV-TASKS.md`](ANDROID-DEV-TASKS.md)：Android 开发代理可执行任务清单、验收标准与报告要求。
-- Web 侧完整候选报告：[`../../RC6.26-CANDIDATE-REPORT.md`](../../RC6.26-CANDIDATE-REPORT.md)（含测试、预览与回滚记录）。
+- Web 侧正式发布报告：[`../../RC6.26-RELEASE-REPORT.md`](../../RC6.26-RELEASE-REPORT.md)（含最终回归、生产部署、上线核验、manifest 哈希与回滚）；候选历史记录：[`../../RC6.26-CANDIDATE-REPORT.md`](../../RC6.26-CANDIDATE-REPORT.md)。
 
 ## 2. 必须遵守的数据事实
 
-| 项目 | RC6.25 基线 | RC6.26 候选 |
+| 项目 | RC6.25 基线 | RC6.26 正式 |
 | --- | ---: | ---: |
 | 现役国家/地区 `countries` | 248 | **246** |
 | 归档国家 `archivedCountries` | 0 | **2**（`hk`、`mo`） |
