@@ -256,27 +256,30 @@ function makeProvider(options = {}) {
       return new Response(null, { status: 204 });
     }
     if (path.endsWith("/rest/v1/rpc/fp_account_read")) {
-      state.profileReads += 1;
-      state.events.push("profile_read");
       assert.match(fetchOptions.headers?.Authorization || "", /^Bearer /);
       const failure = forced("profileRead");
       if (failure) return failure;
+      if (!invitedEmails.has(state.email)) return Response.json({ message: "account not invited" }, { status: 403 });
+      state.profileReads += 1;
+      state.events.push("profile_read");
       return Response.json({ nickname: state.nickname, snapshot: state.snapshot, revision: state.revision, uid: state.uid });
     }
     if (path.endsWith("/rest/v1/rpc/fp_account_nickname")) {
-      state.nicknameWrites += 1;
-      state.events.push("nickname");
       assert.match(fetchOptions.headers?.Authorization || "", /^Bearer /);
       const failure = forced("nickname");
       if (failure) return failure;
+      if (!invitedEmails.has(state.email)) return Response.json({ message: "account not invited" }, { status: 403 });
+      state.nicknameWrites += 1;
+      state.events.push("nickname");
       state.nickname = body.p_name;
       return Response.json(state.nickname);
     }
     if (path.endsWith("/rest/v1/rpc/fp_account_write")) {
-      state.events.push("state_write");
       assert.match(fetchOptions.headers?.Authorization || "", /^Bearer /);
       const failure = forced("write");
       if (failure) return failure;
+      if (!invitedEmails.has(state.email)) return Response.json({ message: "account not invited" }, { status: 403 });
+      state.events.push("state_write");
       if (body.p_expected !== state.revision) return Response.json({ conflict: true, revision: state.revision });
       state.snapshot = body.p_snapshot;
       state.lastWrite = body;
@@ -401,6 +404,48 @@ test("Revoked invitations block native mutations before upstream writes", async 
   assert.equal(state.adminWrites, 0);
   assert.equal(state.userMetadata.email_locale, undefined);
   assert.equal(state.password, "");
+});
+
+test("Every protected native endpoint rejects a revoked invitation while logout stays available", async () => {
+  const { fetcher, state } = makeProvider({
+    invitedEmails: [],
+    appMetadata: { provider: "google", food_passport_registration: "complete",
+      food_passport_passwordless: true, food_passport_password_required: false },
+    nickname: "Existing Alice", uid: "9876543210"
+  });
+  const token = "access-initial";
+  const calls = [
+    ["GET", "session", undefined],
+    ["GET", "state", undefined],
+    ["POST", "state", { expectedRevision: 0, snapshot: createUserState() }],
+    ["POST", "nickname", { nickname: "Blocked" }],
+    ["POST", "locale", { locale: "en-US" }],
+    ["POST", "review", { requestId: "11111111-1111-4111-8111-111111111111",
+      kind: "feedback", message: "Revoked invite must not submit a review." }],
+    ["POST", "delete-code", { locale: "en-US" }],
+    ["POST", "delete", { code: "123456", challengeToken: "v1.1700000000." + "a".repeat(32) + "." + "b".repeat(64) }],
+    ["POST", "password-code", { locale: "en-US" }],
+    ["POST", "password-set", { password: "new correct horse battery" }]
+  ];
+  for (const [method, action, body] of calls) {
+    const request = method === "GET" ? nativeGet(action, token) :
+      nativePost(action, body, { token });
+    const response = await handleAccount(request, env, action, fetcher);
+    assert.equal(response.status, 403, action);
+    assert.deepEqual(await response.json(), { error: "invite_required" }, action);
+    noCookies(response);
+  }
+  assert.equal(state.profileReads, 0);
+  assert.equal(state.nicknameWrites, 0);
+  assert.equal(state.adminWrites, 0);
+  assert.equal(state.mails, 0);
+  assert.equal(state.deletes, 0);
+  assert.equal(state.password, "");
+  assert.equal(state.userMetadata.email_locale, undefined);
+  const logout = await handleAccount(nativePost("logout", {}, { token }), env, "logout", fetcher);
+  assert.equal(logout.status, 200);
+  noCookies(logout);
+  assert.deepEqual(await logout.json(), { signedOut: true, sessionRevoked: true });
 });
 
 test("Invite-guarded RPC refusals map to invite_required without exposing upstream details", async () => {

@@ -18,7 +18,8 @@ const NATIVE_ONLY = new Set(["google-id-token", "token-refresh"]);
 const NATIVE_BEARER_ACTIONS = new Set(["session", "state", "nickname", "locale", "review", "logout",
   "delete-code", "delete", "password-code", "password-set"]);
 const NATIVE_PREAUTH_ACTIONS = new Set(["otp", "verify", "register", "reset", "reset-verify", "password-login"]);
-const INVITE_GUARDED_ACTIONS = new Set(["locale", "password-code", "password-set", "delete-code"]);
+const INVITE_GUARDED_ACTIONS = new Set(["locale", "password-code", "password-set", "delete-code",
+  "delete", "nickname", "review"]);
 const encoder = new TextEncoder();
 
 function respond(data, status = 200, cookies = []) {

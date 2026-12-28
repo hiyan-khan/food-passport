@@ -9,6 +9,9 @@ import EmbeddedPostgres from "embedded-postgres";
 const alice = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const limitKey = `google_id_token:${"a".repeat(64)}`;
 const otherLimitKey = `google_id_token:${"b".repeat(64)}`;
+const oldLimitKey = `google_id_token:${"c".repeat(64)}`;
+const recentLimitKey = `google_id_token:${"d".repeat(64)}`;
+const newLimitKey = `google_id_token:${"e".repeat(64)}`;
 const snapshot = (favorite) => ({
   schemaVersion: 3, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [],
   placements: [], favorites: [{ restaurantId: favorite, addedAt: "2026-12-29T00:00:00Z" }],
@@ -87,6 +90,19 @@ test("real PostgreSQL serializes replay buckets and snapshot v3 optimistic revis
       "select public.fp_account_take_limit(array[$1]::text[], 65, 1) allowed", [limitKey])).rows[0].allowed, false);
     assert.equal((await setup.query(
       "select public.fp_account_take_limit(array[$1]::text[], 65, 1) allowed", [otherLimitKey])).rows[0].allowed, true);
+
+    // Opportune cleanup removes attempt buckets older than two days on the
+    // next rate-limit call while keeping active/recent buckets.
+    await setup.query(
+      `insert into fp_account.attempts(bucket, window_at, count)
+       values ($1, clock_timestamp() - interval '3 days', 1),
+              ($2, clock_timestamp() - interval '1 day', 1)`, [oldLimitKey, recentLimitKey]);
+    assert.equal((await setup.query(
+      "select public.fp_account_take_limit(array[$1]::text[], 65, 1) allowed", [newLimitKey])).rows[0].allowed, true);
+    const remaining = (await setup.query(
+      "select bucket from fp_account.attempts where bucket = any($1::text[]) order by bucket",
+      [[oldLimitKey, recentLimitKey, newLimitKey]])).rows.map((row) => row.bucket);
+    assert.deepEqual(remaining, [recentLimitKey, newLimitKey].sort());
 
     // Concurrent snapshot v3 writes at the same revision: one wins and the
     // other must receive an optimistic conflict without silently losing data.
