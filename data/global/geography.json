@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "version": "global-geography-2026-12-28-rc6.26-hk-mo-archive",
+  "version": "global-geography-2026-12-28-rc6.26-hk-mo-tw-ownership",
   "culturalRegions": [
     {
       "id": "东亚",
@@ -9029,6 +9029,15 @@
   },
   "boundaryResourceUrl": "../../assets/maps/ne-50m-admin0.geojson",
   "ownershipResourceUrl": "../../assets/maps/country-ownership.png",
+  "mapOwnership": {
+    "unifiedCountryId": "cn",
+    "featureCountryOverrides": {
+      "HKG": "cn",
+      "MAC": "cn",
+      "TWN": "cn"
+    },
+    "policy": "Product geographic exploration ownership applied over raw Natural Earth features. HKG, MAC and TWN share product country cn for map ownership, selection highlight, click picking, labels and exploration counts. Raw geometry, coastlines, rasterId values and country-ownership.png remain unchanged."
+  },
   "continentIds": {
     "亚洲": "asia",
     "欧洲": "europe",

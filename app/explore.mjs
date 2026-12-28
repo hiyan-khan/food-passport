@@ -3,9 +3,10 @@ import { allCountries } from "./catalog/archive.mjs";
 import { createLocationController } from "./catalog/location.mjs";
 import { matchesExploration } from "./catalog/discovery.mjs";
 import { openReviewDialog } from "./catalog/review.mjs";
-import { MAX_ZOOM, GLOBE_STOPS, unproject, projectUnit, projectedCountry, countryCoverage, countryFocusZoom, semanticLevel } from "./globe/camera.mjs";
+import { MAX_ZOOM, GLOBE_STOPS, unproject, projectUnit, projectedCountry, projectedCountries, countryCoverage, countryFocusZoom, semanticLevel } from "./globe/camera.mjs";
 import { placeGlobeLabel } from "./globe/labels.mjs";
 import { createPixelGlobe, loadOwnership, sampleOwnership } from "./globe/pixels.mjs";
+import { buildMapOwnershipIndex, mapFeatureCountryId, selectedOwnersForCountry } from "./globe/ownership.mjs";
 import { localizedRestaurantField, restaurantDetails } from "./catalog/details.mjs";
 import {SUPPORTED_CITY,chooseRandomRestaurant,compareRegions,configureTaxonomy,directorySearchResults,distanceKm,doubleTapZoomTarget,flattenRestaurants,formatPrice,explorationCatalog,restaurantRegions,restaurantsForCity,sortRestaurants,verifiedDishOptions} from "./catalog/queries.mjs";
 import { translate, localizedTaxonomyLabel } from "./i18n.mjs";
@@ -22,13 +23,13 @@ let listScope = null, catalogIndex, visibleLabelCount = 0;
 let taxonomyRegions=new Map((TAXONOMY.cuisineRegions||[]).map(x=>[x.id,x]));
 const mapBase = new URL("../data/manifest.json", import.meta.url);
 const mapResource = (value, file) => new URL(value || file, new URL("global/geography.json", mapBase));
-let worldBoundaries, ownership, cameraMapIndex, cameraOwners, mapFeatures, mapLoad, mapFailed = false;
+let worldBoundaries, ownership, cameraMapIndex, cameraOwners, cameraOwnership, mapFeatures, mapLoad, mapFailed = false;
 
 function updateGeography() {
-  const countries = new Map(allCountries(TAXONOMY).map((country) => [country.isoAlpha3Code, country]));
   const features = mapFeatures || TAXONOMY.mapIndex || [];
   cameraMapIndex = new Map(features.map((feature) => [feature.iso3, feature]));
-  cameraOwners = new Map(features.map((feature) => [feature.owner, countries.get(feature.iso3)]));
+  cameraOwnership = buildMapOwnershipIndex(features, TAXONOMY);
+  cameraOwners = cameraOwnership.countriesByOwner;
 }
 updateGeography();
 
@@ -46,7 +47,13 @@ window.addEventListener("food-passport:catalog-loaded", (event) => {
 });
 
 const pixelGlobe = createPixelGlobe();
-const featureFor = (countryId) => cameraMapIndex.get(countryMetaForName(countryId)?.isoAlpha3Code);
+const featuresFor = (countryId) => cameraOwnership?.featuresForCountry(countryId) || [];
+const featureFor = (countryId) => {
+  const features = featuresFor(countryId);
+  if (!features.length) return null;
+  const iso3 = countryMetaForName(countryId)?.isoAlpha3Code;
+  return features.find((feature) => feature.iso3 === iso3) || features[0];
+};
 async function readMapResource(url) {
   const response = await fetch(url, { cache: "force-cache" });
   if (!response.ok) throw new Error(`Map request failed: ${response.status}`);
@@ -88,19 +95,19 @@ window.addEventListener("food-passport:ui-ready", () => {
 }, { once: true });
 
 function countryAt(lat, lon) {
-  return cameraOwners.get(sampleOwnership(ownership, lat, lon));
+  return cameraOwners.get(sampleOwnership(ownership, lat, lon)) || null;
 }
 
 function countryFit(group) {
-  const feature = featureFor(group.id);
-  const bounds = projectedCountry(feature, group.lat, group.lon);
+  const features = featuresFor(group.id);
+  const bounds = projectedCountries(features, group.lat, group.lon);
   const local = index().labels("local", group.id);
   if (!bounds) return { lat: group.lat, lon: group.lon, zoom: countryFocusZoom(0, local.length > 0) };
   const lat = group.lat + Math.asin((bounds.minY + bounds.maxY) / 2) * 180 / Math.PI;
   const lon = group.lon + Math.asin((bounds.minX + bounds.maxX) / 2) * 180 / Math.PI / Math.max(.22, Math.cos(lat * Math.PI / 180));
   const owns = (center) => countryAt(center.lat, center.lon)?.id === group.id;
   const fit = (center) => {
-    const box = projectedCountry(feature, center.lat, center.lon) || bounds;
+    const box = projectedCountries(features, center.lat, center.lon) || bounds;
     const span = Math.max((box.maxX - box.minX) * R / S, (box.maxY - box.minY) * R / H);
     return { lat: center.lat, lon: center.lon, zoom: countryFocusZoom(span, local.length > 0), box };
   };
@@ -123,9 +130,9 @@ function countryFit(group) {
   const { box, ...target } = fit(center);
   return target;
 }
-function drawCountryBorders(){if(!worldBoundaries?.features)return;const selectedIso=highlightedCountry();ctx.save();ctx.lineJoin="round";ctx.lineCap="round";for(const feature of worldBoundaries.features){const selected=selectedIso&&feature.properties?.iso3===selectedIso;ctx.strokeStyle=selected?"rgba(255,220,133,.98)":"rgba(194,224,242,.7)";ctx.lineWidth=selected?1.5:.68;const walk=c=>{if(typeof c[0]?.[0]==="number"){ctx.beginPath();let started=false,last=null;for(const[lon,lat]of c){if(last&&Math.abs(lon-last[0])>180){if(started)ctx.stroke();ctx.beginPath();started=false}const[x,y,z]=project(lat,lon);if(z<0){if(started)ctx.stroke();ctx.beginPath();started=false}else{if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)}last=[lon,lat]}if(started)ctx.stroke();return}for(const item of c)walk(item)};walk(feature.geometry.coordinates)}ctx.restore()}
-function drawVectorLand(){if(!worldBoundaries?.features)return;ctx.save();ctx.beginPath();ctx.arc(C,cy,R*camera.zoom,0,Math.PI*2);ctx.clip();const ocean=ctx.createRadialGradient(C-R*.38,cy-R*.42,0,C,cy,R*camera.zoom);ocean.addColorStop(0,"#0b3857");ocean.addColorStop(.65,"#082844");ocean.addColorStop(1,"#041521");ctx.fillStyle=ocean;ctx.fillRect(0,0,S,H);let colorIndex=0;for(const feature of worldBoundaries.features){const geometry=feature.geometry;if(!geometry)continue;const polygons=geometry.type==="Polygon"?[geometry.coordinates]:geometry.type==="MultiPolygon"?geometry.coordinates:[];for(const polygon of polygons){ctx.beginPath();for(const ring of polygon){const points=ring.map(([lon,lat])=>{const[x,y,z]=project(lat,lon);return{x,y,z,lon}});const clipped=[];for(let i=0;i<points.length;i++){const a=points[(i+points.length-1)%points.length],b=points[i];if(Math.abs(a.lon-b.lon)>180)continue;if(a.z>=0&&b.z>=0)clipped.push(b);else if(a.z>=0&&b.z<0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0})}else if(a.z<0&&b.z>=0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0},b)}}if(clipped.length<3)continue;ctx.moveTo(clipped[0].x,clipped[0].y);for(const point of clipped.slice(1))ctx.lineTo(point.x,point.y);ctx.closePath()}ctx.fillStyle=colorIndex++%2?"#2878a4":"#3289b7";try{ctx.fill("evenodd")}catch{ctx.fill()}}}ctx.restore()}
-let raf=0,spinFrame=0,motionFrame=0,cameraFrame=0,drag=null,pointers=new Map(),pinch=null,toastTimer=0,lastInteraction=performance.now(),lastExploreTap=null,lastCanvasTap=null;
+function drawCountryBorders(selectedId=highlightedCountry()){if(!worldBoundaries?.features)return;ctx.save();ctx.lineJoin="round";ctx.lineCap="round";for(const feature of worldBoundaries.features){const selected=selectedId&&mapFeatureCountryId(feature.properties?.iso3,TAXONOMY)===selectedId;ctx.strokeStyle=selected?"rgba(255,220,133,.98)":"rgba(194,224,242,.7)";ctx.lineWidth=selected?1.5:.68;const walk=c=>{if(typeof c[0]?.[0]==="number"){ctx.beginPath();let started=false,last=null;for(const[lon,lat]of c){if(last&&Math.abs(lon-last[0])>180){if(started)ctx.stroke();ctx.beginPath();started=false}const[x,y,z]=project(lat,lon);if(z<0){if(started)ctx.stroke();ctx.beginPath();started=false}else{if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)}last=[lon,lat]}if(started)ctx.stroke();return}for(const item of c)walk(item)};walk(feature.geometry.coordinates)}ctx.restore()}
+function drawVectorLand(selectedId=highlightedCountry()){if(!worldBoundaries?.features)return;ctx.save();ctx.beginPath();ctx.arc(C,cy,R*camera.zoom,0,Math.PI*2);ctx.clip();const ocean=ctx.createRadialGradient(C-R*.38,cy-R*.42,0,C,cy,R*camera.zoom);ocean.addColorStop(0,"#0b3857");ocean.addColorStop(.65,"#082844");ocean.addColorStop(1,"#041521");ctx.fillStyle=ocean;ctx.fillRect(0,0,S,H);for(const feature of worldBoundaries.features){const geometry=feature.geometry;if(!geometry)continue;const polygons=geometry.type==="Polygon"?[geometry.coordinates]:geometry.type==="MultiPolygon"?geometry.coordinates:[];for(const polygon of polygons){ctx.beginPath();for(const ring of polygon){const points=ring.map(([lon,lat])=>{const[x,y,z]=project(lat,lon);return{x,y,z,lon}});const clipped=[];for(let i=0;i<points.length;i++){const a=points[(i+points.length-1)%points.length],b=points[i];if(Math.abs(a.lon-b.lon)>180)continue;if(a.z>=0&&b.z>=0)clipped.push(b);else if(a.z>=0&&b.z<0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0})}else if(a.z<0&&b.z>=0){const t=a.z/(a.z-b.z);clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0},b)}}if(clipped.length<3)continue;ctx.moveTo(clipped[0].x,clipped[0].y);for(const point of clipped.slice(1))ctx.lineTo(point.x,point.y);ctx.closePath()}ctx.fillStyle=selectedId&&mapFeatureCountryId(feature.properties?.iso3,TAXONOMY)===selectedId?"#66a3ab":"#52c0eb";try{ctx.fill("evenodd")}catch{ctx.fill()}}}ctx.restore()}
+let raf=0,spinFrame=0,motionFrame=0,cameraFrame=0,drag=null,pointers=new Map(),pinch=null,toastTimer=0,lastInteraction=performance.now(),lastExploreTap=null,lastCanvasTap=null,canvasPickTimer=0;
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function reduced(){return matchMedia("(prefers-reduced-motion: reduce)").matches}
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("is-visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("is-visible"),2400)}
@@ -168,8 +175,9 @@ function renderFilterControls() {
 function index() { return catalogIndex ??= explorationCatalog(currentData(), TAXONOMY, state.city); }
 function updateCamera() {
   const id = camera.zoom >= GLOBE_STOPS.country.exit ? countryAt(camera.lat, camera.lon)?.id : null;
-  const feature = id && featureFor(id);
-  const coverage = feature ? countryCoverage(projectedCountry(feature, camera.lat, camera.lon), R * camera.zoom, S, H) : null;
+  const features = id ? featuresFor(id) : [];
+  const bounds = projectedCountries(features, camera.lat, camera.lon);
+  const coverage = bounds ? countryCoverage(bounds, R * camera.zoom, S, H) : null;
   const hasLocal = id && camera.zoom >= GLOBE_STOPS.local.exit && index().labels("local", id).length > 0;
   const previous = camera.level === "local" && camera.countryId !== id ? "country" : camera.level;
   camera.level = semanticLevel(camera.zoom, previous, hasLocal ? id : null, coverage);
@@ -180,11 +188,15 @@ function updateCamera() {
 }
 
 export function globeDiagnostics() {
+  const highlighted = highlightedCountry();
   return {
     zoom: camera.zoom, level: camera.level, focus: camera.countryId, coverage: camera.coverage,
     center: { lat: camera.lat, lon: ((camera.lon + 180) % 360 + 360) % 360 - 180 },
     filter: listScope ? { id: listScope.id, kind: listScope.kind, open: state.focusOpen } : null,
-    visibleLabels: visibleLabelCount
+    visibleLabels: visibleLabelCount,
+    highlighted,
+    selectedOwners: highlighted ? [...selectedOwnersForCountry(cameraOwnership, highlighted)].sort((a, b) => a - b) : [],
+    canvas: { width: S, height: H, centerX: C, centerY: cy, radius: R }
   };
 }
 function localizedCity(){const locale=window.__FOOD_PASSPORT_LOCALE||"zh-CN";return window.foodPassportData.getCity()?.names[locale]||""}
@@ -311,18 +323,18 @@ function resizeCanvas() {
 }
 function drawExplorationLights(){if(!state.explorationAwards.length)return;const unique=explorationAnchorPoints(state.explorationAwards,TAXONOMY,D),seen=new Set();ctx.save();for(const point of unique){const key=`${point.lat.toFixed(4)}|${point.lon.toFixed(4)}`;if(seen.has(key))continue;seen.add(key);const[x,y,z]=project(point.lat,point.lon);if(z<.12)continue;const glow=ctx.createRadialGradient(x,y,0,x,y,10);glow.addColorStop(0,"rgba(255,224,132,.95)");glow.addColorStop(.28,"rgba(232,190,84,.72)");glow.addColorStop(1,"rgba(232,190,84,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffe49a";ctx.strokeStyle="rgba(255,246,211,.9)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();ctx.stroke()}ctx.restore()}
 function highlightedCountry() {
-  return index().hasCoverage("country", camera.countryId) ? countryMetaForName(camera.countryId)?.isoAlpha3Code : null;
+  return index().hasCoverage("country", camera.countryId) ? camera.countryId : null;
 }
 function draw() {
   if ($("#explore-view").hidden || document.body.classList.contains("passport-immersive")) return;
   ctx.clearRect(0, 0, S, H);
   const radius = R * camera.zoom;
+  const selectedCountry = highlightedCountry();
   if (GLOBE_STYLE === "vector" && worldBoundaries) {
-    drawVectorLand();
-    drawCountryBorders();
+    drawVectorLand(selectedCountry);
+    drawCountryBorders(selectedCountry);
   } else if (ownership) {
-    const iso = highlightedCountry();
-    const selected = new Set(iso ? [cameraMapIndex.get(iso)?.owner] : []);
+    const selected = new Set(selectedOwnersForCountry(cameraOwnership, selectedCountry));
     pixelGlobe(ctx, ownership, { width: S, height: H, centerX: C, centerY: cy, radius, zoom: camera.zoom, lat: camera.lat, lon: camera.lon, selected });
   } else {
     ctx.fillStyle = "#102b41";
@@ -356,8 +368,8 @@ function selectGroup(group, { focusLocal = false } = {}) {
   renderPanel();
   if (group.kind === "country") animateTo(countryFit(group));
   else if (group.kind === "local" && focusLocal) {
-    const feature = featureFor(group.countryId);
-    const bounds = projectedCountry(feature, group.lat, group.lon);
+    const features = featuresFor(group.countryId);
+    const bounds = projectedCountries(features, group.lat, group.lon);
     const span = bounds ? Math.max((bounds.maxX - bounds.minX) * R / S, (bounds.maxY - bounds.minY) * R / H) : 0;
     animateTo({ lat: group.lat, lon: group.lon, zoom: countryFocusZoom(span, true) });
   }
@@ -559,9 +571,23 @@ function retainAnchor(anchor, point) {
     camera.lon += (anchor.lon - current.lon + 540) % 360 - 180;
   }
 }
+function cancelCanvasPick() {
+  if (canvasPickTimer) clearTimeout(canvasPickTimer);
+  canvasPickTimer = 0;
+}
+function pickCountryAtPoint(x, y) {
+  if (camera.level !== "country") return;
+  const coordinate = coordinateAt({ x, y });
+  if (!coordinate) return;
+  const country = countryAt(coordinate.lat, coordinate.lon);
+  if (!country) return;
+  const node = index().entities("country").find((item) => item.id === country.id);
+  if (node) selectGroup(node);
+}
 function pointerDown(e) {
   const fromLabel = e.target.closest(".globe-label");
   if (e.target !== canvas && !fromLabel) return;
+  cancelCanvasPick();
   stopCameraMotion();
   if (!fromLabel) canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -589,6 +615,8 @@ function pointerMove(e) {
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.moved && Math.hypot(dx, dy) > 5) {
     drag.moved = true;
+    cancelCanvasPick();
+    lastCanvasTap = null;
     canvas.setPointerCapture(e.pointerId);
   }
   if (!drag.moved) return;
@@ -639,11 +667,24 @@ function pointerEnd(e) {
       const rect = canvas.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width, ny = (e.clientY - rect.top) / rect.height;
       if (lastCanvasTap && now - lastCanvasTap.time < 360 && Math.hypot(e.clientX - lastCanvasTap.x, e.clientY - lastCanvasTap.y) < 44) {
+        cancelCanvasPick();
         lastCanvasTap = null;
         const center = Math.hypot((nx - .5) * 2, (ny - .5) * 2) < .56;
         const target = doubleTapZoomTarget(camera.zoom, center);
         if (Math.abs(target - camera.zoom) > .02) animateTo({ lon: camera.lon, lat: camera.lat, zoom: target });
-      } else lastCanvasTap = { x: e.clientX, y: e.clientY, time: now };
+      } else {
+        cancelCanvasPick();
+        const tap = { x: e.clientX, y: e.clientY, time: now };
+        lastCanvasTap = tap;
+        if (camera.level === "country") {
+          canvasPickTimer = setTimeout(() => {
+            canvasPickTimer = 0;
+            if (lastCanvasTap !== tap) return;
+            lastCanvasTap = null;
+            pickCountryAtPoint(tap.x, tap.y);
+          }, 360);
+        }
+      }
     }
     resumeWorldSpin();
   } else if (pointers.size === 1) {
@@ -657,6 +698,7 @@ function pointerEnd(e) {
 function cancelGesture(e) {
   if (!pointers.has(e.pointerId)) return;
   if (e.type === "lostpointercapture" && canvas.hasPointerCapture(e.pointerId)) return;
+  cancelCanvasPick();
   pointers.clear();
   drag = pinch = lastCanvasTap = null;
   stopCameraMotion();
@@ -667,6 +709,8 @@ function cancelGesture(e) {
 function wheel(e) {
   if (e.target !== canvas && !e.target.closest(".globe-label")) return;
   e.preventDefault();
+  cancelCanvasPick();
+  lastCanvasTap = null;
   stopCameraMotion();
   camera.zoom = Math.max(.8, Math.min(MAX_ZOOM, camera.zoom * Math.exp(Math.max(-.25, Math.min(.25, -e.deltaY * .0018)))));
   lastInteraction = performance.now();
@@ -834,12 +878,14 @@ function renderPanel(){
   if(!ordered.length)feed.innerHTML='<div class="empty-state">'+esc(t(state.userLocation && state.directoryDistance && !geo.some(row => Number.isFinite(distanceKm(state.userLocation, row))) ? "locationDataPending" : state.directoryQuery.trim() ? "emptySearch" : state.dietarySelections.length || state.methodSelections.length ? "noDietResults" : "emptyDirectory"))+'</div>';
   if(state.randomRestaurant){const picked=feed.querySelector(`[data-restaurant-id="${CSS.escape(state.randomRestaurant)}"]`);if(picked){picked.classList.add("is-random-picked");state.randomRestaurant=null}}
 }
-function closeFocusPanel(){if(!state.focusOpen)return;state.focusOpen=false;state.dishFilter=null;$(".explore-view").classList.remove("has-focus");$("#focus-panel").hidden=true;schedule()}
+function closeFocusPanel(){if(!state.focusOpen)return;cancelCanvasPick();lastCanvasTap=null;state.focusOpen=false;state.dishFilter=null;$(".explore-view").classList.remove("has-focus");$("#focus-panel").hidden=true;schedule()}
 function swipeDownStart(e,kind){const target=e.target;if(target.closest("button,a,input,select,textarea,summary"))return;if(kind==="panel"&&!(target.closest(".panel-head")||($("#panel-content").scrollTop<=0&&target.closest("#panel-content"))))return;if(kind==="detail"&&($("#detail-overlay").scrollTop>0||e.clientY-e.currentTarget.getBoundingClientRect().top>78))return;e.currentTarget.setPointerCapture?.(e.pointerId);const host=kind==="panel"?$("#focus-panel"):$("#detail-overlay");host._swipe={y:e.clientY,x:e.clientX,kind};host.classList.add("is-swipe-active")}
 function swipeDownMove(e){const host=e.currentTarget.closest("#focus-panel")||$("#detail-overlay"),drag=host._swipe;if(!drag)return;const dy=e.clientY-drag.y,dx=e.clientX-drag.x;if(dy<0||Math.abs(dx)>Math.abs(dy)){host.style.removeProperty("--swipe-y");return}host.style.setProperty("--swipe-y",Math.min(dy,180)+"px")}
 function swipeDownEnd(e){const host=e.currentTarget.closest("#focus-panel")||$("#detail-overlay"),drag=host._swipe;if(!drag)return;const dy=e.clientY-drag.y,dx=e.clientX-drag.x;host._swipe=null;host.classList.remove("is-swipe-active");host.style.removeProperty("--swipe-y");if(e.type==="pointerup"&&dy>=80&&Math.abs(dx)<Math.abs(dy)){if(drag.kind==="panel")closeFocusPanel();else closeDetail()}}
 $(".panel-head").addEventListener("pointerdown",e=>swipeDownStart(e,"panel"));$(".panel-head").addEventListener("pointermove",swipeDownMove);$(".panel-head").addEventListener("pointerup",swipeDownEnd);$(".panel-head").addEventListener("pointercancel",swipeDownEnd);$("#panel-content").addEventListener("pointerdown",e=>swipeDownStart(e,"panel"));$("#panel-content").addEventListener("pointermove",swipeDownMove);$("#panel-content").addEventListener("pointerup",swipeDownEnd);$("#panel-content").addEventListener("pointercancel",swipeDownEnd);$("#detail-overlay").addEventListener("pointerdown",e=>swipeDownStart(e,"detail"));$("#detail-overlay").addEventListener("pointermove",swipeDownMove);$("#detail-overlay").addEventListener("pointerup",swipeDownEnd);$("#detail-overlay").addEventListener("pointercancel",swipeDownEnd);
 function resetWorld({ revolutions = 0 } = {}) {
+  cancelCanvasPick();
+  lastCanvasTap = null;
   state.focusOpen = false;
   state.dishFilter = null;
   listScope = null;
@@ -936,4 +982,4 @@ $("#method-clear").onclick=()=>{state.methodSelections=[];filtersChanged()};
 $("#filters-reset").onclick=()=>{state.spatialAction++;state.legacyHalalWhole=false;state.dietarySelections=[];state.methodSelections=[];state.directoryBudget="";state.directoryDistance="";$("#filter-budget").value="";$("#filter-distance").value="";filtersChanged()};
 $("#location-retry").onclick=()=>locate();
   $("#directory-random").addEventListener("click",()=>{const pool=state.directoryRows,chosen=chooseRandomRestaurant(pool,state.lastRandomRestaurant);if(!chosen){toast(t("noRandom"));return}state.lastRandomRestaurant=chosen.id||chosen.name;state.randomPool=[...pool];openDetail(chosen,{random:true})});
-window.foodPassportExplore=Object.freeze({setDietaryFilters(preferences={}){if(!state.filtersTouched){state.legacyHalalWhole=preferences.halal===true;state.dietaryFilters={halal:preferences.halal===true,vegetarian:preferences.vegetarian===true};state.dietarySelections=[...(preferences.halal?["halal_friendly"]:[]),...(preferences.vegetarian?["vegetarian_options"]:[])];renderFilterControls()}catalogIndex=null;renderPanel();if(state.activeTab==="restaurants")renderDirectory();updateCamera();return {...state.dietaryFilters}},getDietaryFilters(){return {...state.dietaryFilters}},getDirectoryCounts(){return {...state.directoryCounts}},locate(){locate()},resetGlobe(){resetWorld()},cancelGlobeMotion(){lastExploreTap=null;stopCameraMotion()},getCurrentCity(){return state.city},setLocale(){localizeControls();renderPanel();if(state.activeTab==="restaurants")renderDirectory();if(state.detail)renderDetail(state.detail);schedule();return true},showDataWarning(){toast("餐厅目录读取失败；当前显示最近一次可用数据")},setExplorationAwards(awards=[]){state.explorationAwards=Array.isArray(awards)?awards.filter(a=>a&&["country","cuisine-region"].includes(a.type)):[];schedule();return state.explorationAwards.length}});
+window.foodPassportExplore=Object.freeze({setDietaryFilters(preferences={}){if(!state.filtersTouched){state.legacyHalalWhole=preferences.halal===true;state.dietaryFilters={halal:preferences.halal===true,vegetarian:preferences.vegetarian===true};state.dietarySelections=[...(preferences.halal?["halal_friendly"]:[]),...(preferences.vegetarian?["vegetarian_options"]:[])];renderFilterControls()}catalogIndex=null;renderPanel();if(state.activeTab==="restaurants")renderDirectory();updateCamera();return {...state.dietaryFilters}},getDietaryFilters(){return {...state.dietaryFilters}},getDirectoryCounts(){return {...state.directoryCounts}},locate(){locate()},resetGlobe(){resetWorld()},pickCountryAt(lat,lon){const country=countryAt(lat,lon);return country?country.id:null},cancelGlobeMotion(){lastExploreTap=null;stopCameraMotion()},getCurrentCity(){return state.city},setLocale(){localizeControls();renderPanel();if(state.activeTab==="restaurants")renderDirectory();if(state.detail)renderDetail(state.detail);schedule();return true},showDataWarning(){toast("餐厅目录读取失败；当前显示最近一次可用数据")},setExplorationAwards(awards=[]){state.explorationAwards=Array.isArray(awards)?awards.filter(a=>a&&["country","cuisine-region"].includes(a.type)):[];schedule();return state.explorationAwards.length}});

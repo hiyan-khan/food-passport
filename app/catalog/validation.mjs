@@ -261,6 +261,29 @@ export function validateGlobalTaxonomy(geography, cuisines) {
   if (!nonEmptyText(geography?.regionPolicy?.archivedCountryPolicy)) errors.push("regionPolicy.archivedCountryPolicy is required");
   if (geography?.regionPolicy?.archivedOn !== undefined && !validDate(geography.regionPolicy.archivedOn)) errors.push("regionPolicy.archivedOn must be an ISO date");
 
+  // Product map ownership unifies HKG/MAC/TWN with China without altering raw
+  // Natural Earth geometry, rasterId values or the ownership texture.
+  const mapOwnership = geography?.mapOwnership;
+  if (!mapOwnership || typeof mapOwnership !== "object" || Array.isArray(mapOwnership)) {
+    errors.push("geography mapOwnership is required");
+  } else {
+    if (mapOwnership.unifiedCountryId !== "cn") errors.push("mapOwnership.unifiedCountryId must be cn");
+    if (!nonEmptyText(mapOwnership.policy)) errors.push("mapOwnership.policy is required");
+    const overrides = mapOwnership.featureCountryOverrides;
+    if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
+      errors.push("mapOwnership.featureCountryOverrides must be an object");
+    } else {
+      for (const [iso3, countryId] of Object.entries(overrides)) {
+        if (!/^[A-Z]{3}$/.test(iso3)) errors.push(`invalid map ownership feature ISO3: ${iso3}`);
+        if (isArchivedCountryId(countryId) || countryId === "tw") errors.push(`map ownership must not target archived/Taiwan country: ${iso3} -> ${countryId}`);
+        else if (!countries.some((country) => country.id === countryId)) errors.push(`map ownership references unknown country: ${iso3} -> ${countryId}`);
+      }
+      for (const [iso3, countryId] of Object.entries({ HKG: "cn", MAC: "cn", TWN: "cn" })) {
+        if (overrides[iso3] !== countryId) errors.push(`mapOwnership.featureCountryOverrides.${iso3} must be ${countryId}`);
+      }
+    }
+  }
+
   const cuisineRegions = cuisines?.cuisineRegions;
   const dishes = cuisines?.dishes;
   const countryCuisines = cuisines?.countryCuisines;
