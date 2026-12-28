@@ -125,4 +125,21 @@ it("built artifact serves official logo assets and current PWA icons", async () 
   const script = await (await SELF.fetch(origin + "/offline-worker.js")).text();
   expect(script).toContain('"assets/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg"');
   expect(script).not.toMatch(/brand-preview\/|assets\/icons\//);
+  expect(script).toContain('"assets/passports/stamps/archive/countries/hk.webp"');
+  expect(script).toContain('"assets/passports/stamps/archive/countries/mo.webp"');
+  expect(script).not.toContain('"assets/passports/stamps/countries/hk.webp"');
+  expect(script).not.toContain('"assets/passports/stamps/countries/mo.webp"');
+  for (const archived of ["hk", "mo"]) {
+    const response = await SELF.fetch(origin + `/assets/passports/stamps/archive/countries/${archived}.webp`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("image/webp");
+  }
+  const dataManifest = await (await SELF.fetch(origin + "/data/manifest.json")).json();
+  const geography = await (await SELF.fetch(origin + "/data/" + dataManifest.global.geographyUrl)).json();
+  const cuisines = await (await SELF.fetch(origin + "/data/" + dataManifest.global.cuisinesUrl)).json();
+  expect(geography.countries).toHaveLength(246);
+  expect(geography.archivedCountries.map((country) => country.id).sort()).toEqual(["hk", "mo"]);
+  expect(geography.archivedGeographicCountryMappings).toHaveLength(2);
+  expect(cuisines.cuisineRegions).toHaveLength(42);
+  expect(cuisines.cuisineRegions.filter((region) => region.countryId === "cn")).toHaveLength(17);
 });

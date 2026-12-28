@@ -578,6 +578,40 @@
                 "app/account/controller.mjs": "68e65ca42293b642b3f39c992c0af3a4153e3c5a",
                 "app/pwa-update.mjs": "7c163f3c6972096504e49c6bdf2babd3a36f86c1"
             }
+        },
+        "rc6.26": {
+            "zip": "../culipassia-alpha01-rc6.26-db2f900.zip",
+            "sha256": "D44DB8030933A71325DE408553F2662EC0089DAC511F5D46821C4F77CC05F6FB",
+            "commit": "db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2",
+            "deployment": "1925cba4-f1ed-4e46-9fc2-aedc085cd1c5",
+            "releasedOn": "2026-12-29",
+            "status": "production",
+            "mergeCommit": "cb0f08614809b075af7b0d9b31f926be2a0e70aa",
+            "fileCount": 450,
+            "manifest": "rc6.26-files.json",
+            "build": "51c8e9ba56d68d28f851",
+            "previousDeployment": "f6bd7389-de0e-4697-9561-11c0e4652a75",
+            "sourceBlobs": {
+                "app/boot.mjs": "d317857ef1bb64fdb71561431e8c71882b874bc7",
+                "app/brand.mjs": "dc8e022c8b288dc7248257e89d3a8254f4d1c717",
+                "app/shell.mjs": "e038d4dd2850e0329c5c95b4a71892f3dc019c32",
+                "app/explore.mjs": "ab01d6431a14e5005d3acb762b9e1421ddd0345a",
+                "app/globe/ownership.mjs": "896648b4baf631e3d891fb6d3decbbb3de1a006c",
+                "app/globe/pixels.mjs": "8acb8cae9a515bda4fb022fcbc101e6904f113d0",
+                "app/globe/camera.mjs": "aff025760dea556f951d2d997fe5b92d9dc4ed5b",
+                "app/catalog/archive.mjs": "820db061ce634f88b78f39483a7f4c4b6f14f169",
+                "app/catalog/domain.mjs": "6b04e12c1e53106298f42b3d61d6344b3b2dc90b",
+                "app/catalog/validation.mjs": "d9c91ad2776df963b87d318954762289ff7bd3a3",
+                "app/catalog/attributes.mjs": "f0b32c3d0a91ad745d49fe1177e1a2cd809ca4d2",
+                "app/catalog/queries.mjs": "ebd3792b1db251f3030a0e082db582c1dedcee2c",
+                "app/account/controller.mjs": "68e65ca42293b642b3f39c992c0af3a4153e3c5a",
+                "app/account/memorial-reconciliation.mjs": "adc3d1f8875686cf47b40af078ec07a762fab679",
+                "app/account/sync.mjs": "572b504f42796a0fc7efd4435293417643cf544d",
+                "app/passport/artwork.mjs": "cca36a4fe145cc9681c490193c17e9e5534ed51f",
+                "app/passport/collections.mjs": "c52b63785f65a497b1e15ed531f94995097df4bd",
+                "app/passport/model.mjs": "45c2be04e0ae7fc9a679e83b5438f38c040c8ff4",
+                "app/pwa-update.mjs": "7c163f3c6972096504e49c6bdf2babd3a36f86c1"
+            }
         }
     }
 }

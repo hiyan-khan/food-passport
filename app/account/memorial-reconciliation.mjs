@@ -1,3 +1,4 @@
+import { allGeographicCountryMappings } from "../catalog/archive.mjs";
 import { awardCandidatesForRestaurant } from "../passport/model.mjs";
 import { commemorativeEligibility, commemorativeStampByAwardId, evaluateCommemorativeAwards } from "../passport/collections.mjs";
 import { isRevokedMemorial, memorialRevocation, mergeMemorialRevocations } from "../passport/memorial-revocations.mjs";
@@ -6,9 +7,10 @@ const enabled = (config) => ["geographicRegionCommemorativeStamps", "continentCo
 
 export function reconcileMemorialEligibility(state, remote, context = {}) {
   const { config, taxonomy, rows = [], now = new Date().toISOString() } = context;
-  if (!enabled(config) || !taxonomy?.geographicCountryMappings?.length) return state;
+  const mappingList = allGeographicCountryMappings(taxonomy);
+  if (!enabled(config) || !mappingList.length) return state;
   const byRow = new Map(rows.map(row => [row.id, row]));
-  const mappings = new Set(taxonomy.geographicCountryMappings.filter(item => item.regionIds?.length).map(item => item.countryId));
+  const mappings = new Set(mappingList.filter(item => item.regionIds?.length).map(item => item.countryId));
   const ordinary = state.awards.filter(award => !commemorativeStampByAwardId(award.id));
   if (ordinary.some(award => award.type === "country" && !mappings.has(award.subjectId))) return state;
   const visitCountries = new Set();

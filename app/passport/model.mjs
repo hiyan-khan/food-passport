@@ -1,4 +1,5 @@
 import { clone } from "../catalog/domain.mjs";
+import { allCountries, allGeographicCountryMappings, isArchivedCountryId } from "../catalog/archive.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
 import { continents, starterContinents } from "./themes.mjs";
@@ -53,7 +54,7 @@ function unlockCommemorative(state, options) {
 }
 
 function continentResolver(taxonomy = {}) {
-  const countries = new Map((taxonomy.countries || []).map(({ id, productContinent }) => [id, taxonomy.continentIds?.[productContinent]]));
+  const countries = new Map(allCountries(taxonomy).map(({ id, productContinent }) => [id, taxonomy.continentIds?.[productContinent]]));
   const regions = new Map((taxonomy.cuisineRegions || []).map(({ id, countryId }) => [id, countryId]));
   return ({ type, subjectId }) => {
     const country = type === "country" ? subjectId : type === "cuisine-region" ? regions.get(subjectId) : null;
@@ -126,7 +127,7 @@ export function awardCandidatesForRestaurant(row) {
   const ids = (row.passport_award_cuisine_region_ids || row.cuisine_region_ids || []).filter((id) => typeof id === "string" && id.trim());
   const regionIds = [...new Set(ids)];
   const candidates = [];
-  if (countryId) candidates.push({ type: "country", subjectId: countryId });
+  if (countryId && countryId !== "tw" && !isArchivedCountryId(countryId)) candidates.push({ type: "country", subjectId: countryId });
   if (regionIds.length === 1 && (countries.size <= 1 || row.passport_award_cuisine_region_ids?.length) && row.cuisine_region_status !== "unverified") candidates.push({ type: "cuisine-region", subjectId: regionIds[0] });
   return candidates;
 }
@@ -137,6 +138,9 @@ export function localCuisineStampsEnabled(config = {}) {
 
 export function enabledAwardCandidates(row, config = {}) {
   return awardCandidatesForRestaurant(row).filter((item) => {
+    // Archived country IDs (and Taiwan, which uses China L4 nodes) must never
+    // receive new country stamps; historical records remain readable.
+    if (item.type === "country" && (isArchivedCountryId(item.subjectId) || item.subjectId === "tw")) return false;
     // The product is hiding local-cuisine collection for now. Keep the award
     // algorithm intact and gate only new issuance/backfill behind this flag.
     if (item.type === "cuisine-region" && !localCuisineStampsEnabled(config)) return false;
@@ -195,12 +199,17 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
   const unresolvedVisit = next.visits.some((remaining) => !rowsById.has(remaining.restaurantId));
   const removedAwards = next.awards.filter((award) =>
     ["country", "cuisine-region"].includes(award.type) && !supported.has(award.id) &&
+    // Archived country awards are historical records. They are not supported
+    // by current visits, but deleting an unrelated visit must not purge them;
+    // only deleting the visit explicitly linked as their source may revoke one.
+    !(award.type === "country" && isArchivedCountryId(award.subjectId) && award.sourceVisitId !== visitId) &&
     (award.sourceVisitId === visitId || !unresolvedVisit));
   const removedAwardIds = new Set(removedAwards.map((award) => award.id));
   next.awards = next.awards.filter((award) => !removedAwardIds.has(award.id));
-  const mappings = new Set((taxonomy?.geographicCountryMappings || []).filter(item => item.regionIds?.length).map(item => item.countryId));
+  const mappingList = allGeographicCountryMappings(taxonomy);
+  const mappings = new Set(mappingList.filter(item => item.regionIds?.length).map(item => item.countryId));
   const completeMemorialCatalog = !unresolvedVisit && rowsById.has(visit.restaurantId) && current.awards.filter(award => award.type === "country").every(award => mappings.has(award.subjectId));
-  if (completeMemorialCatalog && taxonomy?.geographicCountryMappings?.length && ["geographicRegionCommemorativeStamps", "continentCommemorativeStamps", "worldExplorationStamp"].some((key) => config?.awards?.[key] === true)) {
+  if (completeMemorialCatalog && mappingList.length && ["geographicRegionCommemorativeStamps", "continentCommemorativeStamps", "worldExplorationStamp"].some((key) => config?.awards?.[key] === true)) {
     const memorialTypes = new Set([COLLECTION_TYPES.geographicRegion, COLLECTION_TYPES.continent, COLLECTION_TYPES.world]);
     const base = { ...next, awards: next.awards.filter((award) => !memorialTypes.has(award.type)) };
     const allMemorials = { ...config, awards: { ...config.awards, geographicRegionCommemorativeStamps: true, continentCommemorativeStamps: true, worldExplorationStamp: true } };
@@ -301,7 +310,7 @@ export function explorationSummary(state, { rows = [], taxonomy } = {}) {
   const unique = (type) => new Set((state?.awards || []).filter((award) => award.type === type).map((award) => award.subjectId));
   const countries = unique("country"), cuisineRegions = unique("cuisine-region");
   const rowsById = new Map((rows || []).filter((row) => row?.id).map((row) => [row.id, row]));
-  const countriesById = new Map((taxonomy?.countries || []).filter((country) => country?.id).map((country) => [country.id, country]));
+  const countriesById = new Map(allCountries(taxonomy).filter((country) => country?.id).map((country) => [country.id, country]));
   const exploredCountries = new Set(), geographicRegions = new Set();
   for (const visit of state?.visits || []) {
     const row = rowsById.get(visit.restaurantId);

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "status": "rc6.25-archived-historical",
+  "archivedOn": "2026-12-28",
+  "policy": "Historical records only. Hong Kong and Macao country stamps are archived from the active catalog and receive no new issuance, while existing awards, placements, reprints, account sync, offline rendering and map-ownership lookup remain compatible.",
+  "stamps": [
+    {
+      "id": "hk",
+      "awardId": "country:hk",
+      "type": "country",
+      "names": {
+        "zh-CN": "中国香港特别行政区",
+        "ja-JP": "中華人民共和国香港特別行政区",
+        "en-US": "Hong Kong SAR China"
+      },
+      "successorCuisineRegionId": "cn.hong-kong",
+      "displayResource": "assets/passports/stamps/archive/countries/hk.webp",
+      "sha256": "b655ec6997dc7e78ba8907f4318c17c6828155c47d5dde0d295f0f1740209996",
+      "width": 384,
+      "height": 384,
+      "historicalOnly": true,
+      "newIssuance": false,
+      "reviewStatus": "archived-historical-preserved"
+    },
+    {
+      "id": "mo",
+      "awardId": "country:mo",
+      "type": "country",
+      "names": {
+        "zh-CN": "中国澳门特别行政区",
+        "ja-JP": "中華人民共和国マカオ特別行政区",
+        "en-US": "Macao SAR China"
+      },
+      "successorCuisineRegionId": "cn.macao",
+      "displayResource": "assets/passports/stamps/archive/countries/mo.webp",
+      "sha256": "e7a20057d8562e31ec669cf5e357f17ee6bcd372f7417fd8a504ee405f79654b",
+      "width": 384,
+      "height": 384,
+      "historicalOnly": true,
+      "newIssuance": false,
+      "reviewStatus": "archived-historical-preserved"
+    }
+  ]
+}

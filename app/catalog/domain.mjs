@@ -1,5 +1,6 @@
 import { isPublicRestaurant } from "./eligibility.mjs";
 import { validateAttributes } from "./attributes.mjs";
+import { allCountries } from "./archive.mjs";
 
 export const METRO_AREAS = [
   { id: "jp-13", key: "tokyo", name: "东京都", localeKey: "prefecture.tokyo", status: "open", legacyCity: "Tokyo" },
@@ -42,7 +43,7 @@ export function groupRestaurantsByBrand(rows = []) {
 }
 
 export function explorationAnchorPoints(awards = [], taxonomy = {}, data = []) {
-  const countries = new Map((taxonomy?.countries || []).map((item) => [item.id, item]));
+  const countries = new Map(allCountries(taxonomy).map((item) => [item.id, item]));
   const regions = new Map((taxonomy?.cuisineRegions || []).map((item) => [item.id, item]));
   const countryAnchors = new Map();
   for (const item of data || []) {

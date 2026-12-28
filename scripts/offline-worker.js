@@ -101,7 +101,7 @@ async function confirmActivation(event) {
 }
 
 if (self.registration.scope === root.href && PUBLIC_FILES.length) {
-  let warming;
+  let warming, pendingWarm;
   // A fresh installation activates naturally. An update waits until all
   // controlled tabs close or a client explicitly confirms the switch.
   self.addEventListener("activate", (event) => {
@@ -119,12 +119,25 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
     if (event.data?.type === "FOOD_PASSPORT_PAGE_BUILD") rememberBuild(event.source?.id, event.data.build);
     if (event.data?.type === "FOOD_PASSPORT_WARM_STATIC") {
       rememberBuild(event.source?.id, event.data.build);
-      warming ??= (async () => {
-        // Keep caches used by open documents. Only a freshly loaded current
-        // document with no peers can retire this scope's older builds.
-        if (event.data.build === BUILD && (await siteWindows()).length <= 1) await retireStaticCaches();
-        await warmStaticCache();
-      })().catch(() => {}).finally(() => { warming = null; });
+      const request = { build: event.data.build };
+      if (warming) {
+        // A page reloaded by an existing-tab upgrade can request warming with
+        // the new build while the previous controller's warm is still running.
+        // Keep the latest request so cache retirement and warming are not lost.
+        pendingWarm = request;
+      } else {
+        warming = (async () => {
+          let current = request;
+          while (current) {
+            // Keep caches used by open documents. Only a freshly loaded current
+            // document with no peers can retire this scope's older builds.
+            if (current.build === BUILD && (await siteWindows()).length <= 1) await retireStaticCaches();
+            await warmStaticCache();
+            current = pendingWarm;
+            pendingWarm = null;
+          }
+        })().catch(() => {}).finally(() => { warming = null; });
+      }
       event.waitUntil(warming);
     }
     if (event.data?.type === "FOOD_PASSPORT_SIGNED_OUT") {
