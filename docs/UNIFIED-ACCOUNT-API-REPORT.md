@@ -2,7 +2,7 @@
 
 日期：2026-12-28  
 分支：`development/unified-account-api`（基线 `origin/main` = `30be210f146335aa2ef5111405544b77b5ed519d`，独立于 RC6.26 地图分支）  
-状态：**后端实现、隔离测试与契约文档完成；未部署生产/预览、未修改生产数据库、Supabase 或 Google Cloud 配置、未修改真实用户数据。**
+状态：**后端实现、隔离测试与契约文档完成；未手动部署生产/预览、未修改生产数据库、Supabase 或 Google Cloud 配置、未修改真实用户数据。**分支 push 由既有 `food-passport-preview` 项目自动生成受 Cloudflare Access 保护的预览分支部署（未修改任何环境变量，原生开关保持环境默认关闭）。
 
 ## 一、本次交付
 
@@ -50,7 +50,7 @@
 
 ## 四、未执行与等待授权
 
-- 未部署 Cloudflare 预览项目或生产项目；未写入 `release/releases.json` 或新的发布候选记录。
+- 未手动执行生产或预览部署，未修改 Cloudflare 预览/生产环境变量；GitHub 分支 push 仅由既有 `food-passport-preview` 项目自动构建分支预览（Cloudflare Access 保护，原生开关在该环境保持默认关闭）。未写入 `release/releases.json` 或新的发布候选记录。
 - 未改动 Supabase SQL/Auth Hooks/RLS/Google Provider 配置，未在 `fp_account` 执行任何 SQL，未触碰真实用户数据。
 - 未修改 Android 仓库；Android 侧需按契约文档接入后由 Antigravity 独立编译、真机验收。
 - 人工配置步骤与验收/回滚见 [统一账户 API 契约与配置](UNIFIED-ACCOUNT-API.md) 第 7 节；正式发布仍需负责人明确批准。
