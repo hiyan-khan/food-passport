@@ -4,6 +4,8 @@
 核对范围：只读检查 Cloudflare Pages 环境变量/部署、正式站公开响应、旧 dev Supabase 公开 Auth 设置与 Data API；**未修改任何 Cloudflare/Google/Supabase/Resend 配置，未启用任何 `ACCOUNT_*` 开关，未触碰生产数据库或生产账户配置。**
 
 > 本报告不包含任何 Secret、Token、数据库密码、连接串或完整用户数据。Secret 仅记录“是否存在/类型”，不读取或输出值。
+>
+> 后续状态（2026-12-29）：旧 dev 16 个加性账户迁移已获批准并完成（原有 31 表数据不变；详见 [ACCOUNT-API-ISOLATED-BACKEND-STAGING-REPORT-2026-12-29.md](ACCOUNT-API-ISOLATED-BACKEND-STAGING-REPORT-2026-12-29.md)）；Cloudflare Preview 四个开关仍均为 false、缺失变量/精确 Access 例外未配置，配置方案见 [ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md](ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md)。
 
 ---
 

@@ -17,7 +17,7 @@
 - 原生功能默认关闭：需显式设置 `ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`（`aud` 白名单）与 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`（`azp` 白名单，未来 iOS 用 `ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）。未启用时 `/status` 两个开关为 `false`，原生入口 fail-closed 返回 `503 account_unavailable`。
 - 同一 Google 账户无论经 Web OAuth 还是 Android/iOS ID Token 登录，都由 Supabase Auth 的同一 Google `sub` / 邮箱关联到同一个 `auth.users.id`，由既有 `fp_account_read` 返回同一永久 10 位 UID 与同一 snapshot；代码未创建第二用户库或第二 UID 体系。
 - **隔离测试后端**：`food-passport-preview` Preview 已由负责人配置 15 个基础测试变量（旧 dev 测试 URL、`ACCOUNT_TEST_MODE=true`、精确 `ACCOUNT_TEST_ALLOWED_HOSTS`、Google Staging Web `aud` 与 Android Debug `azp`、`staging.culipassia.com` 测试发信域与 `RESEND_API_KEY` Secret 等），但 `ACCOUNT_ENABLED`、`ACCOUNT_NATIVE_ENABLED`、`ACCOUNT_GOOGLE_ENABLED`、`ACCOUNT_AUTH_MAIL_HOOK_READY` **保持 false**，仍缺 `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、邀请闸门与 `ACCOUNT_EMAIL_UI_ENABLED=false`，因此账户 API 仍 fail-closed 关闭、不会写任何数据库；`food-passport` 生产项目 Preview 已整改（4 键、账户关闭、6 个历史 Preview 部署删除；Production 17 键与 RC6.26 部署未变；详见 `ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md` 与 `ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md`）。真实联调复用旧 dev 仍须先完成只读 SQL 审计、DPAPI/EFS 加密备份与本地隔离恢复验证，并经负责人审批启用。
-- **尚未执行**：旧 dev 完整私有 schema/备份/恢复演练、加性 16 迁移/Hooks/Google Provider 测试配置、补齐 Preview 缺失变量、翻开关与精确 Access `/api/account/*` 例外、真实 Google ID Token 真机联调与真实账户/邀请验收；必须由负责人审批后执行。
+- **尚未执行**：旧 dev 已完成迁移前审计/加密备份/恢复与获批后的 16 个加性账户迁移（原有 31 表数据不变）；仍待审批执行 Auth Hooks/Google Provider 测试配置、补齐 Preview 缺失变量、翻开关与精确 Access `/api/account/*` 例外、真实 Google ID Token 真机联调与真实账户/邀请验收（方案见 [ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md](ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md)）；必须由负责人审批后执行。
 
 ---
 

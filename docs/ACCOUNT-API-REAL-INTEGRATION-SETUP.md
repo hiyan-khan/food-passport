@@ -479,7 +479,7 @@ keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias and
 
 **联调前最终检查（全部打勾后才可开始真机写入测试数据）：**
 
-> 2026-12-29 进度：Staging Web / Android Debug OAuth Client、Resend `staging.culipassia.com` Sending access Key 与 Preview 基础变量已由负责人配置（见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)）；**旧 dev 复用所依赖的只读审计/加密备份/隔离恢复、16 个迁移、Hooks、Google Provider 启用、缺失 Preview 变量、四个开关与 Access 例外仍待执行/审批，上述清单未全部完成。**
+> 2026-12-29 进度：Staging Web / Android Debug OAuth Client、Resend `staging.culipassia.com` Sending access Key 与 Preview 基础变量已由负责人配置（见 [ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md](ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md)）；旧 dev 复用所依赖的只读审计/加密备份/隔离恢复、本地 16 迁移预演与**旧 dev 16 个加性迁移**已完成（详见 [ACCOUNT-API-ISOLATED-BACKEND-STAGING-REPORT-2026-12-29.md](ACCOUNT-API-ISOLATED-BACKEND-STAGING-REPORT-2026-12-29.md)）；**Hooks/Google Provider 启用、缺失 Preview 变量、四个开关与 Access 例外仍待审批/执行**（方案见 [ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md](ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md)），上述清单未全部完成。
 - [ ] `food-passport` 历史 Preview 整改已完成并复核：Preview 环境仅 `ACCOUNT_ENABLED=false` + 非账户变量；项目 0 个 Preview 部署；Production 未动（本轮已完成，见整改报告）。
 - [ ] 测试 Supabase 为独立 Free 项目 `<TEST_REF>`（$0，active 项目数 ≤2，未点升级/未加支付）；迁移 7 表/9 函数/RLS、Hooks、Google Provider、测试邮箱、Sessions（900s、Rotation、默认 10s reuse interval、Single session 关）完成。
 - [ ] 现有 Google Cloud 项目内**新建** Staging Web Client（回调 `https://<TEST_REF>.supabase.co/auth/v1/callback`）+ Android Debug Client（`com.culipassia.app.debug` + Debug SHA-1）；生产 Web Client/Secret 未被编辑。

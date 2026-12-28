@@ -3,7 +3,7 @@
 日期：2026-12-29  
 目标项目：`food-passport-dev` / ref `cvamoknezejnuqloxpat`（旧 dev，Free，Tokyo）  
 关联分支：`development/unified-account-api`（已合并正式 RC6.26 基线 `46593f0` → `dd0f331`；独立分支，不合并 `main`、不部署生产）  
-执行范围：仅对旧 dev 执行只读 SQL 与 `pg_dump` 备份；备份本机 DPAPI+EFS 加密；在本地隔离 PostgreSQL 17.12 实例恢复并比对数据。**未修改旧 dev、未执行账户迁移、未修改 Cloudflare/Google/Supabase/Resend 配置、未启用任何 `ACCOUNT_*` 开关、未触碰生产数据库、未合并 `main`、未启用付费服务。**
+执行范围：仅对旧 dev 执行只读 SQL 与 `pg_dump` 备份；备份本机 DPAPI+EFS 加密；在本地隔离 PostgreSQL 17.12 实例恢复并比对数据。**未修改旧 dev、未执行账户迁移、未修改 Cloudflare/Google/Supabase/Resend 配置、未启用任何 `ACCOUNT_*` 开关、未触碰生产数据库、未合并 `main`、未启用付费服务。** 后续状态（2026-12-29）：负责人批准方案 A 后，已完成本地 16 迁移预演与旧 dev 加性账户迁移（原有 31 表数据指纹保持不变），详见 [ACCOUNT-API-ISOLATED-BACKEND-STAGING-REPORT-2026-12-29.md](ACCOUNT-API-ISOLATED-BACKEND-STAGING-REPORT-2026-12-29.md)；本报告保留为迁移前审计、加密备份与隔离恢复基线记录。**完整恢复受 `supabase_vault` 平台扩展限制的说明见下文第 3 节。**
 
 > 本报告不包含数据库密码、连接串、Secret、Token、邮箱或个人数据；仅记录对象计数、哈希与验证结果。数据库连接凭据由负责人通过本机一次性 `127.0.0.1` 安全入口录入，DPAPI 加密保存于本机 `%USERPROFILE%\.food-passport\dev-db.credential.dpapi`，未写入仓库、日志或聊天。
 
@@ -75,7 +75,7 @@
 使用本机 EnterpriseDB PostgreSQL 17.12 二进制在临时目录 `initdb` 启动独立本地实例（`127.0.0.1`，trust 认证，临时数据目录用后停止并删除；不连接任何云数据库）：
 
 1. 解密 `dev-full.dump.dpapi`，校验解密 SHA-256 与登记值一致：**PASS**。
-2. 整库恢复尝试：`pg_restore --no-owner --no-privileges --exit-on-error` 在 `CREATE EXTENSION supabase_vault WITH SCHEMA vault` 处停止（Supabase 平台扩展未随本机 PostgreSQL 17.12 分发；不是项目数据损坏）。完整 dump 仍保留可用于 Supabase 平台环境恢复或后续拆分恢复。
+2. 整库恢复尝试：`pg_restore --no-owner --no-privileges --exit-on-error` 在 `CREATE EXTENSION supabase_vault WITH SCHEMA vault` 处停止（Supabase 平台扩展未随本机 PostgreSQL 17.12 分发；不是项目数据损坏）。**完整恢复受 `supabase_vault` 扩展限制已记录**；完整 dump（666 TOC entries）仍保留可用于 Supabase 平台环境恢复或后续拆分恢复。
 3. 项目 schema 恢复：预创建 Supabase 常用角色与本地可用的 `pgcrypto`/`uuid-ossp`/`pg_stat_statements` 扩展，按 `--schema=public --schema=fp_internal --schema=supabase_migrations --schema=auth` 恢复成功。
 4. 数据比对：**31 张 `public`/`fp_internal` 表**（`fp_account` 不存在）逐表比对行数 + 全行 MD5（按 `md5(row::text)` 排序聚合，UTC 时区，消除排序/时区差异）——**全部一致**。
 5. Auth 表比对：`auth.users` / `auth.identities` / `auth.sessions` / `auth.refresh_tokens` 恢复前后均为 **0/0/0/0**——**一致**。
