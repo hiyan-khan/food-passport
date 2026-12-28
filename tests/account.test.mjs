@@ -26,6 +26,18 @@ test("new-domain sender is opt-in with matching reply and site addresses", () =>
     from: "Culipassia <noreply@culipassia.com>",
     siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
   });
+  // staging.culipassia.com is accepted only in explicit test mode and keeps
+  // canonical site/feedback links instead of pointing at the sending subdomain.
+  assert.equal(accountMailProfile({ ACCOUNT_EMAIL_FROM_DOMAIN: "staging.culipassia.com" }).from,
+    "Culipassia <noreply@foodpassport.net>");
+  assert.deepEqual(accountMailProfile({ ACCOUNT_TEST_MODE: "true", ACCOUNT_EMAIL_FROM_DOMAIN: "staging.culipassia.com" }), {
+    from: "Culipassia <noreply@staging.culipassia.com>",
+    siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
+  });
+  assert.deepEqual(accountMailProfile({ ACCOUNT_TEST_MODE: "true", ACCOUNT_EMAIL_FROM_DOMAIN: "culipassia.com" }), {
+    from: "Culipassia <noreply@culipassia.com>",
+    siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
+  });
 });
 import restrictedPages from "../server/restricted-pages.mjs";
 
