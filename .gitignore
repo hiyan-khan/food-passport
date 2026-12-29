@@ -8,3 +8,5 @@ Thumbs.db
 dist/
 .dist-build/
 .private-catalog/
+
+console/.local/

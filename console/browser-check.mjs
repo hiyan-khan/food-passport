@@ -1,0 +1,45 @@
+import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
+import {mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {randomUUID} from 'node:crypto';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const root=path.dirname(fileURLToPath(import.meta.url)),port=4179;
+const child=spawn(process.execPath,[path.join(root,'local.mjs')],{env:{...process.env,CONSOLE_PORT:String(port),CONSOLE_TEST_RUN:randomUUID()},stdio:['ignore','pipe','inherit']});
+let browser;
+try {
+  for(let i=0;i<60;i++){try{await fetch('http://127.0.0.1:'+port);break;}catch{await new Promise(r=>setTimeout(r,200));}}
+  browser=await chromium.launch({headless:true,channel:'msedge',args:['--no-proxy-server']});
+  const p=await browser.newPage({viewport:{width:1440,height:950}});
+  await mkdir(path.join(root,'evidence'),{recursive:true});
+  const shot=name=>p.screenshot({path:path.join(root,'evidence',name),fullPage:true});
+  await p.goto('http://127.0.0.1:'+port);
+  await p.getByText('工作概览',{exact:true}).first().waitFor();await shot('01-overview.png');
+  await p.getByRole('button',{name:/内测用户/}).click();
+  await p.getByLabel('邮箱列表').fill('qa-one@example.com\nqa-two@example.com');
+  await p.getByRole('button',{name:'解析预览'}).click();
+  await p.getByRole('button',{name:'确认邀请'}).click();
+  await p.getByText('qa-one@example.com',{exact:true}).waitFor();
+  await p.getByRole('button',{name:'发送邮件'}).first().click();
+  await p.getByText('服务商已受理',{exact:true}).first().waitFor();await shot('02-invites.png');
+  await p.getByRole('button',{name:/餐厅资料/}).click();
+  await p.getByRole('button',{name:'新增餐厅'}).click();
+  await p.getByLabel('展示名称').fill('隔离测试餐厅 '+Date.now());
+  await p.getByLabel('料理国家 / 区域').selectOption('jp');
+  await p.getByLabel('简体中文').fill('隔离测试资料');
+  await p.getByLabel('日本語').fill('隔離テスト資料');
+  await p.getByLabel('English',{exact:true}).fill('Isolated test record');
+  await p.getByLabel('核验来源 URL').fill('https://example.com/venue');
+  await p.getByLabel('核验日期').fill('2026-12-29');
+  await p.getByRole('checkbox',{name:/确认名称/}).check();
+  await p.getByRole('button',{name:'保存草稿'}).click();
+  await p.getByText('草稿已保存').waitFor();await shot('03-editor.png');
+  await p.getByRole('button',{name:'提交审核'}).click();
+  await p.getByText('审核队列').waitFor();await shot('04-review.png');
+  await p.getByRole('button',{name:/操作日志/}).click();await shot('05-audit.png');
+  await p.setViewportSize({width:390,height:844});
+  await p.getByRole('button',{name:/工作概览/}).click();await p.getByRole('button',{name:'深浅色切换'}).click();await shot('06-mobile-dark.png');
+  console.log('Browser operations and screenshots completed.');
+} finally { if(browser)await browser.close();child.kill(); }
