@@ -1,0 +1,198 @@
+{
+  "checkedAt": "2026-12-29T14:52:00.151Z",
+  "checks": [
+    {
+      "host": "development-admin-console-v1.food-passport-preview.pages.dev",
+      "path": "/admin",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "development-admin-console-v1.food-passport-preview.pages.dev",
+      "path": "/admin/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "development-admin-console-v1.food-passport-preview.pages.dev",
+      "path": "/admin/api/bootstrap",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "development-admin-console-v1.food-passport-preview.pages.dev",
+      "path": "/admin/api/login",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "development-admin-console-v1.food-passport-preview.pages.dev",
+      "path": "/admin/api/unknown",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "development-admin-console-v1.food-passport-preview.pages.dev",
+      "path": "/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin/api/bootstrap",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin/api/login",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin/api/unknown",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin/api/bootstrap",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin/api/login",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin/api/unknown",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin/api/bootstrap",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin/api/login",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin/api/unknown",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/",
+      "status": 302,
+      "accessIssuerMatches": true,
+      "audMatches": false,
+      "kidPresent": true
+    }
+  ],
+  "warning": "Redirect query is unauthenticated context only; it does not prove the Access policy or a valid JWT."
+}

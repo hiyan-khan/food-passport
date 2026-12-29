@@ -6,8 +6,9 @@ import { build } from "esbuild";
 
 const root = new URL("../", import.meta.url);
 const file = (name) => fileURLToPath(new URL(name, root));
+const adminPreview=process.env.FOOD_PASSPORT_ADMIN_PREVIEW==='1';
 const { outputFiles: [workerBundle] } = await build({
-  entryPoints: [file("server/restricted-pages.mjs")],
+  entryPoints: [file(adminPreview ? "server/admin-preview-pages.mjs" : "server/restricted-pages.mjs")],
   outfile: file("dist/_worker.js"),
   absWorkingDir: file("."),
   write: false,
@@ -27,7 +28,7 @@ for (const name of (await readdir(file("console/public"))).sort()) {
   runtimeHash.update(name).update(await readFile(file(`console/public/${name}`)));
 }
 execFileSync(process.execPath, [file("scripts/generate-data.mjs"), "--offline"], {
-  cwd: file("."), env: { ...process.env, FOOD_PASSPORT_ACCOUNT_PILOT: "1", FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH: runtimeHash.digest("hex") },
+  cwd: file("."), env: { ...process.env, FOOD_PASSPORT_ACCOUNT_PILOT: adminPreview ? "0" : "1", FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH: runtimeHash.digest("hex") },
   stdio: "inherit"
 });
 const version = JSON.parse(await readFile(file("dist/version.json"), "utf8"));

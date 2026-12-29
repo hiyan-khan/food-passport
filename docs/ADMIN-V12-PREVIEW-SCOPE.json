@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-12-29T14:50:56.405Z",
+  "accessApps": {
+    "status": 200,
+    "count": 0,
+    "total": 0
+  },
+  "organization": {
+    "status": 403,
+    "domainMatches": false
+  },
+  "branchControls": {
+    "previewDeploymentSetting": "all",
+    "previewIncludes": [
+      "*"
+    ],
+    "previewExcludes": []
+  },
+  "previewAccountUrlHost": "cvamoknezejnuqloxpat.supabase.co",
+  "previewAdminEnabledValue": "false",
+  "secretScope": "Pages preview environment shared across preview deployments; branch build controls restrict automatic builds only."
+}

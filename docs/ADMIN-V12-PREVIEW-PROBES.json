@@ -1,0 +1,179 @@
+{
+  "checkedAt": "2026-12-29T14:33:33.037Z",
+  "required": {
+    "ACCESS_AUD": {
+      "present": true,
+      "type": "plain_text"
+    },
+    "ACCESS_ISSUER": {
+      "present": true,
+      "type": "plain_text"
+    },
+    "ADMIN_EMAILS": {
+      "present": true,
+      "type": "plain_text"
+    },
+    "ADMIN_ENABLED": {
+      "present": true,
+      "type": "plain_text"
+    },
+    "ADMIN_PASSWORD": {
+      "present": true,
+      "type": "secret_text"
+    },
+    "ADMIN_SECRET": {
+      "present": true,
+      "type": "secret_text"
+    },
+    "ADMIN_STORE_ENABLED": {
+      "present": true,
+      "type": "plain_text"
+    },
+    "ADMIN_STORE_KEY": {
+      "present": true,
+      "type": "secret_text"
+    },
+    "SUPABASE_URL": {
+      "present": true,
+      "type": "plain_text"
+    }
+  },
+  "issuerValid": true,
+  "issuerHost": "tight-poetry-e14f.cloudflareaccess.com",
+  "audPresent": true,
+  "audFingerprint": "b2a48a28b850",
+  "gmailAllowlistCount": 1,
+  "flags": {
+    "ADMIN_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": false
+    },
+    "ADMIN_STORE_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": true
+    },
+    "ADMIN_INVITE_WRITES_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": false
+    },
+    "ADMIN_MAIL_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": false
+    },
+    "INVITE_REVOKE_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": false
+    },
+    "ACCOUNT_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": false
+    },
+    "ACCOUNT_NATIVE_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": false
+    },
+    "ACCOUNT_GOOGLE_ENABLED": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": false
+    },
+    "ACCOUNT_TEST_MODE": {
+      "present": true,
+      "type": "plain_text",
+      "enabled": true
+    }
+  },
+  "probes": [
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin/",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin/api/bootstrap",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "food-passport-preview.pages.dev",
+      "path": "/admin/api/login",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin/",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin/api/bootstrap",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev",
+      "path": "/admin/api/login",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin/",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin/api/bootstrap",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    },
+    {
+      "host": "bca12071.food-passport-preview.pages.dev",
+      "path": "/admin/api/login",
+      "status": 302,
+      "redirectHost": "tight-poetry-e14f.cloudflareaccess.com",
+      "cache": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+    }
+  ]
+}

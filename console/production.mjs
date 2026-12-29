@@ -1,4 +1,5 @@
 import {createConsole,accessIdentity} from './server.mjs';
+import {createAdminStore} from './admin-store.mjs';
 import {readRemoteBusiness} from './business-reader.mjs';
 import {consoleInviteAction} from '../server/invites.mjs';
 import geography from '../data/global/geography.json' with {type:'json'};
@@ -9,29 +10,14 @@ const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nos
   'X-Robots-Tag':'noindex, nofollow, noarchive',
   'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
 const deny=(status,code)=>Response.json({error:code},{status,headers});
-function storage(env){
-  if(env.ADMIN_STORE_ENABLED!=='true' || !env.ADMIN_STORE_KEY)return null;
-  const key=env.ADMIN_STORE_KEY, h={apikey:key,'Content-Type':'application/json',Prefer:'return=representation'};
-  if(key.startsWith('eyJ'))h.Authorization='Bearer '+key;
-  const endpoint='https://cvamoknezejnuqloxpat.supabase.co/rest/v1/culi_console_state';
-  return {async read(){
-    const r=await fetch(endpoint+'?id=eq.console&select=version,state',{headers:h,redirect:'error'});
-    if(!r.ok)throw new Error('store_unavailable');const rows=await r.json();
-    if(rows.length!==1)throw new Error('store_uninitialized');return rows[0];
-  },async write(version,state){
-    const r=await fetch(endpoint+'?id=eq.console&version=eq.'+encodeURIComponent(version),{
-      method:'PATCH',headers:h,redirect:'error',body:JSON.stringify({version:version+1,state})});
-    if(!r.ok)throw new Error('store_unavailable');return (await r.json()).length===1;
-  }};
-}
 export async function productionAdmin(request,env,ctx){
   const url=new URL(request.url);
-  if(env.ADMIN_ENABLED!=='true' || typeof env.ADMIN_PASSWORD!=='string' || env.ADMIN_PASSWORD.length<12 ||
+  if(url.hostname!=='culipassia.com' || env.ADMIN_ENABLED!=='true' || typeof env.ADMIN_PASSWORD!=='string' || env.ADMIN_PASSWORD.length<12 || env.ADMIN_PASSWORD.length>256 ||
     typeof env.ADMIN_SECRET!=='string' || env.ADMIN_SECRET.length<32 || env.ADMIN_SECRET===env.ADMIN_PASSWORD)
     return deny(503,'admin_not_configured');
   const actor=await accessIdentity(request,env);
   if(!actor || !/^[^@\s]+@gmail\.com$/i.test(actor))return deny(401,'access_required');
-  const store=storage(env);if(!store)return deny(503,'store_not_configured');
+  const store=createAdminStore(env);if(!store)return deny(503,'store_not_configured');
   if(url.pathname==='/admin')return new Response(null,{status:308,headers:{...headers,Location:'/admin/'}});
   if(url.pathname.startsWith('/admin/api/')){
     url.pathname=url.pathname.slice('/admin'.length);

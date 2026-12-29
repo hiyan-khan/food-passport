@@ -1,0 +1,56 @@
+{
+  "checkedAt": "2026-12-29T14:33:00.628Z",
+  "project": {
+    "name": "food-passport-preview",
+    "productionBranch": "development/food-passport-catalog-maintenance",
+    "domains": [
+      "food-passport-preview.pages.dev"
+    ],
+    "previewVariables": {
+      "ACCESS_AUD": "plain_text",
+      "ACCESS_ISSUER": "plain_text",
+      "ACCOUNT_AUTH_MAIL_HOOK_READY": "plain_text",
+      "ACCOUNT_EMAIL_DELIVERY": "plain_text",
+      "ACCOUNT_EMAIL_FROM_DOMAIN": "plain_text",
+      "ACCOUNT_ENABLED": "plain_text",
+      "ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS": "plain_text",
+      "ACCOUNT_GOOGLE_ENABLED": "plain_text",
+      "ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES": "plain_text",
+      "ACCOUNT_NATIVE_ENABLED": "plain_text",
+      "ACCOUNT_TEST_ALLOWED_HOSTS": "plain_text",
+      "ACCOUNT_TEST_MODE": "plain_text",
+      "ACCOUNT_TEST_SUPABASE_URL": "plain_text",
+      "ADMIN_EMAILS": "plain_text",
+      "ADMIN_ENABLED": "plain_text",
+      "ADMIN_INVITE_WRITES_ENABLED": "plain_text",
+      "ADMIN_MAIL_ENABLED": "plain_text",
+      "ADMIN_PASSWORD": "secret_text",
+      "ADMIN_SECRET": "secret_text",
+      "ADMIN_STORE_ENABLED": "plain_text",
+      "ADMIN_STORE_KEY": "secret_text",
+      "FOOD_PASSPORT_BUILD_CLOUD_PREVIEW": "plain_text",
+      "FOOD_PASSPORT_DEV_PUBLISHABLE_KEY": "plain_text",
+      "INVITE_REVOKE_ENABLED": "plain_text",
+      "RESEND_API_KEY": "secret_text",
+      "SUPABASE_URL": "plain_text"
+    },
+    "productionVariables": {
+      "FOOD_PASSPORT_BUILD_CLOUD_PREVIEW": "plain_text",
+      "FOOD_PASSPORT_DEV_PUBLISHABLE_KEY": "plain_text"
+    },
+    "latestDeployment": {
+      "id": "bca12071-7735-4608-af9b-035acb302baa",
+      "url": "https://bca12071.food-passport-preview.pages.dev",
+      "environment": "preview",
+      "branch": "fix/rc6.26.1-globe-ownership"
+    },
+    "previewUrls": [
+      "https://fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev"
+    ]
+  },
+  "access": {
+    "readable": true,
+    "apps": []
+  },
+  "zonesReadable": true
+}

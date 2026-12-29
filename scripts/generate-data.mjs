@@ -159,7 +159,8 @@ const versionHashes = await Promise.all(versionPaths.map(async (path) => createH
   .update(await readFile(fromBuild(path))).digest("hex")));
 const worker = offline ? await readFile(fromSource("scripts/offline-worker.js"), "utf8") : "";
 const build = createHash("sha256").update(worker).update(versionHashes.join(""))
-  .update(accountPilot ? process.env.FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH || "" : "")
+  .update(accountPilot || process.env.FOOD_PASSPORT_ADMIN_PREVIEW === "1"
+    ? process.env.FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH || "" : "")
   .digest("hex").slice(0, 20);
 let home = await readFile(fromBuild("index.html"), "utf8");
 home = home.replace('content="build-placeholder"', `content="${build}"`)

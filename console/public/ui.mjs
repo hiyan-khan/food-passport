@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let csrf='',data=null,page='overview',editing=null,noticeTimer;
 const base=location.pathname.startsWith('/admin/')?'/admin':'';
-const real=()=>['live-readonly','production'].includes(data?.mode);
+const real=()=>['live-readonly','production','preview'].includes(data?.mode);
 const root=$('#content');
 function notice(msg){$('#notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').textContent='',4500);}
 async function api(path,body){
@@ -34,7 +34,7 @@ function field(parent,label,value,kind='input',options=[]){
 function go(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render();}
 function render(){
   root.replaceChildren();if(!data)return;
-  if(real())$('.pill').textContent=data.mode==='production'?'● 管理员已验证':'● 真实数据 · 只读接入';
+  if(real())$('.pill').textContent=data.mode==='production'?'● 管理员已验证':data.mode==='preview'?'● 安全预览 · 账户未连接':'● 真实数据 · 只读接入';
   if(page==='overview') overview();
   if(page==='invites') invites();
   if(page==='restaurants') restaurants();
@@ -51,7 +51,7 @@ function overview(){
   }
   if(real()){
     const connection=card('系统连接与目录版本');
-    connection.append(el('p','● food-passport-auth 已连接 · food-passport-dev 已连接','hint'),
+    connection.append(el('p',data.mode==='preview'?'● food-passport-dev 已连接 · 账户系统未连接':'● food-passport-auth 已连接 · food-passport-dev 已连接','hint'),
       el('p','正式目录 '+data.version+' · 开发库 '+(data.dev.heads[0]?.version||'未知'),'muted'),
       el('p','RC6.26 正式发布时间 2026-12-28 16:20 UTC','hint'),
       el('p','开发库最近更新 '+(data.dev.heads[0]?.updated_at?new Date(data.dev.heads[0].updated_at).toLocaleString():'未知'),'hint'));
