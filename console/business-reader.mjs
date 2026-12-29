@@ -10,7 +10,7 @@ export async function readRemoteBusiness(env,fetcher=fetch){
     const headers={apikey:key,Accept:'application/json','Content-Type':'application/json'};
     if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
     const r=await fetcher(origin+'/rest/v1/'+path,{method:body?'POST':'GET',headers,
-      ...(body?{body:JSON.stringify(body)}:{}),redirect:'error'});
+      ...(body?{body:JSON.stringify(body)}:{}),redirect:'manual'});
     if(!r.ok)throw new Error('business_read_failed');
     return r.json();
   }

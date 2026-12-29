@@ -12,7 +12,7 @@ export async function createAdminStore(env,fetcher=fetch){
   const headers={apikey:key,'Content-Type':'application/json',Accept:'application/json'};
   if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
   async function call(name,params){
-    const r=await fetcher(endpoint+name,{method:'POST',headers,redirect:'error',body:JSON.stringify({p_token:token,...params})});
+    const r=await fetcher(endpoint+name,{method:'POST',headers,redirect:'manual',body:JSON.stringify({p_token:token,...params})});
     if(!r.ok)throw new Error('store_unavailable');
     return r.json();
   }
