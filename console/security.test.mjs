@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createConsole,emptyState,accessIdentity} from './server.mjs';
 import {readFile} from 'node:fs/promises';
+import {createHmac} from 'node:crypto';
 const geography=JSON.parse(await readFile(new URL('../data/global/geography.json',import.meta.url)));
 const cuisines=JSON.parse(await readFile(new URL('../data/global/cuisines.json',import.meta.url)));
 function setup(records=[]){
@@ -11,9 +12,9 @@ function setup(records=[]){
     sendMail:async()=> 'accepted'});
   const env={ADMIN_SECRET:'a'.repeat(64)};
   let cookie='',csrf='';
-  const call=(path,{method='GET',body={},origin='https://admin.example',identity='tester@example.com',token=csrf}={})=>
+  const call=(path,{method='GET',body={},origin='https://admin.example',identity='tester@example.com',token=csrf,overrideCookie}={})=>
     handler(new Request('https://admin.example'+path,{method,headers:{...(identity?{'X-Test-Identity':identity}:{}),
-      ...(cookie?{Cookie:cookie}:{}),'Origin':origin,'X-CSRF-Token':token,'Content-Type':'application/json'},
+      ...((overrideCookie||cookie)?{Cookie:overrideCookie||cookie}:{}),'Origin':origin,'X-CSRF-Token':token,'Content-Type':'application/json'},
       ...(method==='GET'?{}:{body:JSON.stringify(body)})}),env);
   const login=async()=>{const res=await call('/api/session');cookie=res.headers.get('Set-Cookie').split(';')[0];csrf=(await res.json()).csrf;};
   return {call,login,store};
@@ -105,6 +106,13 @@ test('logout clears session and requires CSRF',async()=>{
   const r=await t.call('/api/logout',{method:'POST'});
   assert.equal(r.status,200);assert.match(r.headers.get('set-cookie'),/Max-Age=0/);
   assert.equal((await t.call('/api/bootstrap')).status,401);
+});
+test('expired signed sessions are rejected',async()=>{
+  const t=setup();
+  const payload=Buffer.from(JSON.stringify({actor:'tester@example.com',nonce:'expired',exp:1})).toString('base64url');
+  const sig=createHmac('sha256','a'.repeat(64)).update('session:'+payload).digest('base64url');
+  const r=await t.call('/api/bootstrap',{overrideCookie:'__Host-culi_admin='+payload+'.'+sig});
+  assert.equal(r.status,401);
 });
 test('rate limit fails closed',async()=>{
   const t=setup();await t.login();

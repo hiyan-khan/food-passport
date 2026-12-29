@@ -46,4 +46,6 @@ GitHub main 的东京目录 blob 为 33b0d52e66af7347a3ccadf4c5675917a2d76911，
 
 ## 验证
 
+独立安全报告见 [Admin V1.1 安全测试报告](ADMIN-V11-SECURITY.md)。
+
 运行 node --test console/security.test.mjs。覆盖身份与 JWT、会话、CSRF、注销、限流、审核和邀请隔离逻辑。真实数据读取已在两个项目的只读事务中验证。Cloudflare 实际租户、Worker REST 连接、PWA 线上行为和正式域名尚未联调。
