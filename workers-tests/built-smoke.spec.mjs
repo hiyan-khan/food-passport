@@ -25,12 +25,12 @@ it("built artifact serves the public site while protecting management paths", as
   }
   for (const path of ["/api/admin/users", "/api/internal/status", "/_worker.js"]) {
     const response = await SELF.fetch("https://culipassia.com" + path, { redirect: "manual" });
-    expect(response.status).toBe(401);
-    expect(response.headers.get("WWW-Authenticate")).toContain("Basic");
+    expect(response.status).toBe(404);
+    expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
   }
 });
 
-it("built artifact exposes only update metadata without Basic Auth and never caches HTML", async () => {
+it("built artifact exposes update metadata and never caches HTML", async () => {
   const version = await SELF.fetch("https://culipassia.com/version.json");
   expect(version.status).toBe(200);
   expect(version.headers.get("Cache-Control")).toBe("no-store");

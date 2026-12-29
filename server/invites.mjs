@@ -680,3 +680,40 @@ export async function handleInvites(request, env, pathname, fetcher = fetch, con
     return json({ error: "upstream_failed" }, 502);
   }
 }
+
+// Called only by the Access + password + CSRF protected console. Each call
+// affects one explicitly confirmed address. No global outbox drain is used.
+export async function consoleInviteAction(env,action,{email,locale,requestId},actor,fetcher=fetch,context=null){
+  if(!adminConfig(env) || env.ADMIN_INVITE_WRITES_ENABLED!=='true')return {error:'invite_writes_disabled'};
+  if(action==='add'){
+    const rows=await rpc(env,'fp_account_invite_add',{p_emails:[email],p_actor:actor,p_source:'api'},fetcher);
+    return {result:rows[0]?.result||'unknown',emailStatus:'skipped'};
+  }
+  if(action==='revoke'){
+    if(env.INVITE_REVOKE_ENABLED!=='true' || !context?.waitUntil)return {error:'revoke_disabled'};
+    const result=await rpc(env,'fp_account_invite_revoke',{p_email:email,p_actor:actor},fetcher);
+    if(result==='revoked')scheduleReconcile(env,fetcher,context);
+    return result==='revoked'?{result}:{error:result};
+  }
+  if(action!=='send' || env.ADMIN_MAIL_ENABLED!=='true' || !env.RESEND_API_KEY)
+    return {error:'mail_disabled'};
+  if(await rpc(env,'fp_account_invite_check',{p_email:email},fetcher)!==true)return {error:'not_invited'};
+  const key='console:'+requestId;
+  const start=await rpc(env,'fp_account_invite_request_begin',{p_key:key,p_actor:actor,p_ttl:120},fetcher);
+  if(start?.state==='done')return start.response?.body||start.response;
+  if(start?.state==='in_progress')return {error:'send_in_progress'};
+  if(!await takeBudget(env,'invite_mail_hour:global',60,60,1,fetcher)){
+    await rpc(env,'fp_account_invite_request_finish',{p_key:key,p_response:{status:429,body:{error:'rate_limited'}}},fetcher);
+    return {error:'rate_limited'};
+  }
+  const language=LOCALES.includes(locale)?locale:'zh-CN';
+  const id=await rpc(env,'fp_account_invite_outbox_enqueue',{p_email:email,p_locale:language,p_kind:'resend',p_dedupe_key:key},fetcher);
+  const sent=await sendWithResend(env,fetcher,{email,locale:language,dedupeKey:key});
+  // Ambiguous provider outcomes must be checked manually. Do not queue a retry.
+  const status=sent.status==='queued'?'unknown':sent.status;
+  await complete(env,fetcher,id,status,sent.messageId||null,sent.error||null,null);
+  await rpc(env,'fp_account_invite_audit_write',{p_email:email,p_action:'resend',p_actor:actor,p_result:status,p_detail:{}},fetcher);
+  const result={result:status,emailStatus:status};
+  await rpc(env,'fp_account_invite_request_finish',{p_key:key,p_response:{status:200,body:result}},fetcher);
+  return result;
+}

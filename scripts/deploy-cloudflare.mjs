@@ -216,8 +216,8 @@ async function checkUrls(id) {
       const hostname = new URL(url).hostname;
       const management = /^\/(?:admin|api\/diagnostic)(?:\/|$)/.test(new URL(url).pathname);
       const publicResponse = response.status === 200 && /noindex/.test(robots) && /no-store/.test(cache);
-      const protectedResponse = response.status === 401 && /no-store/.test(cache) &&
-        /^Basic /i.test(response.headers.get("www-authenticate") || "");
+      const protectedResponse = /no-store/.test(cache) && /noindex/.test(robots) &&
+        (new URL(url).pathname === "/admin/" ? response.status === 200 : response.status === 404);
       const pass = oldEntry ? officialRedirect : hostname.endsWith(".pages.dev") ? accessProtected :
         management ? (accessProtected || protectedResponse) : publicResponse;
       if (!pass) ok = false;

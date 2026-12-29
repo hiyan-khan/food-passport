@@ -6,7 +6,7 @@ const root = new URL("./", self.location.href);
 const prefix = `food-passport-public:${encodeURIComponent(root.href)}:`;
 const cacheName = `${prefix}${BUILD}`;
 const entryPath = new URL("index.html", root).pathname;
-const PRIVATE_PREFIX = /^(?:api|auth|private|backups|staging)(?:\/|$)/;
+const PRIVATE_PREFIX = /^(?:api|admin|auth|private|backups|staging)(?:\/|$)/;
 const LEGACY_ORIGIN = ["foodpassport.net", "www.foodpassport.net"].includes(root.hostname);
 const publicUrls = new Set(PUBLIC_FILES
   .filter((path) => !PRIVATE_PREFIX.test(path) && path !== "version.json" &&
@@ -152,7 +152,7 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
     if (url.origin !== root.origin) return;
     // Defense in depth: never let a mistaken build list cache account/API
     // responses. Only the static public bundle is eligible.
-    if (url.pathname.startsWith(`${root.pathname}api/`) || url.pathname.startsWith(`${root.pathname}auth/`)) return;
+    if (url.pathname === `${root.pathname}admin` || url.pathname.startsWith(`${root.pathname}admin/`) || url.pathname.startsWith(`${root.pathname}api/`) || url.pathname.startsWith(`${root.pathname}auth/`)) return;
     // WebKit can keep an SVG symbol fragment in the worker request URL.
     url.hash = "";
     if (request.mode === "navigate") {

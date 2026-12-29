@@ -39,27 +39,14 @@ function provider(calls) {
 }
 
 describe("invite administration in the Workers runtime", () => {
-  it("keeps the admin console behind Basic Auth and serves index.html", async () => {
-    let requested = "";
-    const ASSETS = { fetch: async (request) => {
-      requested = new URL(request.url).pathname;
-      return new Response("admin");
-    } };
-    const feature = { ...env, ASSETS };
-    const denied = await restrictedPages.fetch(new Request(`${origin}/admin`), feature);
-    expect(denied.status).toBe(401);
-    const allowed = await restrictedPages.fetch(new Request(`${origin}/admin`, {
-      headers: { Authorization: "Basic " + btoa("foodpassport:" + password) }
-    }), feature);
-    expect(allowed.status).toBe(200);
-    expect(requested).toBe("/admin/index.html");
-    expect(allowed.headers.get("Cache-Control")).toBe("no-store");
+  it("fails closed when the password console is not configured", async () => {
+    const response=await restrictedPages.fetch(new Request("https://culipassia.com/admin/"),env);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
   });
-
-  it("requires auth on the invite API instead of returning the generic management 404", async () => {
-    const response = await restrictedPages.fetch(new Request(`${origin}/api/admin/invites`), env);
-    expect(response.status).toBe(401);
-    expect(response.headers.get("WWW-Authenticate")).toMatch(/Basic realm/);
+  it("does not expose legacy management APIs", async () => {
+    const response=await restrictedPages.fetch(new Request(origin+"/api/admin/invites"),env);
+    expect(response.status).toBe(404);
   });
 
   it("accepts the scoped agent token and returns per-address results", async () => {
