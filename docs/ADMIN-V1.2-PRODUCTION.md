@@ -23,6 +23,10 @@ unchanged. The Worker authenticates console API requests itself.
 Release `rc6.26-admin-v1.2` was deployed as
 `c7afaf3e-fb32-4d7f-9721-90ae6a88892f`. The previous deployment was
 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5` (RC6.26).
+The current `rc6.26-admin-v1.2.1` deployment is
+`03727502-589c-48bc-8f3c-181da607baaf`. It uses manual redirect rejection
+for admin Supabase requests, compatible with the project's Workers date.
+Pages Secret changes require a new deployment to take effect.
 The verified release ZIP and manifest are recorded in `release/releases.json`.
 For rollback, use the registered RC6.26 package through
 `scripts/deploy-cloudflare.mjs rollback rc6.26 --yes`.
