@@ -8,9 +8,11 @@ const cacheName = `${prefix}${BUILD}`;
 const entryPath = new URL("index.html", root).pathname;
 const PRIVATE_PREFIX = /^(?:api|auth|private|backups|staging)(?:\/|$)/;
 const LEGACY_ORIGIN = ["foodpassport.net", "www.foodpassport.net"].includes(root.hostname);
-const publicUrls = new Set(PUBLIC_FILES
-  .filter((path) => !PRIVATE_PREFIX.test(path) && path !== "version.json" &&
-    path !== "offline-worker.js" && !path.split("/").includes(".."))
+const SAFE_FILES = PUBLIC_FILES
+  .filter((path) => typeof path === "string" && !PRIVATE_PREFIX.test(path) &&
+    path !== "version.json" && path !== "offline-worker.js" &&
+    !/^offline-worker-[a-f0-9]+\.js$/.test(path) && !path.split("/").includes(".."));
+const publicUrls = new Set(SAFE_FILES
   .map((path) => new URL(path === "index.html" ? "./" : path, root).href));
 
 async function warmStaticCache() {
@@ -18,8 +20,8 @@ async function warmStaticCache() {
   const credentials = NOINDEX ? "same-origin" : "omit";
   const priority = (url) => {
     const path = url.slice(root.href.length);
-    if (!path || path === "manifest.webmanifest" || path.startsWith("assets/brand/")) return 0;
-    return path.startsWith("app/") || path.startsWith("data/") || path.startsWith("assets/maps/") ? 1 : 2;
+    if (!path || /^(?:manifest(?:-[a-f0-9]+)?\.webmanifest|assets(?:-[a-f0-9]+)?\/brand\/)/.test(path)) return 0;
+    return /^(?:app(?:-[a-f0-9]+)?\/|data(?:-[a-f0-9]+)?\/|assets(?:-[a-f0-9]+)?\/maps\/)/.test(path) ? 1 : 2;
   };
   const saved = new Set((await cache.keys()).map(request => request.url));
   const urls = [...publicUrls].filter(url => !saved.has(url)).sort((left, right) => priority(left) - priority(right));
@@ -119,6 +121,8 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
     if (event.data?.type === "FOOD_PASSPORT_PAGE_BUILD") rememberBuild(event.source?.id, event.data.build);
     if (event.data?.type === "FOOD_PASSPORT_WARM_STATIC") {
       rememberBuild(event.source?.id, event.data.build);
+      // A controller must never warm a different build into its own cache.
+      if (event.data.build && event.data.build !== BUILD) return;
       const request = { build: event.data.build };
       if (warming) {
         // A page reloaded by an existing-tab upgrade can request warming with
@@ -184,8 +188,7 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
             return new Response(cached.body, { status: cached.status, headers });
           }
           return new Response("Offline", { status: 503, headers: {
-            "content-type": "text/plain; charset=utf-8",
-            "cache-control": "no-store",
+            "content-type": "text/plain; charset=utf-8", "cache-control": "no-store",
             ...(NOINDEX ? { "x-robots-tag": "noindex, nofollow, noarchive" } : {})
           } });
         })());
@@ -193,14 +196,22 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
       return;
     }
     const pageBuild = clientBuilds.get(event.clientId);
-    const cacheableQuery = !url.search || url.search === `?v=${pageBuild || BUILD}`;
     url.search = "";
-    if (!cacheableQuery || !publicUrls.has(url.href)) return;
-    event.respondWith((async () => {
-      if (pageBuild && pageBuild !== BUILD) {
+    const inCurrentBundle = publicUrls.has(url.href);
+    // A document from another build (usually an older tab kept alive while a
+    // new worker activates) may only read its own preserved build cache. Never
+    // mix its canonical/legacy requests into the current versioned cache.
+    if (pageBuild && pageBuild !== BUILD) {
+      if (!inCurrentBundle && !url.pathname.startsWith(root.pathname)) return;
+      event.respondWith((async () => {
         const previous = await caches.match(url.href, { cacheName: prefix + pageBuild });
-        return previous || fetch(request);
-      }
+        if (previous) return previous;
+        return fetch(request);
+      })());
+      return;
+    }
+    if (!inCurrentBundle) return;
+    event.respondWith((async () => {
       const cache = await caches.open(cacheName);
       const saved = await cache.match(url.href);
       if (saved) return saved;

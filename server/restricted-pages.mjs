@@ -69,8 +69,10 @@ export default {
       if (url.pathname === "/api/admin/account-directory") return accountDirectory(request, env);
       return blocked("Not found.", 404);
     }
-    // Update metadata is public so an installed PWA can discover a new worker.
-    const updateMetadata = url.pathname === "/version.json" || url.pathname === "/offline-worker.js";
+    // Update metadata and versioned workers are public so an installed PWA can
+    // discover and install the exact build it fetched from version.json.
+    const updateMetadata = url.pathname === "/version.json" ||
+      /^\/offline-worker(?:-[a-z0-9]+)?\.js$/.test(url.pathname);
     const path = url.pathname.match(/^\/api\/account\/([a-z-]+)$/);
     if (path) return handleAccount(request, env, path[1]);
     if (url.pathname.startsWith("/api/") || url.pathname === "/_worker.js") return blocked("Not found.", 404);

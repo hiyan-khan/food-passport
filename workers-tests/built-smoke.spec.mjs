@@ -31,12 +31,12 @@ it("built artifact serves the public site while protecting management paths", as
 });
 
 it("built artifact exposes only update metadata without Basic Auth and never caches HTML", async () => {
-  const version = await SELF.fetch("https://culipassia.com/version.json");
-  expect(version.status).toBe(200);
-  expect(version.headers.get("Cache-Control")).toBe("no-store");
-  const value = await version.json();
+  const legacyVersion = await SELF.fetch("https://culipassia.com/version.json");
+  expect(legacyVersion.status).toBe(200);
+  expect(legacyVersion.headers.get("Cache-Control")).toBe("no-store");
+  const value = await legacyVersion.json();
   expect(value.build).toMatch(/^[0-9a-f]{20}$/);
-  expect(version.headers.get("X-Food-Passport-Build")).toBe(value.build);
+  expect(legacyVersion.headers.get("X-Food-Passport-Build")).toBe(value.build);
 
   const page = await SELF.fetch("https://culipassia.com/", { headers: { Authorization: authorization } });
   expect(page.status).toBe(200);
@@ -48,37 +48,67 @@ it("built artifact exposes only update metadata without Basic Auth and never cac
   expect(manifest.headers.get("Cache-Control")).toBe("no-cache");
   expect(await manifest.json()).toMatchObject({ name: "Culipassia", short_name: "Culipassia",
     start_url: "./", scope: "./" });
+  const bootMatch = html.match(/src="\.\/app-([a-f0-9]{12})\/boot\.mjs"/);
+  expect(bootMatch).not.toBeNull();
+  const namespace = bootMatch[1];
   expect(html).toContain(`meta name="food-passport-build" content="${value.build}"`);
-  expect(html).toContain(`./app/boot.mjs?v=${value.build}`);
-  expect(html).toContain(`./app/shell.css?v=${value.build}`);
+  expect(html).toContain(`./app-${namespace}/shell.css`);
+  expect(html).toContain(`./manifest-${namespace}.webmanifest`);
+  expect(html).not.toContain("./app/boot.mjs");
+  expect(html).not.toContain("./assets/brand/");
+  expect(html).not.toContain("./assets/maps/");
 
-  const script = await SELF.fetch("https://culipassia.com/app/boot.mjs", { headers: { Authorization: authorization } });
+  const versionedManifestResponse = await SELF.fetch(`https://culipassia.com/manifest-${namespace}.webmanifest`);
+  expect(versionedManifestResponse.status).toBe(200);
+  expect(versionedManifestResponse.headers.get("Cache-Control")).toBe("no-cache");
+  const versionedManifest = await versionedManifestResponse.json();
+  expect(versionedManifest.icons.every((icon) => icon.src.startsWith(`./assets-${namespace}/brand/v1.0/`))).toBe(true);
+
+  const script = await SELF.fetch(`https://culipassia.com/app-${namespace}/boot.mjs`, { headers: { Authorization: authorization } });
   expect(script.status).toBe(200);
   expect(script.headers.get("Cache-Control")).toBe("no-cache");
+  const bootText = await script.text();
+  expect(bootText).toContain(`../data-${namespace}/manifest.json`);
+  expect(bootText).not.toContain('"../data/manifest.json"');
 
-  const releaseMode = await SELF.fetch("https://culipassia.com/app/release-mode.mjs");
+  const releaseMode = await SELF.fetch(`https://culipassia.com/app-${namespace}/release-mode.mjs`);
   expect(releaseMode.status).toBe(200);
   expect(await releaseMode.text()).toContain("export const accountPilot = true;");
-  const shell = await SELF.fetch("https://culipassia.com/app/shell.mjs");
+  const shell = await SELF.fetch(`https://culipassia.com/app-${namespace}/shell.mjs`);
   expect(shell.status).toBe(200);
   const shellText = await shell.text();
   expect(shellText).toContain("invite_required");
   expect(shellText).toContain("FOOD_PASSPORT_REQUIRE_ACCOUNT");
-  const copy = await SELF.fetch("https://culipassia.com/app/account/copy.mjs");
+  expect(shellText).toContain(`./assets-${namespace}/passports/marks.svg#journey`);
+  const copy = await SELF.fetch(`https://culipassia.com/app-${namespace}/account/copy.mjs`);
   expect(copy.status).toBe(200);
   const copyText = await copy.text();
   expect(copyText).toContain("Culipassia 目前处于 Alpha 内测阶段，暂仅向受邀用户开放注册。你仍然可以自由探索全球美食。");
   expect(copyText).toContain("Culipassia is currently in Alpha closed testing");
   expect(copyText).toContain("Culipassia は現在 Alpha の限定テスト段階にあり");
+
   const worker = await SELF.fetch("https://culipassia.com/offline-worker.js");
   expect(worker.status).toBe(200);
+  expect(worker.headers.get("Cache-Control")).toBe("no-cache");
+  const versionedWorker = await SELF.fetch(`https://culipassia.com/offline-worker-${value.build}.js`);
+  expect(versionedWorker.status).toBe(200);
+  expect(versionedWorker.headers.get("Cache-Control")).toBe("no-cache");
+  expect(versionedWorker.headers.get("Vary")).toBeNull();
   const workerText = await worker.text();
+  expect(await versionedWorker.text()).toBe(workerText);
+  expect(workerText).toContain(`const BUILD = "${value.build}";`);
   expect(workerText).not.toContain("<!doctype html");
   expect(workerText).not.toContain("<html");
   expect(workerText).not.toMatch(/SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|ACCOUNT_RATE_SECRET/);
   expect(workerText).not.toContain("alice@example.invalid");
   const publicFiles = JSON.parse(workerText.match(/const PUBLIC_FILES = (\[.*\]);/)[1]);
   expect(publicFiles).not.toContain("index.html");
+  expect(publicFiles).toContain(`app-${namespace}/passport/reader.css`);
+  expect(publicFiles).toContain(`manifest-${namespace}.webmanifest`);
+  expect(publicFiles).toContain(`assets-${namespace}/maps/country-ownership.png`);
+  expect(publicFiles.some((path) => path.startsWith(`data-${namespace}/cities/tokyo/`))).toBe(true);
+  expect(publicFiles.some((path) => /^(?:(?:app|data|assets)\/|manifest\.webmanifest$)/.test(path))).toBe(false);
+  expect(publicFiles.some((path) => /offline-worker(?:-[a-f0-9]+)?\.js$/.test(path))).toBe(false);
 });
 
 it("built artifact serves official logo assets and current PWA icons", async () => {
@@ -105,17 +135,33 @@ it("built artifact serves official logo assets and current PWA icons", async () 
     expect(response.headers.get("Content-Type")).toContain("image/png");
   }
 
+  const html = await (await SELF.fetch(origin + "/")).text();
+  const namespace = html.match(/src="\.\/app-([a-f0-9]{12})\/boot\.mjs"/)[1];
+  const versionedManifest = await (await SELF.fetch(origin + `/manifest-${namespace}.webmanifest`)).json();
+  expect(versionedManifest.id).toBe("./");
+  expect(versionedManifest.icons.map(icon => icon.purpose)).toEqual(["any", "any", "maskable", "maskable"]);
+  for (const icon of versionedManifest.icons) {
+    const url = new URL(icon.src, origin);
+    expect(url.pathname).toMatch(new RegExp(`^/assets-${namespace}/brand/v1\\.0/`));
+    const response = await SELF.fetch(url);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("image/png");
+  }
+
   const script = await (await SELF.fetch(origin + "/offline-worker.js")).text();
-  expect(script).toContain('"assets/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg"');
+  expect(script).toContain(`"assets-${namespace}/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg"`);
   expect(script).not.toMatch(/brand-preview\/|assets\/icons\//);
-  expect(script).toContain('"assets/passports/stamps/archive/countries/hk.webp"');
-  expect(script).toContain('"assets/passports/stamps/archive/countries/mo.webp"');
+  expect(script).toContain(`"assets-${namespace}/passports/stamps/archive/countries/hk.webp"`);
+  expect(script).toContain(`"assets-${namespace}/passports/stamps/archive/countries/mo.webp"`);
   expect(script).not.toContain('"assets/passports/stamps/countries/hk.webp"');
   expect(script).not.toContain('"assets/passports/stamps/countries/mo.webp"');
+  expect(script).toContain(`"assets-${namespace}/passports/stamps/archive/countries/hk.webp"`);
   for (const archived of ["hk", "mo"]) {
-    const response = await SELF.fetch(origin + `/assets/passports/stamps/archive/countries/${archived}.webp`);
+    const response = await SELF.fetch(origin + `/assets-${namespace}/passports/stamps/archive/countries/${archived}.webp`);
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toContain("image/webp");
+    const canonical = await SELF.fetch(origin + `/assets/passports/stamps/archive/countries/${archived}.webp`);
+    expect(canonical.status).toBe(200);
   }
   const dataManifest = await (await SELF.fetch(origin + "/data/manifest.json")).json();
   const geography = await (await SELF.fetch(origin + "/data/" + dataManifest.global.geographyUrl)).json();
@@ -123,6 +169,23 @@ it("built artifact serves official logo assets and current PWA icons", async () 
   expect(geography.countries).toHaveLength(246);
   expect(geography.archivedCountries.map((country) => country.id).sort()).toEqual(["hk", "mo"]);
   expect(geography.archivedGeographicCountryMappings).toHaveLength(2);
+  expect(geography.ownershipResourceUrl).toBe("../../assets/maps/country-ownership.png");
+  expect(geography.boundaryResourceUrl).toBe("../../assets/maps/ne-50m-admin0.geojson");
   expect(cuisines.cuisineRegions).toHaveLength(42);
   expect(cuisines.cuisineRegions.filter((region) => region.countryId === "cn")).toHaveLength(17);
+
+  const versionedDataManifest = await (await SELF.fetch(origin + `/data-${namespace}/manifest.json`)).json();
+  const versionedGeography = await (await SELF.fetch(origin + `/data-${namespace}/` + versionedDataManifest.global.geographyUrl)).json();
+  const versionedCuisines = await (await SELF.fetch(origin + `/data-${namespace}/` + versionedDataManifest.global.cuisinesUrl)).json();
+  expect(versionedGeography.countries).toHaveLength(246);
+  expect(versionedGeography.archivedCountries.map((country) => country.id).sort()).toEqual(["hk", "mo"]);
+  expect(versionedGeography.contentVersion).toBe(versionedDataManifest.global.geographyVersion);
+  expect(versionedGeography.ownershipResourceUrl).toBe(`../../assets-${namespace}/maps/country-ownership.png`);
+  expect(versionedGeography.boundaryResourceUrl).toBe(`../../assets-${namespace}/maps/ne-50m-admin0.geojson`);
+  expect(versionedGeography.contentVersion).not.toBe(dataManifest.global.geographyVersion);
+  expect(versionedCuisines.cuisineRegions).toHaveLength(42);
+  expect(versionedCuisines.cuisineRegions.filter((region) => region.countryId === "cn")).toHaveLength(17);
+  expect(versionedDataManifest.manifestVersion).toBe(dataManifest.manifestVersion);
+  expect(versionedDataManifest.global.cuisinesVersion).toBe(dataManifest.global.cuisinesVersion);
+  expect(versionedDataManifest.global.cameraIndexVersion).toBe(dataManifest.global.cameraIndexVersion);
 });
