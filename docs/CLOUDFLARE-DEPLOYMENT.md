@@ -1,6 +1,7 @@
 # Cloudflare Pages 部署与回滚
 
-更新日期：2026-12-21（日本时间）  
+更新日期：2026-12-29（日本时间）
+> RC6.26.1 旧 PWA 缓存隔离候选（2026-12-29）：候选见 `docs/RC6.26.1-CANDIDATE-REPORT.md` 与 `docs/RC6.26.1-ROOT-CAUSE.md`，仅部署独立预览项目，未部署生产。发布前需确认 Cloudflare zone cache rule 覆盖 `/version.json`、`/offline-worker.js` 与 `/offline-worker-*.js`（见 `docs/CLOUDFLARE-CACHE-RULE.md`）。
 > RC6.23 公开访问候选（2026-12-25）：代码与本地回归已完成，但 Cloudflare Access/Zone 权限不足，尚未修改生产 Access 或部署。手动配置步骤、验收与回滚见 `docs/ALPHA01-RC6.23-REPORT.md`。
 
 唯一生产目标：
@@ -98,7 +99,11 @@ node scripts/deploy-cloudflare.mjs rollback rc2 --yes
 7. 通过 Cloudflare API 核对账户、项目 `food-passport`、域名 `foodpassport.net` 和 Production 分支。
 8. 使用 Wrangler `--no-bundle` 上传预构建 `_worker.js`，不重新构建。
 9. 部署后自动检查正式域名、项目别名和固定部署地址的公开 200、`noindex` 与
-   `no-store`；管理/诊断路径仍保留 Basic Auth。
+   `no-store`；管理/诊断路径仍保留 Basic Auth。构建产物另含内容寻址路径
+   `app-<ns>/`、`data-<ns>/`、`assets-<ns>/`、`manifest-<ns>.webmanifest` 与
+   `/offline-worker-<build>.js`；源站对这些 HTML/清单/Worker 返回 `no-store`/`no-cache`，
+   发布前后需用 `scripts/release-version-check.mjs` 核对 `version.json`、`/offline-worker.js`
+   与版本化 Worker 字节/构建号一致。
 10. 记录 Deployment ID 和固定地址。
 
 ## 禁止事项
