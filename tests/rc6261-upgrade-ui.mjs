@@ -193,7 +193,7 @@ async function runScenario(engineName, source) {
   const engine = engineName === "webkit" ? webkit : chromium;
   const browser = await engine.launch({ headless: true });
   const old = await oldWorkerInfo(source.dir);
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -378,18 +378,20 @@ async function runScenario(engineName, source) {
     const taiwan = await waitSample(page, 23.8, 120.95, "highlight");
     assert.ok(mainland.visible && mainland.classification === "highlight", JSON.stringify(mainland));
     assert.ok(taiwan.visible && taiwan.classification === "highlight", JSON.stringify(taiwan));
-    const chinaLabel = page.locator('.globe-label.is-visible[data-kind="country"][data-node-id="cn"]');
-    await chinaLabel.waitFor({ state: "visible" });
     assert.equal(await page.locator('.globe-label[data-node-id="hk"], .globe-label[data-node-id="mo"], .globe-label[data-node-id="tw"]').count(), 0);
-    await chinaLabel.click();
-    await waitDiag(page, (value) => value.focus === "cn" && (value.level === "local" || value.level === "country"));
-    assert.match(await page.locator("#focus-title").innerText(), /中餐|中国菜|Chinese|中華/);
     await page.locator("#level-up").click();
     await waitDiag(page, (value) => value.level === "region" && value.highlighted === null);
     const unselectedMainland = await waitSample(page, 34.0, 108.5, "land");
     const unselectedTaiwan = await waitSample(page, 23.8, 120.95, "land");
     assert.ok(unselectedMainland.classification === "land", JSON.stringify(unselectedMainland));
     assert.ok(unselectedTaiwan.classification === "land", JSON.stringify(unselectedTaiwan));
+    await goCountry(page);
+    await waitDiag(page, (value) => value.highlighted === "cn" && value.level === "country");
+    const chinaLabel = page.locator('.globe-label.is-visible[data-kind="country"][data-node-id="cn"]');
+    await chinaLabel.waitFor({ state: "visible" });
+    await chinaLabel.click();
+    await waitDiag(page, (value) => value.focus === "cn" && (value.level === "local" || value.level === "country"));
+    assert.match(await page.locator("#focus-title").innerText(), /中餐|中国菜|Chinese|中華/);
     // Reversible zoom across world/region thresholds on the upgraded build.
     await page.evaluate(() => window.foodPassportExplore.resetGlobe());
     await waitDiag(page, (value) => value.level === "world" && Math.abs(value.zoom - 1) < 0.01);
