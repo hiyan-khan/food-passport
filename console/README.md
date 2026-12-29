@@ -1,5 +1,7 @@
 # Culipassia Admin Console V1.0
 
+V1.1 的真实数据接入、审计结果和上线边界见 [V1.1 验收资料](../docs/ADMIN-V11-ACCEPTANCE.md)。下文保留 V1.0 历史说明。
+
 ## 隔离预览
 
 基线为 RC6.26 R2 正式验收记录所在提交 46593f0。地图归属及 PWA 热修复已在该版本验收。开发分支为 development/admin-console-v1，未合并统一账户 API。

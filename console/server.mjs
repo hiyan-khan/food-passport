@@ -77,7 +77,13 @@ function validateDraft(row, refs, state, id) {
   }
   if(row.name?.trim()) {
     const matches=duplicateCandidates(row,refs.records.filter(r=>r.id!==id));
-    for(const match of matches) errors.push('duplicate_review:'+match);
+    for(const match of matches) {
+      const other=refs.records.find(r=>r.id===match);
+      const norm=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+      if((row.address && norm(row.address)===norm(other.address)) ||
+        (row.tabelog_url && row.tabelog_url===other.tabelog_url) ||
+        (row.map_url && row.map_url===other.map_url)) errors.push('duplicate_review:'+match);
+    }
   }
   const result=validateCityCatalog({schemaVersion:'2.0.0',cityId:'console',dataVersion:'draft',restaurants:[row]},
     {expectedCityId:'console',countries:refs.geography.countries,culturalRegions:refs.geography.culturalRegions,
@@ -117,16 +123,37 @@ export function createConsole({store,refs,identity=accessIdentity,sendMail}) {
       let session=null;
       if(raw) { const [payload,sig]=raw.split('.');
         if(payload && sig && await equalMac(env.ADMIN_SECRET,'session:'+payload,sig)) {
-          try { const s=JSON.parse(decode(payload)); if(s.actor===actor && s.exp>Date.now()) session=s; } catch {} }
+          try { const s=JSON.parse(decode(payload)); if(s.actor===actor && s.exp>Date.now()) {
+            const current=await store.read();if(!current.state.revokedSessions?.[s.nonce])session=s;
+          } } catch {} }
       }
       if(path==='/api/session' && request.method==='GET') {
         let token=raw;
         if(!session) { session={actor,exp:Date.now()+30*60*1000,nonce:crypto.randomUUID()};
+          let recorded=false;
+          for(let n=0;n<6;n++){const current=await store.read();
+            const key='session:'+actor+':'+Math.floor(Date.now()/60000);
+            for(const k of Object.keys(current.state.limits))if(k.startsWith('session:')&&!k.endsWith(':'+Math.floor(Date.now()/60000)))delete current.state.limits[k];
+            if((current.state.limits[key]||0)>=30)fail(429,'rate_limited');
+            current.state.limits[key]=(current.state.limits[key]||0)+1;
+            audit(current.state,actor,'session.login','');
+            if(await store.write(current.version,current.state)){recorded=true;break;}
+          }
+          if(!recorded)fail(503,'concurrent_update');
           const payload=encode(JSON.stringify(session)); token=payload+'.'+await mac(env.ADMIN_SECRET,'session:'+payload); }
         return response({actor,expires:session.exp,csrf:await mac(env.ADMIN_SECRET,'csrf:'+session.nonce)},200,{'Set-Cookie':cookie(token,1800)});
       }
       if(!session) fail(401,'session_expired');
       if(request.method!=='GET' && !await equalMac(env.ADMIN_SECRET,'csrf:'+session.nonce,request.headers.get('X-CSRF-Token')||'')) fail(403,'invalid_csrf');
+      if(path==='/api/logout' && request.method==='POST') {
+        for(let n=0;n<6;n++){const current=await store.read();
+          current.state.revokedSessions ||= {};
+          for(const [key,exp] of Object.entries(current.state.revokedSessions))if(exp<Date.now())delete current.state.revokedSessions[key];
+          current.state.revokedSessions[session.nonce]=session.exp;
+          audit(current.state,actor,'session.logout','');
+          if(await store.write(current.version,current.state))return response({ok:true},200,{'Set-Cookie':cookie('',0)});
+        }fail(503,'concurrent_update');
+      }
       const input=request.method==='GET' ? null : await body(request);
       for(let attempt=0;attempt<6;attempt++) {
         const {version,state}=await store.read();
@@ -173,19 +200,22 @@ export function createConsole({store,refs,identity=accessIdentity,sendMail}) {
           if(!draft) { draft={id:row.id,revision:0}; state.drafts.unshift(draft); }
           Object.assign(draft,{record:row,status:'draft',revision:draft.revision+1,updatedAt:new Date().toISOString()});
           audit(state,actor,'draft.save',row.id); result=draft;
-        } else if(/^\/api\/drafts\/[\w-]+\/(submit|decide|import)$/.test(path) && request.method==='POST') {
+        } else if(/^\/api\/drafts\/[\w-]+\/(verify|submit|decide|import)$/.test(path) && request.method==='POST') {
           const [, , ,id,action]=path.split('/'); let draft=state.drafts.find(d=>d.id===id);
           if(action==='import') {
             const record=refs.records.find(r=>r.id===id); if(!record || draft) fail(409,'import_unavailable');
             draft={id,record:structuredClone(record),status:'draft',revision:1}; state.drafts.unshift(draft);
           } else {
             if(!draft || draft.revision!==input.revision) fail(409,'revision_conflict');
-            if(action==='submit') {
-              if(draft.status!=='draft' && draft.status!=='rejected') fail(409,'invalid_status');
+            if(action==='verify') {
+              if(!['draft','rejected'].includes(draft.status)) fail(409,'invalid_status');
               const errors=validateDraft(draft.record,refs,state,id); if(errors.length) return response({error:'validation_failed',errors},422);
               const candidate=candidateFor(draft,refs);
               const checked=validateCandidate(candidate,refs.records.find(r=>r.id===id)||draft.record);
               if(!checked.valid) return response({error:'candidate_validation_failed',errors:checked.errors},422);
+              draft.status='verified';
+            } else if(action==='submit') {
+              if(draft.status!=='verified')fail(409,'verification_required');
               draft.status='pending';
             } else {
               if(draft.status!=='pending' || !['accepted','rejected'].includes(input.decision) || typeof input.note!=='string' || !input.note.trim() || input.note.length>1000) fail(400,'invalid_decision');
@@ -195,6 +225,15 @@ export function createConsole({store,refs,identity=accessIdentity,sendMail}) {
             draft.revision++;
           }
           audit(state,actor,'draft.'+action,id); result=draft;
+        } else if(/^\/api\/drafts\/[\w-]+\/release-preview$/.test(path) && request.method==='GET') {
+          const draft=state.drafts.find(d=>d.id===path.split('/')[3]);
+          if(!draft || draft.status!=='accepted') fail(409,'review_required');
+          const baseline=refs.records.find(r=>r.id===draft.id)||{};
+          const changes=[...new Set([...Object.keys(baseline),...Object.keys(draft.record)])]
+            .filter(k=>!['candidate_provenance'].includes(k) && JSON.stringify(baseline[k])!==JSON.stringify(draft.record[k]));
+          const digest=b64(await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(candidateFor(draft,refs)))));
+          result={id:draft.id,revision:draft.revision,changes,digest,publicationEnabled:false,
+            next:'Existing catalog workflow requires owner approval and current base version'};
         } else if(/^\/api\/drafts\/[\w-]+\/export$/.test(path) && request.method==='GET') {
           const draft=state.drafts.find(d=>d.id===path.split('/')[3]);
           if(!draft || draft.status!=='accepted') fail(409,'review_required');

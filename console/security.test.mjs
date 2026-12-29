@@ -4,10 +4,10 @@ import {createConsole,emptyState,accessIdentity} from './server.mjs';
 import {readFile} from 'node:fs/promises';
 const geography=JSON.parse(await readFile(new URL('../data/global/geography.json',import.meta.url)));
 const cuisines=JSON.parse(await readFile(new URL('../data/global/cuisines.json',import.meta.url)));
-function setup(){
+function setup(records=[]){
   let version=0,state=emptyState();
   const store={async read(){return {version,state:structuredClone(state)};},async write(v,s){if(v!==version)return false;state=s;version++;return true;}};
-  const handler=createConsole({store,refs:{geography,cuisines,records:[]},identity:async req=>req.headers.get('X-Test-Identity'),
+  const handler=createConsole({store,refs:{geography,cuisines,records},identity:async req=>req.headers.get('X-Test-Identity'),
     sendMail:async()=> 'accepted'});
   const env={ADMIN_SECRET:'a'.repeat(64)};
   let cookie='',csrf='';
@@ -36,7 +36,7 @@ test('invite lifecycle and audit, no duplicate active invites',async()=>{
   assert.equal((await post('/api/invites/'+item.id+'/send',{})).mail,'accepted');
   assert.equal((await post('/api/invites/'+item.id+'/revoke',{})).status,'revoked');
   assert.equal((await t.call('/api/invites/'+item.id+'/send',{method:'POST'})).status,409);
-  assert.equal((await t.store.read()).state.audit.length,4);
+  assert.equal((await t.store.read()).state.audit.length,5);
 });
 test('review gate, stable ID, revision conflicts and export',async()=>{
   const t=setup();await t.login();
@@ -48,17 +48,63 @@ test('review gate, stable ID, revision conflicts and export',async()=>{
   let r=await post('/api/drafts',{record});assert.equal(r.status,200);let draft=await r.json();
   assert.equal((await t.call('/api/drafts/fixture-123/export')).status,409);
   assert.equal((await post('/api/drafts',{record,revision:0})).status,409);
+  assert.equal((await post('/api/drafts/fixture-123/submit',{revision:draft.revision})).status,409);
+  r=await post('/api/drafts/fixture-123/verify',{revision:draft.revision});assert.equal(r.status,200);draft=await r.json();
   r=await post('/api/drafts/fixture-123/submit',{revision:draft.revision});assert.equal(r.status,200);draft=await r.json();
   assert.equal((await post('/api/drafts/fixture-123/decide',{revision:draft.revision,decision:'accepted',note:''})).status,400);
   r=await post('/api/drafts/fixture-123/decide',{revision:draft.revision,decision:'accepted',note:'Test evidence'});
   assert.equal(r.status,200);
   assert.equal((await post('/api/drafts',{record,revision:99})).status,409);
   assert.equal((await t.call('/api/drafts/fixture-123/export')).status,200);
+  const preview=await (await t.call('/api/drafts/fixture-123/release-preview')).json();
+  assert.equal(preview.publicationEnabled,false);assert.ok(preview.digest);
 });
 test('invalid Access assertions fail closed',async()=>{
   assert.equal(await accessIdentity(new Request('https://admin.example'),{}),null);
   assert.equal(await accessIdentity(new Request('https://admin.example',{headers:{'Cf-Access-Jwt-Assertion':'a.b.c'}}),
     {ACCESS_ISSUER:'https://team.cloudflareaccess.com',ACCESS_AUD:'aud',ADMIN_EMAILS:'test@example.com'}),null);
+});
+test('Access JWT signature, audience, expiry and allowlist',async()=>{
+  const keys=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,
+    publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+  const jwk=await crypto.subtle.exportKey('jwk',keys.publicKey);jwk.kid='test';
+  const env={ACCESS_ISSUER:'https://team.cloudflareaccess.com',ACCESS_AUD:'aud',ADMIN_EMAILS:'admin@example.com'};
+  const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+  async function token(claims){
+    const content=enc({alg:'RS256',kid:'test'})+'.'+enc(claims);
+    const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',keys.privateKey,new TextEncoder().encode(content));
+    return content+'.'+Buffer.from(sig).toString('base64url');
+  }
+  const claims={iss:env.ACCESS_ISSUER,aud:['aud'],email:'admin@example.com',exp:Math.floor(Date.now()/1000)+60};
+  const check=async c=>accessIdentity(new Request('https://example.com',{headers:{'Cf-Access-Jwt-Assertion':await token(c)}}),
+    env,async()=>Response.json({keys:[jwk]}));
+  assert.equal(await check(claims),'admin@example.com');
+  assert.equal(await check({...claims,aud:'wrong'}),null);
+  assert.equal(await check({...claims,exp:1}),null);
+  assert.equal(await check({...claims,email:'other@example.com'}),null);
+});
+test('remote business reader rejects unconfigured environments before network access',async()=>{
+  const {readRemoteBusiness}=await import('./business-reader.mjs');
+  let calls=0;
+  await assert.rejects(readRemoteBusiness({},async()=>{calls++;}));
+  assert.equal(calls,0);
+});
+test('real catalog import retains identity and blocks protected mapping changes',async()=>{
+  const catalog=JSON.parse(await readFile(new URL('../data/cities/tokyo/restaurants.json',import.meta.url)));
+  const row=catalog.restaurants.find(r=>r.release_status==='verified');
+  const t=setup(catalog.restaurants);await t.login();
+  let r=await t.call('/api/drafts/'+row.id+'/import',{method:'POST'});assert.equal(r.status,200);
+  let d=await r.json();const record={...d.record,country_id:row.country_id==='jp'?'cn':'jp'};
+  r=await t.call('/api/drafts',{method:'POST',body:{record,revision:d.revision}});assert.equal(r.status,200);d=await r.json();
+  r=await t.call('/api/drafts/'+row.id+'/verify',{method:'POST',body:{revision:d.revision}});
+  assert.equal(r.status,422);assert.match(JSON.stringify(await r.json()),/protected_field/);
+});
+test('logout clears session and requires CSRF',async()=>{
+  const t=setup();await t.login();
+  assert.equal((await t.call('/api/logout',{method:'POST',token:'invalid'})).status,403);
+  const r=await t.call('/api/logout',{method:'POST'});
+  assert.equal(r.status,200);assert.match(r.headers.get('set-cookie'),/Max-Age=0/);
+  assert.equal((await t.call('/api/bootstrap')).status,401);
 });
 test('rate limit fails closed',async()=>{
   const t=setup();await t.login();

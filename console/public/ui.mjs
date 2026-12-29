@@ -1,10 +1,11 @@
 const $=s=>document.querySelector(s);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let csrf='',data=null,page='overview',editing=null,noticeTimer;
+const base=location.pathname.startsWith('/admin/')?'/admin':'';
 const root=$('#content');
 function notice(msg){$('#notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').textContent='',4500);}
 async function api(path,body){
-  const res=await fetch(path,{method:body===undefined?'GET':'POST',cache:'no-store',credentials:'same-origin',
+  const res=await fetch(base+path,{method:body===undefined?'GET':'POST',cache:'no-store',credentials:'same-origin',
     headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:body===undefined?undefined:JSON.stringify(body)});
   const value=await res.json();
   if(!res.ok)throw new Error(value.error+(value.errors?' · '+value.errors.join(' / '):''));
@@ -32,6 +33,7 @@ function field(parent,label,value,kind='input',options=[]){
 function go(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render();}
 function render(){
   root.replaceChildren();if(!data)return;
+  if(data.mode==='live-readonly')$('.pill').textContent='● 真实数据 · 只读接入';
   if(page==='overview') overview();
   if(page==='invites') invites();
   if(page==='restaurants') restaurants();
@@ -41,8 +43,17 @@ function render(){
 function overview(){
   intro('工作概览','管理内测邀请与餐厅资料，所有操作均在隔离环境中记录。');
   const grid=el('div',undefined,'grid');root.append(grid);
-  for(const [num,label] of [[data.invites.filter(x=>x.status==='active').length,'有效邀请'],[data.drafts.filter(x=>x.status==='draft').length,'资料草稿'],[data.drafts.filter(x=>x.status==='pending').length,'待审核资料']]){
+  const metrics=[[data.invites.filter(x=>x.status==='active').length,'有效邀请'],[data.drafts.filter(x=>x.status==='draft').length,'资料草稿'],[data.drafts.filter(x=>x.status==='pending').length,'待审核资料']];
+  if(data.mode==='live-readonly')metrics.unshift([data.records.filter(r=>['verified','memorial'].includes(r.release_status)).length,'正式餐厅'],[data.users.length,'已注册用户']);
+  for(const [num,label] of metrics){
     const c=el('div',undefined,'card');c.append(el('div',String(num),'metric'),el('div',label,'caption'));grid.append(c);
+  }
+  if(data.mode==='live-readonly'){
+    const connection=card('系统连接与目录版本');
+    connection.append(el('p','● food-passport-auth 已连接 · food-passport-dev 已连接','hint'),
+      el('p','正式目录 '+data.version+' · 开发库 '+(data.dev.heads[0]?.version||'未知'),'muted'),
+      el('p','RC6.26 正式发布时间 2026-12-28 16:20 UTC','hint'),
+      el('p','开发库最近更新 '+(data.dev.heads[0]?.updated_at?new Date(data.dev.heads[0].updated_at).toLocaleString():'未知'),'hint'));
   }
   const c=card('运营工作');c.append(el('p','邀请资格与邮件状态独立管理。餐厅资料须提交审核，审核通过后仅可导出候选资料。','muted'),
     buttonRow(action('管理内测邀请',()=>go('invites')),action('录入餐厅资料',()=>{editing=null;go('restaurants');editor();},true)));
@@ -50,6 +61,20 @@ function overview(){
 }
 function invites(){
   intro('内测用户','邀请资格与邮件发送状态分别跟踪。隔离环境不会创建原生账户。');
+  if(data.mode==='live-readonly'){
+    const list=card('现有邀请名单'),search=el('input');search.placeholder='搜索邮箱、昵称或 UID';list.append(search);
+    const filter=el('select');for(const [v,t] of [['all','全部状态'],['registered','已注册'],['pending','未注册'],['revoked','已撤销']]){
+      const o=el('option',t);o.value=v;filter.append(o);}list.append(filter);
+    const results=el('div');list.append(results);
+    const draw=()=>{results.replaceChildren();table(results,['邮箱','昵称 / UID','状态','注册日期','邮件状态'],
+      data.invites.filter(x=>(filter.value==='all'||x.registration===filter.value)&&[x.email,x.nickname,x.uid].some(v=>String(v||'').toLowerCase().includes(search.value.toLowerCase())))
+      .map(x=>[x.email,[x.nickname,x.uid].filter(Boolean).join(' / '),({registered:'已注册',pending:'未注册',revoked:'已撤销'})[x.registration],
+        x.registeredAt?new Date(x.registeredAt).toLocaleDateString():'—',x.mail||'—']));};
+    search.oninput=draw;filter.onchange=draw;draw();
+    const users=card('已注册用户');table(users,['昵称','UID','注册日期'],data.users.map(x=>[x.nickname,x.uid,x.registeredAt?new Date(x.registeredAt).toLocaleDateString():'—']));
+    card('写入保护').append(el('p','本阶段仅允许读取。新增、撤销、重新邀请及真实邮件发送均已关闭。','hint'));
+    return;
+  }
   const c=card('新增邀请'),fields=el('div',undefined,'fields');c.append(fields);
   const input=field(fields,'邮箱列表，每行一个或使用逗号分隔','','textarea');input.parentElement.className='full';
   const locale=field(fields,'邮件语言','zh-CN','select',[['zh-CN','简体中文'],['ja-JP','日本語'],['en-US','English']]);
@@ -71,14 +96,24 @@ function invites(){
   };search.oninput=draw;filter.onchange=draw;draw();
   const info=card('Google OAuth 测试用户');info.append(el('p','Google Auth Platform 的测试用户名单需在控制台维护。当前未接入未经验证的管理接口。邀请记录不会自动变更 Google 名单。','hint'));
 }
-const statuses={draft:'草稿',pending:'待审核',accepted:'已通过',rejected:'已拒绝'};
+const statuses={draft:'草稿',verified:'资料已核验',pending:'待审核',accepted:'已通过',rejected:'已拒绝'};
 function restaurants(){
   intro('餐厅资料','维护隔离草稿、核对重复门店并提交审核。稳定 ID 创建后不可修改。');
   const c=card('资料草稿');c.append(buttonRow(action('新增餐厅',()=>{editing=null;editor();})));
   table(c,['餐厅','稳定 ID','状态','操作'],data.drafts.map(d=>[d.record.name||'未命名',d.id,statuses[d.status],
     d.status==='accepted'?'已锁定':action('编辑',()=>{editing=d;editor();},true)]));
-  const ref=card('隔离参考目录');table(ref,['餐厅','ID','地址','操作'],data.records.map(r=>[r.name,r.id,r.address,
-    action('导入草稿',async()=>{await api('/api/drafts/'+r.id+'/import',{});await refresh();editing=data.drafts.find(d=>d.id===r.id);editor();},true)]));
+  const ref=card(data.mode==='live-readonly'?'正式目录 · RC6.26':'隔离参考目录');
+  const search=el('input');search.placeholder='搜索名称、ID、地址或料理';ref.append(search);
+  const filter=el('select');for(const [v,t] of [['all','全部状态'],['verified','正式收录'],['memorial','纪念条目'],['held','暂缓收录']]){
+    const o=el('option',t);o.value=v;filter.append(o);}ref.append(filter);
+  const results=el('div');ref.append(results);
+  const draw=()=>{results.replaceChildren();const rows=data.records.filter(r=>(filter.value==='all'||r.release_status===filter.value)&&[r.name,r.id,r.address,r.country_id,r.brand_id,...(r.cuisine_region_ids||[])].some(v=>String(v||'').toLowerCase().includes(search.value.toLowerCase())));
+    const groups=new Map();for(const r of rows){const key=r.brand_id||'';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+    for(const [brand,items] of groups){const parent=brand&&items.length>1?el('details'):results;
+      if(parent!==results){parent.append(el('summary',brand+' · '+items.length+' 家门店'));results.append(parent);}
+      table(parent,['餐厅','ID','地址','操作'],items.map(r=>[r.name,r.id,r.address,
+        action('导入草稿',async()=>{await api('/api/drafts/'+r.id+'/import',{});await refresh();editing=data.drafts.find(d=>d.id===r.id);editor();},true)]));}
+  };search.oninput=draw;filter.onchange=draw;draw();
 }
 function editor(){
   root.replaceChildren();intro(editing?'编辑餐厅资料':'新增餐厅资料','资料保存在隔离草稿中。展开完整字段可维护证据、营业历史及其他目录字段。');
@@ -99,6 +134,11 @@ function editor(){
   cuisineOptions();country.onchange=()=>{record.cuisine_region_ids=[];cuisineOptions();};
   selectOptions(region,data.geography.geographicRegions.map(x=>[x.id,x.names?.['zh-CN']||x.name||x.id]),record.geographic_region_ids||[]);
   const address=field(fields,'门店地址',record.address);
+  const latitude=field(fields,'纬度',record.lat);latitude.type='number';latitude.step='any';latitude.min='-90';latitude.max='90';
+  const longitude=field(fields,'经度',record.lon);longitude.type='number';longitude.step='any';longitude.min='-180';longitude.max='180';
+  const station=field(fields,'最近车站',record.station_names);
+  const hours=field(fields,'营业时间',record.hours);
+  const methods=field(fields,'料理做法及证据（JSON）',JSON.stringify(record.cooking_methods||[],null,2),'textarea');methods.className='code';
   const maps=field(fields,'Google Maps 链接',record.map_url);
   const website=field(fields,'官方网站',record.official_source);
   const min=field(fields,'人均最低价（日元）',record.min);min.type='number';min.min='0';
@@ -127,6 +167,11 @@ function editor(){
     r.country_id=country.value||null;r.cuisine_region_ids=Array.from(cuisine.selectedOptions,o=>o.value);r.geographic_region_ids=Array.from(region.selectedOptions,o=>o.value);
     if(address.value.trim())r.address=address.value.trim();else delete r.address;
     r.map_url=maps.value.trim()||null;r.official_source=website.value.trim()||null;
+    if(latitude.value==='')delete r.lat;else r.lat=Number(latitude.value);
+    if(longitude.value==='')delete r.lon;else r.lon=Number(longitude.value);
+    if(station.value.trim())r.station_names=station.value.trim();else delete r.station_names;
+    if(hours.value.trim())r.hours=hours.value.trim();else delete r.hours;
+    r.cooking_methods=JSON.parse(methods.value);
     r.min=min.value===''?null:Number(min.value);r.max=max.value===''?null:Number(max.value);r.dish=dish.value.trim()||null;r.operating_status=status.value;
     r.representative_dishes=JSON.parse(dishes.value);
     for(const [k,v] of Object.entries(prices))r[k]=v.value===''?null:Number(v.value);
@@ -142,7 +187,9 @@ function editor(){
   preview.append(buttonRow(action('预览资料',()=>{output.textContent=JSON.stringify(collect(),null,2);output.hidden=false;},true),
     action('保存草稿',async()=>{const d=await api('/api/drafts',{record:collect(),revision:editing?.revision});await refresh();editing=d;editor();notice('草稿已保存');}),
     action('返回列表',()=>go('restaurants'),true)));
-  if(editing)preview.append(buttonRow(action('提交审核',async()=>{await api('/api/drafts/'+editing.id+'/submit',{revision:editing.revision});await refresh();go('review');notice('已提交审核，请先保存修改');})));
+  if(editing && ['draft','rejected'].includes(editing.status))preview.append(buttonRow(action('核验已保存资料',async()=>{
+    const d=await api('/api/drafts/'+editing.id+'/verify',{revision:editing.revision});await refresh();editing=d;editor();notice('资料核验通过');},true)));
+  if(editing?.status==='verified')preview.append(buttonRow(action('提交审核',async()=>{await api('/api/drafts/'+editing.id+'/submit',{revision:editing.revision});await refresh();go('review');notice('已提交审核');})));
   preview.append(output);
 }
 function review(){
@@ -153,12 +200,20 @@ function review(){
       actions.append(action('查看资料',()=>{const pre=el('pre',JSON.stringify(d.record,null,2),'code');actions.append(pre);},true));
       const note=el('textarea');note.placeholder='填写审核依据';actions.append(note);
       for(const [decision,label] of [['accepted','通过'],['rejected','拒绝']])actions.append(action(label,async()=>{
+        if(!confirm('确认记录此审核决定？'))return;
         await api('/api/drafts/'+d.id+'/decide',{revision:d.revision,decision,note:note.value});await refresh();render();notice('审核结果已记录');
       },true));
-    } else if(d.status==='accepted')actions.append(action('导出候选 JSON',async()=>{
+    } else if(d.status==='accepted'){
+      actions.append(action('发布确认预览',async()=>{
+        const plan=await api('/api/drafts/'+d.id+'/release-preview');
+        actions.append(el('pre',JSON.stringify(plan,null,2),'code'));
+        notice('发布预览已生成，正式发布已关闭');
+      },true));
+      actions.append(action('导出候选 JSON',async()=>{
       const v=await api('/api/drafts/'+d.id+'/export');const url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));
       const a=el('a');a.href=url;a.download=d.id+'.json';a.click();URL.revokeObjectURL(url);
-    },true));
+      },true));
+    }
     else actions.append(action('重新编辑',()=>{editing=d;go('restaurants');editor();},true));
     return [d.record.name,statuses[d.status],actions];
   }));
@@ -167,5 +222,9 @@ function audit(){intro('操作日志','记录操作人员、时间和对象标�
   table(c,['时间','操作人员','操作','对象'],data.audit.map(x=>[new Date(x.at).toLocaleString(),x.actor,x.action,x.target]));}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 $('#theme').onclick=()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;localStorage.setItem('console-theme',theme);};
+$('#logout').onclick=async()=>{try{await api('/api/logout',{});data=null;root.replaceChildren(el('p','会话已退出'));csrf='';
+  if(base)location.href='/cdn-cgi/access/logout';
+  else root.append(action('重新进入本机预览',()=>location.reload()));
+}catch(e){notice(e.message);}};
 document.documentElement.dataset.theme=localStorage.getItem('console-theme')||'light';
 try{const s=await api('/api/session');csrf=s.csrf;await refresh();render();}catch(e){root.append(el('p','连接失败：'+e.message,'error'));}

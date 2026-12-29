@@ -1,0 +1,4761 @@
+{
+  "checkedAt": "2026-12-29T12:08:54.695Z",
+  "officialVersion": "tokyo-2026-12-27-rc6.25",
+  "officialCount": 238,
+  "devCount": 156,
+  "devVisibility": {
+    "published": 150,
+    "memorial": 1,
+    "held": 5
+  },
+  "accountCounts": {
+    "invites": 5,
+    "registered": 2,
+    "pending": 3,
+    "revoked": 0
+  },
+  "heads": [
+    {
+      "city_id": "tokyo",
+      "version": "tokyo-2026-12-07-content-r2",
+      "updated_at": "2026-12-07T17:02:03.057Z"
+    }
+  ],
+  "imports": [
+    {
+      "city_id": "tokyo",
+      "data_version": "tokyo-2026-12-07-content-r2",
+      "source_sha256": "2c541a6824fa7c82790057a82a97298d2a653240404d9bee6a06ebfde4e2bc91",
+      "public_sha256": "0616f49a4cc7205bbdd30991cc43c0490a3b0e3ad3fb997cdeeddf3068298bb6",
+      "imported_at": "2026-12-07T16:37:55.571Z"
+    }
+  ],
+  "differences": [
+    {
+      "id": "tokyo-samarkand-terrace-9ad8-7530-9a6c-573a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "verified_menu_items",
+        "legacy_favorite_key",
+        "halal_status",
+        "halal_applicable_scope",
+        "halal_source_url",
+        "halal_checked_on",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "dietary_attributes",
+        "cooking_methods"
+      ]
+    },
+    {
+      "id": "tokyo-grand-samarkand-6839-6d25",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-30c1-30e3-30a4-30ab-9ad8-7530-9a6c-573a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-30b9-30f3-30ac-30ea-30fc-20-65b0-5bbf-4e09-4e01-76ee-5e97-65b0-5bbf",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ge-e4f4e7d9a831bfd6",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-tr-e9053c68857f485c",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-lb-sy-edcb70a48fe7bf0a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jo-3d7ccaf31b430d33",
+      "kind": "no_dev_catalog",
+      "visibility": "held"
+    },
+    {
+      "id": "tokyo-tsukinosabaku-kamiikebukuro-20261206",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "replaced_by",
+        "verification_level",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ir-931740bc8f24ba64",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-bolbol-restaurant-9ad8-5706-5bfa",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jame-jam-asagaya-20261206",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ma-93bf519abf71e280",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ma-5e325da912ed2c5d",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-et-8e28833befd72bbd",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-et-d4bfe8ff6db5ad80",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "vegetarian_status",
+        "vegetarian_applicable_scope",
+        "vegetarian_source_url",
+        "vegetarian_checked_on",
+        "vegetarian_vegan_options",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "verified_menu_items",
+        "dietary_attributes",
+        "cooking_methods"
+      ]
+    },
+    {
+      "id": "tokyo-vn-cb76181f2b552660",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-vn-a7a1277c8ecba1ad",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "brand_id",
+        "brand_name",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-vn-70005435c367c2fb",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-vn-79fddbf5df2f847e",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-vn-12a5bfddeacadc81",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-mm-028eb2dbd0f66d98",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-np-45b6c563c3986b02",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-in-26541f4af6f61c9b",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-in-eb6ab2f6868dd53d",
+      "kind": "no_dev_catalog",
+      "visibility": "held"
+    },
+    {
+      "id": "tokyo-nirvanam-kamiyacho-20261206",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "halal_status",
+        "halal_applicable_scope",
+        "halal_source_url",
+        "halal_checked_on",
+        "vegetarian_status",
+        "vegetarian_applicable_scope",
+        "vegetarian_source_url",
+        "vegetarian_checked_on",
+        "vegetarian_vegan_options",
+        "dietary_attributes"
+      ]
+    },
+    {
+      "id": "tokyo-th-2f6075834b02a10e",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-th-f0a9d7c989ec9c46",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-th-a0b94b1ad1febbd0",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-th-1d41669ab406bb20",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-id-d0974a9ad557e7f7",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-id-f4e416cd6caa15cc",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-sg-a180d6180a5a1e54",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-sg-bfeef2283bafdabc",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key"
+      ]
+    },
+    {
+      "id": "tokyo-us-c351a9056ab59b2d",
+      "kind": "no_dev_catalog",
+      "visibility": "held"
+    },
+    {
+      "id": "tokyo-us-77f3e0358d5aadf8",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-mx-63695bb52dbc143b",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "verified_menu_items",
+        "dietary_attributes"
+      ]
+    },
+    {
+      "id": "tokyo-mx-2c5af99572251891",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-30d5-30a9-30f3-30c0-30fb-30c7-30fb-30e9-30fb-30de-30c9-30a5-30eb-30ac-30fc-30c0-539f-5bbf",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-br-c42a92d9fafb7c0f",
+      "kind": "no_dev_catalog",
+      "visibility": "held"
+    },
+    {
+      "id": "tokyo-br-88a5b9fbcd8cf8f3",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-br-0ba780a9476fdedc",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-br-91d0b93b26326235",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-br-ec175522009f4ec1",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-pe-55940f77d13b94e2",
+      "kind": "no_dev_catalog",
+      "visibility": "held"
+    },
+    {
+      "id": "tokyo-pe-dc01c7639b15226d",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-aldo-minamiaoyama-20261206",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "replaced_by",
+        "verification_level"
+      ]
+    },
+    {
+      "id": "tokyo-jm-d2e7a47a6409b1fd",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-pt-4033fdf15a3ac592",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-gr-8b47d0ef8c6a9130",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-es-5726f7eb18745138",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-mn-6f62b19ffba7d9a3",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-mn-f92ac64d74f5293d",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-mn-1802a20c66577860",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-7f8a-9999-5473-574a-5fa1-5f92-753a",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-sainuu-4e0a-91ce",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-5185-8499-4eba-5bb6-897f-65e9-7a3b-7530",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-5168-805a-5fb3-20-4e38-30d3-30eb-5e97-4e38-4e4b-5185",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review"
+      ]
+    },
+    {
+      "id": "tokyo-5168-805a-5fb3-20-65b0-5bbf-5e97-65b0-5bbf",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-6c11-798f-30fb-5317-4eac-706b-8003-9d28-5e97-20-9280-5ea7-4e00-4e01-76ee-5e97-94f6-5ea7",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-6492-6912-5c0f-9152-9928-20-4e0a-91ce-5e97-4e0a-91ce",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-98df-5f69-96f2-5357-20-904e-6a4b-7c73-7dda-20-6e6f-5cf6-5e97-6c64-5c9b",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-5c71-897f-4ead-4e1c-65b0-5bbf",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-5343-91cc-9999-20-6c60-888b-5e97-6c60-888b",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-77e5-97f3-98df-5802-6c60-888b",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-672c-683c-6e56-5357-6599-7406-20-674e-53a8-20-9ad8-7530-99ac-5834-5e97-9ad8-7530-9a6c-573a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-99ac-5b50-7984-20-725b-8089-9762-20-795e-4fdd-753a-5e97-795e-4fdd-753a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-30c1-30d9-30c3-30c8-30ec-30b9-30c8-30e9-30f3-ff06-30ab-30d5-30a7-20-30bf-30b7-30c7-30ec-56db-8c37",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "vegetarian_status",
+        "vegetarian_applicable_scope",
+        "vegetarian_source_url",
+        "vegetarian_checked_on",
+        "vegetarian_vegan_options",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "verified_menu_items",
+        "dietary_attributes",
+        "cooking_methods"
+      ]
+    },
+    {
+      "id": "tokyo-qintangji-shinkawa-2026",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-silk-road-tarim-nishishinjuku-20261206",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "emoji",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review"
+      ]
+    },
+    {
+      "id": "tokyo-jp-0c65c60027d20afd",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "verified_menu_items",
+        "cooking_methods",
+        "price_evidence"
+      ]
+    },
+    {
+      "id": "tokyo-5bae-5d0e-98a8-571f-20-304f-308f-3093-306d-65b0-5bbf",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-9eb9-753a-306a-3060-4e07-20-798f-5ca1-5225-90b8-9eb9-753a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-kr-521f6bff5c884662",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-fr-2fe6bdb277089cfd",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-le-bretagne-kagurazaka-20261206",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review"
+      ]
+    },
+    {
+      "id": "tokyo-ginza-habsburg-veilchen-20261206",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-it-70527f00d5d2cb08",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-de-bc3fe55334fd18ba",
+      "kind": "field_difference",
+      "fields": [
+        "rating",
+        "count",
+        "checked",
+        "scoreSource",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-eg-ce3f8f7c86eeaa7f",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "halal_status",
+        "halal_applicable_scope",
+        "halal_source_url",
+        "halal_checked_on",
+        "halal_conflict",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "dietary_attributes"
+      ]
+    },
+    {
+      "id": "tokyo-ng-3ec35c4e8df0cfef",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-au-c54122bf5f2c54cc",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "legacy_favorite_key",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-gatemo-tabum-4ee3-4ee3-6728-4e0a-539f",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-serendib-85cf-524d",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-bandara-lanka-56db-8c37-4e09-4e01-76ee",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review"
+      ]
+    },
+    {
+      "id": "tokyo-30a2-30ba-30fb-30d5-30a3-30ce-30e0-5317-53c2-9053",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-allt-gott-5409-7965-5bfa",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-30c8-30eb-30ab-30ea-795e-4fdd-753a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review"
+      ]
+    },
+    {
+      "id": "tokyo-30d0-30a4-30e8-30f3-795e-4e50-5742",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review"
+      ]
+    },
+    {
+      "id": "tokyo-dobro-795e-7530-6de1-8def-753a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-kikunodai-67f4-5d0e",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "status",
+        "verification_level",
+        "verification_note",
+        "operating_status_history",
+        "operating_status_evidence",
+        "next_operating_review"
+      ]
+    },
+    {
+      "id": "tokyo-in-410c06aecfb54626",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-cu-b13b6966b1dc6d96",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ro-74db927bd85cb427",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ua-01be0a29426d075b",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-ua-d6eba22db61e9cf1",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ua-dab3e36d21f4f364",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-pe-a50fb77608d87fb3",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-pe-03166fe2a43c5e4e",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-br-4450bca95c089888",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-tr-6e7a02678d800a12",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-pk-eb1c2a7568119c34",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-pk-015e84c3463ae0ac",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "halal_status",
+        "halal_applicable_scope",
+        "halal_source_url",
+        "halal_checked_on",
+        "dietary_attributes"
+      ]
+    },
+    {
+      "id": "tokyo-lk-8e11775d25e0904b",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-lk-2b02948d3a4fc6bc",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-th-99fc4a7cb25a3e06",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-la-8b04e10923f0a763",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-cz-fae7d99c3a07b10f",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-ch-2f104e7fc7ba28d0",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-md-fe874b11badd644f",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-be-c0f549402511571c",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-mt-d582c14eca80a10f",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-il-a649432395d8728a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "dietary_attributes"
+      ]
+    },
+    {
+      "id": "tokyo-af-1a1bdd836595ad52",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ke-62155e4015433c45",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ar-994e87e09156cff7",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ml-d285e3aa3c066fcb",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-py-8d784e6d981e4d7f",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-bg-9d60bc4dbfe18a88",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-co-d91bf768116a2270",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ph-a8dc4dc8df9a6092",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ph-fe03e72d08b4c19f",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-my-61e5740acf48d88c",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-my-7464cadfaac9753e",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-my-f9c7b01699ddbacb",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-my-c06b3f3f14660b5e",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "halal_status",
+        "halal_applicable_scope",
+        "halal_source_url",
+        "halal_checked_on",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "dietary_attributes",
+        "verified_menu_items",
+        "cooking_methods"
+      ]
+    },
+    {
+      "id": "tokyo-cn-b6dc169951ffb5c3",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-ps-c71b6557fd122d97",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-lb-cc15d4d753d147da",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-il-5667cff0ef64ecd2",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "dietary_attributes"
+      ]
+    },
+    {
+      "id": "tokyo-gb-7294433f65c3ab61",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-cm-d2219bfe63bff2bf",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-tn-fc51f29ef9dad58c",
+      "kind": "field_difference",
+      "fields": [
+        "address",
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "dietary_attributes",
+        "verified_menu_items",
+        "cooking_methods"
+      ]
+    },
+    {
+      "id": "tokyo-gb-e212ac4797685713",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-sn-1208802e49e7e83d",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "vegetarian_status",
+        "vegetarian_applicable_scope",
+        "vegetarian_source_url",
+        "vegetarian_checked_on",
+        "vegetarian_vegan_options",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "verified_menu_items",
+        "dietary_attributes",
+        "cooking_methods"
+      ]
+    },
+    {
+      "id": "tokyo-ke-72f65a10af5b9261",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-cn-7433d67159385069",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-cn-34e5d4330590336d",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-8f62af70bef10a06",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-c9e592a2c02c2e80",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-8f21c98a892a9351",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-d581dee958cbb390",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-e3e24f6abc22e6db",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-afd12333b6f34ea2",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-jp-35da2ad4f6aa70a8",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-jp-874c6be27b7aa8da",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status"
+      ]
+    },
+    {
+      "id": "tokyo-jp-cecc321633c524bd",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-6fd8514877dce97a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-e7c4a6e7718bae7a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-8c9b03f52300b410",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-07e6e970fefc4526",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-6169737adb1bd78c",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-36c2aedb22c79c0a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-jp-21a9ae70e6c77f9a",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "dietary_attributes",
+        "verified_menu_items",
+        "cooking_methods"
+      ]
+    },
+    {
+      "id": "tokyo-np-023ef9f495f0c2a5",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "lat",
+        "lon",
+        "coordinate_provenance"
+      ]
+    },
+    {
+      "id": "tokyo-cn-b97fdcb2bac68e44",
+      "kind": "field_difference",
+      "fields": [
+        "checked",
+        "operating_status_evidence",
+        "operating_status_history",
+        "next_operating_review",
+        "status",
+        "halal_status",
+        "halal_applicable_scope",
+        "halal_source_url",
+        "halal_checked_on",
+        "lat",
+        "lon",
+        "coordinate_provenance",
+        "dietary_attributes",
+        "verified_menu_items",
+        "cooking_methods",
+        "price_evidence"
+      ]
+    },
+    {
+      "id": "tokyo-cn-35315056a675a906",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-vn-06414cf0b7d2f950",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-vn-fda4453645de7947",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-cn-d31108ef201a1813",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-th-cca06fd235557b6b",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-th-2c04b50099deed4c",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-ca53fc2477916fa7",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-1bdd2505eb1463ad",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-058ee480001dc0ac",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-c6372586577f3087",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-67189cb31a17c7e7",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-53fd7c941ea93b9a",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-cu-27e3a4fc890c9349",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ar-0280be5cfad5c597",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-au-ce03a8335d66ea1a",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-nz-942e24d05f48976d",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-au-f213726ff115cbe5",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-gn-020d221b191b5b7c",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ng-5c2d1319af0b5ddd",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ng-370d58b0eead09bf",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-gh-7497714cce5fb85f",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-pl-197d5a9e9faf37d7",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-cz-4cd45576cc47dcac",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-cz-264bacbb6e8a81e8",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ro-47e83c777783fc59",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-fi-8fc36e9b25f62f86",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-dk-df5db72d86171754",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ca-2d6cdc708ab8bbf0",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ca-86d0718b11d10306",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-dz-727e303e2630ee8c",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-tn-5a80a9bd970d04fc",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-sn-9b00075ce12010cf",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-xx-4d5a9de387b6c746",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ch-bb5984f53f7934f9",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-ie-98902e21ac12b628",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-a444833157fa0c48",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-63cecfc7c1b7017f",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-cl-917c0f01d9dda80c",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-za-8fa1b61805a8db99",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-gn-bc6dff8fb61ddf2e",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-et-daada047741c1efb",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-et-0339a3a0a97af1f3",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-es-1e8e7724d647e22a",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-es-e2f4a123badba5d3",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-it-ca3fac9aac448e3d",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-it-78bd0a3cc961a204",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-ac508625fe8d16b0",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-be0e92082c9fa552",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-mx-7202acbe5f91c9ca",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-mx-458c723b9c51eb1b",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-mx-b4ae305c0249adfe",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-pe-4446a66927e86ecc",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-pe-ae9dfe0b9109f955",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-pe-fd849424cf706118",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-nz-288b34183e6ce2ac",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-nz-57429c1970972daf",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-au-fadcf7578e66cfb3",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-nz-6097ca27dfdd77ec",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-nz-dc3e990e21dce175",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-nz-ed45d32f63bcfca5",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-nz-7245bd4df60cdd0a",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-au-00685c79768ad665",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-au-63c8f16b89cd5a02",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-br-c0419b9d3e2f477c",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-de-fc19a35744c61a20",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-sl-4e5b653119f7ab04",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-et-f74894d2b6136b5b",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-eg-bca284c3fc1a8270",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-eg-e7a13f07f7d0a44a",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-fr-f21e970f882eaf47",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-fr-e4e69b57efe2ee74",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-fr-5951f5e09407f99c",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-de-00411166d0198446",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-jm-f8553a104e89cc66",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-us-663ab1e86ea0dd11",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-br-c6852c89ece4021d",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-br-15eb94c553af002e",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-pe-c207b8e80ad58d05",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-pe-42323ba25df058b7",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-pe-beed331a231ef7cb",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-au-74c96694df6f8113",
+      "kind": "missing_in_dev"
+    },
+    {
+      "id": "tokyo-au-217eb02105e7715d",
+      "kind": "missing_in_dev"
+    }
+  ],
+  "schemas": {
+    "account": [
+      {
+        "table_schema": "fp_account",
+        "table_name": "attempts",
+        "column_name": "bucket",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "attempts",
+        "column_name": "window_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "attempts",
+        "column_name": "count",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "id",
+        "data_type": "bigint"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "email",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "action",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "actor",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "result",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "detail",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "id",
+        "data_type": "bigint"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "email",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "locale",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "kind",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "dedupe_key",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "attempt",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "next_attempt_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "provider_message_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "error_code",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "key",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "actor",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "state",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "response",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "email",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "invited_by",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "source",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "note",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "nickname",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "snapshot",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "revision",
+        "data_type": "bigint"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "uid",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "uid",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "retired_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "request_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "account_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "kind",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "message",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "reviewed_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "review_note",
+        "data_type": "text"
+      }
+    ],
+    "dev": [
+      {
+        "table_schema": "fp_account",
+        "table_name": "attempts",
+        "column_name": "bucket",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "attempts",
+        "column_name": "window_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "attempts",
+        "column_name": "count",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "id",
+        "data_type": "bigint"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "email",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "action",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "actor",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "result",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "detail",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_audit",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "id",
+        "data_type": "bigint"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "email",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "locale",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "kind",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "dedupe_key",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "attempt",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "next_attempt_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "provider_message_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "error_code",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_outbox",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "key",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "actor",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "state",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "response",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invite_requests",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "email",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "invited_by",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "source",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "invited_emails",
+        "column_name": "note",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "nickname",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "snapshot",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "revision",
+        "data_type": "bigint"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "profiles",
+        "column_name": "uid",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "uid",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_account",
+        "table_name": "uid_registry",
+        "column_name": "retired_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "city_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "base_version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "state",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "candidate",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "review_material",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "digest",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "submitted_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "approved_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "approved_by",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "imported_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "published_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_batches",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_import_rows",
+        "column_name": "batch_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_import_rows",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_import_rows",
+        "column_name": "payload",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_imports",
+        "column_name": "city_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_imports",
+        "column_name": "data_version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_imports",
+        "column_name": "source_sha256",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_imports",
+        "column_name": "public_sha256",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_imports",
+        "column_name": "imported_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "id",
+        "data_type": "bigint"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "city_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "old_version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "new_version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "action",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "actor",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "reason",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "catalog_release_events",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "comments",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "comments",
+        "column_name": "post_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "comments",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "comments",
+        "column_name": "body",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "comments",
+        "column_name": "moderation_status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "comments",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "likes",
+        "column_name": "post_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "likes",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "posts",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "posts",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "posts",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "posts",
+        "column_name": "body",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "posts",
+        "column_name": "moderation_status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "posts",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "reports",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "reports",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "reports",
+        "column_name": "post_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "reports",
+        "column_name": "comment_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "reports",
+        "column_name": "reason",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "reports",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "restaurant_reviews",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "restaurant_reviews",
+        "column_name": "operating_history",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "restaurant_reviews",
+        "column_name": "sources",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "restaurant_reviews",
+        "column_name": "source_record",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "sync_operations",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "sync_operations",
+        "column_name": "operation_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "sync_operations",
+        "column_name": "request_hash",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "fp_internal",
+        "table_name": "sync_operations",
+        "column_name": "applied_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "request_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "account_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "kind",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "message",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "reviewed_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_alpha_review_requests",
+        "column_name": "review_note",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "award_type",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "subject_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "continent_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "title",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "awarded_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_awards",
+        "column_name": "source_visit_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_brands",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_brands",
+        "column_name": "name",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_heads",
+        "column_name": "city_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_heads",
+        "column_name": "version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_heads",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_releases",
+        "column_name": "city_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_releases",
+        "column_name": "version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_releases",
+        "column_name": "package",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_releases",
+        "column_name": "sha256",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_catalog_releases",
+        "column_name": "published_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_cities",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_cities",
+        "column_name": "names",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_cities",
+        "column_name": "status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_cities",
+        "column_name": "data_version",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_continents",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_countries",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_countries",
+        "column_name": "region_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_countries",
+        "column_name": "source",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_cuisine_regions",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_cuisine_regions",
+        "column_name": "country_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_cuisine_regions",
+        "column_name": "source",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_dishes",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_dishes",
+        "column_name": "source",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_favorites",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_favorites",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_favorites",
+        "column_name": "added_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_pages",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_pages",
+        "column_name": "volume_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_pages",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_pages",
+        "column_name": "page_index",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_passports",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_passports",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_passports",
+        "column_name": "claimed_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_passports",
+        "column_name": "starter_continent_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_passports",
+        "column_name": "active_volume_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "award_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "volume_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "page_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "x",
+        "data_type": "double precision"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "y",
+        "data_type": "double precision"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_placements",
+        "column_name": "placed_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_preferences",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_preferences",
+        "column_name": "locale",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_preferences",
+        "column_name": "city_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_preferences",
+        "column_name": "halal",
+        "data_type": "boolean"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_preferences",
+        "column_name": "vegetarian",
+        "data_type": "boolean"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_preferences",
+        "column_name": "reminders",
+        "data_type": "boolean"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_profiles",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_profiles",
+        "column_name": "display_name",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_profiles",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_regions",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_regions",
+        "column_name": "continent_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_regions",
+        "column_name": "source",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurant_countries",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurant_countries",
+        "column_name": "country_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurant_cuisines",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurant_cuisines",
+        "column_name": "cuisine_region_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "city_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "brand_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "branch_name",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "country_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "cuisine_area_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "operating_status",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "visibility",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "replaced_by",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_restaurants",
+        "column_name": "catalog",
+        "data_type": "jsonb"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_visits",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_visits",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_visits",
+        "column_name": "restaurant_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_visits",
+        "column_name": "visited_on",
+        "data_type": "date"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_visits",
+        "column_name": "note",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_visits",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "continent_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "theme_id",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "volume_number",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "page_count",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "active_page",
+        "data_type": "integer"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "unlocked_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "unlock_reason",
+        "data_type": "text"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "fp_volumes",
+        "column_name": "source_visit_id",
+        "data_type": "text"
+      }
+    ]
+  },
+  "functions": {
+    "account": [
+      {
+        "schema": "public",
+        "name": "fp_account_allow_invited_user",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "event jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_assign_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_can_write",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_deny_direct_auth_email",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "event jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_add",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_emails text[], p_actor text, p_source text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_audit_list",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_limit integer, p_offset integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_audit_write",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_email text, p_action text, p_actor text, p_result text, p_detail jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_check",
+        "volatility": "s",
+        "security_definer": true,
+        "arguments": "p_email text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_list",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_query text, p_status text, p_limit integer, p_offset integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_claim",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_limit integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_complete",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_id bigint, p_status text, p_message_id text, p_error text, p_next timestamp with time zone"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_enqueue",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_email text, p_locale text, p_kind text, p_dedupe_key text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_get",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_id bigint"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_stats",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_status",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_id bigint, p_status text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_reconcile",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_request_begin",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text, p_actor text, p_ttl integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_request_finish",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text, p_response jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_request_get",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_revoke",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_email text, p_actor text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_stats",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_is_invited",
+        "volatility": "s",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_new_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_nickname",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_name text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_protect_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_read",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_require_invited_token",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "event jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_retire_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_take_budget",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text, p_minutes integer, p_limit integer, p_amount integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_take_limit",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_keys text[], p_minutes integer, p_limit integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_write",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_expected bigint, p_snapshot jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_alpha_account_directory",
+        "volatility": "s",
+        "security_definer": true,
+        "arguments": "p_query text, p_offset integer, p_database_invites boolean, p_static_allowlist text[]"
+      },
+      {
+        "schema": "public",
+        "name": "fp_alpha_decide_review",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_request_id uuid, p_status text, p_note text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_alpha_submit_review",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_request_id uuid, p_account_id uuid, p_kind text, p_restaurant_id text, p_message text"
+      }
+    ],
+    "dev": [
+      {
+        "schema": "fp_internal",
+        "name": "catalog_apply_snapshot",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_city text, p jsonb"
+      },
+      {
+        "schema": "fp_internal",
+        "name": "catalog_approve",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_id uuid, p_digest text, p_owner text"
+      },
+      {
+        "schema": "fp_internal",
+        "name": "catalog_import",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_id uuid"
+      },
+      {
+        "schema": "fp_internal",
+        "name": "catalog_publish",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_id uuid"
+      },
+      {
+        "schema": "fp_internal",
+        "name": "catalog_rollback",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_city text, p_expected text, p_target text, p_reason text"
+      },
+      {
+        "schema": "fp_internal",
+        "name": "catalog_submit",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_id uuid"
+      },
+      {
+        "schema": "fp_internal",
+        "name": "catalog_validate",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_city text, p_version text, p jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_allow_invited_user",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "event jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_assign_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_can_write",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_deny_direct_auth_email",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "event jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_add",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_emails text[], p_actor text, p_source text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_audit_list",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_limit integer, p_offset integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_audit_write",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_email text, p_action text, p_actor text, p_result text, p_detail jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_check",
+        "volatility": "s",
+        "security_definer": true,
+        "arguments": "p_email text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_list",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_query text, p_status text, p_limit integer, p_offset integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_claim",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_limit integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_complete",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_id bigint, p_status text, p_message_id text, p_error text, p_next timestamp with time zone"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_enqueue",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_email text, p_locale text, p_kind text, p_dedupe_key text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_get",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_id bigint"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_stats",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_outbox_status",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_id bigint, p_status text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_reconcile",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_request_begin",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text, p_actor text, p_ttl integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_request_finish",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text, p_response jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_request_get",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_revoke",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_email text, p_actor text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_invite_stats",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_is_invited",
+        "volatility": "s",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_new_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_nickname",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_name text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_protect_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_read",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_require_invited_token",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "event jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_retire_uid",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": ""
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_take_budget",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_key text, p_minutes integer, p_limit integer, p_amount integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_take_limit",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_keys text[], p_minutes integer, p_limit integer"
+      },
+      {
+        "schema": "public",
+        "name": "fp_account_write",
+        "volatility": "v",
+        "security_definer": true,
+        "arguments": "p_expected bigint, p_snapshot jsonb"
+      },
+      {
+        "schema": "public",
+        "name": "fp_alpha_account_directory",
+        "volatility": "s",
+        "security_definer": true,
+        "arguments": "p_query text, p_offset integer, p_database_invites boolean, p_static_allowlist text[]"
+      },
+      {
+        "schema": "public",
+        "name": "fp_alpha_decide_review",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_request_id uuid, p_status text, p_note text"
+      },
+      {
+        "schema": "public",
+        "name": "fp_alpha_submit_review",
+        "volatility": "v",
+        "security_definer": false,
+        "arguments": "p_request_id uuid, p_account_id uuid, p_kind text, p_restaurant_id text, p_message text"
+      }
+    ]
+  },
+  "policy": "Read-only transactions. RC6.26 source remains authoritative. No imports or writes performed."
+}

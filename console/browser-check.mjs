@@ -36,6 +36,7 @@ try {
   await p.getByRole('checkbox',{name:/确认名称/}).check();
   await p.getByRole('button',{name:'保存草稿'}).click();
   await p.getByText('草稿已保存').waitFor();await shot('03-editor.png');
+  await p.getByRole('button',{name:'核验已保存资料'}).click();
   await p.getByRole('button',{name:'提交审核'}).click();
   await p.getByText('审核队列').waitFor();await shot('04-review.png');
   await p.getByRole('button',{name:/操作日志/}).click();await shot('05-audit.png');

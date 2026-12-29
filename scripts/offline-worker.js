@@ -6,7 +6,7 @@ const root = new URL("./", self.location.href);
 const prefix = `food-passport-public:${encodeURIComponent(root.href)}:`;
 const cacheName = `${prefix}${BUILD}`;
 const entryPath = new URL("index.html", root).pathname;
-const PRIVATE_PREFIX = /^(?:api|auth|private|backups|staging)(?:\/|$)/;
+const PRIVATE_PREFIX = /^(?:admin|api|auth|private|backups|staging)(?:\/|$)/i;
 const LEGACY_ORIGIN = ["foodpassport.net", "www.foodpassport.net"].includes(root.hostname);
 const publicUrls = new Set(PUBLIC_FILES
   .filter((path) => !PRIVATE_PREFIX.test(path) && path !== "version.json" &&
@@ -150,6 +150,8 @@ if (self.registration.scope === root.href && PUBLIC_FILES.length) {
     if (request.method !== "GET" || request.headers.has("range") || request.headers.has("authorization")) return;
     const url = new URL(request.url);
     if (url.origin !== root.origin) return;
+    // Administrative navigation and assets must always reach the Access boundary.
+    if (/\/admin(?:\/|$)/i.test(url.pathname)) return;
     // Defense in depth: never let a mistaken build list cache account/API
     // responses. Only the static public bundle is eligible.
     if (url.pathname.startsWith(`${root.pathname}api/`) || url.pathname.startsWith(`${root.pathname}auth/`)) return;
