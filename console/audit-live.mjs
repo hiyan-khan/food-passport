@@ -76,6 +76,6 @@ const report={checkedAt:new Date().toISOString(),officialVersion:source.dataVers
   heads:dev.heads,imports:dev.imports,differences,schemas:{account:account.schema,dev:dev.schema},
   functions:{account:account.functions,dev:dev.functions},
   policy:'Read-only transactions. RC6.26 source remains authoritative. No imports or writes performed.'};
-await writeFile(new URL('../docs/ADMIN-V11-DATABASE-AUDIT.json',import.meta.url),JSON.stringify(report,null,2));
+await writeFile(new URL('../docs/ADMIN-V12-DATABASE-AUDIT.json',import.meta.url),JSON.stringify(report,null,2));
 console.log(JSON.stringify({accountCounts:report.accountCounts,officialCount:report.officialCount,devCount:report.devCount,
   differences:differences.length,heads:dev.heads}));

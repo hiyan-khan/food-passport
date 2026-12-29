@@ -1,4 +1,6 @@
 import { brandLockup } from "./brand.mjs";
+import { mountAdminEntry } from "./admin-entry.mjs";
+mountAdminEntry();
 import { allCountries } from "./catalog/archive.mjs";
 import { openReviewDialog } from "./catalog/review.mjs";
 import { acceptanceNamespace, accountPilot, feedbackEmail } from "./release-mode.mjs";

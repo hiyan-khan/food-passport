@@ -25,8 +25,17 @@ it("built artifact serves the public site while protecting management paths", as
   }
   for (const path of ["/api/admin/users", "/api/internal/status", "/_worker.js"]) {
     const response = await SELF.fetch("https://culipassia.com" + path, { redirect: "manual" });
+    if (path.startsWith("/api/admin/")) {
+      expect(response.status).toBe(404);
+      continue;
+    }
     expect(response.status).toBe(401);
     expect(response.headers.get("WWW-Authenticate")).toContain("Basic");
+  }
+  for (const path of ["/admin", "/admin/", "/admin/api/bootstrap"]) {
+    const response = await SELF.fetch("https://culipassia.com" + path, { redirect: "manual" });
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
   }
 });
 

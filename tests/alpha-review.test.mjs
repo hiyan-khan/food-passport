@@ -94,5 +94,5 @@ test("account review submissions require authenticated invited identity, same or
   assert.equal((await handleAccount(post(true), env, "review", fetcher)).status, 200);
   assert.equal(writes, 1);
   const denied = await restrictedPages.fetch(new Request(origin + "/api/admin/reviews"), { ...env, RESTRICTED_SITE_PASSWORD: "a".repeat(32) });
-  assert.equal(denied.status, 401);
+  assert.equal(denied.status, 404);
 });

@@ -2,13 +2,14 @@ const $=s=>document.querySelector(s);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let csrf='',data=null,page='overview',editing=null,noticeTimer;
 const base=location.pathname.startsWith('/admin/')?'/admin':'';
+const real=()=>['live-readonly','production'].includes(data?.mode);
 const root=$('#content');
 function notice(msg){$('#notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').textContent='',4500);}
 async function api(path,body){
   const res=await fetch(base+path,{method:body===undefined?'GET':'POST',cache:'no-store',credentials:'same-origin',
     headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:body===undefined?undefined:JSON.stringify(body)});
   const value=await res.json();
-  if(!res.ok)throw new Error(value.error+(value.errors?' · '+value.errors.join(' / '):''));
+  if(!res.ok){const e=new Error(value.error+(value.errors?' · '+value.errors.join(' / '):''));e.status=res.status;throw e;}
   return value;
 }
 async function refresh(){data=await api('/api/bootstrap');}
@@ -33,7 +34,7 @@ function field(parent,label,value,kind='input',options=[]){
 function go(p){page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render();}
 function render(){
   root.replaceChildren();if(!data)return;
-  if(data.mode==='live-readonly')$('.pill').textContent='● 真实数据 · 只读接入';
+  if(real())$('.pill').textContent=data.mode==='production'?'● 管理员已验证':'● 真实数据 · 只读接入';
   if(page==='overview') overview();
   if(page==='invites') invites();
   if(page==='restaurants') restaurants();
@@ -44,11 +45,11 @@ function overview(){
   intro('工作概览','管理内测邀请与餐厅资料，所有操作均在隔离环境中记录。');
   const grid=el('div',undefined,'grid');root.append(grid);
   const metrics=[[data.invites.filter(x=>x.status==='active').length,'有效邀请'],[data.drafts.filter(x=>x.status==='draft').length,'资料草稿'],[data.drafts.filter(x=>x.status==='pending').length,'待审核资料']];
-  if(data.mode==='live-readonly')metrics.unshift([data.records.filter(r=>['verified','memorial'].includes(r.release_status)).length,'正式餐厅'],[data.users.length,'已注册用户']);
+  if(real())metrics.unshift([data.records.filter(r=>['verified','memorial'].includes(r.release_status)).length,'正式餐厅'],[data.users.length,'已注册用户']);
   for(const [num,label] of metrics){
     const c=el('div',undefined,'card');c.append(el('div',String(num),'metric'),el('div',label,'caption'));grid.append(c);
   }
-  if(data.mode==='live-readonly'){
+  if(real()){
     const connection=card('系统连接与目录版本');
     connection.append(el('p','● food-passport-auth 已连接 · food-passport-dev 已连接','hint'),
       el('p','正式目录 '+data.version+' · 开发库 '+(data.dev.heads[0]?.version||'未知'),'muted'),
@@ -61,18 +62,24 @@ function overview(){
 }
 function invites(){
   intro('内测用户','邀请资格与邮件发送状态分别跟踪。隔离环境不会创建原生账户。');
-  if(data.mode==='live-readonly'){
+  if(real()){
     const list=card('现有邀请名单'),search=el('input');search.placeholder='搜索邮箱、昵称或 UID';list.append(search);
     const filter=el('select');for(const [v,t] of [['all','全部状态'],['registered','已注册'],['pending','未注册'],['revoked','已撤销']]){
       const o=el('option',t);o.value=v;filter.append(o);}list.append(filter);
     const results=el('div');list.append(results);
-    const draw=()=>{results.replaceChildren();table(results,['邮箱','昵称 / UID','状态','注册日期','邮件状态'],
+    const draw=()=>{results.replaceChildren();table(results,['邮箱','昵称 / UID','状态','注册日期','邮件状态','操作'],
       data.invites.filter(x=>(filter.value==='all'||x.registration===filter.value)&&[x.email,x.nickname,x.uid].some(v=>String(v||'').toLowerCase().includes(search.value.toLowerCase())))
       .map(x=>[x.email,[x.nickname,x.uid].filter(Boolean).join(' / '),({registered:'已注册',pending:'未注册',revoked:'已撤销'})[x.registration],
-        x.registeredAt?new Date(x.registeredAt).toLocaleDateString():'—',x.mail||'—']));};
+        x.registeredAt?new Date(x.registeredAt).toLocaleDateString():'—',x.mail||'—',inviteActions(x)]));};
     search.oninput=draw;filter.onchange=draw;draw();
     const users=card('已注册用户');table(users,['昵称','UID','注册日期'],data.users.map(x=>[x.nickname,x.uid,x.registeredAt?new Date(x.registeredAt).toLocaleDateString():'—']));
-    card('写入保护').append(el('p','本阶段仅允许读取。新增、撤销、重新邀请及真实邮件发送均已关闭。','hint'));
+    if(data.mode==='production' && data.capabilities?.inviteWrites){
+      const add=card('新增或重新邀请'),email=field(add,'邮箱','');email.type='email';
+      add.append(buttonRow(action('确认新增邀请',async()=>{
+        const value=email.value.trim().toLowerCase();if(!email.reportValidity()||!confirm('确认添加邀请资格？邮件需单独发送。'))return;
+        await businessInvite('add',value);await refresh();render();
+      })));
+    } else card('写入保护').append(el('p','当前仅允许读取。','hint'));
     return;
   }
   const c=card('新增邀请'),fields=el('div',undefined,'fields');c.append(fields);
@@ -96,13 +103,33 @@ function invites(){
   };search.oninput=draw;filter.onchange=draw;draw();
   const info=card('Google OAuth 测试用户');info.append(el('p','Google Auth Platform 的测试用户名单需在控制台维护。当前未接入未经验证的管理接口。邀请记录不会自动变更 Google 名单。','hint'));
 }
+async function businessInvite(actionName,email){
+  let confirmation='';
+  if(actionName!=='add'){
+    if(!confirm(actionName==='send'?'确认向此邮箱发送邀请邮件？':'确认撤销此邮箱的邀请资格？'))return;
+    confirmation=prompt('请再次输入完整邮箱以确认')?.trim().toLowerCase()||'';
+    if(confirmation!==email){notice('邮箱确认不一致');return;}
+  }
+  await api('/api/business/invites/'+actionName,{email,confirm:confirmation,requestId:crypto.randomUUID(),locale:'zh-CN'});
+  notice('操作已记录');
+}
+function inviteActions(x){
+  const box=el('div');
+  if(data.mode!=='production'||!data.capabilities?.inviteWrites)return box;
+  if(x.registration==='revoked')box.append(action('重新邀请',async()=>{if(confirm('确认恢复邀请资格？')){await businessInvite('add',x.email);await refresh();render();}},true));
+  else {
+    if(data.capabilities.mail)box.append(action('发送邮件',async()=>{await businessInvite('send',x.email);await refresh();render();},true));
+    if(x.registration==='pending' && data.capabilities.revoke)box.append(action('撤销资格',async()=>{await businessInvite('revoke',x.email);await refresh();render();},true));
+  }
+  return box;
+}
 const statuses={draft:'草稿',verified:'资料已核验',pending:'待审核',accepted:'已通过',rejected:'已拒绝'};
 function restaurants(){
   intro('餐厅资料','维护隔离草稿、核对重复门店并提交审核。稳定 ID 创建后不可修改。');
   const c=card('资料草稿');c.append(buttonRow(action('新增餐厅',()=>{editing=null;editor();})));
   table(c,['餐厅','稳定 ID','状态','操作'],data.drafts.map(d=>[d.record.name||'未命名',d.id,statuses[d.status],
     d.status==='accepted'?'已锁定':action('编辑',()=>{editing=d;editor();},true)]));
-  const ref=card(data.mode==='live-readonly'?'正式目录 · RC6.26':'隔离参考目录');
+  const ref=card(real()?'正式目录 · '+data.version:'隔离参考目录');
   const search=el('input');search.placeholder='搜索名称、ID、地址或料理';ref.append(search);
   const filter=el('select');for(const [v,t] of [['all','全部状态'],['verified','正式收录'],['memorial','纪念条目'],['held','暂缓收录']]){
     const o=el('option',t);o.value=v;filter.append(o);}ref.append(filter);
@@ -227,4 +254,15 @@ $('#logout').onclick=async()=>{try{await api('/api/logout',{});data=null;root.re
   else root.append(action('重新进入本机预览',()=>location.reload()));
 }catch(e){notice(e.message);}};
 document.documentElement.dataset.theme=localStorage.getItem('console-theme')||'light';
-try{const s=await api('/api/session');csrf=s.csrf;await refresh();render();}catch(e){root.append(el('p','连接失败：'+e.message,'error'));}
+function loginForm(){
+  root.replaceChildren();intro('管理员验证','请使用管理员密码完成验证。');
+  const c=card('登录'),form=el('form'),password=field(form,'管理密码','');password.type='password';
+  password.autocomplete='current-password';password.required=true;password.maxLength=256;
+  const submit=el('button','验证登录');submit.type='submit';form.append(submit);c.append(form);
+  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;const value=password.value;password.value='';
+    try{await api('/api/login',{password:value});location.reload();}catch(err){notice(err.status===429?'尝试次数过多，请15分钟后重试':'验证失败');password.focus();}
+    finally{submit.disabled=false;}};
+  password.focus();
+}
+try{const s=await api('/api/session');csrf=s.csrf;await refresh();render();}
+catch(e){if(e.message==='password_required')loginForm();else root.append(el('p','连接失败：'+e.message,'error'));}

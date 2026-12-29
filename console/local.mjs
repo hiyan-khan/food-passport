@@ -22,7 +22,7 @@ const store={async read(){return structuredClone(current);},async write(version,
   // Serialize HTTP requests below, so rename is atomic for this single process.
   await writeFile(file+'.tmp',JSON.stringify(next,null,2)); await rename(file+'.tmp',file); current=next; return true;
 }};
-const handler=createConsole({store,refs:{geography,cuisines,records},identity:async()=> 'local-test-admin',
+const handler=createConsole({store,refs:{geography,cuisines,records},passwordRequired:false,identity:async()=> 'local-test-admin',
   sendMail:async(row,mail)=>{ await writeFile(path.join(dir,'mail-'+row.id+'.json'),JSON.stringify({to:row.email,...mail},null,2)); return 'accepted'; }});
 const businessReader=live ? (await import('./live-read.mjs')).readBusiness : null;
 const env={ADMIN_SECRET:randomBytes(32).toString('hex')};

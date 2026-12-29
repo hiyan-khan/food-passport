@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-29T13:07:18.808Z",
+  "pages": {
+    "name": "food-passport",
+    "domains": [
+      "food-passport-dyk.pages.dev",
+      "culipassia.com",
+      "foodpassport.net"
+    ],
+    "productionBranch": "main",
+    "deploymentId": "1925cba4-f1ed-4e46-9fc2-aedc085cd1c5",
+    "buildCommit": "db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2",
+    "productionSecretNames": [
+      "ACCOUNT_AUTH_MAIL_HOOK_READY",
+      "ACCOUNT_EMAIL_DELIVERY",
+      "ACCOUNT_EMAIL_FROM_DOMAIN",
+      "ACCOUNT_EMAIL_UI_ENABLED",
+      "ACCOUNT_ENABLED",
+      "ACCOUNT_GOOGLE_ENABLED",
+      "ACCOUNT_INVITE_DB_ENABLED",
+      "ACCOUNT_PASSWORD_ENABLED",
+      "ACCOUNT_PILOT_EMAILS",
+      "ACCOUNT_RATE_SECRET",
+      "ALPHA_ADMIN_DIRECTORY_ENABLED",
+      "ALPHA_REVIEW_DB_ENABLED",
+      "RESEND_API_KEY",
+      "RESTRICTED_SITE_PASSWORD",
+      "SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ]
+  },
+  "access": {
+    "readable": true,
+    "appCount": 0,
+    "domains": [],
+    "zoneFound": false,
+    "zoneApps": null,
+    "matchingApps": []
+  },
+  "workers": {
+    "readable": true,
+    "names": []
+  }
+}

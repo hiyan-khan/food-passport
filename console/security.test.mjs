@@ -8,7 +8,7 @@ const cuisines=JSON.parse(await readFile(new URL('../data/global/cuisines.json',
 function setup(records=[]){
   let version=0,state=emptyState();
   const store={async read(){return {version,state:structuredClone(state)};},async write(v,s){if(v!==version)return false;state=s;version++;return true;}};
-  const handler=createConsole({store,refs:{geography,cuisines,records},identity:async req=>req.headers.get('X-Test-Identity'),
+  const handler=createConsole({store,refs:{geography,cuisines,records},passwordRequired:false,identity:async req=>req.headers.get('X-Test-Identity'),
     sendMail:async()=> 'accepted'});
   const env={ADMIN_SECRET:'a'.repeat(64)};
   let cookie='',csrf='';
@@ -118,4 +118,42 @@ test('rate limit fails closed',async()=>{
   const t=setup();await t.login();
   for(let i=0;i<120;i++)assert.equal((await t.call('/api/bootstrap')).status,200);
   assert.equal((await t.call('/api/bootstrap')).status,429);
+});
+test('password gate, lockout, secure cookies and revocation',async()=>{
+  const password=crypto.randomUUID()+crypto.randomUUID(), secret=crypto.randomUUID()+crypto.randomUUID();
+  let version=0,state=emptyState();
+  const store={async read(){return {version,state:structuredClone(state)};},async write(v,s){if(v!==version)return false;state=s;version++;return true;}};
+  const handler=createConsole({store,refs:{geography,cuisines,records:[]},identity:async()=> 'admin@gmail.com'});
+  const call=(path,env={ADMIN_PASSWORD:password,ADMIN_SECRET:secret},body, cookie='',csrf='')=>handler(new Request('https://admin.example'+path,{
+    method:body?'POST':'GET',headers:{Origin:'https://admin.example','Content-Type':'application/json',Cookie:cookie,'X-CSRF-Token':csrf},
+    ...(body?{body:JSON.stringify(body)}:{})}),env);
+  assert.equal((await call('/api/session',{})).status,503);
+  assert.equal((await call('/api/session')).status,401);
+  let r=await call('/api/login',undefined,{password});assert.equal(r.status,200);
+  const set=r.headers.get('set-cookie');assert.match(set,/Secure/);assert.match(set,/HttpOnly/);assert.match(set,/SameSite=Strict/);
+  const cookie=set.split(';')[0];
+  r=await call('/api/session',undefined,undefined,cookie);assert.equal(r.status,200);const {csrf}=await r.json();
+  assert.equal((await call('/api/logout',undefined,{},cookie,'wrong')).status,403);
+  assert.equal((await call('/api/logout',undefined,{},cookie,csrf)).status,200);
+  assert.equal((await call('/api/session',undefined,undefined,cookie)).status,401);
+  for(let i=0;i<4;i++)assert.equal((await call('/api/login',undefined,{password:'incorrect'})).status,401);
+  assert.equal((await call('/api/login',undefined,{password:'incorrect'})).status,429);
+  assert.equal((await call('/api/login',undefined,{password})).status,429);
+  const lock=Object.values(state.passwordAttempts)[0];assert.ok(lock.until>Date.now()+890000);
+});
+
+test('real invitation actions require explicit confirmation and audit',async()=>{
+  let version=0,state=emptyState(),calls=[];
+  const store={async read(){return {version,state:structuredClone(state)};},async write(v,s){if(v!==version)return false;state=s;version++;return true;}};
+  const handler=createConsole({store,refs:{geography,cuisines,records:[]},passwordRequired:false,
+    identity:async()=> 'admin@gmail.com',businessAction:async(a,b)=>{calls.push([a,b.email]);return {ok:true};}});
+  const env={ADMIN_SECRET:crypto.randomUUID()+crypto.randomUUID()};
+  const base='https://admin.example';
+  let r=await handler(new Request(base+'/api/session'),env);
+  const cookie=r.headers.get('set-cookie').split(';')[0],{csrf}=await r.json();
+  const post=body=>handler(new Request(base+'/api/business/invites/revoke',{method:'POST',headers:{Origin:base,Cookie:cookie,'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),env);
+  const input={email:'test@example.com',requestId:crypto.randomUUID()};
+  assert.equal((await post(input)).status,400);assert.equal(calls.length,0);
+  assert.equal((await post({...input,confirm:input.email})).status,200);assert.equal(calls.length,1);
+  assert.ok(state.audit.some(a=>a.action==='invite.revoke.completed'));
 });

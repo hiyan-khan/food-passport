@@ -86,6 +86,10 @@ test("public site is open while management paths retain Basic Auth", async () =>
   assert.equal(offline.headers.get("Cache-Control"), "no-cache");
   for (const pathname of ["/_worker.js", "/api/admin/users", "/api/internal/status", "/private/export"]) {
     const request = new Request("https://foodpassport.net" + pathname);
+    if (pathname.startsWith("/api/admin/")) {
+      assert.equal((await restrictedPages.fetch(request, { ASSETS, ...env })).status, 404);
+      continue;
+    }
     assert.equal((await restrictedPages.fetch(request, { ASSETS, ...env })).status, 503);
     const denied = await restrictedPages.fetch(request, { ASSETS, ...env, RESTRICTED_SITE_PASSWORD: password });
     assert.equal(denied.status, 401);
@@ -2279,19 +2283,17 @@ test("admin console and invite API stay behind the management boundary", async (
   const feature = { ...env, RESTRICTED_SITE_PASSWORD: password, ASSETS };
   for (const pathname of ["/admin", "/admin/"]) {
     const denied = await restrictedPages.fetch(new Request("https://foodpassport.net" + pathname), feature);
-    assert.equal(denied.status, 401);
-    assert.match(denied.headers.get("WWW-Authenticate"), /Basic realm/);
+    assert.equal(denied.status, 503);
+    assert.equal(denied.headers.get("Cache-Control"), "no-store, private");
   }
   const allowed = await restrictedPages.fetch(new Request("https://foodpassport.net/admin", {
     headers: { Authorization: "Basic " + btoa("foodpassport:" + password) }
   }), feature);
-  assert.equal(allowed.status, 200);
-  assert.equal(await allowed.text(), "admin shell");
-  assert.equal(requested, "/admin/index.html");
-  assert.equal(allowed.headers.get("Cache-Control"), "no-store");
+  assert.equal(allowed.status, 503);
+  assert.equal(requested, "");
+  assert.equal(allowed.headers.get("Cache-Control"), "no-store, private");
   assert.match(allowed.headers.get("X-Robots-Tag"), /noindex/);
 
   const inviteDenied = await restrictedPages.fetch(new Request("https://foodpassport.net/api/admin/invites"), feature);
-  assert.equal(inviteDenied.status, 401);
-  assert.match(inviteDenied.headers.get("WWW-Authenticate"), /Basic realm/);
+  assert.equal(inviteDenied.status, 404);
 });

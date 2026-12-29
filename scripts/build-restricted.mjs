@@ -23,10 +23,15 @@ const runtimeHash = createHash("sha256").update(workerBundle.contents);
 for (const name of (await readdir(file("admin"))).sort()) {
   runtimeHash.update(name).update(await readFile(file(`admin/${name}`)));
 }
+for (const name of (await readdir(file("console/public"))).sort()) {
+  runtimeHash.update(name).update(await readFile(file(`console/public/${name}`)));
+}
 execFileSync(process.execPath, [file("scripts/generate-data.mjs"), "--offline"], {
   cwd: file("."), env: { ...process.env, FOOD_PASSPORT_ACCOUNT_PILOT: "1", FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH: runtimeHash.digest("hex") },
   stdio: "inherit"
 });
 const version = JSON.parse(await readFile(file("dist/version.json"), "utf8"));
 await cp(file("admin"), file("dist/admin"), { recursive: true });
+// Only public console assets are copied. Server code and secrets stay in the Worker.
+await cp(file("console/public"), file("dist/admin"), { recursive: true });
 await writeFile(file("dist/_worker.js"), workerBundle.text.replaceAll("worker-build-placeholder", version.build));

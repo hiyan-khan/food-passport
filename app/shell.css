@@ -270,3 +270,9 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
   height: auto;
 }
 .mine-brand-footer { padding-block: 16px; }
+.mine-brand-footer .brand-lockup { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.admin-entry-dialog { height: auto; max-height: calc(100dvh - 32px); max-width: min(420px, calc(100vw - 32px)); }
+.admin-entry-dialog form { display: grid; gap: 12px; padding: 20px; }
+.admin-entry-dialog label { display: grid; gap: 6px; }
+.admin-entry-dialog input { min-height: 44px; font: inherit; }
+.admin-entry-dialog button { min-height: 44px; font: inherit; }

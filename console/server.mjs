@@ -17,6 +17,11 @@ async function equalMac(secret, value, signature) {
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), {name:'HMAC',hash:'SHA-256'}, false, ['verify']);
   try { return await crypto.subtle.verify('HMAC', key, un64(signature), encoder.encode(value)); } catch { return false; }
 }
+async function equalSecret(a,b){
+  const [x,y]=await Promise.all([a,b].map(v=>crypto.subtle.digest('SHA-256',encoder.encode(v))));
+  const u=new Uint8Array(x),v=new Uint8Array(y);let diff=0;
+  for(let i=0;i<u.length;i++)diff|=u[i]^v[i];return diff===0;
+}
 const response = (data, status=200, extra={}) => Response.json(data,{status,headers:{
   'Cache-Control':'no-store, private', 'X-Content-Type-Options':'nosniff', 'X-Robots-Tag':'noindex, nofollow',
   'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", ...extra}});
@@ -109,10 +114,12 @@ function candidateFor(draft, refs) {
 }
 
 // Store implements read() -> {version,state}, write(version,state) -> boolean (atomic CAS).
-export function createConsole({store,refs,identity=accessIdentity,sendMail}) {
+export function createConsole({store,refs,identity=accessIdentity,sendMail,businessAction,passwordRequired=true,isolatedInvites=true}) {
   return async function handle(request,env) {
     try {
       if(typeof env.ADMIN_SECRET!=='string' || env.ADMIN_SECRET.length<32) fail(503,'admin_not_configured');
+      if(passwordRequired && (typeof env.ADMIN_PASSWORD!=='string' || env.ADMIN_PASSWORD.length<12 || env.ADMIN_PASSWORD.length>256))
+        fail(503,'admin_password_not_configured');
       const actor=await identity(request,env); if(!actor) fail(401,'access_required');
       const url=new URL(request.url), path=url.pathname;
       const secure=url.protocol==='https:' ? '; Secure' : '';
@@ -127,8 +134,33 @@ export function createConsole({store,refs,identity=accessIdentity,sendMail}) {
             const current=await store.read();if(!current.state.revokedSessions?.[s.nonce])session=s;
           } } catch {} }
       }
+      if(path==='/api/login' && request.method==='POST') {
+        const input=await body(request);
+        if(typeof input.password!=='string' || input.password.length>256)fail(400,'invalid_password');
+        const valid=typeof env.ADMIN_PASSWORD==='string' && await equalSecret(input.password,env.ADMIN_PASSWORD);
+        const key=await mac(env.ADMIN_SECRET,'attempts:'+actor);
+        for(let n=0;n<6;n++){
+          const current=await store.read();current.state.passwordAttempts ||= {};
+          const entry=current.state.passwordAttempts[key]||{count:0,until:0};
+          if(entry.until>Date.now())fail(429,'password_locked');
+          if(entry.until && entry.until<=Date.now()){entry.count=0;entry.until=0;}
+          if(!valid){entry.count++;if(entry.count>=5)entry.until=Date.now()+15*60*1000;
+            current.state.passwordAttempts[key]=entry;audit(current.state,actor,'session.password_failed','');
+            if(await store.write(current.version,current.state))fail(entry.until?429:401,entry.until?'password_locked':'invalid_password');
+          } else {
+            delete current.state.passwordAttempts[key];
+            const s={actor,exp:Date.now()+30*60*1000,nonce:crypto.randomUUID()};
+            audit(current.state,actor,'session.login','');
+            if(await store.write(current.version,current.state)){
+              const payload=encode(JSON.stringify(s)),token=payload+'.'+await mac(env.ADMIN_SECRET,'session:'+payload);
+              return response({ok:true},200,{'Set-Cookie':cookie(token,1800)});
+            }
+          }
+        }fail(503,'concurrent_update');
+      }
       if(path==='/api/session' && request.method==='GET') {
         let token=raw;
+        if(!session && passwordRequired)fail(401,'password_required');
         if(!session) { session={actor,exp:Date.now()+30*60*1000,nonce:crypto.randomUUID()};
           let recorded=false;
           for(let n=0;n<6;n++){const current=await store.read();
@@ -145,6 +177,7 @@ export function createConsole({store,refs,identity=accessIdentity,sendMail}) {
       }
       if(!session) fail(401,'session_expired');
       if(request.method!=='GET' && !await equalMac(env.ADMIN_SECRET,'csrf:'+session.nonce,request.headers.get('X-CSRF-Token')||'')) fail(403,'invalid_csrf');
+      if(!isolatedInvites && /^\/api\/invites(?:\/|$)/.test(path)) fail(404,'not_found');
       if(path==='/api/logout' && request.method==='POST') {
         for(let n=0;n<6;n++){const current=await store.read();
           current.state.revokedSessions ||= {};
@@ -162,6 +195,21 @@ export function createConsole({store,refs,identity=accessIdentity,sendMail}) {
         if((state.limits[key]||0)>=120) fail(429,'rate_limited');
         state.limits[key]=(state.limits[key]||0)+1;
         let result, status=200;
+        if(/^\/api\/business\/invites\/(add|revoke|send)$/.test(path) && request.method==='POST'){
+          if(!businessAction)fail(403,'business_writes_disabled');
+          const action=path.split('/').at(-1),email=String(input.email||'').trim().toLowerCase();
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>255 ||
+            (action!=='add' && input.confirm!==email) || !/^[0-9a-f-]{36}$/i.test(input.requestId||''))fail(400,'confirmation_required');
+          audit(state,actor,'invite.'+action+'.requested',input.requestId);
+          if(!await store.write(version,state))continue;
+          let outcome;
+          try{outcome=await businessAction(action,{email,locale:input.locale,requestId:input.requestId},actor);}
+          catch{outcome={error:'upstream_unknown'};}
+          for(let n=0;n<6;n++){const current=await store.read();
+            audit(current.state,actor,'invite.'+action+(outcome.error?'.failed':'.completed'),input.requestId);
+            if(await store.write(current.version,current.state))return response(outcome,outcome.error?502:200);
+          }fail(503,'audit_pending');
+        }
         if(path==='/api/bootstrap' && request.method==='GET') result={geography:refs.geography,cuisines:refs.cuisines,records:refs.records,invites:state.invites,drafts:state.drafts,audit:state.audit.slice(0,200),mode:'isolated'};
         else if(path==='/api/invites/preview' && request.method==='POST') {
           result=parseInput(input.text,input.locale); if(result.items.length>100) fail(400,'batch_limit');
