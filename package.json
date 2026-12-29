@@ -12,6 +12,7 @@
     "data:build": "node scripts/generate-data.mjs",
     "data:validate": "node scripts/validate-data.mjs",
     "build:restricted": "node scripts/build-restricted.mjs",
+    "build:admin-preview": "node scripts/build-admin-preview.mjs",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
     "remote:preflight": "node scripts/remote-preflight.mjs",
     "release:check-version": "node scripts/release-version-check.mjs",

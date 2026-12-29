@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAdminStore} from './admin-store.mjs';
 import {previewAdmin,PREVIEW_HOST} from './preview.mjs';
+import previewPages from '../server/admin-preview-pages.mjs';
 test('opaque secret uses apikey only and targets the isolated project',async()=>{
  const key='sb_secret_'+crypto.randomUUID(), calls=[];
  const store=createAdminStore({ADMIN_STORE_ENABLED:'true',ADMIN_STORE_KEY:key},async(url,options)=>{
@@ -40,6 +41,18 @@ test('preview enforces host, signed Access identity, password, CSRF and disabled
    method:body?'POST':'GET',headers:{'Cf-Access-Jwt-Assertion':assertion,Origin:host,Cookie:cookie,'X-CSRF-Token':csrf,'Content-Type':'application/json'},
    ...(body?{body:JSON.stringify(body)}:{})}),env);
  assert.equal((await call('/admin/',{host:'https://other.food-passport-preview.pages.dev'})).status,503);
+ const edge=(host,path,assertion='')=>previewPages.fetch(new Request('https://'+host+path,{
+   headers:{'Cf-Access-Jwt-Assertion':assertion}}),env,{});
+ for(const path of ['/','/admin/','/admin/ui.mjs','/admin/api/bootstrap','/unknown'])
+   assert.equal((await edge(PREVIEW_HOST,path)).status,401);
+ for(const host of ['abc123.culipassia-admin-preview.pages.dev','other.culipassia-admin-preview.pages.dev','culipassia.com'])
+   assert.equal((await edge(host,'/admin/api/bootstrap',token)).status,404);
+ assert.equal((await edge(PREVIEW_HOST,'/api/account/status',token)).status,403);
+ assert.equal((await edge(PREVIEW_HOST,'/api/admin/invites',token)).status,403);
+ assert.equal((await edge(PREVIEW_HOST,'/unknown',token)).status,404);
+ assert.equal((await edge(PREVIEW_HOST,'/',token)).status,308);
+ assert.equal((await previewPages.fetch(new Request(base+'/admin/',{headers:{'Cf-Access-Jwt-Assertion':token}}),
+   {...env,ADMIN_ENABLED:'false'},{})).status,503);
  assert.equal((await call('/admin/api/bootstrap',{assertion:''})).status,401);
  assert.equal((await call('/admin/api/bootstrap',{assertion:await jwt('other@gmail.com')})).status,401);
  assert.equal((await call('/admin/api/bootstrap',{assertion:await jwt('admin@gmail.com',1)})).status,401);

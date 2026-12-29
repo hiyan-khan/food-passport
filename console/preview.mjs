@@ -3,7 +3,7 @@ import {createAdminStore} from './admin-store.mjs';
 import geography from '../data/global/geography.json' with {type:'json'};
 import cuisines from '../data/global/cuisines.json' with {type:'json'};
 import catalog from '../data/cities/tokyo/restaurants.json' with {type:'json'};
-export const PREVIEW_HOST='development-admin-console-v1.food-passport-preview.pages.dev';
+export const PREVIEW_HOST='culipassia-admin-preview.pages.dev';
 const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff',
   'X-Robots-Tag':'noindex, nofollow, noarchive',
   'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
