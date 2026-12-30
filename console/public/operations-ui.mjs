@@ -10,6 +10,7 @@ export function period(key,now=new Date()){
 }
 export function renderOperations({root,page,ops,data,refresh}){
  const p=period(range),account=ops.account,users=account.value?.users||[],catalog=ops.catalog;
+ const web=ops.webAnalytics?.value,fn=ops.functions?.value;
  root.append(e('div','CULIPASSIA / OPERATIONS · V2.0','eyebrow'),e('h1',t(page)));
  const tools=e('div',null,'toolbar'),select=e('select');select.setAttribute('aria-label',t('date'));
  for(const key of ['today','yesterday','week','month','all']){const o=e('option',t(key));o.value=key;o.selected=range===key;select.append(o);}
@@ -36,16 +37,20 @@ export function renderOperations({root,page,ops,data,refresh}){
  const details=e('details');details.append(e('summary',t('date')));table(details,['date','newUsers','visits'],rows);c.append(details);
  if(p.days){const duration=p.to-p.from;table(c,['newUsers','previous'],[[newUsers(p.from,p.to),newUsers(p.from-p.days*86400000,p.from-p.days*86400000+duration)]]);}}
  if(page==='overview'){
- metrics([['pv',null,t(ops.traffic.state)],['uv',null,t(ops.traffic.state)],['newUsers',newUsers(p.from,p.to),'Supabase · JST'],['registered',account.state==='normal'?users.length:null,'Supabase Auth'],['dau',null,t('unavailable')],['mau',null,t('unavailable')],['total',catalog.total,'RC6.26 · catalog'],['searchable',catalog.searchable,t('catalogSource')],['visits',sum('visits')],['awards',sum('awards')],['volumes',sum('passports')],['favorites',sum('favorites')],['drafts',data.drafts.filter(x=>x.status==='draft').length],['pending',data.drafts.filter(x=>x.status==='pending').length],['activeInvites',data.invites.filter(x=>x.status==='active').length],['errors',null,t(ops.traffic.state)]]);
+ metrics([['pv',web?.pv??null,'Cloudflare Web Analytics'],['uv',null,t('unavailable')],['newUsers',newUsers(p.from,p.to),'Supabase · JST'],['registered',account.state==='normal'?users.length:null,'Supabase Auth'],['dau',null,t('unavailable')],['mau',null,t('unavailable')],['total',catalog.total,'RC6.26 · catalog'],['searchable',catalog.searchable,t('catalogSource')],['visits',sum('visits')],['awards',sum('awards')],['volumes',sum('passports')],['favorites',sum('favorites')],['drafts',data.drafts.filter(x=>x.status==='draft').length],['pending',data.drafts.filter(x=>x.status==='pending').length],['activeInvites',data.invites.filter(x=>x.status==='active').length],['errors',fn?.errorRate??null,'Functions · %']]);
  root.append(e('p',t('snapshotNote'),'hint'));trend();const c=card('infrastructure');table(c,['source','state','reason'],[['Supabase',t(account.state),account.reason?t(account.reason):date(account.value?.checkedAt)],['Cloudflare',t(ops.cloudflare.live===false?'unavailable':ops.cloudflare.state),t(ops.cloudflare.live===false?'release_registry_only':ops.cloudflare.reason||'normal')],['Resend',t(ops.mail.state),t(ops.mail.reason||'normal')]]);warning(c,ops.activity);warning(c,ops.traffic);
  const a=card('audit');table(a,['date','name','reason'],data.audit.slice(0,8).map(x=>[date(x.at),x.action,x.target]));
  }
  if(page==='traffic'){root.append(e('p',t('trafficNote'),'hint'));
+ metrics([['pv',web?.pv??null,'Cloudflare Web Analytics'],['uv',null,t('unavailable')],['functionsRequests',fn?.requests??null,'Cloudflare Pages'],['errors',fn?.errorRate??null,'Functions · %']]);
+ if(web){for(const [key,rows,dimension] of [['trend',web.series,'datetimeHour'],['country',web.countries,'countryName'],['pages',web.paths,'requestPath'],['referrers',web.referrers,'refererHost'],['devices',web.devices,'deviceType'],['browsers',web.browsers,'userAgentBrowser'],['os',web.os,'userAgentOs']])table(card(key),['name','pv'],rows.map(x=>[dimension==='datetimeHour'?date(x.dimensions[dimension]):x.dimensions[dimension]||'—',x.count]));}
+ else if(ops.webAnalytics)warning(card('pv'),ops.webAnalytics);
+ if(!fn&&ops.functions)warning(card('functionsRequests'),ops.functions);
  if(ops.traffic.state==='normal'){
  const v=ops.traffic.value;root.append(e('p',ops.traffic.source,'hint'));metrics([['requests',v.requests],['bandwidth',v.bytes,'bytes'],['errors',v.errorRate,'5xx %']]);
  for(const [key,rows,dimension]of [['trend',v.series,'datetimeHour'],['country',v.countries,'clientCountryName'],['http',v.statuses,'edgeResponseStatus'],['pages',v.paths,'clientRequestPath']])table(card(key),['name','requests'],rows.map(x=>[dimension==='datetimeHour'?date(x.dimensions[dimension]):x.dimensions[dimension],x.count]));
  }else warning(card('traffic'),ops.traffic);
- metrics(['pv','uv'].map(k=>[k,null,t('unavailable')]));table(card('source'),['name','state','reason'],['referrers','browsers','os','devices','performance','api'].map(k=>[t(k),t('unavailable'),t('web_analytics_permission')]));}
+ table(card('source'),['name','state','reason'],['performance','api'].map(k=>[t(k),t('unavailable'),t('web_analytics_permission')]));}
  if(page==='users'){
  metrics([['registered',account.state==='normal'?users.length:null],['newUsers',newUsers(p.from,p.to)],['dau',null,t('unavailable')],['mau',null,t('unavailable')]]);warning(card('source'),ops.activity);trend();
  const c=card('users');if(account.state!=='normal'){warning(c,account);return;}
@@ -71,7 +76,7 @@ export function renderOperations({root,page,ops,data,refresh}){
  if(account.state==='normal')metrics([['Database · MiB',Math.round(account.value.databaseBytes/1048576*100)/100,'pg_database_size'],['Storage · bytes',account.value.storageBytes,'storage.objects metadata'],['Storage · objects',account.value.storageObjects,'Supabase']]);
  table(card('source'),['name','state','checked','reason'],[['Supabase Auth / API',t(account.state),date(account.value?.checkedAt||ops.checkedAt),account.state==='normal'?account.latency+' ms':t(account.reason)],['Cloudflare Pages',t(ops.cloudflare.live===false?'unavailable':ops.cloudflare.state),date(ops.cloudflare.checkedAt),t(ops.cloudflare.live===false?'release_registry_only':ops.cloudflare.reason||'normal')],['Supabase capacity / Storage',t(ops.storage.state),date(ops.checkedAt),t(ops.storage.reason)],['Resend',t(ops.mail.state),date(ops.checkedAt),t(ops.mail.reason||'normal')]]);
  if(ops.mail.state==='normal'){const c=card('Resend');c.append(e('p',t('mailNote'),'hint'));table(c,['state','count'],Object.entries(ops.mail.value.states));}
- const c=card('GitHub');table(c,['name','state','reason'],Array.isArray(ops.repositories)?ops.repositories.map(x=>[x.name||'—',t(x.state),x.reason?t(x.reason):`${x.commit?.slice(0,8)||'—'} · ${x.build||'—'} · Issues + PR: ${x.openItems} · PR: ${x.pullRequests??'—'}`]):[]);
+ const c=card('GitHub');table(c,['name','state','reason'],Array.isArray(ops.repositories)?ops.repositories.map(x=>[x.name||'—',t(x.state),x.live===false?`${x.release||'—'} · ${t('release_registry_only')}`:x.reason?t(x.reason):`${x.commit?.slice(0,8)||'—'} · ${x.build||'—'} · Issues + PR: ${x.openItems} · PR: ${x.pullRequests??'—'}`]):[]);
  table(card('source'),['name','state','reason'],['DNS / HTTPS','Functions requests / errors / latency','Plan / limits'].map(x=>[x,t('unavailable'),t('cloudflare_analytics_permission')]));root.append(e('p',t('ios'),'hint'));
  }
  if(page==='costs'){

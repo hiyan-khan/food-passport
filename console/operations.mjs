@@ -1,5 +1,6 @@
 import {isPublicRestaurant} from '../app/catalog/eligibility.mjs';
 import {readTraffic} from './traffic.mjs';
+import {readWebAnalytics,readFunctions} from './analytics.mjs';
 import {explorationCatalog} from '../app/catalog/queries.mjs';
 import {DIETARY_KEYS,verifiedDiet,verifiedMethods} from '../app/catalog/attributes.mjs';
 import geography from '../data/global/geography.json' with {type:'json'};
@@ -15,7 +16,7 @@ async function cached(key,fn){
 }
 async function json(url,headers={},options={}){
  const start=Date.now(),r=await fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(10000),...options});
- if(!r.ok)return unavailable('http_'+r.status,r.status>=500?'error':'unavailable');
+ if(!r.ok)return unavailable(r.status===401?'upstream_credentials':r.status===403&&url.includes('github.com')?'github_permission_or_rate_limit':'http_'+r.status,r.status>=500?'error':'unavailable');
  return {state:'normal',value:await r.json(),latency:Date.now()-start};
 }
 export function catalogStats(records){
@@ -59,7 +60,17 @@ export async function readOperations(env,records,fetchAssets,range='month'){
  return Promise.all(names.map(async name=>{
  if(!name||!/^[-\w]+\/[-.\w]+$/.test(name))return {name:null,...unavailable('repository_configuration','not_connected')};
  const headers={'User-Agent':'Culipassia-Admin','Accept':'application/vnd.github+json',...(env.ADMIN_GITHUB_TOKEN?{Authorization:'Bearer '+env.ADMIN_GITHUB_TOKEN}:{})};
- const r=await json('https://api.github.com/repos/'+name,headers);if(r.state!=='normal')return {name,...r};
+ const r=await json('https://api.github.com/repos/'+name,headers);
+ if(r.state!=='normal'){
+  if(name==='hiyan-khan/food-passport'&&!env.ADMIN_GITHUB_TOKEN){
+   const fallback=await json('https://raw.githubusercontent.com/hiyan-khan/food-passport/main/release/releases.json');
+   if(fallback.state==='normal'){
+    const last=Object.entries(fallback.value.releases||{}).filter(([,v])=>v.deployment).at(-1);
+    if(last)return {name,state:'normal',source:'release_registry_only',live:false,commit:last[1].commit,release:last[0],reason:r.reason};
+   }
+  }
+  return {name,...r};
+ }
  const [commits,runs,release,prs]=await Promise.all(['/commits?per_page=1','/actions/runs?per_page=1','/releases/latest','/pulls?state=open&per_page=100'].map(p=>json('https://api.github.com/repos/'+name+p,headers)));
  return {name,state:'normal',url:r.value.html_url,updatedAt:r.value.pushed_at,openItems:r.value.open_issues_count,
  commit:commits.value?.[0]?.sha||null,build:runs.value?.workflow_runs?.[0]?.conclusion||runs.value?.workflow_runs?.[0]?.status||null,
@@ -67,15 +78,15 @@ export async function readOperations(env,records,fetchAssets,range='month'){
  }));
  });
  const mail=await cached('resend',async()=>{
- if(!env.ADMIN_RESEND_READ_KEY&&!env.RESEND_API_KEY)return unavailable('resend_read_permission','not_connected');
- const r=await json('https://api.resend.com/emails?limit=100',{Authorization:'Bearer '+(env.ADMIN_RESEND_READ_KEY||env.RESEND_API_KEY)});
+ if(!env.ADMIN_RESEND_READ_KEY)return unavailable('resend_read_permission','not_connected');
+ const r=await json('https://api.resend.com/emails?limit=100',{Authorization:'Bearer '+(env.ADMIN_RESEND_READ_KEY)});
  if(r.state!=='normal')return r;
  const counts={};for(const e of r.value.data||[])counts[e.last_event]=(counts[e.last_event]||0)+1;
  return ok({sample:(r.value.data||[]).length,hasMore:!!r.value.has_more,states:counts});
  });
  const mailUsage=await cached('resend-usage',async()=>{
- if(!env.ADMIN_RESEND_READ_KEY&&!env.RESEND_API_KEY)return unavailable('resend_read_permission','not_connected');
- const r=await json('https://api.resend.com/usage',{Authorization:'Bearer '+(env.ADMIN_RESEND_READ_KEY||env.RESEND_API_KEY)});
+ if(!env.ADMIN_RESEND_READ_KEY)return unavailable('resend_read_permission','not_connected');
+ const r=await json('https://api.resend.com/usage',{Authorization:'Bearer '+(env.ADMIN_RESEND_READ_KEY)});
  if(r.state!=='normal')return r;
  const safe={};for(const period of ['daily','monthly']){const v=r.value.emails?.[period];if(v)safe[period]={used:v.used,limit:v.limit,sent:v.sent,received:v.received,resetsAt:v.resets_at};}
  return ok(safe);
@@ -84,6 +95,8 @@ export async function readOperations(env,records,fetchAssets,range='month'){
  return {checkedAt,cacheSeconds:300,timezone:'Asia/Tokyo',account,cloudflare:cf,repositories,mail,mailUsage,
  catalog:catalogStats(records),version,
  traffic:await cached('traffic:'+range,()=>readTraffic(env,range)),
+ webAnalytics:await cached('web:'+range,()=>readWebAnalytics(env,range)),
+ functions:await cached('functions:'+range,()=>readFunctions(env,range)),
  activity:unavailable('no_activity_event_history'),search:unavailable('no_search_event_history'),
  storage:unavailable('supabase_management_permission','not_connected'),billing:unavailable('billing_api_permission','not_connected')};
 }

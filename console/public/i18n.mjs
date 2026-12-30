@@ -1,6 +1,12 @@
 export let locale=localStorage.getItem('console-locale')||'zh-CN';
 export function setLocale(value){locale=value;localStorage.setItem('console-locale',value);document.documentElement.lang=value;}
 const words={
+functionsRequests:['Functions 请求量','Functions リクエスト数','Functions requests'],
+cloudflare_account_analytics_permission:['需要 Cloudflare Account Analytics 只读权限及账户 ID。','Cloudflare Account Analytics 読み取り権限とアカウント ID が必要です。','Cloudflare Account Analytics read permission and account ID are required.'],
+unique_visitors_unavailable:['当前数据源不提供按所选期间去重的 UV。','このデータソースでは期間内のユニーク訪問者を取得できません。','This source does not provide period-deduplicated unique visitors.'],
+analytics_no_data:['所选期间没有可确认的分析记录。','指定期間の分析記録を確認できません。','No analytics records were returned for this period.'],
+upstream_credentials:['上游凭据无效或缺少读取权限。','接続先の認証情報が無効、または読み取り権限がありません。','Upstream credentials are invalid or lack read access.'],
+github_permission_or_rate_limit:['GitHub 权限不足或已达到请求限额。','GitHub の権限不足、またはリクエスト制限です。','GitHub permission denied or rate limited.'],
 distributionScope:['国家、地理分区及地方料理分布沿用正式搜索目录规则，仅统计可搜索门店；跨区门店可能属于多个分组。','国・地域・地方料理は正式検索ルールで集計。複数分類に属する店舗があります。','Country, region and local-cuisine distributions use production search rules; a store may belong to multiple groups.'],
 dietary:['已核验饮食属性','確認済み食事属性','Verified dietary attributes'],methods:['已核验料理做法','確認済み調理法','Verified cooking methods'],
 analytics_retention:['没有完整历史归档，无法提供累计流量。','全履歴がないため累計アクセスは取得できません。','No full-history archive is available for all-time traffic.'],
