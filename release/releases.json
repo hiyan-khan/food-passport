@@ -9,15 +9,27 @@
   "tokenEnv": "CLOUDFLARE_API_TOKEN",
   "envFileDefault": "%USERPROFILE%\\.food-passport\\cloudflare.env",
   "releases": {
+    "rc6.26-admin-v2.0.1": {
+      "zip": "../culipassia-rc6.26-admin-v2.0.1-e2301d9.zip",
+      "sha256": "09C2934612FB0397905BE9B8AEC7F0AB255DC85D0E554D0FA8B15B387F1DD56B",
+      "commit": "e2301d909d578dbd804b6c69c205acee75a97592",
+      "status": "candidate",
+      "fileCount": 451,
+      "manifest": "rc6.26-admin-v2.0.1-files.json",
+      "build": "9fc7ca36d92fd85ade31",
+      "previousDeployment": "d266d476-91da-48b5-a234-db8dd2ea0d19"
+    },
     "rc6.26-admin-v2.0": {
       "zip": "../culipassia-rc6.26-admin-v2.0-c189a31.zip",
       "sha256": "9F93E4ECB99290FF8BFEA6B41EDEC0CF91BEBD44105003D8D2458F1CD84657EE",
       "commit": "c189a313b425ad748cebb8be5584f947f09f3f02",
-      "status": "candidate",
+      "status": "superseded",
       "fileCount": 451,
       "manifest": "rc6.26-admin-v2.0-files.json",
       "build": "47f056b08f3e4544a2e7",
-      "previousDeployment": "03727502-589c-48bc-8f3c-181da607baaf"
+      "previousDeployment": "03727502-589c-48bc-8f3c-181da607baaf",
+      "deployment": "d266d476-91da-48b5-a234-db8dd2ea0d19",
+      "releasedOn": "2026-12-30"
     },
     "rc6.26-admin-v1.2.1": {
       "zip": "../culipassia-rc6.26-admin-v1.2.1-b82e7dc.zip",
