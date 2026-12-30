@@ -29,5 +29,8 @@ execFileSync(process.execPath, [file("scripts/generate-data.mjs"), "--offline"],
   stdio: "inherit"
 });
 const version = JSON.parse(await readFile(file("dist/version.json"), "utf8"));
+version.adminVersion='2.0';version.webVersion='RC6.26';
+version.sourceCommit=execFileSync('git',['-c','safe.directory=*','rev-parse','HEAD'],{cwd:file('.'),encoding:'utf8'}).trim();
+await writeFile(file('dist/version.json'),JSON.stringify(version,null,2)+'\n');
 await cp(file("console/public"), file("dist/admin"), { recursive: true });
 await writeFile(file("dist/_worker.js"), workerBundle.text.replaceAll("worker-build-placeholder", version.build));

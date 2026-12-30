@@ -91,7 +91,7 @@ function candidateFor(draft, refs) {
 }
 
 // Store implements read() -> {version,state}, write(version,state) -> boolean (atomic CAS).
-export function createConsole({store,refs,identity=async()=>'administrator',sendMail,businessAction,legacyReview,passwordRequired=true,isolatedInvites=true}) {
+export function createConsole({store,refs,identity=async()=>'administrator',sendMail,businessAction,legacyReview,operations,passwordRequired=true,isolatedInvites=true}) {
   return async function handle(request,env) {
     try {
       if(typeof env.ADMIN_SECRET!=='string' || env.ADMIN_SECRET.length<32) fail(503,'admin_not_configured');
@@ -188,7 +188,8 @@ export function createConsole({store,refs,identity=async()=>'administrator',send
             if(await store.write(current.version,current.state))return response(outcome,outcome.error?502:200);
           }fail(503,'audit_pending');
         }
-        if(path==='/api/bootstrap' && request.method==='GET') result={geography:refs.geography,cuisines:refs.cuisines,records:refs.records,invites:state.invites,drafts:state.drafts,audit:state.audit.slice(0,200),mode:'isolated'};
+        if(path==='/api/operations' && request.method==='GET' && operations) result=await operations();
+        else if(path==='/api/bootstrap' && request.method==='GET') result={geography:refs.geography,cuisines:refs.cuisines,records:refs.records,invites:state.invites,drafts:state.drafts,audit:state.audit.slice(0,200),mode:'isolated'};
         else if(path==='/api/invites/preview' && request.method==='POST') {
           result=parseInput(input.text,input.locale); if(result.items.length>100) fail(400,'batch_limit');
         } else if(path==='/api/invites' && request.method==='POST') {

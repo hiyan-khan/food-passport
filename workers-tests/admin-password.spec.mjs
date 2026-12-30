@@ -2,6 +2,24 @@ import {expect,it} from 'vitest';
 import {createAdminStore} from '../console/admin-store.mjs';
 import {createConsole} from '../console/server.mjs';
 import {readRemoteBusiness} from '../console/business-reader.mjs';
+import {readOperations} from '../console/operations.mjs';
+import {vi} from 'vitest';
+
+it('reads sanitized operations with sb_secret credentials in the actual Workers runtime',async()=>{
+ const spy=vi.spyOn(globalThis,'fetch').mockImplementation(async(url,options)=>{
+  const request=new Request(url,options);expect(request.redirect).toBe('manual');
+  if(String(url).includes('culi_admin_operations_v2')){
+   expect(request.headers.get('apikey')).toBe('sb_secret_test_only');expect(request.headers.has('Authorization')).toBe(false);
+   return Response.json({users:[],visitsByDay:[],continents:[],awards:[],popularity:[]});
+  }
+  return Response.json({error:'forbidden'},{status:403});
+ });
+ try{
+  const result=await readOperations({SUPABASE_URL:'https://ntlovpzuiurbhfnxgbql.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'sb_secret_test_only'},[],async()=>Response.json({build:'test'}));
+  expect(result.account.state).toBe('normal');expect(result.traffic.value).toBe(null);expect(result.version.build).toBe('test');
+  expect(JSON.stringify(result)).not.toContain('sb_secret');
+ }finally{spy.mockRestore();}
+});
 
 it('supports password login on the production compatibility date without following redirects',async()=>{
   const env={ADMIN_SECRET:'test-secret-'.repeat(5),ADMIN_PASSWORD:'test-password-123',ADMIN_DEV_PUBLIC_KEY:'sb_publishable_test'};

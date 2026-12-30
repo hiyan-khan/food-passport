@@ -4,6 +4,16 @@ import { expect, it } from "vitest";
 const password = "a".repeat(36);
 const authorization = "Basic " + btoa(`foodpassport:${password}`);
 
+it('built V2 console is public password UI with independently protected APIs',async()=>{
+ const page=await SELF.fetch('https://culipassia.com/admin/');expect(page.status).toBe(200);
+ expect(page.headers.get('Cache-Control')).toContain('no-store');expect(await page.text()).toContain('V2.0');
+ for(const path of ['operations','bootstrap','session']){
+ const r=await SELF.fetch('https://culipassia.com/admin/api/'+path);expect(r.status).toBe(401);expect(r.headers.get('Cache-Control')).toContain('no-store');
+ }
+ for(const path of ['ui.mjs','operations-ui.mjs','i18n.mjs','ui.css'])expect((await SELF.fetch('https://culipassia.com/admin/'+path)).status).toBe(200);
+ expect((await SELF.fetch('https://random.food-passport-dyk.pages.dev/admin/api/operations',{redirect:'manual'})).status).not.toBe(200);
+});
+
 it("built artifact serves the public site while protecting management paths", async () => {
   const page = await SELF.fetch("https://culipassia.com/");
   expect(page.status).toBe(200);

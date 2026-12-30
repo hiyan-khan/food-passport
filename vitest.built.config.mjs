@@ -6,7 +6,7 @@ export default defineConfig({
     cloudflareTest({
       main: "dist/_worker.js",
       miniflare: {
-        compatibilityDate: "2025-01-01",
+        compatibilityDate: "2026-12-08",
         assets: { directory: "dist", binding: "ASSETS" },
         bindings: {
           RESTRICTED_SITE_PASSWORD: "a".repeat(36),
@@ -19,6 +19,7 @@ export default defineConfig({
           ACCOUNT_EMAIL_DELIVERY: "resend-api",
           ACCOUNT_AUTH_MAIL_HOOK_READY: "true",
           RESEND_API_KEY: "test-resend-key"
+          ,ADMIN_ENABLED: "true", ADMIN_PASSWORD: "test-admin-password", ADMIN_SECRET: "built-admin-test-secret-12345678901234567890", ADMIN_DEV_PUBLIC_KEY: "sb_publishable_test"
         }
       }
     })

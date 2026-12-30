@@ -4,10 +4,11 @@
 <link rel="icon" href="./logo.svg"><link rel="stylesheet" href="./ui.css"></head>
 <body class="auth-pending"><div class="shell"><aside><div class="brand"><img src="./logo.svg" alt="" width="46" height="46"><div><strong>Culipassia</strong><small>Admin Console</small></div></div>
 <div class="navlabel">运营工作台</div><nav aria-label="后台导航">
-<button data-page="overview" class="active">◈　工作概览</button><button data-page="invites">✉　内测用户</button>
-<button data-page="restaurants">▤　餐厅资料</button><button data-page="review">✓　资料审核</button><button data-page="audit">≡　操作日志</button></nav>
-<div class="sidefoot">Culipassia · V1.0<br>内部运营系统</div></aside>
+<button data-page="overview" class="active">运营总览</button><button data-page="traffic">网站流量</button><button data-page="users">用户管理</button><button data-page="invites">内测邀请</button>
+<button data-page="catalog">目录分析</button><button data-page="passports">护照及印章</button>
+<button data-page="restaurants">餐厅资料</button><button data-page="review">资料审核</button><button data-page="infrastructure">基础设施</button><button data-page="costs">费用及额度</button><button data-page="versions">版本与系统日志</button><button data-page="audit">操作日志</button></nav>
+<div class="sidefoot">Culipassia · V2.0<br>JST · UTC+09:00</div></aside>
 <div class="workspace"><header><div><span class="eyebrow">OPERATIONS CONSOLE</span><div class="headerline">运营管理后台</div></div>
-<div class="headeractions"><span class="pill">● 隔离测试环境</span><button id="theme" class="outline">深浅色切换</button><a class="outline site-link" href="https://culipassia.com/">返回正式站</a><button id="logout" class="outline">退出登录</button></div></header>
+<div class="headeractions"><button id="menu" class="outline" aria-expanded="false">☰ 导航</button><span class="pill">● 管理员会话</span><select id="language" aria-label="Language"><option value="zh-CN">简体中文</option><option value="ja-JP">日本語</option><option value="en-US">English</option></select><button id="theme" class="outline">深浅色切换</button><a class="outline site-link" href="https://culipassia.com/">返回正式站</a><button id="logout" class="outline">退出登录</button></div></header>
 <main id="main"><div id="content"></div></main><div id="notice" role="status" aria-live="polite"></div></div></div>
 <script type="module" src="./ui.mjs"></script></body></html>
