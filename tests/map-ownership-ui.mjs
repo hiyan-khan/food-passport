@@ -175,6 +175,7 @@ try {
       await goCountry(page);
       await waitDiag(page, (value) => value.highlighted === "cn" && value.level === "country");
       const chinaLabel = page.locator('.globe-label.is-visible[data-kind="country"][data-node-id="cn"]');
+      await chinaLabel.waitFor({ state: "visible", timeout: 5000 });
       assert.ok(await chinaLabel.count() > 0, `${viewName}/${scheme} China country label visible`);
       await chinaLabel.click();
       await waitDiag(page, (value) => value.focus === "cn" && (value.level === "local" || value.level === "country"));
