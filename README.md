@@ -51,3 +51,4 @@ python -m http.server 3000 --directory dist
 - [统一账户 API 隔离联调前 8 项核查与历史 Preview 整改方案](docs/ACCOUNT-API-ISOLATION-REVIEW.md)
 - [统一账户 API 受限范围隔离整改报告（2026-12-29）](docs/ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)
 - [Web ↔ Android 统一账户联调对齐契约](docs/ACCOUNT-API-ANDROID-ALIGNMENT.md)
+- [RC6.26.1 最终收尾与冻结交付报告](docs/RC6.26.1-FINAL-CLOSEOUT-REPORT.md)

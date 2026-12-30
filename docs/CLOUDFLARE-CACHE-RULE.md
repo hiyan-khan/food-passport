@@ -74,3 +74,24 @@ starts_with(http.request.uri.path, "/offline-worker-")
 ```
 
 （或至少同时精确匹配 `/offline-worker.js` 与 `/offline-worker-<build>.js`），继续使用 `cache: false`、`browser_ttl: respect_origin`，不影响其他静态资源。由于每个构建的版本化 Worker 文件名唯一，旧字节不会跨构建混入新 HTML；但 `/offline-worker.js` 漂移会拖慢旧页面发现新版本，仍应在正式发布前修复。
+
+## 2026-12-31 最终收尾只读复核（仍未修改 zone / Access）
+
+正式站当前 `https://culipassia.com/version.json`：`build = 46ed68eac36d587d7a5a`、`sourceCommit = 3fb92cd47dc2f8f55f5485658d19005f21f77f4a`（Admin V2.0.7，`rc6.26-admin-v2.0.7`，部署 `fed4586f-de75-4c63-a1c3-a9460223644e`）。只读复核结果（约 2026-12-31 01:06 JST）：
+
+```text
+GET https://culipassia.com/offline-worker.js
+200  Cache-Control: max-age=14400   cf-cache-status: REVALIDATED（本轮另见 EXPIRED）
+GET https://culipassia.com/version.json
+200  Cache-Control: no-store
+GET https://foodpassport.net/offline-worker.js
+200  Cache-Control: no-cache        cf-cache-status: DYNAMIC
+GET https://foodpassport.net/
+301  Location: https://culipassia.com/
+```
+
+复核结论：
+
+1. 2026-12-09 记录的精确路径规则仍未在 `culipassia.com` 生效：`/offline-worker.js` 仍被边缘缓存为 `max-age=14400`。发布 RC6.26.1 版本化 Worker 前需由负责人用具备 Zone 权限的账号修复 `/version.json` 与 `/offline-worker-*` 的 `cache: false` / `browser_ttl: respect_origin` 规则，并复核响应头为 `no-cache` / `DYNAMIC`。
+2. **新增阻塞发现**：当前匿名请求 `https://culipassia.com/offline-worker-<build>.js`（如 `offline-worker-6ab0852150fefd204489.js`）返回 `302` 跳转到 Cloudflare Access 登录页（`tight-poetry-e14f.cloudflareaccess.com`）。当前生产尚未包含版本化 Worker 路径；如果不在 Cloudflare Access 中为该新公开路径放行（如精确匹配当前构建文件名，或按上线策略放行 `/offline-worker-*.js`），RC6.26.1 客户端的版本化 Service Worker 注册/更新会被 Access 拦截。此项与缓存规则一并列为正式发布前必须由负责人完成的 Cloudflare 配置，并需在真实匿名与已登录浏览器中复核。
+3. 上述复核未修改任何 Cloudflare zone、Access、部署或生产数据；Token 仍无 Zone 修改权限，本轮未越权处理。

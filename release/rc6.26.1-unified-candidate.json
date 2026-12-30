@@ -1,0 +1,114 @@
+{
+  "release": "rc6.26.1-unified",
+  "version": "Alpha 0.1 RC6.26.1 unified candidate",
+  "status": "candidate-verified-not-deployed",
+  "generatedOn": "2026-12-31",
+  "branch": "development/unified-account-api",
+  "sourceCommit": "9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d",
+  "build": "bde05ae90d2829349538",
+  "buildCommand": "node scripts/build-restricted.mjs",
+  "namespace": "c79a119302a0",
+  "webVersion": "RC6.26",
+  "adminVersion": "2.0",
+  "manifestVersion": "2026-12-28-alpha-0.1-rc6.26-preview",
+  "fileCount": 887,
+  "totalBytes": 113329695,
+  "filesManifest": "rc6.26.1-unified-candidate-files.json",
+  "zip": "..\\culipassia-alpha01-rc6.26.1-unified-9fc9e8f.zip",
+  "zipSha256": "9B7E2846FCCDB45C4A32E74088275B5091184FC60B79BE65713E37A5A9CB2D6A",
+  "zipBytes": 106732300,
+  "workerSha256": "07C39F26F585B96B99669AF287E6CA51775F9080C8BEB8FD691505300E3C7078",
+  "workerBundleSha256": "2455C4A0349A81E5A63BEC923DE8C778946062074F9339FE94C954113343F611",
+  "versionedWorker": "offline-worker-bde05ae90d2829349538.js",
+  "mergedBaseline": {
+    "originMain": "b0a9e9efe19c1641d4fe76b7664cdb8cfc10a380",
+    "currentProductionRelease": "rc6.26-admin-v2.0.7",
+    "previousMerges": [
+      "e0a19c9e4728af9f5d19c5a2d47583d3a834dbc2",
+      "2cdf577da1b6f178226f0ed58f538a7e488bdbd0",
+      "9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d"
+    ],
+    "implementationCommits": [
+      "6522bf1fbc5f333a44cdcff05edeb63df6eda6ce",
+      "d1a27b3c80f06a7e710bf4545705a71e827e1d77"
+    ]
+  },
+  "data": {
+    "cityDataVersion": "tokyo-2026-12-27-rc6.25",
+    "canonicalGeographyContentVersion": "b5d7287952837eab",
+    "versionedGeographyContentVersion": "cd60c503f921d56c",
+    "cuisinesContentVersion": "95d4d66bf85e87d7",
+    "cameraIndexContentVersion": "e35ccd0e69a74b94",
+    "activeCountries": 246,
+    "archivedCountries": 2,
+    "cuisineRegions": 42,
+    "chinaCuisineRegions": 17,
+    "publicFiles": 423
+  },
+  "preview": {
+    "deployed": false,
+    "note": "Merged candidate was not deployed to preview or production. The earlier rc6.26.1 hotfix preview bca12071-7735-4608-af9b-035acb302baa belongs only to the historical fix/rc6.26.1-globe-ownership candidate."
+  },
+  "production": {
+    "deployed": false,
+    "modified": false,
+    "currentRelease": "rc6.26-admin-v2.0.7",
+    "currentBuild": "46ed68eac36d587d7a5a",
+    "sourceCommit": "3fb92cd47dc2f8f55f5485658d19005f21f77f4a",
+    "deployment": "fed4586f-de75-4c63-a1c3-a9460223644e",
+    "accountStatus": "legacy fields only; native fields absent"
+  },
+  "rollbackBaseline": {
+    "release": "rc6.26-admin-v2.0.7",
+    "build": "46ed68eac36d587d7a5a",
+    "sourceCommit": "3fb92cd47dc2f8f55f5485658d19005f21f77f4a",
+    "deployment": "fed4586f-de75-4c63-a1c3-a9460223644e",
+    "zip": "..\\culipassia-admin-v2.0.7-3fb92cd.zip",
+    "zipSha256": "8B78E02D653CC0FCB5967483096F980B0170613393367E40FB56662E4215529B",
+    "previousDeployment": "20a88c3e-961a-4a5a-9630-ea17e1e4f72d",
+    "previousRelease": "rc6.26-admin-v2.0.6",
+    "previousBuild": "6ab0852150fefd204489"
+  },
+  "tests": {
+    "node": "363/363 passed",
+    "dataValidate": "passed (238 unique stable IDs / 238 records; 246 active + 2 archived; 42 local cuisine nodes)",
+    "dataBuild": "passed (232 searchable stores, 1 memorial entry)",
+    "workers": "6 files / 20 tests passed",
+    "builtSmoke": "4/4 passed on build bde05ae90d2829349538",
+    "postgres": "1/1 passed",
+    "adminEntryBrowser": "passed (desktop click, mobile touch, offline worker includes entry and excludes admin routes)",
+    "legacyUpgradeUi": "6/6 passed (Chromium+WebKit x official RC6.23/RC6.25/RC6.26 packages; automatic versioned worker repair, cache isolation, data retention, HK/MO/TW ownership)",
+    "mapOwnershipUi": "5/5 passed (desktop/mobile x dark/light + future China L4)",
+    "adminUi": "17 browser checks passed",
+    "brandUi": "5 environments + legacy auto-repair + PWA upgrade consent/cache isolation/reload + comparable cold-load passed",
+    "explorationUi": "8 groups passed",
+    "alphaUi": "passed",
+    "stampDrawerUi": "passed",
+    "legacyMigrationUi": "passed",
+    "productionReadOnly": "33/33 passed on https://culipassia.com (desktop+mobile, globe/ownership/locals, directory/search/random, guest prompt/passport preview, trilingual, dark/light, PWA registration/cache namespace, version/headers)"
+  },
+  "artifacts": {
+    "report": "docs/RC6.26.1-FINAL-CLOSEOUT-REPORT.md",
+    "candidateFilesManifest": "release/rc6.26.1-unified-candidate-files.json",
+    "zip": "..\\culipassia-alpha01-rc6.26.1-unified-9fc9e8f.zip"
+  },
+  "remainingBeforeProduction": [
+    "owner authorization and enabling of isolated unified account staging (old dev Google Provider, Auth Hooks, test invites, missing Preview variables, four ACCOUNT_* switches, exact-host Access /api/account/* exception)",
+    "real Google login, Resend email delivery and Web/Android sync validation on staging only, followed by separate production approval",
+    "Cloudflare zone cache rule repair on culipassia.com so /offline-worker* and /version.json return no-cache/no-store",
+    "Cloudflare Access allowance for anonymous /offline-worker-<build>.js (currently 302 to Access login)",
+    "real iPhone Safari ordinary/private/home-screen PWA upgrade acceptance",
+    "explicit owner approval to merge main and deploy through scripts/deploy-cloudflare.mjs from this registered ZIP in an isolated temp directory"
+  ],
+  "notExecuted": [
+    "production deployment",
+    "preview deployment of this merged candidate",
+    "main branch merge or push of main",
+    "production database migration or real user data modification",
+    "real Google account / Supabase / Resend live integration",
+    "real iPhone physical device testing",
+    "Cloudflare zone cache rule or Access changes",
+    "Android repository changes or Android test execution",
+    "food/travel postcard feature"
+  ]
+}

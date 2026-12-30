@@ -1,9 +1,9 @@
 # Web / Android / iOS 统一账户 API：安全审计、契约与人工配置
 
-日期：2026-12-29（第三轮更新：合并正式 RC6.26 基线）
-状态：**开发分支实现、第二轮安全复核、隔离测试、正式 RC6.26 基线合并（`46593f0` → `dd0f331`）与配置核对完成；生产未部署账户分支，未修改生产数据库/Auth 配置/真实用户数据。**
-实现分支：`development/unified-account-api`（已合并正式 RC6.26 `origin/main` `46593f0`，合并提交 `dd0f331`；仍为独立开发分支，不合并 `main`、不部署生产）。
-审计的 Android 基线：`D:\projects\culipassia-android` 的 `feature/phase-1.3-full-web-parity`，提交 `51fc05e31a312f031b88a815cdf71e2de352c9cb`（`NATIVE-ACCOUNT-API-SPEC.md`、`CulipassiaAccountApiClient.kt`、`GoogleCredentialHelper.kt`；当前分支 `330a2bc` 对这三个文件无修改）。
+日期：2026-12-29（第三轮更新：合并正式 RC6.26 基线；2026-12-31 最终收尾更新：合并至 `origin/main` `b0a9e9e`，含 Admin V2.0.5–V2.0.7）  
+状态：**开发分支实现、第二轮安全复核、隔离测试、正式基线与管理员后台基线合并（本地合并提交 `9fc9e8f`）、最终回归（Node 363/363、Workers 6/20、built 4/4、PostgreSQL 1/1、浏览器回归与正式站只读 33/33）与配置核对完成；最终候选 build `bde05ae90d2829349538`（未部署）；生产未部署账户分支，未修改生产数据库/Auth 配置/真实用户数据。**  
+实现分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`，本地合并提交 `9fc9e8f`；仍为独立开发分支，不合并 `main`、不部署生产）。  
+当前 Android 只读基线：`D:\projects\culipassia-android` 的 `feature/phase-1.3-full-web-parity`，HEAD `4961f51`（含 `03efa1c` 全链路 UID/打卡/收藏/护照/印章/重印/三向冲突测试与 Phase 1.3 收尾归档；初始审计基线为 `51fc05e`，本轮未修改 Android 文件）。`NATIVE-ACCOUNT-API-SPEC.md`、`CulipassiaAccountApiClient.kt`、`GoogleCredentialHelper.kt` 持续作为对接规范。
 
 > 逐步后台操作教程（登录哪个后台、菜单、字段、Client ID、Debug/Release SHA-1、验证与回滚）见单独文档：[统一账户 API 真实隔离联调配置教程](ACCOUNT-API-REAL-INTEGRATION-SETUP.md)。隔离联调前 8 项核查与历史 Preview 整改方案见 [ACCOUNT-API-ISOLATION-REVIEW.md](ACCOUNT-API-ISOLATION-REVIEW.md)；Android 对齐契约见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md)。本文保留安全审计结论、API 契约与配置摘要。
 
@@ -16,8 +16,8 @@
 - 新增原生入口 `POST /api/account/google-id-token`、`POST /api/account/token-refresh`，以及既有 `/api/account/*` 的严格互斥 Bearer 模式。原生请求永不返回 `Set-Cookie`。
 - 原生功能默认关闭：需显式设置 `ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`（`aud` 白名单）与 `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`（`azp` 白名单，未来 iOS 用 `ACCOUNT_GOOGLE_IOS_CLIENT_IDS`）。未启用时 `/status` 两个开关为 `false`，原生入口 fail-closed 返回 `503 account_unavailable`。
 - 同一 Google 账户无论经 Web OAuth 还是 Android/iOS ID Token 登录，都由 Supabase Auth 的同一 Google `sub` / 邮箱关联到同一个 `auth.users.id`，由既有 `fp_account_read` 返回同一永久 10 位 UID 与同一 snapshot；代码未创建第二用户库或第二 UID 体系。
-- **隔离测试后端**：`food-passport-preview` Preview 已由负责人配置 15 个基础测试变量（旧 dev 测试 URL、`ACCOUNT_TEST_MODE=true`、精确 `ACCOUNT_TEST_ALLOWED_HOSTS`、Google Staging Web `aud` 与 Android Debug `azp`、`staging.culipassia.com` 测试发信域与 `RESEND_API_KEY` Secret 等），但 `ACCOUNT_ENABLED`、`ACCOUNT_NATIVE_ENABLED`、`ACCOUNT_GOOGLE_ENABLED`、`ACCOUNT_AUTH_MAIL_HOOK_READY` **保持 false**，仍缺 `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、邀请闸门与 `ACCOUNT_EMAIL_UI_ENABLED=false`，因此账户 API 仍 fail-closed 关闭、不会写任何数据库；`food-passport` 生产项目 Preview 已整改（4 键、账户关闭、6 个历史 Preview 部署删除；Production 17 键与 RC6.26 部署未变；详见 `ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md` 与 `ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md`）。真实联调复用旧 dev 仍须先完成只读 SQL 审计、DPAPI/EFS 加密备份与本地隔离恢复验证，并经负责人审批启用。
-- **尚未执行**：旧 dev 已完成迁移前审计/加密备份/恢复与获批后的 16 个加性账户迁移（原有 31 表数据不变）；仍待审批执行 Auth Hooks/Google Provider 测试配置、补齐 Preview 缺失变量、翻开关与精确 Access `/api/account/*` 例外、真实 Google ID Token 真机联调与真实账户/邀请验收（方案见 [ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md](ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md)）；必须由负责人审批后执行。
+- **隔离测试后端**：`food-passport-preview` Preview 已由负责人配置 15 个基础测试变量（旧 dev 测试 URL、`ACCOUNT_TEST_MODE=true`、精确 `ACCOUNT_TEST_ALLOWED_HOSTS`、Google Staging Web `aud` 与 Android Debug `azp`、`staging.culipassia.com` 测试发信域与 `RESEND_API_KEY` Secret 等），但截至 2026-12-31 收尾核对：`ACCOUNT_ENABLED`、`ACCOUNT_NATIVE_ENABLED`、`ACCOUNT_GOOGLE_ENABLED`、`ACCOUNT_AUTH_MAIL_HOOK_READY` **仍为 false**，仍缺 `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、邀请闸门与 `ACCOUNT_EMAIL_UI_ENABLED=false`；精确主机 `/api/account/status` 仍 302 至 Cloudflare Access，账户 API 仍 fail-closed 关闭、不会写任何数据库。`food-passport` 生产项目 Preview 已整改（4 键、账户关闭、6 个历史 Preview 部署删除）；Production 配置未动，正式站为 `rc6.26-admin-v2.0.7` build `46ed68eac36d587d7a5a` / sourceCommit `3fb92cd47dc2f8f55f5485658d19005f21f77f4a` / 部署 `fed4586f-de75-4c63-a1c3-a9460223644e`（`/api/account/status` 仍仅返回旧字段，无 native 字段；详见 `ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md` 与 `ACCOUNT-API-STAGING-CONFIG-CHECK-2026-12-29.md`）。
+- **尚未执行**：旧 dev 已完成只读 SQL 审计、DPAPI/EFS 加密备份、本地隔离恢复验证与 16 个加性账户迁移（原有 31 表数据指纹未变，`google=false`、三个 Hook 未启用、新增账户表为空）；仍待负责人审批后执行旧 dev Google Provider 与 Auth Hooks 测试配置、插入 2 个测试邮箱、补齐 Preview 缺失变量、翻四个开关与精确 Access `/api/account/*` 例外，然后进行真实 Google ID Token/Refresh、发信、Web/Android 同步与邀请验收（方案见 [ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md](ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md)）。另：正式站 `culipassia.com/offline-worker.js` 仍 `max-age=14400`，匿名访问版本化 `/offline-worker-<build>.js` 仍 302 至 Access，需负责人发布前修复（见 `CLOUDFLARE-CACHE-RULE.md`）。
 
 ---
 
@@ -256,6 +256,7 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 - Cloudflare Workers 运行时（workerd）：`workers-tests/account-native.spec.mjs`（真实 WebCrypto RS256 验签、Google 登录、未受邀撤销、Bearer/刷新/互斥、status 开关），连同既有 4 个 Workers 测试文件。
 - 构建产物冒烟：`workers-tests/built-smoke.spec.mjs`（构建后 `dist/_worker.js` 在 workerd 中验证 status 开关与原生关闭时三个入口 503、无 Cookie）。
 - 隔离测试不访问真实 Supabase/Google/Resend，不读取或修改真实账户数据；mock fetcher 仅在测试进程内模拟上游。
+- **2026-12-31 最终收尾回归（build `bde05ae90d2829349538` / sourceCommit `9fc9e8f`）**：`npm test` 363/363；`npm run test:workers` 6 文件/20 项；`npm run test:built` 4/4；`npm run test:postgres` 1/1；`npm run data:validate` 通过（238 unique stable IDs / 238 records；246 active + 2 archived；42 local cuisine nodes）；浏览器回归（管理员入口、PWA 旧缓存升级 6/6、地图归属 5 组、管理后台 17 项、品牌 5 环境 + PWA、探索 8 组、Alpha、印章抽屉、旧域迁移）全部通过；正式站只读 33/33 通过。完整证据与候选 ZIP 见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md` 与 `release/rc6.26.1-unified-candidate.json`。
 
 ---
 
@@ -265,7 +266,7 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 
 ### 7.1 环境隔离原则
 
-1. **不使用生产 Supabase 做联调**：新建独立测试 Supabase 项目（同一 schema/migrations，全量 16 个 SQL），仅插入测试邀请邮箱/测试账号；不建立第二套产品用户体系，生产仍是唯一正式用户系统。测试完成可 Pause/Delete 测试项目。
+1. **不使用生产 Supabase 做联调**：仅使用旧 dev `food-passport-dev` / `cvamoknezejnuqloxpat`（已完成只读审计、加密备份、隔离恢复与 16 个加性迁移；`ACCOUNT_TEST_MODE=true` 强制拒绝生产 Supabase 并校验精确 host 白名单），只插入负责人提供的测试邀请邮箱/测试账号；不建立第二套产品用户体系，生产仍是唯一正式用户系统。
 2. **复用现有 Google Cloud 项目、生产 Web OAuth Client 零改动**：在现有 Google Cloud 项目内**新建 Staging Web OAuth Client**（Web application，redirect URI 仅 `https://<TEST_REF>.supabase.co/auth/v1/callback`）与 Android Debug OAuth Client（包名 `com.culipassia.app.debug` + Debug SHA-1）；未来 Release 另建包名 `com.culipassia.app` + Release/Play App Signing SHA-1 的 Android Client。不编辑生产 Web Client/Secret、不改生产 Supabase，现有生产 Google OAuth 登录与正式网站不受影响。
 3. **客户端 ID 归属**：`aud` = Web/server Client ID（填 Supabase Auth Authorized Client IDs、Cloudflare `ACCOUNT_GOOGLE_ID_TOKEN_AUDIENCES`、Android `culipassia.googleServerClientId`）；`azp` = Android Client IDs（填 Cloudflare `ACCOUNT_GOOGLE_ANDROID_CLIENT_IDS`，可逗号分隔 Debug/未来 Release 多个）。Web Client Secret 只放 Supabase 测试项目。
 4. **Android Debug 联调前提**（Antigravity 最新加固）：Debug 默认 `API_BASE_URL=""`、拒绝全部账户网络请求、禁止生产/`food-passport-dyk.pages.dev`；仅在显式配置规范属性 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev`（**仅此精确单主机**；apex/其他分支或子域/非 443/路径/查询全部拒绝）时允许请求；Release 固定 `https://culipassia.com`。`GOOGLE_SERVER_CLIENT_ID` 填用户级 `gradle.properties` 的 `culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>`（仅 Debug；Release 用生产 Web Client ID）。
@@ -283,7 +284,7 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 
 ### 7.3 成功验证与回滚
 
-- 验证：`GET https://<preview-host>/api/account/status` 返回 200 且 `available:true`、`nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`；`/` 仍 302 到 Access；测试 Supabase `auth.users`/`profiles` 初始为空，登录后只出现测试账号；生产 `version.json` 仍 RC6.26 build `51c8e9ba56d68d28f851`、生产 status 仍无 native 字段。
+- 验证：`GET https://<preview-host>/api/account/status` 返回 200 且 `available:true`、`nativeBearerEnabled:true`、`nativeGoogleIdTokenEnabled:true`；`/` 仍 302 到 Access；旧 dev `auth.users`/`profiles` 初始为空，登录后只出现测试账号；生产 `version.json` 为当前已登记正式版本（2026-12-31 核对为 `rc6.26-admin-v2.0.7` build `46ed68eac36d587d7a5a`），生产 `/api/account/status` 仍只返回旧字段、无 native 字段。
 - 回滚：预览项目设 `ACCOUNT_NATIVE_ENABLED=false`（只关原生）或 `ACCOUNT_ENABLED=false`/删除测试变量（完全关闭账户），重试部署；移除 Access `/api/account/*` public path override 恢复 302；移除 Android 测试 gradle 属性/Google 测试客户端/删除测试 Supabase 项目。生产未改动无需回滚；不要通过关闭 Supabase Auth Hooks 回滚（会破坏邀请制边界）。
 
 ---

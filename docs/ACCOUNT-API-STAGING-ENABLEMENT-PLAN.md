@@ -1,11 +1,11 @@
 # 统一账户 API 隔离后端配置方案（旧 dev 迁移完成后 · 待批准）
 
-日期：2026-12-29  
-适用分支：`development/unified-account-api`（已合并正式 RC6.26 基线 `46593f0`；不合并 `main`、不部署生产）  
+日期：2026-12-31（最终收尾更新）  
+适用分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`，含 RC6.26 与 Admin V2.0.5–V2.0.7，本地合并提交 `9fc9e8f`；最终候选 build `bde05ae90d2829349538`；不合并 `main`、不部署生产）  
 目标后端：**仅** `food-passport-dev` / `cvamoknezejnuqloxpat`（旧 dev，Free）；预览项目仅 `food-passport-preview` 的 **Preview** 环境。  
-状态：**方案已准备，尚未执行任何配置变更**。所有 `ACCOUNT_*` 开关仍为 `false`，未启用 Auth Hooks/Google Provider，未插入测试邀请，未配置 Access 例外，未进行真实账户联调。
+状态：**方案已准备，尚未执行任何配置变更**。所有 `ACCOUNT_*` 开关仍为 `false`，未启用 Auth Hooks/Google Provider，未插入测试邀请，未配置 Access 例外，未进行真实账户联调。2026-12-31 收尾回归与正式站只读 33/33 通过，候选 build 已登记（详见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`）。
 
-> 边界：严禁修改生产数据库、生产配置、生产用户数据与印章发放规则；严禁合并 `main`、删除历史数据、升级付费服务。所有 Secret/Token/密码只由负责人在对应后台或本机安全入口录入，不写入仓库、聊天、日志或截图。Android 候选基线冻结为 `318c2e4`，待本阶段验收后再协调双端联调。
+> 边界：严禁修改生产数据库、生产配置、生产用户数据与印章发放规则；严禁合并 `main`、删除历史数据、升级付费服务。所有 Secret/Token/密码只由负责人在对应后台或本机安全入口录入，不写入仓库、聊天、日志或截图。Android 当前冻结基线为 `feature/phase-1.3-full-web-parity` 提交 `4961f51`（含 `03efa1c` 全链路同步与冲突测试、Phase 1.3 收尾报告；本轮只读，未修改 Android 文件），待本阶段验收后再协调双端联调。
 
 ---
 
@@ -18,7 +18,7 @@
 | `food-passport-preview` Preview | 15 键：`ACCOUNT_ENABLED=false`、`ACCOUNT_NATIVE_ENABLED=false`、`ACCOUNT_GOOGLE_ENABLED=false`、`ACCOUNT_AUTH_MAIL_HOOK_READY=false`；`ACCOUNT_TEST_MODE=true`；`SUPABASE_URL`/`ACCOUNT_TEST_SUPABASE_URL` 均为旧 dev；`ACCOUNT_TEST_ALLOWED_HOSTS=development-unified-account.food-passport-preview.pages.dev`；Google Web `aud` / Android Debug `azp` 各 1 个有效且不同 ID；`ACCOUNT_EMAIL_DELIVERY=resend-api`、`ACCOUNT_EMAIL_FROM_DOMAIN=staging.culipassia.com`、`RESEND_API_KEY` Secret 存在 |
 | 缺失变量 | `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、`ACCOUNT_INVITE_DB_ENABLED`/`ACCOUNT_PILOT_EMAILS`、`ACCOUNT_EMAIL_UI_ENABLED=false`（`ACCOUNT_PASSWORD_ENABLED` 未显式设置，默认 false） |
 | Cloudflare Access | 精确分支域名和 `/api/account/status` 匿名请求仍 302；公共路径例外未配置 |
-| 生产 | `food-passport` Production 17 键、Preview 4 键、部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`（RC6.26）均未变 |
+| 生产 | `food-passport` Production 17 键、Preview 4 键；截至 2026-12-31 收尾核对的正式部署为 `fed4586f-de75-4c63-a1c3-a9460223644e`（`rc6.26-admin-v2.0.7`，build `46ed68eac36d587d7a5a`，sourceCommit `3fb92cd47dc2f8f55f5485658d19005f21f77f4a`）；账户配置未改动，`/api/account/status` 仍无 native 字段 |
 | 加密备份 | 位于本机 EFS+DPAPI 加密目录 `dev-cvamoknezejnuqloxpat-20261228-172537`；完整恢复受 `supabase_vault` 平台扩展限制已记录；项目 schema 恢复与回滚验证通过 |
 
 ---
@@ -104,7 +104,7 @@
   - 精确主机 `/api/account/status` 返回 BFF JSON 200（不再 302）；
   - 精确主机 `/`、`/admin`、`/api/admin/invites`、`/api/internal/status` 仍 302/401；
   - 其他预览 host（如 `main.food-passport-preview.pages.dev`、`release-rc6-26-registration...`、部署 hash 子域）的 `/api/account/status` 仍 302，且即使被绕过也因 `ACCOUNT_TEST_ALLOWED_HOSTS` 拒绝而 `available:false`；
-  - 生产 `https://culipassia.com/version.json`、`/api/account/status` 保持不变（RC6.26 build `51c8e9ba56d68d28f851`，无 native 字段）。
+  - 生产 `https://culipassia.com/version.json`、`/api/account/status` 保持不变（截至 2026-12-31 为 `rc6.26-admin-v2.0.7` build `46ed68eac36d587d7a5a`，status 仍仅返回旧字段、无 native 字段）。
 - 回滚：移除 `/api/account/*` public path override 恢复 302；不删除原有覆盖其他预览的 Access 应用。**当前尚未配置，禁止提前开放。**
 
 ---
@@ -116,7 +116,9 @@
 3. 负责人补齐 Preview 变量（先保持四开关 false）并 Retry deployment；验证仍 fail-closed（status 应不可用/被 Access 拦截）。
 4. 获批翻开关：`ACCOUNT_ENABLED=true`、`ACCOUNT_NATIVE_ENABLED=true`、`ACCOUNT_GOOGLE_ENABLED=true`、`ACCOUNT_AUTH_MAIL_HOOK_READY=true`；Retry deployment；配置 Access 精确主机 `/api/account/*` 例外。
 5. 验证 status、负向 host 隔离、未受邀登录拒绝、发送一次测试邮件（仅负责人测试邮箱）、Google ID Token 非真实登录逻辑/模拟验证；如全部通过，提交启用验收报告。
-6. 最后由负责人另行批准真实测试账号双端联调；Android 候选基线 `318c2e4` 重新构建 Debug 包时仅在本地 `gradle.properties` 设置精确 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev` 与 `culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>`（不入仓库/APK 生产地址），Release 仍固定 `https://culipassia.com`。
+6. 最后由负责人另行批准真实测试账号双端联调；Android 当前冻结基线 `4961f51` 重新构建 Debug 包时仅在本地 `gradle.properties` 设置精确 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev` 与 `culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>`（不入仓库/APK 生产地址），Release 仍固定 `https://culipassia.com`。
+
+> 2026-12-31 收尾复核补充：当前隔离预览 `/api/account/status` 仍为 Cloudflare Access `302`；旧 dev `google=false`、三个 Hook 未启用、新表为空；上述负责人操作清单全部仍待执行。最终候选的 ZIP、测试结果与剩余阻塞集中记录在 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`。
 
 ## 3. 需要负责人提供/确认的信息（不通过聊天传递 Secret）
 
