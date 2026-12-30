@@ -9,6 +9,16 @@
   "tokenEnv": "CLOUDFLARE_API_TOKEN",
   "envFileDefault": "%USERPROFILE%\\.food-passport\\cloudflare.env",
   "releases": {
+    "rc6.26-admin-v2.0.4": {
+      "zip": "../culipassia-admin-v2.0.4-14568f4.zip",
+      "sha256": "E4BA6982B74D3959060A4A8C181EE479928651ADD81022C21BC358F147ED931A",
+      "commit": "14568f4d6dd907fe018309df11e104c3a5c40abe",
+      "status": "candidate",
+      "fileCount": 451,
+      "manifest": "rc6.26-admin-v2.0.4-files.json",
+      "build": "f546b9f492cbc6d052b2",
+      "previousDeployment": "d4aeffc7-c9bf-4d95-b2b6-3ccaa9dbc718"
+    },
     "rc6.26-admin-v2.0.3": {
       "zip": "../culipassia-admin-v2.0.3-7248775.zip",
       "sha256": "E73EFF28212B3D67EE96C967F8F92E90D40C5560CEFA7902BFDD767C9E45612E",
