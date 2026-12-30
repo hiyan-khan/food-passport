@@ -22,6 +22,16 @@ export function renderOperations({root,page,ops,data,refresh}){
  for(const row of rows){const tr=e('tr');for(const v of row){const td=e('td');if(v instanceof Node)td.append(v);else td.textContent=v??'—';tr.append(td);}tab.append(tr);}wrap.append(tab);parent.append(wrap);}
  function warning(parent,result){const box=e('div',null,'availability');box.append(e('strong',t(result.state)),e('p',t(result.reason||'upstream_failed')));parent.append(box);}
  function metrics(entries){const grid=e('div',null,'grid metrics');root.append(grid);for(const [label,n,source]of entries){const c=e('section',null,'card');c.append(e('div',t(label),'caption'),e('div',value(n),'metric'),e('small',source||t('current'),'muted'));grid.append(c);}}
+ function trafficTrend(parent){
+ const points=(web?.series||[]).map(x=>({time:x.dimensions?.datetimeHour,n:Number(x.count)})).filter(x=>Number.isFinite(x.n)&&x.time).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
+ if(!points.length)return;
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),line=document.createElementNS(ns,'polyline');
+ svg.setAttribute('viewBox','0 0 760 170');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('pv')+' · '+t('trend'));svg.classList.add('trend');
+ const max=Math.max(1,...points.map(x=>x.n));
+ line.setAttribute('points',points.map((x,i)=>`${20+i*720/Math.max(1,points.length-1)},${150-x.n*130/max}`).join(' '));
+ line.setAttribute('fill','none');line.setAttribute('stroke','#168b73');line.setAttribute('stroke-width','3');svg.append(line);
+ parent.append(svg,e('p',`● ${t('pv')} · ${date(points[0].time)} → ${date(points.at(-1).time)} · Cloudflare`,'hint'));
+ }
  const sum=key=>account.state==='normal'?users.reduce((s,u)=>s+(u[key]||0),0):null;
  const newUsers=(from,to)=>account.state==='normal'?users.filter(u=>{const n=Date.parse(u.registeredAt);return n>=from&&n<to;}).length:null;
  function trend(){const c=card('trend');if(account.state!=='normal'){warning(c,account);return;}
@@ -38,12 +48,12 @@ export function renderOperations({root,page,ops,data,refresh}){
  if(p.days){const duration=p.to-p.from;table(c,['newUsers','previous'],[[newUsers(p.from,p.to),newUsers(p.from-p.days*86400000,p.from-p.days*86400000+duration)]]);}}
  if(page==='overview'){
  metrics([['pv',web?.pv??null,'Cloudflare Web Analytics'],['uv',null,t('unavailable')],['newUsers',newUsers(p.from,p.to),'Supabase · JST'],['registered',account.state==='normal'?users.length:null,'Supabase Auth'],['dau',null,t('unavailable')],['mau',null,t('unavailable')],['total',catalog.total,'RC6.26 · catalog'],['searchable',catalog.searchable,t('catalogSource')],['visits',sum('visits')],['awards',sum('awards')],['volumes',sum('passports')],['favorites',sum('favorites')],['drafts',data.drafts.filter(x=>x.status==='draft').length],['pending',data.drafts.filter(x=>x.status==='pending').length],['activeInvites',data.invites.filter(x=>x.status==='active').length],['errors',fn?.errorRate??null,'Functions · %']]);
- root.append(e('p',t('snapshotNote'),'hint'));trend();const c=card('infrastructure');table(c,['source','state','reason'],[['Supabase',t(account.state),account.reason?t(account.reason):date(account.value?.checkedAt)],['Cloudflare',t(ops.cloudflare.live===false?'unavailable':ops.cloudflare.state),t(ops.cloudflare.live===false?'release_registry_only':ops.cloudflare.reason||'normal')],['Resend',t(ops.mail.state),t(ops.mail.reason||'normal')]]);warning(c,ops.activity);warning(c,ops.traffic);
+ root.append(e('p',t('snapshotNote'),'hint'));if(web)trafficTrend(card('traffic'));trend();const c=card('infrastructure');table(c,['source','state','reason'],[['Supabase',t(account.state),account.reason?t(account.reason):date(account.value?.checkedAt)],['Cloudflare',t(ops.cloudflare.live===false?'unavailable':ops.cloudflare.state),t(ops.cloudflare.live===false?'release_registry_only':ops.cloudflare.reason||'normal')],['Resend',t(ops.mail.state),t(ops.mail.reason||'normal')]]);warning(c,ops.activity);warning(c,ops.traffic);
  const a=card('audit');table(a,['date','name','reason'],data.audit.slice(0,8).map(x=>[date(x.at),x.action,x.target]));
  }
  if(page==='traffic'){root.append(e('p',t('trafficNote'),'hint'));
  metrics([['pv',web?.pv??null,'Cloudflare Web Analytics'],['uv',null,t('unavailable')],['functionsRequests',fn?.requests??null,'Cloudflare Pages'],['errors',fn?.errorRate??null,'Functions · %']]);
- if(web){for(const [key,rows,dimension] of [['trend',web.series,'datetimeHour'],['country',web.countries,'countryName'],['pages',web.paths,'requestPath'],['referrers',web.referrers,'refererHost'],['devices',web.devices,'deviceType'],['browsers',web.browsers,'userAgentBrowser'],['os',web.os,'userAgentOs']])table(card(key),['name','pv'],rows.map(x=>[dimension==='datetimeHour'?date(x.dimensions[dimension]):x.dimensions[dimension]||'—',x.count]));}
+ if(web){trafficTrend(card('trend'));for(const [key,rows,dimension] of [['country',web.countries,'countryName'],['pages',web.paths,'requestPath'],['referrers',web.referrers,'refererHost'],['devices',web.devices,'deviceType'],['browsers',web.browsers,'userAgentBrowser'],['os',web.os,'userAgentOs']])table(card(key),['name','pv'],rows.map(x=>[x.dimensions[dimension]||'—',x.count]));}
  else if(ops.webAnalytics)warning(card('pv'),ops.webAnalytics);
  if(!fn&&ops.functions)warning(card('functionsRequests'),ops.functions);
  if(ops.traffic.state==='normal'){
@@ -77,7 +87,12 @@ export function renderOperations({root,page,ops,data,refresh}){
  table(card('source'),['name','state','checked','reason'],[['Supabase Auth / API',t(account.state),date(account.value?.checkedAt||ops.checkedAt),account.state==='normal'?account.latency+' ms':t(account.reason)],['Cloudflare Pages',t(ops.cloudflare.live===false?'unavailable':ops.cloudflare.state),date(ops.cloudflare.checkedAt),t(ops.cloudflare.live===false?'release_registry_only':ops.cloudflare.reason||'normal')],['Supabase capacity / Storage',t(ops.storage.state),date(ops.checkedAt),t(ops.storage.reason)],['Resend',t(ops.mail.state),date(ops.checkedAt),t(ops.mail.reason||'normal')]]);
  if(ops.mail.state==='normal'){const c=card('Resend');c.append(e('p',t('mailNote'),'hint'));table(c,['state','count'],Object.entries(ops.mail.value.states));}
  const c=card('GitHub');table(c,['name','state','reason'],Array.isArray(ops.repositories)?ops.repositories.map(x=>[x.name||'—',t(x.state),x.live===false?`${x.release||'—'} · ${t('release_registry_only')}`:x.reason?t(x.reason):`${x.commit?.slice(0,8)||'—'} · ${x.build||'—'} · Issues + PR: ${x.openItems} · PR: ${x.pullRequests??'—'}`]):[]);
- table(card('source'),['name','state','reason'],['DNS / HTTPS','Functions requests / errors / latency','Plan / limits'].map(x=>[x,t('unavailable'),t('cloudflare_analytics_permission')]));root.append(e('p',t('ios'),'hint'));
+ table(card('source'),['name','state','reason'],[
+ ['Cloudflare Web Analytics',t(ops.webAnalytics?.state||'unavailable'),ops.webAnalytics?.reason?t(ops.webAnalytics.reason):'—'],
+ ['Pages Functions',t(ops.functions?.state||'unavailable'),fn?`${value(fn.requests)} · ${fn.errorRate==null?'—':fn.errorRate.toFixed(2)+'%'}`:t(ops.functions?.reason||'unavailable')],
+ ['HTTP',t(ops.traffic.state),ops.traffic.value?`${value(ops.traffic.value.requests)} · ${value(ops.traffic.value.bytes)} bytes`:t(ops.traffic.reason||'unavailable')],
+ ['DNS / HTTPS / Plan limits',t('unavailable'),t('cloudflare_analytics_permission')]
+ ]);root.append(e('p',t('ios'),'hint'));
  }
  if(page==='costs'){
  if(ops.mailUsage?.state==='normal')table(card('Resend · UTC'),['name','usage','remaining','%'],Object.entries(ops.mailUsage.value).map(([k,x])=>[k,x.used,x.limit==null?'—':Math.max(0,x.limit-x.used),x.limit?Math.round(x.used/x.limit*100)+'%':'—']));else if(ops.mailUsage)warning(card('Resend'),ops.mailUsage);
