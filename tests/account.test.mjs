@@ -98,14 +98,9 @@ test("public site is open while management paths retain Basic Auth", async () =>
   assert.equal(offline.headers.get("Cache-Control"), "no-cache");
   for (const pathname of ["/_worker.js", "/api/admin/users", "/api/internal/status", "/private/export"]) {
     const request = new Request("https://foodpassport.net" + pathname);
-    assert.equal((await restrictedPages.fetch(request, { ASSETS, ...env })).status, 503);
-    const denied = await restrictedPages.fetch(request, { ASSETS, ...env, RESTRICTED_SITE_PASSWORD: password });
-    assert.equal(denied.status, 401);
+    const denied = await restrictedPages.fetch(request, { ASSETS, ...env });
+    assert.equal(denied.status, 404);
     assert.match(denied.headers.get("X-Robots-Tag"), /noindex/);
-    const accepted = await restrictedPages.fetch(new Request("https://foodpassport.net" + pathname, {
-      headers: { Authorization: "Basic " + btoa("foodpassport:" + password) }
-    }), { ASSETS, ...env, RESTRICTED_SITE_PASSWORD: password });
-    assert.equal(accepted.status, 404);
   }
   const callback = await restrictedPages.fetch(new Request("https://foodpassport.net/api/account/oauth-callback"),
     { ASSETS, ...env });
@@ -2283,29 +2278,11 @@ test("invite lookup failures deny OTP and registration without opening signups",
   }
 });
 
-test("admin console and invite API stay behind the management boundary", async () => {
-  let requested = "";
-  const ASSETS = { fetch: async (request) => {
-    requested = new URL(request.url).pathname;
-    return new Response("admin shell", { headers: { "Content-Type": "text/html" } });
-  } };
-  const password = "a".repeat(36);
-  const feature = { ...env, RESTRICTED_SITE_PASSWORD: password, ASSETS };
-  for (const pathname of ["/admin", "/admin/"]) {
-    const denied = await restrictedPages.fetch(new Request("https://foodpassport.net" + pathname), feature);
-    assert.equal(denied.status, 401);
-    assert.match(denied.headers.get("WWW-Authenticate"), /Basic realm/);
-  }
-  const allowed = await restrictedPages.fetch(new Request("https://foodpassport.net/admin", {
-    headers: { Authorization: "Basic " + btoa("foodpassport:" + password) }
-  }), feature);
-  assert.equal(allowed.status, 200);
-  assert.equal(await allowed.text(), "admin shell");
-  assert.equal(requested, "/admin/index.html");
-  assert.equal(allowed.headers.get("Cache-Control"), "no-store");
-  assert.match(allowed.headers.get("X-Robots-Tag"), /noindex/);
-
-  const inviteDenied = await restrictedPages.fetch(new Request("https://foodpassport.net/api/admin/invites"), feature);
-  assert.equal(inviteDenied.status, 401);
-  assert.match(inviteDenied.headers.get("WWW-Authenticate"), /Basic realm/);
-});
+test("password console is restricted to the canonical host and legacy APIs are closed", async () => {
+   for(const path of ["/admin","/admin/","/admin/api/bootstrap"]){
+     const r=await restrictedPages.fetch(new Request("https://culipassia.com"+path),{...env});
+     assert.equal(r.status,503);assert.match(r.headers.get("Cache-Control"),/no-store/);
+   }
+   assert.equal((await restrictedPages.fetch(new Request("https://foodpassport.net/admin/"),env)).status,503);
+   assert.equal((await restrictedPages.fetch(new Request("https://culipassia.com/api/admin/invites"),env)).status,404);
+ });

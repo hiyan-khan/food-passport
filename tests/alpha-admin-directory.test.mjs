@@ -47,7 +47,7 @@ test("directory endpoint is disabled by default, rejects mutations and strips ex
     return Response.json({ rows:[{ uid:"1234567890", nickname:"Fixture", registeredAt:null, registration:"legacy", allowed:true, encrypted_password:"secret" }] });
   });
   assert.equal((await result.json()).rows[0].encrypted_password, undefined);
-  assert.equal((await restrictedPages.fetch(new Request(url), {...env, RESTRICTED_SITE_PASSWORD:"z".repeat(32)})).status, 401);
+  assert.equal((await restrictedPages.fetch(new Request(url), {...env, RESTRICTED_SITE_PASSWORD:"z".repeat(32)})).status, 404);
 });
 test("catalogue missing-field audit exposes absent and invalid coordinate values without fabricating them", () => {
   assert.ok(catalogueGaps({ lat:0,lon:0 }).includes("坐标"));
