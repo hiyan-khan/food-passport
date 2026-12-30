@@ -24,10 +24,28 @@ const copies = {
   }
 };
 
-const workerUrl = new URL("../offline-worker.js", import.meta.url);
-const scope = new URL("./", workerUrl).href;
+const siteRoot = new URL("../", import.meta.url);
+const scope = siteRoot.href;
 const versionUrl = new URL("../version.json", import.meta.url);
 const snoozeKey = preferenceKey("food-passport:later-build");
+const VERSIONED_WORKER = /\/offline-worker-([a-f0-9]{20})\.js$/;
+
+function versionedWorkerUrl(build) {
+  return new URL(`offline-worker-${build}.js`, siteRoot);
+}
+
+function versionedWorkerBuild(worker) {
+  try {
+    if (!worker) return null;
+    return new URL(worker.scriptURL).pathname.match(VERSIONED_WORKER)?.[1] || null;
+  } catch {
+    return null;
+  }
+}
+
+function isVersionedWorker(worker, build) {
+  return Boolean(worker && build && versionedWorkerBuild(worker) === build);
+}
 
 function askWorker(worker, type) {
   return new Promise(resolve => {
@@ -43,6 +61,10 @@ function askWorker(worker, type) {
     try { worker.postMessage({ type }, [channel.port2]); }
     catch { finish(null); }
   });
+}
+
+async function workerBuild(worker) {
+  return worker ? (await askWorker(worker, "FOOD_PASSPORT_BUILD"))?.build || null : null;
 }
 
 export function mountPwaUpdate(currentBuild, busy) {
@@ -62,7 +84,9 @@ export function mountPwaUpdate(currentBuild, busy) {
   document.querySelector(".app-shell").prepend(banner);
 
   const observedWorkers = new WeakSet();
+  const repairInFlight = new WeakSet();
   let registration, observedRegistration, ready, dismissed, confirmation, notice, starting, checking, revision = 0;
+  let onlineBuild = null, warmedController = null;
   try { dismissed = sessionStorage.getItem(snoozeKey); } catch { /* storage is optional */ }
 
   function render() {
@@ -75,43 +99,71 @@ export function mountPwaUpdate(currentBuild, busy) {
     later.disabled = Boolean(confirmation);
   }
 
-  async function inspect() {
-    const stamp = ++revision;
-    let found;
-    if (sw) {
-      const worker = registration?.waiting?.state === "installed" ? registration.waiting : sw.controller;
-      const build = worker && (await askWorker(worker, "FOOD_PASSPORT_BUILD"))?.build;
-      if (build && build !== currentBuild) found = { worker, build };
-    } else if (navigator.onLine !== false) {
-      try {
-        const response = await fetch(versionUrl, { cache: "no-store", credentials: "same-origin", redirect: "error" });
-        const version = response.ok && await response.json();
-        if (version?.build && version.build !== currentBuild) found = { build: version.build };
-      } catch { /* offline or protected network */ }
-    }
-    if (stamp !== revision) return;
-    if (ready?.build !== found?.build) notice = null;
-    ready = found;
-    render();
-  }
-
   function observe(worker) {
     if (!worker || observedWorkers.has(worker)) return;
     observedWorkers.add(worker);
     worker.addEventListener("statechange", () => { void inspect(); });
   }
 
-  function warm() {
-    sw?.controller?.postMessage({ type: "FOOD_PASSPORT_WARM_STATIC", build: currentBuild });
+  async function repair(worker) {
+    if (repairInFlight.has(worker)) return;
+    repairInFlight.add(worker);
+    const result = await askWorker(worker, "SKIP_WAITING");
+    if (!result?.accepted) repairInFlight.delete(worker);
+  }
+
+  async function inspect() {
+    const stamp = ++revision;
+    let found = null;
+    if (sw) {
+      const controller = sw.controller;
+      const controllerBuild = await workerBuild(controller);
+      const controllerCurrent = Boolean(controller) && controllerBuild === currentBuild &&
+        isVersionedWorker(controller, currentBuild);
+      const waiting = registration?.waiting?.state === "installed" ? registration.waiting : null;
+      const resolvedWaitingBuild = waiting ? await workerBuild(waiting) : null;
+      const versionedWaiting = waiting && isVersionedWorker(waiting, resolvedWaitingBuild) ? waiting : null;
+      if (versionedWaiting && resolvedWaitingBuild === currentBuild && !controllerCurrent) {
+        // A worker for the build this page already runs is a cache-isolation
+        // repair for a legacy/older controller, never a user-visible update.
+        void repair(versionedWaiting);
+      } else if (versionedWaiting && resolvedWaitingBuild && resolvedWaitingBuild !== currentBuild) {
+        found = { worker: versionedWaiting, build: resolvedWaitingBuild };
+      } else if (controller && controllerBuild && controllerBuild !== currentBuild &&
+                 isVersionedWorker(controller, controllerBuild) && onlineBuild === controllerBuild) {
+        // Another tab already activated the online build; this older page only
+        // needs a reload onto the release the versioned controller is running.
+        found = { worker: controller, build: controllerBuild };
+      }
+    } else if (navigator.onLine !== false && onlineBuild && onlineBuild !== currentBuild) {
+      found = { build: onlineBuild };
+    }
+    if (stamp !== revision) return;
+    if (ready?.build !== found?.build || ready?.worker !== found?.worker) notice = null;
+    ready = found;
+    render();
+  }
+
+  async function warm() {
+    const controller = sw?.controller;
+    if (!controller || controller === warmedController) return;
+    const build = await workerBuild(controller);
+    if (build !== currentBuild) return;
+    warmedController = controller;
+    controller.postMessage({ type: "FOOD_PASSPORT_WARM_STATIC", build: currentBuild });
   }
 
   function observeRegistration(next) {
     registration = next;
     if (observedRegistration !== next) {
       observedRegistration = next;
-      next.addEventListener("updatefound", () => observe(next.installing));
+      next.addEventListener("updatefound", () => {
+        observe(next.installing);
+        void inspect();
+      });
     }
     observe(next.installing);
+    observe(next.waiting);
   }
 
   async function check() {
@@ -119,21 +171,48 @@ export function mountPwaUpdate(currentBuild, busy) {
     checking = true;
     try {
       sw?.controller?.postMessage({ type: "FOOD_PASSPORT_PAGE_BUILD", build: currentBuild });
-      await inspect();
-      if (!registration) return;
-      const response = await fetch(versionUrl, { cache: "no-store", credentials: "same-origin", redirect: "error" });
-      if (!response.ok) return;
-      const { build } = await response.json();
-      if (typeof build !== "string" || !/^[a-f0-9]{20}$/.test(build) || build === currentBuild || ready?.build === build) return;
-      const target = new URL(workerUrl);
-      target.searchParams.set("v", build);
-      // A different script URL requests the published build explicitly.
-      // It still installs into the same scope and waits for confirmation.
-      const pending = registration.installing || registration.waiting;
-      if (pending?.scriptURL !== target.href) {
-        observeRegistration(await sw.register(target, { scope, updateViaCache: "none" }));
+      let online = null;
+      try {
+        const response = await fetch(versionUrl, { cache: "no-store", credentials: "same-origin", redirect: "error" });
+        if (response.ok) {
+          const version = await response.json();
+          if (typeof version?.build === "string" && /^[a-f0-9]{20}$/.test(version.build)) online = version.build;
+        }
+      } catch { /* offline or protected network */ }
+      onlineBuild = online;
+      if (!sw) {
+        await inspect();
+        return;
+      }
+      const controller = sw.controller;
+      const controllerBuild = await workerBuild(controller);
+      const controllerCurrent = Boolean(controller) && controllerBuild === currentBuild &&
+        isVersionedWorker(controller, currentBuild);
+      if (online === currentBuild) {
+        if (!controllerCurrent) {
+          const pending = [registration?.installing, registration?.waiting]
+            .filter(worker => worker && versionedWorkerBuild(worker));
+          const hasCurrentPending = pending.some(worker => versionedWorkerBuild(worker) === currentBuild);
+          if (!hasCurrentPending && pending.length === 0) {
+            observeRegistration(await sw.register(versionedWorkerUrl(currentBuild), { scope, updateViaCache: "none" }));
+          }
+        }
+        await inspect();
+        await warm();
+        return;
+      }
+      if (online) {
+        const controllerIsOnline = controller && isVersionedWorker(controller, online) && controllerBuild === online;
+        if (!controllerIsOnline) {
+          const target = versionedWorkerUrl(online);
+          const pending = [registration?.installing, registration?.waiting].filter(Boolean);
+          if (!pending.some(worker => worker.scriptURL === target.href)) {
+            observeRegistration(await sw.register(target, { scope, updateViaCache: "none" }));
+          }
+        }
       }
       await inspect();
+      await warm();
     } catch { /* retry on the next focus, connection or scheduled check */ }
     finally { checking = false; }
   }
@@ -143,10 +222,15 @@ export function mountPwaUpdate(currentBuild, busy) {
     starting = true;
     try {
       const existing = await sw.getRegistration(scope);
-      const worker = existing?.active || existing?.waiting || existing?.installing;
-      observeRegistration(existing?.scope === scope && worker && new URL(worker.scriptURL).pathname === workerUrl.pathname
-        ? existing : await sw.register(workerUrl, { scope, updateViaCache: "none" }));
-      warm();
+      const activeVersioned = existing?.scope === scope && versionedWorkerBuild(existing.active);
+      const pendingVersioned = existing?.scope === scope && [existing?.installing, existing?.waiting]
+        .some(worker => worker && versionedWorkerBuild(worker));
+      if (existing?.scope === scope && (activeVersioned || pendingVersioned)) {
+        observeRegistration(existing);
+      } else {
+        observeRegistration(await sw.register(versionedWorkerUrl(currentBuild), { scope, updateViaCache: "none" }));
+      }
+      void warm();
       void check();
     } catch { /* make another attempt after reconnecting */ }
     finally { starting = false; }
@@ -187,7 +271,7 @@ export function mountPwaUpdate(currentBuild, busy) {
     if (result?.accepted) {
       // An activation in another tab may already have won the race.
       const active = sw.controller;
-      if (active && (await askWorker(active, "FOOD_PASSPORT_BUILD"))?.build === request.build) return reload(request);
+      if (active && (await workerBuild(active)) === request.build) return reload(request);
     }
     if (confirmation !== request || request.reloading) return;
     if (result?.accepted) {
@@ -216,12 +300,18 @@ export function mountPwaUpdate(currentBuild, busy) {
     if (event.data?.type === "FOOD_PASSPORT_PEER") event.ports[0]?.postMessage({ supported: true, build: currentBuild });
     if (event.data?.type === "FOOD_PASSPORT_UPDATED") void inspect();
   });
-  sw?.addEventListener("controllerchange", async () => {
-    warm();
-    const request = confirmation;
+  sw?.addEventListener("controllerchange", () => {
+    warmedController = null;
     const active = sw.controller;
-    if (request && active && (await askWorker(active, "FOOD_PASSPORT_BUILD"))?.build === request.build) reload(request);
-    void inspect();
+    active?.postMessage({ type: "FOOD_PASSPORT_PAGE_BUILD", build: currentBuild });
+    void (async () => {
+      const build = await workerBuild(active);
+      const request = confirmation;
+      if (request && active && build === request.build) return reload(request);
+      if (build === currentBuild) await warm();
+      await check();
+      await inspect();
+    })();
   });
   window.addEventListener("food-passport:language", render);
   window.addEventListener("pageshow", check);

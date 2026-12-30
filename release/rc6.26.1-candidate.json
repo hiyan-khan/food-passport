@@ -1,0 +1,109 @@
+{
+  "release": "rc6.26.1",
+  "version": "Alpha 0.1 RC6.26.1 candidate",
+  "status": "candidate-preview",
+  "generatedOn": "2026-12-29",
+  "sourceCommit": "4841c0f0a05b34b2ffca3e95131012f3baf72891",
+  "branch": "fix/rc6.26.1-globe-ownership",
+  "baseStableCommit": "46593f013051eec91e00813f122db0aa909e9e1b",
+  "baseRelease": "rc6.26",
+  "baseReleaseBuild": "51c8e9ba56d68d28f851",
+  "implementationCommits": [
+    "4841c0f0a05b34b2ffca3e95131012f3baf72891",
+    "14876588e112aedf70e62cc61ac5d4cf014904c9"
+  ],
+  "build": "f9a9045153f50b16539c",
+  "buildCommand": "node scripts/build-restricted.mjs",
+  "namespace": "84e165e28b54",
+  "fileCount": 884,
+  "totalBytes": 111838231,
+  "filesManifest": "rc6.26.1-candidate-files.json",
+  "zip": "..\\culipassia-alpha01-rc6.26.1-4841c0f.zip",
+  "zipSha256": "6B56C9350A53C0B44523246BEF99DEE53DB34A8E15E4693F0411246B78013A6D",
+  "zipBytes": 106549410,
+  "workerSha256": "8A8ABB9E41737B3A101E38105635C66B80C95E8EAB580383DA6B00A6BC8CE201",
+  "workerBundleSha256": "06B515FE1136F6EC231A264342CA9F07C96D3E38F3A3226916A061FA15EE94C4",
+  "versionedWorker": "offline-worker-f9a9045153f50b16539c.js",
+  "manifestVersion": "2026-12-28-alpha-0.1-rc6.26-preview",
+  "data": {
+    "cityDataVersion": "tokyo-2026-12-27-rc6.25",
+    "canonicalGeographyContentVersion": "b5d7287952837eab",
+    "versionedGeographyContentVersion": "c3dd6e37cf82c042",
+    "cuisinesContentVersion": "95d4d66bf85e87d7",
+    "cameraIndexContentVersion": "e35ccd0e69a74b94",
+    "activeCountries": 246,
+    "archivedCountries": 2,
+    "cuisineRegions": 42,
+    "chinaCuisineRegions": 17,
+    "publicFiles": 422
+  },
+  "preview": {
+    "project": "food-passport-preview",
+    "environment": "preview",
+    "branch": "fix/rc6.26.1-globe-ownership",
+    "sourceCommit": "14876588e112aedf70e62cc61ac5d4cf014904c9",
+    "deployment": "b1ce6727-2af8-4f54-9715-9e5ba5c64384",
+    "stage": "deploy",
+    "stageStatus": "success",
+    "createdOn": "2026-12-29T11:54:06.739991Z",
+    "fixedUrl": "https://b1ce6727.food-passport-preview.pages.dev/",
+    "aliasUrl": "https://fix-rc6-26-1-globe-ownership.food-passport-preview.pages.dev/",
+    "accessProtected": true,
+    "accessCheck": "HTTP 302 to tight-poetry-e14f.cloudflareaccess.com/cdn-cgi/access/login/..."
+  },
+  "production": {
+    "deployed": false,
+    "modified": false,
+    "deployment": "1925cba4-f1ed-4e46-9fc2-aedc085cd1c5",
+    "status": "production",
+    "build": "51c8e9ba56d68d28f851",
+    "release": "rc6.26",
+    "sourceCommit": "db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2"
+  },
+  "rollbackBaseline": {
+    "release": "rc6.26",
+    "sourceCommit": "db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2",
+    "build": "51c8e9ba56d68d28f851",
+    "deployment": "1925cba4-f1ed-4e46-9fc2-aedc085cd1c5",
+    "zipSha256": "D44DB8030933A71325DE408553F2662EC0089DAC511F5D46821C4C77CC05F6FB",
+    "previousRelease": "rc6.25",
+    "previousBuild": "3eac4deead7ae5df6c32",
+    "previousDeployment": "f6bd7389-de0e-4697-9561-11c0e4652a75"
+  },
+  "tests": {
+    "node": "318/318 passed",
+    "dataValidate": "passed (238 unique stable IDs / 238 records; 246 active + 2 archived; 42 cuisine regions)",
+    "dataBuild": "passed (232 searchable stores, 1 memorial entry)",
+    "workers": "4 files / 13 tests passed",
+    "builtSmoke": "1 file / 3 tests passed on build f9a9045153f50b16539c",
+    "dependencies": "npm ls --depth=0 passed; package.json/lockfile unchanged",
+    "mapOwnershipUi": "passed (desktop/mobile x dark/light + future China L4)",
+    "legacyUpgradeUi": "6/6 passed (Chromium+WebKit x official RC6.23/RC6.25/RC6.26 packages with 404/420/422 warmed old cache entries)",
+    "brandUi": "5 environments + legacy auto-repair + versioned consent/peer/cache-isolation/controller-new reload + compared load passed",
+    "explorationUi": "8 groups passed",
+    "alphaUi": "passed",
+    "stampDrawerUi": "passed",
+    "legacyMigrationUi": "passed",
+    "archiveCompatibilityUi": "3/3 passed on acceptance build",
+    "upgradeScreenshots": "32 WebP generated (desktop Chromium/mobile WebKit x dark/light x before/after x 4 views)"
+  },
+  "artifacts": {
+    "report": "docs/RC6.26.1-CANDIDATE-REPORT.md",
+    "rootCause": "docs/RC6.26.1-ROOT-CAUSE.md",
+    "screenshots": "docs/previews/rc6.26.1/",
+    "candidateFilesManifest": "release/rc6.26.1-candidate-files.json",
+    "zip": "..\\culipassia-alpha01-rc6.26.1-4841c0f.zip"
+  },
+  "remainingBeforeProduction": [
+    "owner manual preview acceptance including real iPhone Safari legacy-cache verification",
+    "Cloudflare zone cache rule repair for /offline-worker.js drift and /offline-worker-*.js metadata bypass",
+    "explicit production deployment approval, ZIP registration in release/releases.json and production deploy via scripts/deploy-cloudflare.mjs"
+  ],
+  "notExecuted": [
+    "production deployment",
+    "production database migration or real user data modification",
+    "real iPhone physical device testing",
+    "Cloudflare zone cache rule changes",
+    "Android client changes"
+  ]
+}

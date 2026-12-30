@@ -60,7 +60,7 @@ async function waitReady(page) {
   await page.waitForFunction(() => performance.getEntriesByName("pixel-map-ready").length > 0, null, { timeout: 15000 });
   await page.waitForFunction(() => [...document.querySelectorAll(".globe-label")].some((node) => node.classList.contains("is-visible")), null, { timeout: 15000 });
 }
-async function diag(page) { return page.evaluate(async () => (await import("/app/explore.mjs")).globeDiagnostics()); }
+async function diag(page) { return page.evaluate(() => window.foodPassportExplore.globeDiagnostics()); }
 async function waitDiag(page, predicate, timeout = 15000) {
   const started = Date.now();
   while (Date.now() - started < timeout) {

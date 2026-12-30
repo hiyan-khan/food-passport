@@ -155,7 +155,7 @@ async function setLocale(page, locale) {
   await page.waitForTimeout(150);
 }
 async function diag(page) {
-  return page.evaluate(async () => (await import("/app/explore.mjs")).globeDiagnostics());
+  return page.evaluate(() => window.foodPassportExplore.globeDiagnostics());
 }
 async function openPassport(page) {
   await page.locator('.nav-item[data-tab="mine"]').click();
@@ -230,19 +230,19 @@ try {
     await setLocale(page, "zh-CN");
     await page.emulateMedia({ colorScheme: "dark" });
     await page.evaluate(() => window.foodPassportExplore.resetGlobe());
-    await page.waitForFunction(async () => (await import("/app/explore.mjs")).globeDiagnostics().level === "world");
+    await page.waitForFunction(() => window.foodPassportExplore.globeDiagnostics().level === "world");
     await page.waitForTimeout(150);
     await shot(page, `globe-levels-${viewName}-01-world.png`);
     let asia = page.locator('.globe-label.is-visible[data-kind="continent"][data-node-id="亚洲"]');
     if (!(await asia.count())) asia = page.locator('.globe-label.is-visible[data-kind="continent"]').first();
     await asia.click();
-    await page.waitForFunction(async () => (await import("/app/explore.mjs")).globeDiagnostics().level === "region");
+    await page.waitForFunction(() => window.foodPassportExplore.globeDiagnostics().level === "region");
     await page.waitForTimeout(150);
     await shot(page, `globe-levels-${viewName}-02-region.png`);
     const eastAsia = page.locator(".region-shortcuts button").filter({ hasText: "东亚" }).first();
     await eastAsia.click();
-    await page.waitForFunction(async () => {
-      const value = (await import("/app/explore.mjs")).globeDiagnostics();
+    await page.waitForFunction(() => {
+      const value = window.foodPassportExplore.globeDiagnostics();
       return value.level === "country" || value.level === "local";
     });
     await page.waitForTimeout(150);
@@ -254,8 +254,8 @@ try {
         const label = page.locator(`.globe-label.is-visible[data-kind="country"][data-node-id="${id}"]`);
         if (await label.count()) {
           await label.click();
-          await page.waitForFunction(async () => {
-            const value = (await import("/app/explore.mjs")).globeDiagnostics();
+          await page.waitForFunction(() => {
+            const value = window.foodPassportExplore.globeDiagnostics();
             return value.level === "local" || value.level === "country";
           });
           level = (await diag(page)).level;
@@ -267,7 +267,7 @@ try {
       const shortcut = page.locator("[data-local-shortcut]").first();
       if (await shortcut.count()) {
         await shortcut.click();
-        await page.waitForFunction(async () => (await import("/app/explore.mjs")).globeDiagnostics().level === "local");
+        await page.waitForFunction(() => window.foodPassportExplore.globeDiagnostics().level === "local");
       }
     }
     const localDiag = await diag(page);
