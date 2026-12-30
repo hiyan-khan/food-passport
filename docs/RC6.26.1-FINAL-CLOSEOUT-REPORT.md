@@ -1,7 +1,7 @@
 # Culipassia 当前版本最终收尾与冻结交付报告（RC6.26.1 合并候选）
 
 日期：2026-12-31（日本时间）  
-分支：`development/unified-account-api`（本地 HEAD `9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d`；独立开发分支，**未合并 `main`、未部署预览或生产**）  
+分支：`development/unified-account-api`（代码/构建基线 `9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d`；本报告与候选登记随后的文档提交推送，分支 tip 以 `origin/development/unified-account-api` 为准；独立开发分支，**未合并 `main`、未部署预览或生产**）  
 候选构建：**`bde05ae90d2829349538`**（sourceCommit `9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d`）  
 状态：**最终收尾与候选验证完成，已进入冻结状态**；等待负责人完成外部配置/审批、真机验收与下一版本指令。本轮未开发美食旅行明信片功能。
 
@@ -82,7 +82,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 当前分支 | `development/unified-account-api` |
-| 当前本地 HEAD | `9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d`（合并 Admin V2.0.7 生产记录；文档/候选登记提交紧随其后） |
+| 代码/构建基线提交 | `9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d`（合并 Admin V2.0.7 生产记录；文档/候选登记提交紧随其后） |
 | 合并提交链 | `e0a19c9e4728af9f5d19c5a2d47583d3a834dbc2` → `2cdf577da1b6f178226f0ed58f538a7e488bdbd0` → `9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d` |
 | 关键修复提交 | `6522bf1fbc5f333a44cdcff05edeb63df6eda6ce`、`d1a27b3c80f06a7e710bf4545705a71e827e1d77` |
 | 并入的 `origin/main` 基线 | `b0a9e9efe19c1641d4fe76b7664cdb8cfc10a380`（含 `11f2107`、`bed79ed`、`3fb92cd`） |
