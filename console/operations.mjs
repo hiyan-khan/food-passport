@@ -15,7 +15,7 @@ async function cached(key,fn){
  cache.set(key,{until:Date.now()+ttl,promise});return promise;
 }
 async function json(url,headers={},options={}){
- const start=Date.now(),r=await fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(10000),...options});
+ let r;const start=Date.now();try{r=await fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(10000),...options});}catch{return unavailable('upstream_failed','error');}
  if(!r.ok)return unavailable(r.status===401?'upstream_credentials':r.status===403&&url.includes('github.com')?'github_permission_or_rate_limit':'http_'+r.status,r.status>=500?'error':'unavailable');
  return {state:'normal',value:await r.json(),latency:Date.now()-start};
 }
@@ -45,14 +45,15 @@ export async function readOperations(env,records,fetchAssets,range='month'){
  return json(env.SUPABASE_URL+'/rest/v1/rpc/culi_admin_operations_v2',headers,{method:'POST',body:'{}'});
  });
  const cf=await cached('cloudflare',async()=>{
- if(!env.ADMIN_CF_READ_TOKEN||!env.ADMIN_CF_ACCOUNT_ID){
+ const token=env.ADMIN_CF_READ_TOKEN||env.ADMIN_CF_ANALYTICS_TOKEN;
+ const fallback=async()=>{
  const r=await json('https://raw.githubusercontent.com/hiyan-khan/food-passport/main/release/releases.json');
  if(r.state!=='normal')return unavailable('cloudflare_read_token','not_connected');
  return {...ok(Object.entries(r.value.releases||{}).filter(([,x])=>x.deployment).map(([name,x])=>({name,id:x.deployment,createdAt:x.releasedAt||x.releasedOn,status:'release_record',commit:x.commit})).slice(0,8)),source:'GitHub release registry',live:false};
- }
- const r=await json(`https://api.cloudflare.com/client/v4/accounts/${env.ADMIN_CF_ACCOUNT_ID}/pages/projects/food-passport/deployments?per_page=5`,{Authorization:'Bearer '+env.ADMIN_CF_READ_TOKEN});
- if(r.state!=='normal')return r;
- if(!r.value.success)return unavailable('cloudflare_permission');
+ };
+ if(!token||!env.ADMIN_CF_ACCOUNT_ID)return fallback();
+ const r=await json(`https://api.cloudflare.com/client/v4/accounts/${env.ADMIN_CF_ACCOUNT_ID}/pages/projects/food-passport/deployments?per_page=5`,{Authorization:'Bearer '+token});
+ if(r.state!=='normal'||!r.value.success)return fallback();
  return ok(r.value.result.filter(x=>x.environment==='production').map(x=>({id:x.id,createdAt:x.created_on,status:x.latest_stage?.status,commit:x.deployment_trigger?.metadata?.commit_hash})));
  });
  const repositories=await cached('github',async()=>{

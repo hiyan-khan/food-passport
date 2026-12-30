@@ -7,7 +7,7 @@ export async function readTraffic(env,range='month',fetcher=fetch,now=Date.now()
  const from=range==='today'?start:range==='yesterday'?start-day:range==='week'?start-6*day:start-29*day;
  const to=range==='yesterday'?start:now;
  const filter={datetime_geq:new Date(from).toISOString(),datetime_lt:new Date(to).toISOString(),clientRequestHTTPHost:'culipassia.com',requestSource:'eyeball'};
- const query=`query Operations($zoneTag: string,$filter: filter){viewer{zones(filter:{zoneTag:$zoneTag}){
+ const query=`query Operations($zoneTag: string,$filter: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!){viewer{zones(filter:{zoneTag:$zoneTag}){
  totals:httpRequestsAdaptiveGroups(limit:1,filter:$filter){count sum{edgeResponseBytes}}
  series:httpRequestsAdaptiveGroups(limit:1000,filter:$filter,orderBy:[datetimeHour_ASC]){count dimensions{datetimeHour}}
  statuses:httpRequestsAdaptiveGroups(limit:1000,filter:$filter){count dimensions{edgeResponseStatus}}
