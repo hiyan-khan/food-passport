@@ -57,7 +57,8 @@ export function renderOperations({root,page,ops,data,refresh}){
  }
  if(page==='catalog'){
  metrics([['total',catalog.total],['searchable',catalog.searchable],['complete',catalog.complete],['brands',catalog.brands.length]]);
- for(const key of ['states','countries','regions','cuisines','brands'])table(card(({states:'state',countries:'country'})[key]||key),['name','count'],catalog[key].map(x=>[x.name,x.count]));
+ root.append(e('p',t('distributionScope'),'hint'));
+ for(const key of ['states','countries','regions','cuisines','brands','dietary','methods'])table(card(({states:'state',countries:'country'})[key]||key),['name','count'],catalog[key].map(x=>[x.name,x.count]));
  table(card('missing'),['ID','name','missing'],catalog.missing.map(x=>[x.id,x.name,x.fields.map(t).join(' · ')]));table(card('duplicates'),['ID','name','ID'],catalog.duplicates.map(x=>[x.id,x.name,x.other]));
  if(account.state==='normal')table(card('popularity'),['ID','visits','favorites'],account.value.popularity.map(x=>[x.restaurant_id,x.visits,x.favorites]));warning(card('search'),ops.search);
  }

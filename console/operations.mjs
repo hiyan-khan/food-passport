@@ -1,5 +1,9 @@
 import {isPublicRestaurant} from '../app/catalog/eligibility.mjs';
 import {readTraffic} from './traffic.mjs';
+import {explorationCatalog} from '../app/catalog/queries.mjs';
+import {DIETARY_KEYS,verifiedDiet,verifiedMethods} from '../app/catalog/attributes.mjs';
+import geography from '../data/global/geography.json' with {type:'json'};
+import cuisines from '../data/global/cuisines.json' with {type:'json'};
 const cache=new Map();
 const ttl=300000;
 export const unavailable=(reason,state='unavailable')=>({state,value:null,reason});
@@ -15,6 +19,8 @@ async function json(url,headers={},options={}){
  return {state:'normal',value:await r.json(),latency:Date.now()-start};
 }
 export function catalogStats(records){
+ const exploration=explorationCatalog(records.map(r=>({country_id:r.country_id,restaurants:[{...r,city_id:'tokyo'}]})),{...geography,cuisineRegions:cuisines.cuisineRegions},'tokyo');
+ const distribution=(nodes,kind)=>nodes.map(x=>({name:x.id,count:exploration.rowsFor(kind,x.id).length})).filter(x=>x.count).sort((a,b)=>b.count-a.count);
  const group=fn=>Object.entries(records.reduce((a,r)=>{for(const v of fn(r))if(v)a[v]=(a[v]||0)+1;return a;},{})).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count);
  const missing=records.map(r=>({id:r.id,name:r.name,fields:[
  ...(!Number.isFinite(r.lat)||!Number.isFinite(r.lon)?['coordinates']:[]),...(!r.address?['address']:[]),
@@ -24,7 +30,8 @@ export function catalogStats(records){
  for(const r of records){const key=[r.name,r.address].map(v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'')).join('|');
  if(keys.has(key))duplicates.push({id:r.id,other:keys.get(key),name:r.name});else keys.set(key,r.id);}
  return {total:records.length,searchable:records.filter(isPublicRestaurant).length,states:group(r=>[r.release_status||'unknown']),
- countries:group(r=>[r.country_id]),regions:group(r=>r.geographic_region_ids||[]),cuisines:group(r=>r.cuisine_region_ids||[]),
+ countries:distribution(geography.countries,'country'),regions:distribution(geography.geographicRegions,'region'),cuisines:distribution(cuisines.cuisineRegions,'local'),
+ dietary:group(r=>DIETARY_KEYS.filter(k=>verifiedDiet(r,k))),methods:group(r=>[...new Set(verifiedMethods(r).map(x=>x.method))]),
  brands:group(r=>[r.brand_id]),missing,duplicates,complete:records.length-missing.length};
 }
 export async function readOperations(env,records,fetchAssets,range='month'){
@@ -60,15 +67,15 @@ export async function readOperations(env,records,fetchAssets,range='month'){
  }));
  });
  const mail=await cached('resend',async()=>{
- if(!env.RESEND_API_KEY)return unavailable('resend_read_permission','not_connected');
- const r=await json('https://api.resend.com/emails?limit=100',{Authorization:'Bearer '+env.RESEND_API_KEY});
+ if(!env.ADMIN_RESEND_READ_KEY&&!env.RESEND_API_KEY)return unavailable('resend_read_permission','not_connected');
+ const r=await json('https://api.resend.com/emails?limit=100',{Authorization:'Bearer '+(env.ADMIN_RESEND_READ_KEY||env.RESEND_API_KEY)});
  if(r.state!=='normal')return r;
  const counts={};for(const e of r.value.data||[])counts[e.last_event]=(counts[e.last_event]||0)+1;
  return ok({sample:(r.value.data||[]).length,hasMore:!!r.value.has_more,states:counts});
  });
  const mailUsage=await cached('resend-usage',async()=>{
- if(!env.RESEND_API_KEY)return unavailable('resend_read_permission','not_connected');
- const r=await json('https://api.resend.com/usage',{Authorization:'Bearer '+env.RESEND_API_KEY});
+ if(!env.ADMIN_RESEND_READ_KEY&&!env.RESEND_API_KEY)return unavailable('resend_read_permission','not_connected');
+ const r=await json('https://api.resend.com/usage',{Authorization:'Bearer '+(env.ADMIN_RESEND_READ_KEY||env.RESEND_API_KEY)});
  if(r.state!=='normal')return r;
  const safe={};for(const period of ['daily','monthly']){const v=r.value.emails?.[period];if(v)safe[period]={used:v.used,limit:v.limit,sent:v.sent,received:v.received,resetsAt:v.resets_at};}
  return ok(safe);

@@ -1,6 +1,8 @@
 export let locale=localStorage.getItem('console-locale')||'zh-CN';
 export function setLocale(value){locale=value;localStorage.setItem('console-locale',value);document.documentElement.lang=value;}
 const words={
+distributionScope:['国家、地理分区及地方料理分布沿用正式搜索目录规则，仅统计可搜索门店；跨区门店可能属于多个分组。','国・地域・地方料理は正式検索ルールで集計。複数分類に属する店舗があります。','Country, region and local-cuisine distributions use production search rules; a store may belong to multiple groups.'],
+dietary:['已核验饮食属性','確認済み食事属性','Verified dietary attributes'],methods:['已核验料理做法','確認済み調理法','Verified cooking methods'],
 analytics_retention:['没有完整历史归档，无法提供累计流量。','全履歴がないため累計アクセスは取得できません。','No full-history archive is available for all-time traffic.'],
 analytics_dataset_permission:['数据集、套餐或时间范围权限不足。','データセット・プラン・期間の権限が不足しています。','Dataset, plan or date-range access is unavailable.'],
 analytics_result_limit:['结果达到查询上限，不能作为完整统计。','結果上限に達したため完全な統計ではありません。','Query result limit reached; totals would be incomplete.'],

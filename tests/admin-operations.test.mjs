@@ -19,6 +19,7 @@ test('catalog metrics preserve the production eligibility rule and stable IDs',(
  const before=JSON.stringify(catalog),s=catalogStats(catalog.restaurants);
  assert.equal(s.total,catalog.restaurants.length);assert.equal(s.searchable,catalog.restaurants.filter(isPublicRestaurant).length);
  assert.equal(s.complete+s.missing.length,s.total);assert.equal(JSON.stringify(catalog),before);
+ assert.ok(s.regions.length>0);assert.ok(s.regions.every(x=>x.count>0&&x.count<=s.searchable));
  assert.deepEqual(unavailable('no_data'),{state:'unavailable',value:null,reason:'no_data'});
 });
 test('operations are session protected and logout invalidates access',async()=>{

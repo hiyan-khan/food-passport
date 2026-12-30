@@ -64,6 +64,7 @@ Optional Production-only server configuration on existing Pages `food-passport`:
 | ADMIN_CF_READ_TOKEN | Secret | Cloudflare Pages Read on existing account |
 | ADMIN_CF_ACCOUNT_ID | Plain | Existing Cloudflare account ID |
 | ADMIN_GITHUB_TOKEN | Secret | Fine-grained read access to Web, Android and assets; metadata, contents, actions, issues, PRs |
+| ADMIN_RESEND_READ_KEY | Secret, optional | Resend reading permission; overrides the existing sending key for monitoring only |
 | ADMIN_ANDROID_REPO | Plain, optional | Defaults to hiyan-khan/culipassia-android |
 | ADMIN_BRAND_REPO | Plain, optional | Defaults to hiyan-khan/culipassia-assets |
 
