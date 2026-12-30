@@ -1,5 +1,13 @@
 const unavailable=reason=>({state:'unavailable',value:null,reason});
 const missing=()=>({...unavailable('cloudflare_account_analytics_permission'),state:'not_connected'});
+export function analyticsErrorReason(errors){
+ const message=(errors||[]).map(e=>String(e?.message||'')).join(' ').toLowerCase();
+ if(/not authorized|authorization denied|permission|forbidden|access denied/.test(message))return 'cloudflare_account_permission_denied';
+ if(/rate limit|too many requests/.test(message))return 'analytics_rate_limit';
+ if(/limit|retention|older than|time range|maximum duration/.test(message))return 'analytics_range_limit';
+ if(/cannot query field|unknown|invalid|parse|variable|validation|not defined/.test(message))return 'analytics_query_invalid';
+ return 'analytics_dataset_permission';
+}
 function windowFor(range,now){
  const day=86400000,start=Math.floor((now+32400000)/day)*day-32400000;
  return {from:range==='today'?start:range==='yesterday'?start-day:range==='week'?start-6*day:start-29*day,to:range==='yesterday'?start:now};
@@ -8,7 +16,14 @@ async function accountQuery(env,query,variables,fetcher){
  const r=await fetcher('https://api.cloudflare.com/client/v4/graphql',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+env.ADMIN_CF_ANALYTICS_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({query,variables:{account:env.ADMIN_CF_ACCOUNT_ID,...variables}})});
  if(!r.ok)return unavailable('http_'+r.status);
  const data=await r.json();
- if(data.errors?.length||!data.data?.viewer?.accounts?.[0])return unavailable('analytics_dataset_permission');
+ if(data.errors?.length){
+  const reason=analyticsErrorReason(data.errors);
+  let detail=String(data.errors[0]?.message||'').slice(0,500);
+  for(const value of [env.ADMIN_CF_ANALYTICS_TOKEN,env.ADMIN_CF_ACCOUNT_ID])if(value)detail=detail.split(value).join('[redacted]');
+  detail=detail.replace(/Bearer\s+\S+/gi,'Bearer [redacted]').replace(/\b[a-f0-9]{32,}\b/gi,'[redacted]').slice(0,240);
+  return {...unavailable(reason),detail};
+ }
+ if(!data.data?.viewer?.accounts?.[0])return unavailable('analytics_account_unavailable');
  return {state:'normal',value:data.data.viewer.accounts[0]};
 }
 export async function readWebAnalytics(env,range='month',fetcher=fetch,now=Date.now()){
