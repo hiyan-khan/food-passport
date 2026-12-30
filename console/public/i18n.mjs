@@ -1,6 +1,11 @@
 export let locale=localStorage.getItem('console-locale')||'zh-CN';
 export function setLocale(value){locale=value;localStorage.setItem('console-locale',value);document.documentElement.lang=value;}
 const words={
+cloudflare_account_permission_denied:['Cloudflare 账户分析权限被拒绝，请核查 Account Analytics Read。','Cloudflare のアカウント分析権限が拒否されました。','Cloudflare account analytics access was denied. Check Account Analytics Read.'],
+analytics_rate_limit:['Cloudflare 分析请求达到限额。','Cloudflare 分析のリクエスト制限に達しました。','Cloudflare analytics rate limit reached.'],
+analytics_range_limit:['所选期间超过数据集允许的范围。','指定期間がデータセットの制限を超えています。','The selected range exceeds dataset limits.'],
+analytics_query_invalid:['Cloudflare 拒绝了查询格式。','Cloudflare がクエリ形式を拒否しました。','Cloudflare rejected the query format.'],
+analytics_account_unavailable:['未返回该账户的分析数据。','アカウントの分析データが返されませんでした。','No analytics data was returned for this account.'],
 functionsRequests:['Functions 请求量','Functions リクエスト数','Functions requests'],
 cloudflare_account_analytics_permission:['需要 Cloudflare Account Analytics 只读权限及账户 ID。','Cloudflare Account Analytics 読み取り権限とアカウント ID が必要です。','Cloudflare Account Analytics read permission and account ID are required.'],
 unique_visitors_unavailable:['当前数据源不提供按所选期间去重的 UV。','このデータソースでは期間内のユニーク訪問者を取得できません。','This source does not provide period-deduplicated unique visitors.'],

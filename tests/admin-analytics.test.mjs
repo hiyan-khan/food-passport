@@ -1,6 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readWebAnalytics,readFunctions} from '../console/analytics.mjs';
+import {readWebAnalytics,readFunctions,analyticsErrorReason} from '../console/analytics.mjs';
+test('analytics errors disclose only a fixed diagnostic category',()=>{
+ assert.equal(analyticsErrorReason([{message:'not authorized for that account'}]),'cloudflare_account_permission_denied');
+ assert.equal(analyticsErrorReason([{message:'Cannot query field X'}]),'analytics_query_invalid');
+ assert.equal(analyticsErrorReason([{message:'private unclassified message'}]),'analytics_dataset_permission');
+});
 const env={ADMIN_CF_ACCOUNT_ID:'a'.repeat(32),ADMIN_CF_ANALYTICS_TOKEN:'test-only'};
 const now=Date.parse('2026-12-29T16:00:00Z');
 test('account analytics require explicit permission and reject unbounded history',async()=>{
