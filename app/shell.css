@@ -270,3 +270,22 @@ html[data-globe-style="vector"] .globe-label[aria-pressed="true"]{color:#fff1c4;
   height: auto;
 }
 .mine-brand-footer { padding-block: 16px; }
+
+.mine-brand-footer .brand-lockup {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.culi-entry-dialog {
+  width: min(360px, calc(100vw - 32px));
+  border: 1px solid #9aaca9;
+  border-radius: 16px;
+  padding: 24px;
+  background: Canvas;
+  color: CanvasText;
+}
+.culi-entry-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.culi-entry-dialog form { display: flex; flex-wrap: wrap; gap: 12px; }
+.culi-entry-dialog label, .culi-entry-dialog p { width: 100%; margin: 0; }
+.culi-entry-dialog input { display: block; width: 100%; margin-top: 8px; padding: 10px; font: inherit; }
+.culi-entry-dialog button { padding: 8px 16px; font: inherit; cursor: pointer; }
