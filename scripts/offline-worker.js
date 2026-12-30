@@ -98,6 +98,11 @@ async function confirmActivation(event) {
   if (!supported.every(Boolean) || current.some(client => !inspected.has(client.id))) {
     return reply({ blocked: true });
   }
+  // Chromium can lose an activation requested in the same turn that the
+  // installed transition commits while a registration update job is settling.
+  // Let that job settle so automatic legacy repair and manual updates switch
+  // controllers reliably instead of leaving the waiting worker stuck.
+  await new Promise(resolve => setTimeout(resolve, 300));
   await self.skipWaiting();
   reply({ accepted: true });
 }
