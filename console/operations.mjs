@@ -65,7 +65,7 @@ export async function readOperations(env,records,fetchAssets,range='month'){
   if(name==='hiyan-khan/food-passport'&&!env.ADMIN_GITHUB_TOKEN){
    const fallback=await json('https://raw.githubusercontent.com/hiyan-khan/food-passport/main/release/releases.json');
    if(fallback.state==='normal'){
-    const last=Object.entries(fallback.value.releases||{}).filter(([,v])=>v.deployment).at(-1);
+    const last=Object.entries(fallback.value.releases||{}).find(([,v])=>v.deployment);
     if(last)return {name,state:'normal',source:'release_registry_only',live:false,commit:last[1].commit,release:last[0],reason:r.reason};
    }
   }
