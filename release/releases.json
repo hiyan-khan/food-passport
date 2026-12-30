@@ -13,11 +13,14 @@
       "zip": "../culipassia-admin-v2.0.2-403e7dc.zip",
       "sha256": "D63FBBB16D21FF7097B801221F2B6A7E01F3D0E47686426EC73ECFC05A5F1963",
       "commit": "403e7dc114cb2b4b44895352e5f79eee3a8cba08",
-      "status": "candidate",
+      "status": "production",
       "fileCount": 451,
       "manifest": "rc6.26-admin-v2.0.2-files.json",
       "build": "6a055f817cf81d760991",
-      "previousDeployment": "e09acec9-4695-4e52-a9d6-92cf460a18e5"
+      "previousDeployment": "e09acec9-4695-4e52-a9d6-92cf460a18e5",
+      "deployment": "355c94ef-7d36-4242-9f6a-72b7b4b13c24",
+      "releasedAt": "2026-12-30T15:09:44.950Z",
+      "releasedOn": "2026-12-30"
     },
     "rc6.26-admin-v2.0.1": {
       "zip": "../culipassia-rc6.26-admin-v2.0.1-e2301d9.zip",
