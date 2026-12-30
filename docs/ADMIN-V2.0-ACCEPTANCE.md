@@ -98,3 +98,27 @@ Official API references:
 - https://developers.cloudflare.com/analytics/graphql-api/tutorials/end-customer-analytics/
 - https://resend.com/docs/api-reference/emails/list-emails
 - https://resend.com/docs/api-reference/usage/retrieve-usage
+
+## Production result
+
+Deployed release: `rc6.26-admin-v2.0.1` (Admin UI 2.0, Web RC6.26).
+Code commit: `e2301d909d578dbd804b6c69c205acee75a97592`.
+Deployment: `e09acec9-4695-4e52-a9d6-92cf460a18e5`.
+Created: 2026-12-30T02:45:14.416143Z (11:45:14 JST).
+Build: `9fc7ca36d92fd85ade31`.
+ZIP SHA-256: `09C2934612FB0397905BE9B8AEC7F0AB255DC85D0E554D0FA8B15B387F1DD56B`.
+
+332 Node tests, 16 workerd tests and 4 built-artifact tests passed. The final
+geography adapter additionally passed the targeted operations regression and
+the runtime/built suites. Data validate/build passed. All public business JS,
+catalog data and assets match the V1.2.1 release hashes; only admin assets,
+the server worker and build identifiers differ.
+
+Live checks: root/account status/admin page 200; admin operations/bootstrap/
+session without credentials 401 and no-store; cross-origin login 403. Alternate
+Pages deployment hosts remain blocked by existing Access, while the canonical
+admin login has no email or PIN step. Existing Production variable names remain
+unchanged. Password and other Secrets were not reset.
+
+Authenticated production screenshots remain pending the owner's normal password
+entry; no session was fabricated or authentication bypassed for screenshots.
