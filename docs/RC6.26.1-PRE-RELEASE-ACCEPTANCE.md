@@ -2,7 +2,7 @@
 
 日期：2026-12-31（日本时间）
 阶段：**Web First 阶段一（RC6.26.1 收尾及发布前验收）**；阶段二统一账户真实联调、阶段三 Web 美食旅行明信片均未启动。
-分支：`development/unified-account-api`（远端 tip `3053c78fc80958b78229b1eaf8ab349683e8d756`；独立开发分支，未合并 `main`、未部署生产）。
+分支：`development/unified-account-api`（阶段一开始时远端 tip `3053c78fc80958b78229b1eaf8ab349683e8d756`；本阶段文档提交紧随其后，最新 tip 以 `origin/development/unified-account-api` 为准；独立开发分支，未合并 `main`、未部署生产）。
 状态：**本阶段可在本地完成的收尾、回归复核、预览核对与外部修复准备已完成；正式发布仍受负责人侧 Cloudflare 配置、真机验收及发布审批门禁约束，等待负责人验收。**
 
 ---
@@ -11,7 +11,7 @@
 
 - 候选构建：**`bde05ae90d2829349538`**（内容命名空间 `c79a119302a0`）
 - 代码/构建基线提交：`9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d`
-- 分支当前 tip：`3053c78fc80958b78229b1eaf8ab349683e8d756`（其后仅文档更新）
+- 阶段一开始时分支 tip：`3053c78fc80958b78229b1eaf8ab349683e8d756`（本阶段仅文档提交紧随其后）
 - 候选 ZIP：`C:\Users\Administrator\Documents\ChatGPT\美食护照\culipassia-alpha01-rc6.26.1-unified-9fc9e8f.zip`
   - 大小：106,732,300 字节
   - SHA-256：**`9B7E2846FCCDB45C4A32E74088275B5091184FC60B79BE65713E37A5A9CB2D6A`**（本次复核未变）
@@ -52,7 +52,7 @@
   - 分支别名：`https://development-unified-account.food-passport-preview.pages.dev/`
 - 访问保护：匿名访问 `/version.json`、版本化 Worker、`/api/account/status` 均为 **302 到 Cloudflare Access 登录页**，需负责人使用现有授权登录验收。
 - 该部署的账户开关全部保持 `false`（`ACCOUNT_ENABLED`、`ACCOUNT_NATIVE_ENABLED`、`ACCOUNT_GOOGLE_ENABLED`、`ACCOUNT_AUTH_MAIL_HOOK_READY`），账户 API 仍关闭；本轮未启用任何账户环境。
-- 说明：这是分支自动预览，不是从候选 ZIP 手动部署；生产未动。后续仅文档提交可能触发新的自动预览部署，构建号仍应为 `bde05ae90d2829349538`。
+- 说明：这是分支自动预览，不是从候选 ZIP 手动部署；生产未动。后续仅文档提交会由 GitHub 集成自动更新分支别名到同构建内容的新预览部署（构建号仍应为 `bde05ae90d2829349538`）；本文记录阶段一验收时已验证的部署 `3a2cb910-f724-447b-a4b6-cdd5b4c00ff1`。
 
 ### 3. 正式站只读复核（2026-12-31 约 01:28 JST；未修改生产）
 
