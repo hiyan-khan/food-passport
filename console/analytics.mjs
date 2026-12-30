@@ -16,7 +16,13 @@ async function accountQuery(env,query,variables,fetcher){
  const r=await fetcher('https://api.cloudflare.com/client/v4/graphql',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+env.ADMIN_CF_ANALYTICS_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({query,variables:{account:env.ADMIN_CF_ACCOUNT_ID,...variables}})});
  if(!r.ok)return unavailable('http_'+r.status);
  const data=await r.json();
- if(data.errors?.length)return unavailable(analyticsErrorReason(data.errors));
+ if(data.errors?.length){
+  const reason=analyticsErrorReason(data.errors);
+  let detail=String(data.errors[0]?.message||'').slice(0,500);
+  for(const value of [env.ADMIN_CF_ANALYTICS_TOKEN,env.ADMIN_CF_ACCOUNT_ID])if(value)detail=detail.split(value).join('[redacted]');
+  detail=detail.replace(/Bearer\s+\S+/gi,'Bearer [redacted]').replace(/\b[a-f0-9]{32,}\b/gi,'[redacted]').slice(0,240);
+  return {...unavailable(reason),detail};
+ }
  if(!data.data?.viewer?.accounts?.[0])return unavailable('analytics_account_unavailable');
  return {state:'normal',value:data.data.viewer.accounts[0]};
 }
