@@ -1,7 +1,7 @@
 {
   "release": "rc6.26.1-unified",
   "version": "Alpha 0.1 RC6.26.1 unified candidate",
-  "status": "candidate-verified-not-deployed",
+  "status": "candidate-verified-preview-deployed-not-production",
   "generatedOn": "2026-12-31",
   "branch": "development/unified-account-api",
   "sourceCommit": "9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d",
@@ -46,8 +46,19 @@
     "publicFiles": 423
   },
   "preview": {
-    "deployed": false,
-    "note": "Merged candidate was not deployed to preview or production. The earlier rc6.26.1 hotfix preview bca12071-7735-4608-af9b-035acb302baa belongs only to the historical fix/rc6.26.1-globe-ownership candidate."
+    "deployed": true,
+    "via": "Cloudflare Pages GitHub integration automatic branch preview after push; not a manual deployment from the candidate ZIP",
+    "project": "food-passport-preview",
+    "environment": "preview",
+    "branch": "development/unified-account-api",
+    "commit": "3053c78fc80958b78229b1eaf8ab349683e8d756",
+    "deployment": "3a2cb910-f724-447b-a4b6-cdd5b4c00ff1",
+    "url": "https://3a2cb910.food-passport-preview.pages.dev/",
+    "alias": "https://development-unified-account.food-passport-preview.pages.dev/",
+    "build": "bde05ae90d2829349538",
+    "accessProtected": true,
+    "accountSwitches": "all false",
+    "note": "Deployment stages all success; anonymous requests return 302 to Cloudflare Access. Local rebuild at 3053c78 matches all 887 candidate files except version.json sourceCommit. The earlier rc6.26.1 hotfix preview bca12071-7735-4608-af9b-035acb302baa belongs only to the historical fix/rc6.26.1-globe-ownership candidate."
   },
   "production": {
     "deployed": false,
@@ -90,7 +101,8 @@
   "artifacts": {
     "report": "docs/RC6.26.1-FINAL-CLOSEOUT-REPORT.md",
     "candidateFilesManifest": "release/rc6.26.1-unified-candidate-files.json",
-    "zip": "..\\culipassia-alpha01-rc6.26.1-unified-9fc9e8f.zip"
+    "zip": "..\\culipassia-alpha01-rc6.26.1-unified-9fc9e8f.zip",
+    "preReleaseAcceptance": "docs/RC6.26.1-PRE-RELEASE-ACCEPTANCE.md"
   },
   "remainingBeforeProduction": [
     "owner authorization and enabling of isolated unified account staging (old dev Google Provider, Auth Hooks, test invites, missing Preview variables, four ACCOUNT_* switches, exact-host Access /api/account/* exception)",
@@ -102,7 +114,7 @@
   ],
   "notExecuted": [
     "production deployment",
-    "preview deployment of this merged candidate",
+    "manual preview deployment from the candidate ZIP (the branch preview was auto-deployed by GitHub integration)",
     "main branch merge or push of main",
     "production database migration or real user data modification",
     "real Google account / Supabase / Resend live integration",
@@ -110,5 +122,6 @@
     "Cloudflare zone cache rule or Access changes",
     "Android repository changes or Android test execution",
     "food/travel postcard feature"
-  ]
+  ],
+  "updatedOn": "2026-12-31"
 }

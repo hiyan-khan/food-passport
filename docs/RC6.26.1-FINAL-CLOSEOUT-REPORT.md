@@ -5,6 +5,8 @@
 候选构建：**`bde05ae90d2829349538`**（sourceCommit `9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d`）  
 状态：**最终收尾与候选验证完成，已进入冻结状态**；等待负责人完成外部配置/审批、真机验收与下一版本指令。本轮未开发美食旅行明信片功能。
 
+> **后续状态更新（2026-12-31，Web First 阶段一）**：负责人已解除阶段性冻结并仅启动阶段一（RC6.26.1 收尾及发布前验收）。本报告作为历史收尾基线保留；分支推送后 GitHub 集成已自动创建受 Access 保护的预览部署（`food-passport-preview` / `3a2cb910-f724-447b-a4b6-cdd5b4c00ff1`，分支别名 `https://development-unified-account.food-passport-preview.pages.dev/`），并非从候选 ZIP 手动部署，生产未动。最新阶段一复核、Cloudflare 修复准备与负责人门禁见 [RC6.26.1-PRE-RELEASE-ACCEPTANCE.md](./RC6.26.1-PRE-RELEASE-ACCEPTANCE.md)；阶段二/三未启动。
+
 ---
 
 ## 一、已完成事项

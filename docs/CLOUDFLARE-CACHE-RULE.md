@@ -95,3 +95,27 @@ GET https://foodpassport.net/
 1. 2026-12-09 记录的精确路径规则仍未在 `culipassia.com` 生效：`/offline-worker.js` 仍被边缘缓存为 `max-age=14400`。发布 RC6.26.1 版本化 Worker 前需由负责人用具备 Zone 权限的账号修复 `/version.json` 与 `/offline-worker-*` 的 `cache: false` / `browser_ttl: respect_origin` 规则，并复核响应头为 `no-cache` / `DYNAMIC`。
 2. **新增阻塞发现**：当前匿名请求 `https://culipassia.com/offline-worker-<build>.js`（如 `offline-worker-6ab0852150fefd204489.js`）返回 `302` 跳转到 Cloudflare Access 登录页（`tight-poetry-e14f.cloudflareaccess.com`）。当前生产尚未包含版本化 Worker 路径；如果不在 Cloudflare Access 中为该新公开路径放行（如精确匹配当前构建文件名，或按上线策略放行 `/offline-worker-*.js`），RC6.26.1 客户端的版本化 Service Worker 注册/更新会被 Access 拦截。此项与缓存规则一并列为正式发布前必须由负责人完成的 Cloudflare 配置，并需在真实匿名与已登录浏览器中复核。
 3. 上述复核未修改任何 Cloudflare zone、Access、部署或生产数据；Token 仍无 Zone 修改权限，本轮未越权处理。
+
+## 2026-12-31 Web First 阶段一修复准备（未修改 zone / Access）
+
+对当前本机 `C:\Users\Administrator\.food-passport\cloudflare.env` 的只读 API 复核补充：
+
+- 当前 Token 的 `/zones` 列表**仅能看到 `foodpassport.net`**（可读取其既有 Cache Rules entrypoint，规则表达式仍仅精确匹配 `/offline-worker.js` 与 `/version.json`）；查询 `culipassia.com` 返回 0 个 zone。因此无法用当前凭据读取或修改 `culipassia.com` 的 Zone Cache Rule，也不应把规则误写到旧 Zone 上。
+- 负责人需在包含 `culipassia.com` 的 Cloudflare 账号/Zone 应用下列规则（若已有其他规则请合并/新增，不要删除无关规则）：
+
+```json
+{
+  "description": "Culipassia build metadata and versioned worker bypass",
+  "enabled": true,
+  "expression": "(http.request.uri.path eq \"/version.json\") or (http.request.uri.path eq \"/offline-worker.js\") or starts_with(http.request.uri.path, \"/offline-worker-\")",
+  "action": "set_cache_settings",
+  "action_parameters": {
+    "cache": false,
+    "browser_ttl": { "mode": "respect_origin" }
+  }
+}
+```
+
+- Cache Rule 生效后应立即验证：`culipassia.com/offline-worker.js` 返回 `no-cache`/`DYNAMIC`，`version.json` 返回 `no-store`/`DYNAMIC`。
+- Access 放行前注意：当前生产（`rc6.26-admin-v2.0.7`，build `46ed68eac36d587d7a5a`）尚未包含版本化 Worker 文件。放行 `/offline-worker-*.js` 后，部署候选前匿名请求 `/offline-worker-46ed68eac36d587d7a5a.js` 预期由 302 变为 Pages 的 404（而非 200）；部署包含 RC6.26.1 的新版本后才应为 200/`no-cache`/`DYNAMIC`。
+- 分支自动预览 `food-passport-preview`（部署 `3a2cb910-f724-447b-a4b6-cdd5b4c00ff1`）整体受 Access 保护（匿名 302），不属于公开路径例外范围。完整阶段一门禁见 `docs/RC6.26.1-PRE-RELEASE-ACCEPTANCE.md`。

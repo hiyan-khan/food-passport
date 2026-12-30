@@ -52,3 +52,4 @@ python -m http.server 3000 --directory dist
 - [统一账户 API 受限范围隔离整改报告（2026-12-29）](docs/ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)
 - [Web ↔ Android 统一账户联调对齐契约](docs/ACCOUNT-API-ANDROID-ALIGNMENT.md)
 - [RC6.26.1 最终收尾与冻结交付报告](docs/RC6.26.1-FINAL-CLOSEOUT-REPORT.md)
+- [RC6.26.1 收尾与发布前验收记录（Web First 阶段一）](docs/RC6.26.1-PRE-RELEASE-ACCEPTANCE.md)
