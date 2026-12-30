@@ -120,5 +120,17 @@ Pages deployment hosts remain blocked by existing Access, while the canonical
 admin login has no email or PIN step. Existing Production variable names remain
 unchanged. Password and other Secrets were not reset.
 
-Authenticated production screenshots remain pending the owner's normal password
-entry; no session was fabricated or authentication bypassed for screenshots.
+Authenticated production visual acceptance completed after the owner entered the
+existing password. The UI successfully read account aggregates, catalog distributions,
+passport/stamp statistics, database/Storage aggregates and the production release
+registry. Runtime build and source commit match this release. Screenshots are kept
+in the local delivery directory, not in the public repository. Desktop light/dark
+and 390×844 browser viewport were inspected; no physical phone claim is made.
+
+Observed integration gaps: Resend HTTP 401; Web GitHub API HTTP 403; Android HTTP
+404; assets HTTP 403. These remain unavailable, not successful connections or zero
+counts. Cloudflare analytics/live Pages health are still unauthorized. Management
+plan/quota access is separate from the working Supabase size aggregates. Historical
+registry entries with only a calendar date do not establish an exact release time.
+No email, user/catalog mutation, password reset or deployment was performed during
+this authenticated visual verification.
