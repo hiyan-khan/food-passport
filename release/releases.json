@@ -9,6 +9,31 @@
   "tokenEnv": "CLOUDFLARE_API_TOKEN",
   "envFileDefault": "%USERPROFILE%\\.food-passport\\cloudflare.env",
   "releases": {
+    "rc6.26.1-unified": {
+      "zip": "../culipassia-alpha01-rc6.26.1-unified-d5f6fa7.zip",
+      "sha256": "85FF1404AAF5B608EDFC93C1AE6CBDEED373C42A7AE72855314BB49CA9D89618",
+      "commit": "d5f6fa7a3c90466fa568c1d92875b1dee1a96afe",
+      "status": "approved",
+      "fileCount": 891,
+      "manifest": "rc6.26.1-unified-files.json",
+      "build": "ad515367bb90950d150b",
+      "previousDeployment": "fed4586f-de75-4c63-a1c3-a9460223644e",
+      "mergeCommit": "b65ca4d3b37f977c7f80b84e716adfea83c8ac0a",
+      "sourceBlobs": {
+        "app/boot.mjs": "d317857ef1bb64fdb71561431e8c71882b874bc7",
+        "app/brand.mjs": "96c07c89ab83db1d5d470a7cd3abbb1d5563236e",
+        "app/shell.mjs": "e45e6b6e9305e728a7464e56f2db1dea59db4287",
+        "app/theme-boot.js": "ac714bf63b529340f7e822c1af3d8212db4838be",
+        "app/theme.css": "516e65ce88a959fd79edae856082c54f5474a23e",
+        "app/account/controller.mjs": "4d7b83ee550553fcf5188021f5e5660869d6bd3b",
+        "app/account/sync.mjs": "572b504f42796a0fc7efd4435293417643cf544d",
+        "app/passport/reader.css": "1a259f989e0418d3716b038273f552ec912953f7",
+        "app/pwa-update.mjs": "42a8a7c9a805ae1c0881e733a8a6c2354b9f0934",
+        "app/i18n.mjs": "e9670c7e71ef0d08395a9c7ba28282969ce6ace8",
+        "app/explore.mjs": "4456ab723d888ef3bab45fb0bcec0c83125e5a2f",
+        "app/globe/ownership.mjs": "896648b4baf631e3d891fb6d3decbbb3de1a006c"
+      }
+    },
     "rc6.26-admin-v2.0.7": {
       "zip": "../culipassia-admin-v2.0.7-3fb92cd.zip",
       "sha256": "8B78E02D653CC0FCB5967483096F980B0170613393367E40FB56662E4215529B",
