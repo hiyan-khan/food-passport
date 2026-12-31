@@ -2,7 +2,7 @@
 
 日期：2026-12-29（初始两轮复核；2026-12-31 最终收尾更新）  
 分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`（含 RC6.26 及 Admin V2.0.5–V2.0.7），本地合并提交 `9fc9e8f`；仍为独立开发分支，不合并 `main`、不部署生产）  
-状态：**后端实现、第二轮安全复核、隔离测试、受限范围云配置整改（`food-passport` Preview 关闭账户/移除生产密钥/删除 6 个历史 Preview 部署）、逐步联调教程、旧 dev 审计/加密备份/隔离恢复/16 个迁移与 RC6.26/Admin 基线合并均已完成；2026-12-31 最终回归通过（Node 363/363、Workers 6 文件/20 项、built 4/4、PostgreSQL 1/1、浏览器回归与正式站只读 33/33），最终候选 build `bde05ae90d2829349538`（sourceCommit `9fc9e8f`）已生成登记与校验 ZIP，未部署。四个 `ACCOUNT_*` 开关保持 false；未部署生产、未修改生产环境变量/生产部署/生产数据库/Google Cloud/Supabase/Auth 配置或真实用户数据。详细交付与冻结说明见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`。**
+状态：**后端实现、第二轮安全复核、隔离测试、受限范围云配置整改（`food-passport` Preview 关闭账户/移除生产密钥/删除 6 个历史 Preview 部署）、逐步联调教程、旧 dev 审计/加密备份/隔离恢复/16 个迁移与 RC6.26/Admin 基线合并均已完成；2026-12-31 真机验收后完成全局菜单与外观主题整改并重新回归（Node 366/366、Workers 6 文件/20 项、built 4/4、PostgreSQL 1/1、浏览器回归与正式站只读 33/33），最终候选 build `17157b84aed46a16f37a`（sourceCommit `3f1522b`）已重新生成登记与校验 ZIP，自动预览已更新但未部署生产。四个 `ACCOUNT_*` 开关保持 false；未部署生产、未修改生产环境变量/生产部署/生产数据库/Google Cloud/Supabase/Auth 配置或真实用户数据。详细交付与整改说明见 `RC6.26.1-PRE-RELEASE-ACCEPTANCE.md`（历史收尾见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`）。**
 
 ## 一、第二轮复核交付
 
@@ -61,23 +61,23 @@
 
 ## 三、验证结果
 
-| 检查 | 结果（2026-12-31 最终候选 build `bde05ae90d2829349538`） |
+| 检查 | 结果（2026-12-31 整改后候选 build `17157b84aed46a16f37a`） |
 | --- | --- |
-| Node.js 全量回归 `npm test` | **363/363 通过**（含 6 项验签、18 项原生账户流程、真实 PostgreSQL 并发专项与既有 Web 回归） |
+| Node.js 全量回归 `npm test` | **366/366 通过**（含 6 项验签、18 项原生账户流程、真实 PostgreSQL 并发专项、3 项主题测试与既有 Web 回归） |
 | Cloudflare Workers 运行时 `npm run test:workers` | **6 文件 / 20 项通过**（workerd WebCrypto 真实 RS256 验签与原生流程） |
 | 构建产物冒烟 `npm run test:built` | **4/4 通过**（构建成功；原生关闭时新入口 503 且无 Cookie；status 字段正确） |
 | 隔离 PostgreSQL `npm run test:postgres` | **1/1 通过**（首次写入/tombstones/墓碑/重印不变式） |
 | 额外真实 PostgreSQL 并发（已含在 `npm test`） | `native-account-postgres.test.mjs` 通过：重放桶并发仅 1 成功；snapshot 同 revision 冲突与合并重试无数据丢失；`postgres-concurrency.test.mjs` UID 并发分配/退役复用测试通过 |
 | 数据校验 `npm run data:validate` | 通过：238 unique stable IDs / 238 records；246 active + 2 archived countries；42 local cuisine nodes |
 | 数据构建 `npm run data:build` | 通过：232 可搜索门店，1 条纪念条目（`tokyo-2026-12-27-rc6.25`） |
-| 浏览器回归（最终 dist） | `admin-entry-browser`（桌面点击/移动触控/Worker 含入口且排除 admin 路由）通过；`rc6261-upgrade-ui` 6/6；`map-ownership-ui` 5 组；`admin-ui/run` 17 项；`brand-ui`（5 环境 + PWA 升级/缓存隔离/性能对比）通过；`exploration-ui` 8 组；`alpha-ui`、`stamp-drawer-ui`、`legacy-migration-ui` 全部通过 |
+| 浏览器回归（整改后最终 dist） | `menu-theme-ui`（桌面 + Pixel 7：双行菜单、移除旧动作、系统/浅色/深色、持久化、三语、关于在「我的」、动态品牌锁图）通过；`admin-entry-browser`（桌面点击/移动触控/Worker 含入口且排除 admin 路由）通过；`rc6261-upgrade-ui` 6/6；`map-ownership-ui` 5 组；`admin-ui/run` 17 项；`brand-ui`（5 环境 + PWA 升级/缓存隔离/性能对比）通过；`exploration-ui` 8 组；`alpha-ui`、`stamp-drawer-ui`、`legacy-migration-ui` 全部通过 |
 | 正式站只读检查 | `node final-prod-check.mjs` **33/33 通过**（`https://culipassia.com`，桌面/移动、地球仪/港澳台归属/L4 中国地方料理、搜索/随机/筛选、游客登录提示与护照预览、三语、暗/亮、PWA 注册与缓存命名空间；HTTP 头与版本核对） |
 | 依赖检查 | `package.json`/锁文件未新增依赖（沿用既有 Playwright/Vitest/Wrangler） |
 | 真实 Google / 测试 Supabase / 真机 | **未测试**（隔离后端开关仍为 false、Access 例外未开放；需负责人按教程与 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md` 清单批准后联调） |
 
 ## 四、未执行与等待负责人
 
-- 未部署生产；未修改 `food-passport-preview` 的任何环境变量/Access 策略/部署；分支尚未触发任何新的生产/预览发布。最终候选未写入 `release/releases.json` 生产记录，仅以独立候选记录 `release/rc6.26.1-unified-candidate.json` 登记（状态 `candidate-verified-not-deployed`）。旧 `fix/rc6.26.1-globe-ownership` 分支的早期候选预览与 ZIP 仅作历史参考，不代表本合并候选。
+- 未部署生产；未修改 `food-passport-preview` 的任何环境变量/Access 策略；分支推送后仅由 GitHub 集成自动更新受 Access 保护的预览部署（最新记录见 `release/rc6.26.1-unified-candidate.json`），未从候选 ZIP 手动部署。最终候选未写入 `release/releases.json` 生产记录，仅以独立候选记录 `release/rc6.26.1-unified-candidate.json` 登记（状态 `candidate-verified-preview-deployed-not-production`）。旧 `fix/rc6.26.1-globe-ownership` 分支及整改前 `9fc9e8f` 候选的预览与 ZIP 仅作历史参考，不代表当前候选。
 - 已按负责人限定授权完成 `food-passport` Preview 安全整改：Preview 关闭账户/移除生产账户密钥；删除 6 个 `alpha01-qa` Preview 部署；Production 环境/部署/正式站配置未动。详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。
 - 正式站只读复核（2026-12-31）：`https://culipassia.com` 当前为 `rc6.26-admin-v2.0.7`，build `46ed68eac36d587d7a5a`，sourceCommit `3fb92cd47dc2f8f55f5485658d19005f21f77f4a`，部署 `fed4586f-de75-4c63-a1c3-a9460223644e`；`foodpassport.net` 根路径 301 到 `culipassia.com`；`/api/account/status` 仍只返回旧字段（`available:true,captchaRequired:false,passwordEnabled:true,googleEnabled:true,emailUiEnabled:false`，无 native 字段）。`culipassia.com/offline-worker.js` 仍为 `max-age=14400`；匿名访问 `/offline-worker-<build>.js` 返回 302 至 Cloudflare Access 登录页（新版本化 Worker 上线阻塞项，详见 `CLOUDFLARE-CACHE-RULE.md`）。
 - 未改动 Supabase（生产/测试均未创建项目、未执行 SQL）、Auth Hooks/RLS、Google Cloud OAuth 客户端、Android 仓库；未触碰真实用户数据。Android 仓库为只读核对（当前 `feature/phase-1.3-full-web-parity` HEAD `4961f51`，工作树干净，已归档 Phase 1.3 收尾报告），本轮未修改任何 Android 文件，也未独立执行 Android 测试。

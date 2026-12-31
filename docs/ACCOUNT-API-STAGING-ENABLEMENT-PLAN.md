@@ -1,9 +1,9 @@
 # 统一账户 API 隔离后端配置方案（旧 dev 迁移完成后 · 待批准）
 
-日期：2026-12-31（最终收尾更新）  
-适用分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`，含 RC6.26 与 Admin V2.0.5–V2.0.7，本地合并提交 `9fc9e8f`；最终候选 build `bde05ae90d2829349538`；不合并 `main`、不部署生产）  
-目标后端：**仅** `food-passport-dev` / `cvamoknezejnuqloxpat`（旧 dev，Free）；预览项目仅 `food-passport-preview` 的 **Preview** 环境。  
-状态：**方案已准备，尚未执行任何配置变更**。所有 `ACCOUNT_*` 开关仍为 `false`，未启用 Auth Hooks/Google Provider，未插入测试邀请，未配置 Access 例外，未进行真实账户联调。2026-12-31 收尾回归与正式站只读 33/33 通过，候选 build 已登记（详见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`）。
+日期：2026-12-31（最终收尾更新）<br>
+适用分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`，含 RC6.26 与 Admin V2.0.5–V2.0.7，本地合并提交 `9fc9e8f`；真机验收整改提交 `3f1522b`；最终候选 build `17157b84aed46a16f37a`；不合并 `main`、不部署生产）<br>
+目标后端：**仅** `food-passport-dev` / `cvamoknezejnuqloxpat`（旧 dev，Free）；预览项目仅 `food-passport-preview` 的 **Preview** 环境。<br>
+状态：**方案已准备，尚未执行任何配置变更**。所有 `ACCOUNT_*` 开关仍为 `false`，未启用 Auth Hooks/Google Provider，未插入测试邀请，未配置 Access 例外，未进行真实账户联调。2026-12-31 菜单/主题整改回归与正式站只读 33/33 通过，新候选 build 已重新登记（详见 `RC6.26.1-PRE-RELEASE-ACCEPTANCE.md`）。
 
 > 边界：严禁修改生产数据库、生产配置、生产用户数据与印章发放规则；严禁合并 `main`、删除历史数据、升级付费服务。所有 Secret/Token/密码只由负责人在对应后台或本机安全入口录入，不写入仓库、聊天、日志或截图。Android 当前冻结基线为 `feature/phase-1.3-full-web-parity` 提交 `4961f51`（含 `03efa1c` 全链路同步与冲突测试、Phase 1.3 收尾报告；本轮只读，未修改 Android 文件），待本阶段验收后再协调双端联调。
 
@@ -118,7 +118,7 @@
 5. 验证 status、负向 host 隔离、未受邀登录拒绝、发送一次测试邮件（仅负责人测试邮箱）、Google ID Token 非真实登录逻辑/模拟验证；如全部通过，提交启用验收报告。
 6. 最后由负责人另行批准真实测试账号双端联调；Android 当前冻结基线 `4961f51` 重新构建 Debug 包时仅在本地 `gradle.properties` 设置精确 `culipassia.apiBaseUrl=https://development-unified-account.food-passport-preview.pages.dev` 与 `culipassia.googleServerClientId=<STAGING_WEB_CLIENT_ID>`（不入仓库/APK 生产地址），Release 仍固定 `https://culipassia.com`。
 
-> 2026-12-31 收尾复核补充：当前隔离预览 `/api/account/status` 仍为 Cloudflare Access `302`；旧 dev `google=false`、三个 Hook 未启用、新表为空；上述负责人操作清单全部仍待执行。最终候选的 ZIP、测试结果与剩余阻塞集中记录在 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`。
+> 2026-12-31 收尾复核补充：当前隔离预览 `/api/account/status` 仍为 Cloudflare Access `302`；旧 dev `google=false`、三个 Hook 未启用、新表为空；上述负责人操作清单全部仍待执行。整改后最终候选的 ZIP、测试结果与剩余阻塞集中记录在 `RC6.26.1-PRE-RELEASE-ACCEPTANCE.md`（历史 `9fc9e8f` 收尾见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`）。
 
 ## 3. 需要负责人提供/确认的信息（不通过聊天传递 Secret）
 

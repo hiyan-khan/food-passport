@@ -1,8 +1,8 @@
 # Web / Android / iOS 统一账户 API：安全审计、契约与人工配置
 
-日期：2026-12-29（第三轮更新：合并正式 RC6.26 基线；2026-12-31 最终收尾更新：合并至 `origin/main` `b0a9e9e`，含 Admin V2.0.5–V2.0.7）  
-状态：**开发分支实现、第二轮安全复核、隔离测试、正式基线与管理员后台基线合并（本地合并提交 `9fc9e8f`）、最终回归（Node 363/363、Workers 6/20、built 4/4、PostgreSQL 1/1、浏览器回归与正式站只读 33/33）与配置核对完成；最终候选 build `bde05ae90d2829349538`（未部署）；生产未部署账户分支，未修改生产数据库/Auth 配置/真实用户数据。**  
-实现分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`，本地合并提交 `9fc9e8f`；仍为独立开发分支，不合并 `main`、不部署生产）。  
+日期：2026-12-29（第三轮更新：合并正式 RC6.26 基线；2026-12-31 最终收尾更新：合并至 `origin/main` `b0a9e9e`，含 Admin V2.0.5–V2.0.7；真机验收整改：全局菜单与外观主题）<br>
+状态：**开发分支实现、第二轮安全复核、隔离测试、正式基线与管理员后台基线合并（本地合并提交 `9fc9e8f`）、真机验收整改（提交 `3f1522b`）、最终回归（Node 366/366、Workers 6/20、built 4/4、PostgreSQL 1/1、浏览器回归与正式站只读 33/33）与配置核对完成；最终候选 build `17157b84aed46a16f37a`（未部署生产，自动预览受 Access 保护）；生产未部署账户分支，未修改生产数据库/Auth 配置/真实用户数据。**<br>
+实现分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`，本地合并提交 `9fc9e8f`，真机验收整改提交 `3f1522b`；仍为独立开发分支，不合并 `main`、不部署生产）。<br>
 当前 Android 只读基线：`D:\projects\culipassia-android` 的 `feature/phase-1.3-full-web-parity`，HEAD `4961f51`（含 `03efa1c` 全链路 UID/打卡/收藏/护照/印章/重印/三向冲突测试与 Phase 1.3 收尾归档；初始审计基线为 `51fc05e`，本轮未修改 Android 文件）。`NATIVE-ACCOUNT-API-SPEC.md`、`CulipassiaAccountApiClient.kt`、`GoogleCredentialHelper.kt` 持续作为对接规范。
 
 > 逐步后台操作教程（登录哪个后台、菜单、字段、Client ID、Debug/Release SHA-1、验证与回滚）见单独文档：[统一账户 API 真实隔离联调配置教程](ACCOUNT-API-REAL-INTEGRATION-SETUP.md)。隔离联调前 8 项核查与历史 Preview 整改方案见 [ACCOUNT-API-ISOLATION-REVIEW.md](ACCOUNT-API-ISOLATION-REVIEW.md)；Android 对齐契约见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md)。本文保留安全审计结论、API 契约与配置摘要。
@@ -256,7 +256,7 @@ Web 带同源 `Origin` 调用上述接口时仍返回原 Web JSON 与 HttpOnly C
 - Cloudflare Workers 运行时（workerd）：`workers-tests/account-native.spec.mjs`（真实 WebCrypto RS256 验签、Google 登录、未受邀撤销、Bearer/刷新/互斥、status 开关），连同既有 4 个 Workers 测试文件。
 - 构建产物冒烟：`workers-tests/built-smoke.spec.mjs`（构建后 `dist/_worker.js` 在 workerd 中验证 status 开关与原生关闭时三个入口 503、无 Cookie）。
 - 隔离测试不访问真实 Supabase/Google/Resend，不读取或修改真实账户数据；mock fetcher 仅在测试进程内模拟上游。
-- **2026-12-31 最终收尾回归（build `bde05ae90d2829349538` / sourceCommit `9fc9e8f`）**：`npm test` 363/363；`npm run test:workers` 6 文件/20 项；`npm run test:built` 4/4；`npm run test:postgres` 1/1；`npm run data:validate` 通过（238 unique stable IDs / 238 records；246 active + 2 archived；42 local cuisine nodes）；浏览器回归（管理员入口、PWA 旧缓存升级 6/6、地图归属 5 组、管理后台 17 项、品牌 5 环境 + PWA、探索 8 组、Alpha、印章抽屉、旧域迁移）全部通过；正式站只读 33/33 通过。完整证据与候选 ZIP 见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md` 与 `release/rc6.26.1-unified-candidate.json`。
+- **2026-12-31 真机验收整改后最终回归（build `17157b84aed46a16f37a` / sourceCommit `3f1522b`）**：`npm test` 366/366（含 3 项主题测试）；`npm run test:workers` 6 文件/20 项；`npm run test:built` 4/4；`npm run test:postgres` 1/1；`npm run data:validate` 通过（238 unique stable IDs / 238 records；246 active + 2 archived；42 local cuisine nodes）；浏览器回归（菜单主题桌面/Pixel 7、管理员入口、PWA 旧缓存升级 6/6、地图归属 5 组、管理后台 17 项、品牌 5 环境 + PWA、探索 8 组、Alpha、印章抽屉、旧域迁移）全部通过；正式站只读 33/33 通过。完整证据、整改说明与新候选 ZIP 见 `RC6.26.1-PRE-RELEASE-ACCEPTANCE.md` 与 `release/rc6.26.1-unified-candidate.json`（整改前 `9fc9e8f` 的历史记录保留在 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`，其中旧 ZIP 不得用于当前发布）。
 
 ---
 

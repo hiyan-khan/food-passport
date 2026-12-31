@@ -1,7 +1,7 @@
 # Web ↔ Android（Antigravity）统一账户 API 联调对齐契约
 
 日期：2026-12-29（2026-12-31 最终收尾更新）
-Web 后端分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`（含 RC6.26 与 Admin V2.0.5–V2.0.7），本地合并提交 `9fc9e8f`；最终候选 build `bde05ae90d2829349538`；独立开发分支，不合并 `main`、不进入正式发布）
+Web 后端分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`（含 RC6.26 与 Admin V2.0.5–V2.0.7），本地合并提交 `9fc9e8f`；真机验收整改提交 `3f1522b`；最终候选 build `17157b84aed46a16f37a`；独立开发分支，不合并 `main`、不进入正式发布）
 Android 基线：`feature/phase-1.3-full-web-parity` 当前 HEAD `4961f51`（收尾归档；含 `b3b6518` 安全加固、`03efa1c` 全链路 UID/打卡/收藏/护照/印章/重印/三向冲突同步测试与 Phase 1.3 收尾报告；Debug 精确单主机 `development-unified-account.food-passport-preview.pages.dev`、Release 固定生产；详情以 Android 提交与 `docs/reports/PHASE-1.3-FINAL-CLOSEOUT-REPORT.md` 为准）
 用途：与 Antigravity 对齐三方（Snapshot v3 冲突合并、Token 单飞刷新、Debug API 地址覆盖）；Android 侧改动由 Antigravity 实施并自行编译/真机验证，本仓库不修改 Android 文件。
 
@@ -178,6 +178,6 @@ Headers 约定：已认证请求仅 `Authorization: Bearer` + `Accept: applicati
 
 - **Android 仓库状态**：`D:\projects\culipassia-android` 当前工作树干净，分支 `feature/phase-1.3-full-web-parity`，HEAD `4961f51`（`docs(reports): archive Phase 1.3 final closeout and freeze verification report`），前序 `03efa1c`（端到端 UID/打卡/收藏/护照/印章/重印/三向冲突同步测试）；`main` 维持冻结未合并、未发布 Release。本轮 Web 收尾仅只读查看，未修改或 reset 任何 Android 文件，也未在 Android 工程执行并行干扰操作。
 - **Android 归档报告摘录**（由 Android 侧出具，Web 收尾未重新执行）：`docs/reports/PHASE-1.3-FINAL-CLOSEOUT-REPORT.md` 记录 JVM 单元测试 34/34、模拟器 `Medium_Phone_API_37.0` Instrumentation 9/9 通过（覆盖三语 × 明暗 × 14 页面 84 张运行态审计）；小米 17 Pro（USB `ebafac69`）执行了冷启动/视觉/性能实测（地球仪 1330 帧 0 掉帧、UI P99 7ms、PSS 约 214.6 MB），另文档记载 HyperOS 对真机 test APK 安装保护仍使部分测试包受限，未关闭系统安全保护。上述数字为 Android 侧历史验证结论，不替代真实账户联网联调。
-- **Web 对齐基线**：候选 build `bde05ae90d2829349538` / sourceCommit `9fc9e8f`（合并 Admin V2.0.7，仅管理员入口与发布记录变化，不改统一账户 API 契约）。最终回归见 `docs/RC6.26.1-FINAL-CLOSEOUT-REPORT.md`；未修改 `server/account*.mjs`、`supabase/**`、`schema/**` 的契约字段。
+- **Web 对齐基线**：候选 build `17157b84aed46a16f37a` / sourceCommit `3f1522b`（在合并 Admin V2.0.7 的 `9fc9e8f` 基础上完成全局菜单与外观主题整改；不改统一账户 API 契约）。最终回归与候选登记见 `docs/RC6.26.1-PRE-RELEASE-ACCEPTANCE.md` 与 `release/rc6.26.1-unified-candidate.json`；未修改 `server/account*.mjs`、`supabase/**`、`schema/**` 的契约字段。
 - **当前外部阻塞（真实联调前置）**：隔离预览精确主机 `https://development-unified-account.food-passport-preview.pages.dev/api/account/status` 仍返回 `302` 至 Cloudflare Access；旧 dev `food-passport-dev`/`cvamoknezejnuqloxpat` 仍 `google=false`、三个 Auth Hooks 未启用、新账户表为空；Preview 缺 `ACCOUNT_RATE_SECRET`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、`ACCOUNT_INVITE_DB_ENABLED`/`ACCOUNT_EMAIL_UI_ENABLED=false`/`ACCOUNT_PASSWORD_ENABLED=false`，四个 `ACCOUNT_*` 开关保持 `false`，Access 精确主机 `/api/account/*` 例外未配置；负责人本地 `gradle.properties` 尚未写入 staging Web Client ID 与精确 `culipassia.apiBaseUrl`。真实 Google 登录、Refresh 轮换、Resend 发信、Web/Android 同 UID 与打卡/收藏/护照/印章同步联调均待负责人批准并完成上述配置后执行。
 - **正式站现状**：`https://culipassia.com` 为 `rc6.26-admin-v2.0.7`（build `46ed68eac36d587d7a5a`、sourceCommit `3fb92cd47dc2f8f55f5485658d19005f21f77f4a`）；`/api/account/status` 仍只返回旧字段（无 native 字段），说明统一账户 API 尚未进入生产。Android Release 仍按规范固定 `https://culipassia.com`，Debug 默认拒绝账户网络，联调仅允许精确预览主机；不得在未获批准前修改。

@@ -119,3 +119,26 @@ GET https://foodpassport.net/
 - Cache Rule 生效后应立即验证：`culipassia.com/offline-worker.js` 返回 `no-cache`/`DYNAMIC`，`version.json` 返回 `no-store`/`DYNAMIC`。
 - Access 放行前注意：当前生产（`rc6.26-admin-v2.0.7`，build `46ed68eac36d587d7a5a`）尚未包含版本化 Worker 文件。放行 `/offline-worker-*.js` 后，部署候选前匿名请求 `/offline-worker-46ed68eac36d587d7a5a.js` 预期由 302 变为 Pages 的 404（而非 200）；部署包含 RC6.26.1 的新版本后才应为 200/`no-cache`/`DYNAMIC`。
 - 分支自动预览 `food-passport-preview`（部署 `3a2cb910-f724-447b-a4b6-cdd5b4c00ff1`）整体受 Access 保护（匿名 302），不属于公开路径例外范围。完整阶段一门禁见 `docs/RC6.26.1-PRE-RELEASE-ACCEPTANCE.md`。
+
+## 2026-12-31 真机验收整改后只读复核（仍未修改 zone / Access）
+
+真机验收后完成全局菜单对齐 Android 与外观主题整改，并重新登记候选：源提交 `3f1522b`、构建 **`17157b84aed46a16f37a`**、ZIP `culipassia-alpha01-rc6.26.1-unified-3f1522b.zip`（SHA-256 `DE79659430DB11DB76B6D2E572009EB85BF3B4A9F11918D7932E272CBAC1807A`）。分支自动预览新部署 `62111625-7467-4102-bf50-91e7c2c890ed`（提交 `3f1522b`）各阶段成功，且 Preview 四个 `ACCOUNT_*` 开关保持 `false`。
+
+只读复核结果（约 2026-12-31 20:15 JST）：
+
+```text
+GET https://culipassia.com/version.json
+200  Cache-Control: no-store   build = 46ed68eac36d587d7a5a（生产未变）
+GET https://culipassia.com/offline-worker.js
+200  Cache-Control: max-age=14400   cf-cache-status: REVALIDATED（规则仍漂移）
+GET https://culipassia.com/offline-worker-bde05ae90d2829349538.js
+200  （负责人已放行的旧候选精确路径；仅覆盖旧构建）
+GET https://culipassia.com/offline-worker-17157b84aed46a16f37a.js
+302  Location: Cloudflare Access 登录页（新候选精确路径尚未放行）
+GET https://development-unified-account.food-passport-preview.pages.dev/version.json
+302  Location: Cloudflare Access 登录页
+GET https://development-unified-account.food-passport-preview.pages.dev/offline-worker-17157b84aed46a16f37a.js
+302  Location: Cloudflare Access 登录页
+```
+
+结论：负责人此前保存的 Access 规则放行了旧候选精确路径 `/offline-worker-bde05ae90d2829349538.js`，但**不覆盖新候选**；正式发布前仍需按上文规则修复 `culipassia.com` Zone Cache Rule，并在 Access 中放行 `/offline-worker-17157b84aed46a16f37a.js`（推荐前缀 `/offline-worker-*.js`）。本轮未修改 Cloudflare zone、Access、部署或生产数据。
