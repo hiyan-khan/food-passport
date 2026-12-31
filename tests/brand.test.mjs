@@ -4,6 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { relative as relativePath } from "node:path";
 import { fileURLToPath } from "node:url";
+import { brandIcon } from "../app/brand.mjs";
 
 const root = new URL("../", import.meta.url);
 const brand = "assets/brand/v1.0/";
@@ -60,4 +61,31 @@ test("home references only official icons and a canonical Open Graph image, with
   assert.equal(social.readUInt32BE(20), 1024);
   assert.match(html, /class="brand-logo" src="[^"]+web_navbar_logo_dark\.svg"/);
   assert.doesNotMatch(html, /brand-preview|assets\/icons|food-passport-mark/);
+});
+
+test("account and profile placeholders use the official standalone Culipassia icon instead of FP branding", async () => {
+  const brand = (await read("app/brand.mjs")).toString();
+  const controller = (await read("app/account/controller.mjs")).toString();
+  const shell = (await read("app/shell.mjs")).toString();
+  const readerCss = (await read("app/passport/reader.css")).toString();
+  const themeCss = (await read("app/theme.css")).toString();
+  const markup = brandIcon("account-auth-logo", 60);
+  assert.match(brand, /01_Standard_Logo\/culipassia_icon_transparent\.svg/);
+  assert.match(markup, /class="account-auth-logo"/);
+  assert.match(markup, /01_Standard_Logo\/culipassia_icon_transparent\.svg/);
+  assert.match(markup, /width="60" height="60" alt="" aria-hidden="true"/);
+  assert.doesNotMatch(markup, /FP/);
+  assert.match(controller, /brandIcon\("account-auth-logo", 60\)/);
+  assert.match(controller, /brandIcon\("account-mark-logo", 44\)/);
+  assert.doesNotMatch(controller, />FP</);
+  assert.doesNotMatch(controller, /\|\|\s*"FP"/);
+  assert.doesNotMatch(controller, /"FP"\.slice/);
+  assert.doesNotMatch(shell, /\|\|\s*"FP"/);
+  assert.doesNotMatch(shell, /\?\s*'FP'\s*:/);
+  assert.doesNotMatch(shell, />FP</);
+  assert.match(readerCss, /\.account-auth-logo\s*\{[^}]*width:\s*60px;[^}]*height:\s*60px;[^}]*object-fit:\s*contain/);
+  assert.match(readerCss, /\.account-mark-logo\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;[^}]*object-fit:\s*contain/);
+  assert.match(readerCss, /\.account-auth-mark\s*\{[^}]*overflow:\s*hidden/);
+  assert.match(themeCss, /html\[data-theme="light"\]\s+\.account-auth-mark\s*\{/);
+  assert.match(themeCss, /html\[data-theme="light"\]\s+\.account-mark\s*\{/);
 });

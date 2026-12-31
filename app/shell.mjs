@@ -346,7 +346,7 @@ function stampVisual(award) {
   }
   const stamp = commemorativeStampByAwardId(award.id);
   if (stamp && ['final-signoff', 'candidate-review'].includes(stamp.artworkStatus)) return artworkMask(stamp.artwork, 'stamp-formal-art');
-  return '<span>' + esc(stampTitle(award)) + '</span><small>' + esc(award.type === 'journey' ? 'FP' : award.subjectId.toUpperCase().slice(0,3)) + '</small>';
+  return '<span>' + esc(stampTitle(award)) + '</span><small>' + esc((award.subjectId || award.type || '').toUpperCase().slice(0,3)) + '</small>';
 }
 function renderPlacement(placement, interactive = false) {
   const award = user.awards.find((item) => item.id === placement.awardId);
@@ -838,7 +838,7 @@ function renderMine(reopenVisits = false) {
   const copy = accountCopy(user.locale);
   const displayName = identity ? (identity.nickname || copy.account) : t("mine");
   const subline = identity ? (identity.uid ? `${copy.uidLabel} ${identity.uid}` : t("accountProfile")) : "";
-  const avatar = identity ? esc((identity.nickname || identity.email || "FP").slice(0, 1).toUpperCase()) :
+  const avatar = identity ? esc((identity.nickname || identity.email || "C").slice(0, 1).toUpperCase()) :
     `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>`;
   const accountAction = identity ?
     `<button id="mine-settings" class="v02-secondary v02-mine-settings" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z"/><path d="m19 13.5 1.4 1.1-1.8 3.1-1.7-.7a7 7 0 0 1-1.8 1l-.2 1.9h-3.6l-.2-1.9a7 7 0 0 1-1.8-1l-1.7.7-1.8-3.1L8 13.5a7 7 0 0 1 0-2.1L6.6 10.3l1.8-3.1 1.7.7a7 7 0 0 1 1.8-1l.2-1.9h3.6l.2 1.9a7 7 0 0 1 1.8 1l1.7-.7 1.8 3.1-1.4 1.1a7 7 0 0 1 0 2.1Z"/></svg><span>${esc(copy.settings)}</span></button>` :

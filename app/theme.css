@@ -274,12 +274,11 @@ html[data-theme="light"] .account-dialog .about-header {
 }
 html[data-theme="light"] .account-dialog .about-header h2 { color: var(--cream); }
 html[data-theme="light"] .account-mark {
-  color: var(--gold-soft);
-  background: radial-gradient(circle at 35% 25%, rgba(217, 184, 109, .24), rgba(217, 184, 109, .06));
+  border-color: rgba(141, 104, 34, .45);
+  background: radial-gradient(circle at 35% 25%, rgba(217, 184, 109, .32), rgba(255, 253, 247, .92));
 }
 html[data-theme="light"] .account-auth-mark {
   border-color: rgba(141, 104, 34, .45);
-  color: #6b4b10;
   background: linear-gradient(145deg, rgba(217, 184, 109, .28), rgba(255, 253, 247, .95));
   box-shadow: 0 10px 26px rgba(46, 35, 15, .14), inset 0 1px 0 rgba(255, 255, 255, .6);
 }

@@ -204,6 +204,7 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
     `assets-${namespace}/passports/asia/emblem.webp`,
     `assets-${namespace}/passports/stamps/archive/countries/hk.webp`,
     `assets-${namespace}/passports/stamps/archive/countries/mo.webp`,
+    `assets-${namespace}/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg`,
     `assets-${namespace}/brand/v1.0/03_Web_Favicon/web_navbar_logo_dark.svg`, "favicon.ico",
     `manifest-${namespace}.webmanifest`,
     `assets-${namespace}/brand/v1.0/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png`

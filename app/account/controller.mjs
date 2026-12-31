@@ -1,4 +1,4 @@
-import { brandLockup } from "../brand.mjs";
+import { brandIcon, brandLockup } from "../brand.mjs";
 import { accountCopy } from "./copy.mjs";
 import { accountSnapshot, attachLocalPhotos, guestMergeConflicts, hasAccountData, mergeGuestIntoAccount, reconcileAccount, replaceAccountWithGuest, resolveGuestMerge, sameAccountSnapshot, syncAccount } from "./sync.mjs";
 import { createUserState } from "../passport/model.mjs";
@@ -146,7 +146,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
       const hasPassword = fields.some((field) => /type="password"/.test(field.attributes || ""));
       return `<form data-account-form="${formName}" class="account-auth-form">${fields.map((field) => fieldMarkup(field, formName)).join("")}${hasPassword ? `<p class="account-password-status" data-password-status role="status"></p>` : ""}${submitButton(submit)}</form>`;
     };
-    const authHero = (title, body) => `<div class="account-auth-hero"><span class="account-auth-mark" aria-hidden="true">FP</span><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
+    const authHero = (title, body) => `<div class="account-auth-hero"><span class="account-auth-mark" aria-hidden="true">${brandIcon("account-auth-logo", 60)}</span><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
     const authTabs = (active) => `<div class="account-auth-tabs" role="tablist">
       <button type="button" role="tab" aria-selected="${active === "password"}" class="account-auth-tab${active === "password" ? " is-active" : ""}" data-account-action="auth-password">${esc(t.authPasswordTab)}</button>
       <button type="button" role="tab" aria-selected="${active === "code"}" class="account-auth-tab${active === "code" ? " is-active" : ""}" data-account-action="auth-code">${esc(t.authCodeTab)}</button></div>`;
@@ -169,8 +169,8 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const button = (key, label, kind = "secondary") => `<button class="v02-${kind}${key.startsWith("delete") ? " account-danger-button" : ""}" type="button" data-account-action="${key}">${esc(label)}</button>`;
     const resend = () => `<button type="button" class="v02-quiet" data-account-action="resend" ${cooldown > Date.now() ? "disabled" : ""}>${esc(t.resend)}</button>`;
     const section = (title, body, className = "") => `<section class="account-section ${className}"><h3>${esc(title)}</h3>${body}</section>`;
-    const hero = (title, body) => `<div class="account-hero"><span class="account-mark" aria-hidden="true">FP</span><div><h3>${esc(title)}</h3><p>${esc(body)}</p></div></div>`;
-    const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "FP").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small>${profile.uid ?
+    const hero = (title, body) => `<div class="account-hero"><span class="account-mark" aria-hidden="true">${brandIcon("account-mark-logo", 44)}</span><div><h3>${esc(title)}</h3><p>${esc(body)}</p></div></div>`;
+    const identity = profile ? `<div class="account-identity"><span class="account-avatar" aria-hidden="true">${esc((profile.nickname || profile.email || "C").slice(0, 1).toUpperCase())}</span><div><strong>${esc(profile.nickname || t.account)}</strong><small>${esc(profile.email || "")}</small>${profile.uid ?
       `<small class="account-uid"><span>${esc(t.uidLabel)}</span> <code>${esc(profile.uid)}</code> <button type="button" class="v02-quiet" data-account-action="copy-uid">${esc(t.copyUid)}</button></small>` : ""}</div></div>` : "";
     const captcha = () => captchaRequired ? `<div class="account-captcha" data-account-captcha></div>` : "";
     const googleButton = () => googleEnabled ? `<button type="button" class="account-google" data-account-action="google">
