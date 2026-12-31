@@ -73,6 +73,12 @@ async function appReady(page) {
 async function capture(page, name) {
   if (artifacts) await page.screenshot({ path: resolve(artifacts, name + ".png"), animations: "disabled" });
 }
+function namespaceOf(entries) {
+  return entries.find(name => /^app-[a-f0-9]{12}$/.test(name))?.slice(4) || null;
+}
+async function candidateNamespace() {
+  return namespaceOf(await readdir(candidate));
+}
 async function assertBrand(page, selector) {
   await page.locator(selector).waitFor({ state: "visible" });
   assert.ok(await page.locator(selector).evaluate(async image => {
@@ -92,7 +98,7 @@ async function visualCase(name, engine, options) {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.on("response", response => {
-      if (response.url().startsWith(base + "/" + brand) && response.status() >= 400) errors.push(response.url());
+      if (/\/assets(?:-[a-f0-9]+)?\/brand\//.test(response.url()) && response.status() >= 400) errors.push(response.url());
     });
     assert.equal((await page.goto(base)).status(), 200);
     await appReady(page);
@@ -106,8 +112,8 @@ async function visualCase(name, engine, options) {
     }));
     await capture(page, name + "-app-dark");
 
-    await page.locator("#global-menu-button").click();
-    await page.locator("#global-about-open").click();
+    await page.locator('[data-tab="mine"]').click();
+    await page.locator("#mine-about").click();
     await assertBrand(page, "#about-page .brand-lockup");
     await capture(page, name + "-about-dark");
 
@@ -147,16 +153,38 @@ async function pwaUpgrade(keepOpen = false) {
       return state.favorites;
     });
     assert.notEqual(build, oldBuild);
+    const candidateVersioned = Boolean(await candidateNamespace());
+    const baselineLegacy = !namespaceOf(await readdir(baseline));
+    const namespace = await candidateNamespace();
+    const assetBase = namespace ? `assets-${namespace}/brand/v1.0` : brand;
+    const maskable = `/${assetBase}/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png`;
     dist = candidate;
     traceUpgrade = true;
     let navigations = 0;
     page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
-    if (process.env.BRAND_CASES === "legacy-versioned-check") {
+    if (candidateVersioned && baselineLegacy) {
+      // A page opened while a legacy worker still controls it receives the new
+      // namespaced HTML, then automatically switches to this build's versioned
+      // worker without showing an update banner or mixing cached bytes.
+      await page.reload();
+      await appReady(page);
+      await page.waitForFunction(build =>
+        document.querySelector('meta[name="food-passport-build"]').content === build, build, { timeout: 30000 });
+      navigations = 0;
+      await page.waitForFunction(async build => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        const controller = navigator.serviceWorker.controller;
+        return Boolean(controller && registration?.active &&
+          new URL(controller.scriptURL).pathname === `/offline-worker-${build}.js` &&
+          registration.active.scriptURL === controller.scriptURL && !registration.waiting);
+      }, build, { timeout: 30000 });
+      assert.equal(await page.locator(".app-update").isVisible(), false);
+    } else if (process.env.BRAND_CASES === "legacy-versioned-check") {
       // Diagnostic only: ask the browser to fetch the exact published
-      // worker without reload, activation or synthetic consent.
+      // versioned worker without reload, activation or synthetic consent.
       await page.evaluate(async () => {
         const { build } = await (await fetch("/version.json", { cache: "no-store" })).json();
-        void navigator.serviceWorker.register(`/offline-worker.js?v=${build}`,
+        void navigator.serviceWorker.register(`/offline-worker-${build}.js`,
           { scope: "/", updateViaCache: "none" });
       });
     } else if (process.env.BRAND_CASES?.includes("browser-check")) {
@@ -166,51 +194,52 @@ async function pwaUpgrade(keepOpen = false) {
     } else {
       await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     }
-    // A published version is not a ready worker. RC6.23 can display its
-    // banner while update() is still checking or the worker is installing.
-    await until(page, async () => page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.getRegistration();
-      return registration?.waiting?.state === "installed";
-    }));
-    assert.equal(navigations, 0);
-    if (keepOpen) {
-      await page.locator(".app-update button:not(.app-update-later)").click();
-    } else {
-      const waitingScript = await page.evaluate(async () =>
-        (await navigator.serviceWorker.getRegistration()).waiting.scriptURL);
-      const reopened = await context.newPage();
-      const observer = await context.newCDPSession(reopened);
-      let released = false, closed = false;
-      observer.on("ServiceWorker.workerVersionUpdated", ({ versions }) => {
-        if (closed && versions.some(worker => worker.scriptURL === waitingScript && worker.status === "activated")) {
-          released = true;
-        }
-      });
-      await observer.send("ServiceWorker.enable");
-      closed = true;
-      await page.close();
-      await until(reopened, () => released);
-      page = reopened;
-      await page.goto(base);
+    if (!(candidateVersioned && baselineLegacy)) {
+      // A published version is not a ready worker. RC6.23 can display its
+      // banner while update() is still checking or the worker is installing.
+      await until(page, async () => page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        return registration?.waiting?.state === "installed";
+      }));
+      assert.equal(navigations, 0);
+      if (keepOpen) {
+        await page.locator(".app-update button:not(.app-update-later)").click();
+      } else {
+        const waitingScript = await page.evaluate(async () =>
+          (await navigator.serviceWorker.getRegistration()).waiting.scriptURL);
+        const reopened = await context.newPage();
+        const observer = await context.newCDPSession(reopened);
+        let released = false, closed = false;
+        observer.on("ServiceWorker.workerVersionUpdated", ({ versions }) => {
+          if (closed && versions.some(worker => worker.scriptURL === waitingScript && worker.status === "activated")) {
+            released = true;
+          }
+        });
+        await observer.send("ServiceWorker.enable");
+        closed = true;
+        await page.close();
+        await until(reopened, () => released);
+        page = reopened;
+        await page.goto(base);
+      }
+      try {
+        await page.waitForFunction(build =>
+          document.querySelector('meta[name="food-passport-build"]').content === build &&
+          Boolean(navigator.serviceWorker.controller), build, { timeout: 30000 });
+      } catch (error) {
+        const status = await page.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          return { build: document.querySelector('meta[name="food-passport-build"]').content,
+            active: registration?.active?.scriptURL, waiting: registration?.waiting?.state,
+            installing: registration?.installing?.state, caches: await caches.keys() };
+        });
+        const failures = [...upgradeRequests].filter(([, status]) => status !== 200);
+        throw new Error(`Upgrade did not load ${build}: ${JSON.stringify(status)}. Requests: ${upgradeRequests.size}. Update requests: ${JSON.stringify([...upgradeRequests].filter(([url]) => /offline-worker|version\.json|^\/$/.test(url)))}. Failures: ${JSON.stringify(failures)}`, { cause: error });
+      }
     }
     const cdp = await context.newCDPSession(page);
-    try {
-      await page.waitForFunction(build =>
-        document.querySelector('meta[name="food-passport-build"]').content === build &&
-        Boolean(navigator.serviceWorker.controller), build, { timeout: 30000 });
-    } catch (error) {
-      const status = await page.evaluate(async () => {
-        const registration = await navigator.serviceWorker.getRegistration();
-        return { build: document.querySelector('meta[name="food-passport-build"]').content,
-          active: registration?.active?.scriptURL, waiting: registration?.waiting?.state,
-          installing: registration?.installing?.state, caches: await caches.keys() };
-      });
-      const failures = [...upgradeRequests].filter(([, status]) => status !== 200);
-      throw new Error(`Upgrade did not load ${build}: ${JSON.stringify(status)}. Requests: ${upgradeRequests.size}. Update requests: ${JSON.stringify([...upgradeRequests].filter(([url]) => /offline-worker|version\.json|^\/$/.test(url)))}. Failures: ${JSON.stringify(failures)}`, { cause: error });
-    }
     await appReady(page);
     await assertBrand(page, ".brand-logo");
-    const maskable = `/${brand}/04_App_PWA/ivory_bg/pwa-maskable-ivory-512x512.png`;
     const deadline = Date.now() + 25000;
     let result;
     do {
@@ -234,6 +263,14 @@ async function pwaUpgrade(keepOpen = false) {
     assert.ok(result.files.includes(maskable), "official maskable icon was warmed");
     assert.ok(result.files.every(path => !path.startsWith("/api/") && !path.startsWith("/brand-preview/") &&
       !path.startsWith("/assets/icons/") && !path.includes("food-passport-mark")));
+    if (namespace) {
+      assert.ok(result.files.filter(path => path !== "/favicon.ico").every(path =>
+        path.startsWith(`/app-${namespace}/`) || path.startsWith(`/data-${namespace}/`) ||
+        path.startsWith(`/assets-${namespace}/`) || path === `/manifest-${namespace}.webmanifest` ||
+        path === "/index.html" || path === "/"),
+        "versioned worker cache contains only namespaced paths");
+      assert.ok(!result.files.some(path => /^\/(?:app|data|assets)\//.test(path)));
+    }
     const { installabilityErrors } = await Promise.race([
       cdp.send("Page.getInstallabilityErrors"),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Installability diagnostics timed out")), 12000).unref())
@@ -241,9 +278,9 @@ async function pwaUpgrade(keepOpen = false) {
     assert.deepEqual(installabilityErrors, [], "Chromium installability diagnostics");
     await context.setOffline(true);
     assert.equal(await page.evaluate(async url => (await fetch(url)).status,
-      `/${brand}/03_Web_Favicon/web_navbar_logo_dark.svg`), 200);
+      `/${assetBase}/03_Web_Favicon/web_navbar_logo_dark.svg`), 200);
     assert.ok(navigations <= 2, "the reopened app does not enter a refresh loop");
-    console.log(`PASS ${baseline} → ${candidate} PWA upgrade (${keepOpen ? "existing tab" : "reopened"}), installability, cached icon and local data`);
+    console.log(`PASS ${baseline} → ${candidate} PWA upgrade (${candidateVersioned && baselineLegacy ? "legacy auto-repair" : keepOpen ? "existing tab" : "reopened"}), installability, cached icon and local data`);
   } finally {
     dist = candidate;
     traceUpgrade = false;
@@ -268,29 +305,46 @@ async function until(page, predicate) {
 }
 
 async function consentUpgrade() {
+  dist = candidate;
   const { worker, assets } = builds.get(candidate);
   const current = JSON.parse(assets.get(resolve(candidate, "version.json"))).build;
-  // Simulate the next RC6.24 package with the same app code and a new
-  // generated build fingerprint. No production URL or state is used.
+  const entries = await readdir(candidate);
+  const currentNs = namespaceOf(entries);
+  assert.ok(currentNs, "candidate must be namespaced");
+  const nextNs = currentNs.replace(/^./, currentNs[0] === "a" ? "b" : "a");
+  const currentShellPath = `/app-${currentNs}/shell.css`;
+  // Simulate the next namespaced package with the same data and app code plus
+  // one changed stylesheet, generating a new namespace and build fingerprint.
   const next = current.replace(/^./, current[0] === "a" ? "b" : "a");
   const nextDir = candidate + "-next-fixture";
-  builds.set(nextDir, { worker, assets: new Map([...assets].map(([path, bytes]) => {
-    const relative = path.slice(candidate.length + 1).replaceAll("\\", "/");
-    return [resolve(nextDir, relative), ["version.json", "index.html", "offline-worker.js"].includes(relative)
-      ? Buffer.from(bytes.toString().replaceAll(current, next)) :
-      relative === "app/shell.css" ? Buffer.from(bytes.toString() + "\n/* next-build-fixture */") : bytes];
-  })) });
+  const candidateRoot = resolve(candidate);
+  const textRelative = (relative) =>
+    /^(?:index\.html|legacy-migration\.html|privacy\.html|terms\.html|version\.json|manifest-[a-f0-9]+\.webmanifest|offline-worker(?:-[a-f0-9]+)?\.js)$/.test(relative) ||
+    /^(?:app|data)-[a-f0-9]+\//.test(relative);
+  const nextAssets = new Map([...assets].map(([path, bytes]) => {
+    const relative = path.slice(candidateRoot.length + 1).replaceAll("\\", "/");
+    const nextRelative = relative.replaceAll(currentNs, nextNs)
+      .replace(`offline-worker-${current}.js`, `offline-worker-${next}.js`);
+    let nextBytes = bytes;
+    if (textRelative(relative)) {
+      let text = bytes.toString("utf8").replaceAll(currentNs, nextNs).replaceAll(current, next);
+      if (relative === `app-${currentNs}/shell.css`) text += "\n/* next-build-fixture */";
+      nextBytes = Buffer.from(text);
+    }
+    return [resolve(nextDir, nextRelative), nextBytes];
+  }));
+  builds.set(nextDir, { worker, assets: nextAssets });
   const browser = await launch(chromium);
   try {
     const context = await browser.newContext();
-    const peer = await context.newPage(), page = await context.newPage();
-    for (const tab of [peer, page]) {
+    const peer = await context.newPage(), page = await context.newPage(), reloadTab = await context.newPage();
+    for (const tab of [peer, page, reloadTab]) {
       await tab.goto(base);
       await appReady(tab);
       await tab.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     }
-    const original = await page.evaluate(async () => {
-      await (await fetch("/app/shell.css")).text();
+    const original = await page.evaluate(async (shellPath) => {
+      await (await fetch(shellPath)).text();
       await caches.open("independent-test-cache");
       localStorage.setItem("rc624-fixture", "local setting");
       const { createUserStore } = await import("/app/passport/store.mjs");
@@ -299,8 +353,8 @@ async function consentUpgrade() {
       state.favorites.push({ restaurantId: "update-fixture" });
       await store.saveState(state);
       return state.favorites;
-    });
-    await until(page, () => page.evaluate(async () => Boolean(await caches.match("/app/shell.css"))));
+    }, currentShellPath);
+    await until(page, () => page.evaluate(async (shellPath) => Boolean(await caches.match(shellPath)), currentShellPath));
     let peerNavigations = 0, navigations = 0;
     peer.on("framenavigated", frame => { if (frame === peer.mainFrame()) peerNavigations++; });
     page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
@@ -358,15 +412,32 @@ async function consentUpgrade() {
     assert.equal(peerNavigations, 1);
     assert.equal(navigations, 0);
     assert.equal(await page.locator('meta[name="food-passport-build"]').getAttribute("content"), current);
-    const css = async tab => tab.evaluate(async () => (await fetch("/app/shell.css")).text());
+    const css = async tab => tab.evaluate(async () => {
+      const href = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .map(link => link.href).find(value => value.endsWith("/shell.css"));
+      if (!href) throw new Error("versioned shell stylesheet link is missing");
+      return (await fetch(new URL(href).pathname)).text();
+    });
     assert.match(await css(peer), /next-build-fixture/);
     assert.doesNotMatch(await css(page), /next-build-fixture/, "existing tab retains its scoped stylesheet");
+    assert.notEqual(new URL(await page.evaluate(async () =>
+      [...document.querySelectorAll('link[rel="stylesheet"]')].map(link => link.href).find(value => value.endsWith("/shell.css")))).pathname,
+      `/app-${nextNs}/shell.css`);
+    assert.equal(await reloadTab.locator('meta[name="food-passport-build"]').getAttribute("content"), current);
+    await reloadTab.locator(".app-update").waitFor({ state: "visible" });
+    assert.equal(await reloadTab.evaluate(async () =>
+      new URL(navigator.serviceWorker.controller.scriptURL).pathname), `/offline-worker-${next}.js`);
+    await reloadTab.locator(".app-update button:not(.app-update-later)").click();
+    await until(reloadTab, async () =>
+      await reloadTab.locator('meta[name="food-passport-build"]').getAttribute("content") === next);
+    await appReady(reloadTab);
+    assert.match(await css(reloadTab), /next-build-fixture/);
     assert.deepEqual(await peer.evaluate(async () => {
       const { createUserStore } = await import("/app/passport/store.mjs");
       return { favorites: (await createUserStore().getState()).favorites,
         local: localStorage.getItem("rc624-fixture"), independent: (await caches.keys()).includes("independent-test-cache") };
     }), { favorites: original, local: "local setting", independent: true });
-    console.log("PASS waiting worker, background/online discovery, later, Japanese/English controls, account dialog guard, single-tab consent, peer and local data retention");
+    console.log("PASS waiting worker, background/online discovery, later, Japanese/English controls, account dialog guard, single-tab consent, peer cache isolation, controller-already-new reload prompt and local data retention");
   } finally {
     dist = candidate;
     builds.delete(nextDir);
@@ -389,7 +460,7 @@ async function comparePageLoad() {
           measurements.push(await page.evaluate(() => ({
             appReadyMs: Math.round(performance.getEntriesByName("app-ready")[0].startTime),
             brandBytes: performance.getEntriesByType("resource")
-              .filter(entry => /\/assets\/(brand\/|branding\/)/.test(entry.name))
+              .filter(entry => /\/assets(?:-[a-f0-9]+)?\/(brand\/|branding\/)/.test(entry.name))
               .reduce((bytes, entry) => bytes + entry.encodedBodySize, 0)
           })));
         } finally { await context.close(); }

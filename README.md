@@ -45,4 +45,11 @@ python -m http.server 3000 --directory dist
 
 使用 [现有护照标志](assets/branding/food-passport-logo.png) 或等比例透明版。代码为 MIT，第三方素材和数据按其来源授权使用。地图见[署名](assets/maps/ATTRIBUTION.md)。
 
-[Culipassia 域名迁移与回滚](docs/CULIPASSIA-DOMAIN-MIGRATION.md)
+- [Culipassia 域名迁移与回滚](docs/CULIPASSIA-DOMAIN-MIGRATION.md)
+- [跨平台统一账户 API：契约、安全审计与人工配置](docs/UNIFIED-ACCOUNT-API.md)
+- [统一账户 API 真实隔离联调配置教程](docs/ACCOUNT-API-REAL-INTEGRATION-SETUP.md)
+- [统一账户 API 隔离联调前 8 项核查与历史 Preview 整改方案](docs/ACCOUNT-API-ISOLATION-REVIEW.md)
+- [统一账户 API 受限范围隔离整改报告（2026-12-29）](docs/ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)
+- [Web ↔ Android 统一账户联调对齐契约](docs/ACCOUNT-API-ANDROID-ALIGNMENT.md)
+- [RC6.26.1 最终收尾与冻结交付报告](docs/RC6.26.1-FINAL-CLOSEOUT-REPORT.md)
+- [RC6.26.1 收尾与发布前验收记录（Web First 阶段一）](docs/RC6.26.1-PRE-RELEASE-ACCEPTANCE.md)

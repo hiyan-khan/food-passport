@@ -42,7 +42,7 @@ async function waitReady(page) {
     node.classList.contains("is-visible")), null, { timeout: 15000 });
 }
 async function diagnostics(page) {
-  return page.evaluate(async () => (await import("/app/explore.mjs")).globeDiagnostics());
+  return page.evaluate(() => window.foodPassportExplore.globeDiagnostics());
 }
 async function waitDiag(page, predicate, timeout = 15000) {
   const started = Date.now();
@@ -67,7 +67,7 @@ async function goCountry(page) {
 }
 async function sampleColor(page, lat, lon) {
   return page.evaluate(async ({ lat, lon }) => {
-    const diag = (await import("/app/explore.mjs")).globeDiagnostics();
+    const diag = window.foodPassportExplore.globeDiagnostics();
     const { projectUnit } = await import("/app/globe/camera.mjs");
     const [px, py, pz] = projectUnit(lat, lon, diag.center.lat, diag.center.lon);
     const x = Math.round(diag.canvas.centerX + diag.canvas.radius * diag.zoom * px);
@@ -95,7 +95,7 @@ function canvasToClient(rect, point, diag) {
 }
 async function pointOnCanvas(page, lat, lon) {
   const data = await page.evaluate(async ({ lat, lon }) => {
-    const diag = (await import("/app/explore.mjs")).globeDiagnostics();
+    const diag = window.foodPassportExplore.globeDiagnostics();
     const { projectUnit } = await import("/app/globe/camera.mjs");
     const [px, py] = projectUnit(lat, lon, diag.center.lat, diag.center.lon);
     return {
@@ -108,7 +108,7 @@ async function pointOnCanvas(page, lat, lon) {
   return canvasToClient(rect, data, data.diag);
 }
 async function seedFutureCatalog(page) {
-  await page.route("**/data/cities/tokyo/*.json", async (route) => {
+  await page.route(/\/data-[a-f0-9]+\/cities\/tokyo\/[^/]+\.json$/, async (route) => {
     const response = await route.fetch();
     const catalog = await response.json();
     const baseRow = catalog.restaurants.find((row) => row.release_status === "verified");
@@ -175,6 +175,7 @@ try {
       await goCountry(page);
       await waitDiag(page, (value) => value.highlighted === "cn" && value.level === "country");
       const chinaLabel = page.locator('.globe-label.is-visible[data-kind="country"][data-node-id="cn"]');
+      await chinaLabel.waitFor({ state: "visible", timeout: 5000 });
       assert.ok(await chinaLabel.count() > 0, `${viewName}/${scheme} China country label visible`);
       await chinaLabel.click();
       await waitDiag(page, (value) => value.focus === "cn" && (value.level === "local" || value.level === "country"));
@@ -233,7 +234,8 @@ try {
     await waitDiag(futurePage, (value) => value.level === "local");
   }
   const localIds = await futurePage.evaluate(async () => {
-    const { configureTaxonomy, explorationCatalog } = await import("/app/catalog/queries.mjs");
+    const moduleBase = new URL("./", document.querySelector('script[type="module"][src*="/boot.mjs"]').src).href;
+    const { configureTaxonomy, explorationCatalog } = await import(moduleBase + "catalog/queries.mjs");
     configureTaxonomy(window.__FOOD_TAXONOMY);
     return explorationCatalog(window.__FOOD_DATA, window.__FOOD_TAXONOMY, window.__FOOD_CITY_ID).labels("local", "cn")
       .map((node) => ({ id: node.id, rows: node.rows.length, lat: node.lat, lon: node.lon }));

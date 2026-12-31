@@ -108,6 +108,16 @@ try {
   await page.locator("#v02-favorite-button").click();
   await accountDialog.waitFor({ state: "visible" });
   await accountDialog.getByRole("button", { name: /Google 登录/ }).waitFor();
+  const authMark = accountDialog.locator(".account-auth-mark");
+  const authLogo = authMark.locator("img.account-auth-logo");
+  assert.equal(await authMark.innerText(), "");
+  assert.equal(await authLogo.count(), 1);
+  assert.match(await authLogo.getAttribute("src"), /01_Standard_Logo\/culipassia_icon_transparent\.svg$/);
+  assert.ok(await authLogo.evaluate(async (image) => {
+    await image.decode();
+    const rect = image.getBoundingClientRect();
+    return image.naturalWidth > 0 && rect.width === rect.height && getComputedStyle(image).objectFit === "contain";
+  }));
   assert.match(await accountDialog.innerText(), /登录后使用个人功能/);
   assert.match(await accountDialog.innerText(), /游客可以自由探索全球美食/);
   assert.equal((await guestState()).favorites.length, 0);
@@ -175,8 +185,9 @@ try {
   await page.waitForFunction(() => document.querySelector(".world-label h1")?.textContent === "Find your next meal around the globe");
   assert.equal(await page.evaluate(() => localStorage.getItem("food-passport-locale")), null);
   assert.equal((await guestState()).locale, "zh-CN");
-  await page.locator("#global-exploration-filters").click();
-  await page.waitForFunction(() => document.querySelector("#restaurants-view")?.hidden === false);
+  await page.locator("#global-menu-close").click();
+  await page.locator('[data-tab="restaurants"]').click();
+  await page.locator("#directory-advanced > summary").click();
   assert.equal(await page.locator("#directory-advanced").evaluate(node => node.open), true);
   await page.locator("#diet-picker > summary").click();
   await page.locator('#diet-options input[value="halal_friendly"]').check();

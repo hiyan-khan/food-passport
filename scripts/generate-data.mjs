@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { basename } from "node:path";
+import { basename, join, relative as relativePath } from "node:path";
+import { fileURLToPath } from "node:url";
 import { validateAbout, validateArchivedCountryStamps, validateCityCatalog, validateGlobalTaxonomy, validateManifest } from "../app/catalog/validation.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 import { mapFeatureCountryId } from "../app/globe/ownership.mjs";
@@ -89,7 +90,7 @@ if (acceptance || offline || accountPilot) {
     .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@culipassia.com" : "")}`));
 }
 if (accountPilot) {
-  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n");
+  await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/manifest-*.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n\n/offline-worker-*.js\n  Cache-Control: no-cache\n");
   await writeFile(fromBuild("robots.txt"), "User-agent: *\nDisallow: /\nSitemap: https://culipassia.com/sitemap.xml\n");
 }
 await writeFile(fromBuild("privacy.html"), legalPage("privacy"));
@@ -150,10 +151,98 @@ for (const city of manifest.cities.filter((item) => item.status === "open")) {
   console.log(`${city.id}: ${openCount} searchable stores, ${restaurants.length - openCount} memorial entries (${city.dataVersion})`);
 }
 await write("data/manifest.json", manifest);
-const versionPaths = (await readdir(pending, { recursive: true }))
-  .map((path) => path.replaceAll("\\", "/"))
+const pendingRoot = fileURLToPath(pending);
+const pendingFiles = async () => (await readdir(pending, { recursive: true, withFileTypes: true }))
+  .filter((entry) => entry.isFile())
+  .map((entry) => relativePath(pendingRoot, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
+// Content-addressed namespace. New HTML only references these paths, so older
+// service workers (whose allowlists contain only canonical app/, data/ and
+// assets/ paths) pass them through to the network instead of serving stale
+// cached bytes. The namespace is derived without the build ID or worker itself.
+const namespaceInputs = (await pendingFiles())
+  .filter((path) => /^(?:app\/|data\/|assets\/|manifest\.webmanifest$|index\.html$|legacy-migration\.html$)/.test(path))
+  .sort();
+const namespaceHash = createHash("sha256");
+for (const path of namespaceInputs) {
+  namespaceHash.update(path).update("\0").update(await readFile(fromBuild(path)));
+}
+const ns = namespaceHash.digest("hex").slice(0, 12);
+const versionedGeography = {
+  ...geography,
+  boundaryResourceUrl: `../../assets-${ns}/maps/ne-50m-admin0.geojson`,
+  ownershipResourceUrl: `../../assets-${ns}/maps/country-ownership.png`
+};
+const versionedGeographyVersion = createHash("sha256").update(JSON.stringify(versionedGeography)).digest("hex").slice(0, 16);
+const canonicalGeographyPath = manifest.global.geographyUrl;
+await cp(fromBuild("data/"), fromBuild(`data-${ns}/`), { recursive: true });
+await rm(fromBuild(`data-${ns}/${canonicalGeographyPath}`), { force: true });
+await writeFile(fromBuild(`data-${ns}/global/geography-${versionedGeographyVersion}.json`),
+  JSON.stringify({ ...versionedGeography, contentVersion: versionedGeographyVersion }));
+const versionedManifest = structuredClone(manifest);
+versionedManifest.global.geographyUrl = `global/geography-${versionedGeographyVersion}.json`;
+versionedManifest.global.geographyVersion = versionedGeographyVersion;
+if (versionedManifest.global.cuisinesUrl !== manifest.global.cuisinesUrl ||
+    versionedManifest.global.aboutUrl !== manifest.global.aboutUrl) {
+  throw new Error("Versioned manifest unexpectedly changed non-geography resource paths");
+}
+await writeFile(fromBuild(`data-${ns}/manifest.json`), JSON.stringify(versionedManifest, null, 2) + "\n");
+
+await cp(fromBuild("assets/"), fromBuild(`assets-${ns}/`), { recursive: true });
+await cp(fromBuild("app/"), fromBuild(`app-${ns}/`), { recursive: true });
+async function rewriteVersionedApp(relative, replacements) {
+  const target = fromBuild(`app-${ns}/${relative}`);
+  let text = await readFile(target, "utf8");
+  for (const [from, to] of replacements) {
+    if (!text.includes(from)) throw new Error(`Versioned app/${relative} is missing expected reference: ${from}`);
+    text = text.replaceAll(from, to);
+  }
+  await writeFile(target, text);
+}
+await rewriteVersionedApp("boot.mjs", [['new URL("../data/manifest.json"', `new URL("../data-${ns}/manifest.json"`]]);
+await rewriteVersionedApp("explore.mjs", [
+  ['new URL("../data/manifest.json"', `new URL("../data-${ns}/manifest.json"`],
+  ['"../../assets/maps/', `"../../assets-${ns}/maps/`]
+]);
+await rewriteVersionedApp("brand.mjs", [['"../assets/brand/', `"../assets-${ns}/brand/`]]);
+await rewriteVersionedApp("passport/artwork.mjs", [['"./assets/passports"', `"./assets-${ns}/passports"`]]);
+await rewriteVersionedApp("shell.mjs", [['"./assets/passports/marks.svg#journey"', `"./assets-${ns}/passports/marks.svg#journey"`]]);
+await rewriteVersionedApp("legacy-migration.mjs", [
+  ['"/data/manifest.json"', `"/data-${ns}/manifest.json"`],
+  ['new URL("/data/", location.origin)', `new URL("/data-${ns}/", location.origin)`]
+]);
+
+const pwaManifest = JSON.parse(await readFile(fromBuild("manifest.webmanifest"), "utf8"));
+pwaManifest.icons = pwaManifest.icons.map((icon) => ({ ...icon, src: icon.src.replace("./assets/", `./assets-${ns}/`) }));
+if (pwaManifest.icons.some((icon) => !icon.src.startsWith(`./assets-${ns}/`))) {
+  throw new Error("Versioned web manifest contains an unversioned icon path");
+}
+await writeFile(fromBuild(`manifest-${ns}.webmanifest`), JSON.stringify(pwaManifest, null, 2) + "\n");
+
+let home = await readFile(fromBuild("index.html"), "utf8");
+home = home
+  .replaceAll('"./app/', `"./app-${ns}/`)
+  .replaceAll('"./assets/', `"./assets-${ns}/`)
+  .replaceAll('"./manifest.webmanifest"', `"./manifest-${ns}.webmanifest"`)
+  .replaceAll("https://culipassia.com/assets/", `https://culipassia.com/assets-${ns}/`);
+if (/["']\.\/(?:app|assets)\//.test(home) || home.includes('"./manifest.webmanifest"') || !home.includes(`"./app-${ns}/boot.mjs"`)) {
+  throw new Error("Built index.html still references canonical app, asset or manifest paths");
+}
+await writeFile(fromBuild("index.html"), home);
+let legacyPage = await readFile(fromBuild("legacy-migration.html"), "utf8");
+legacyPage = legacyPage.replace('src="/app/legacy-migration.mjs"', `src="/app-${ns}/legacy-migration.mjs"`);
+if (!legacyPage.includes(`src="/app-${ns}/legacy-migration.mjs"`)) {
+  throw new Error("Built legacy-migration.html does not reference the versioned migration module");
+}
+await writeFile(fromBuild("legacy-migration.html"), legacyPage);
+for (const page of ["privacy.html", "terms.html"]) {
+  const target = fromBuild(page);
+  const html = await readFile(target, "utf8");
+  await writeFile(target, html.replaceAll('"./assets/', `"./assets-${ns}/`));
+}
+
+const versionPaths = (await pendingFiles())
   .filter((path) => /\.(?:html|mjs|css|json|webmanifest|png|svg|webp|geojson|ico)$/.test(path))
-  .filter((path) => path !== "version.json" && path !== "offline-worker.js")
+  .filter((path) => path !== "version.json" && path !== "offline-worker.js" && !/^offline-worker-[a-f0-9]+\.js$/.test(path))
   .sort();
 const versionHashes = await Promise.all(versionPaths.map(async (path) => createHash("sha256").update(path)
   .update(await readFile(fromBuild(path))).digest("hex")));
@@ -161,28 +250,26 @@ const worker = offline ? await readFile(fromSource("scripts/offline-worker.js"),
 const build = createHash("sha256").update(worker).update(versionHashes.join(""))
   .update(accountPilot ? process.env.FOOD_PASSPORT_RESTRICTED_RUNTIME_HASH || "" : "")
   .digest("hex").slice(0, 20);
-let home = await readFile(fromBuild("index.html"), "utf8");
-home = home.replace('content="build-placeholder"', `content="${build}"`)
-  .replace('src="./app/boot.mjs"', `src="./app/boot.mjs?v=${build}"`)
-  .replace('href="./app/explore.css"', `href="./app/explore.css?v=${build}"`)
-  .replace('href="./app/shell.css"', `href="./app/shell.css?v=${build}"`)
-  .replace('href="./app/passport/reader.css"', `href="./app/passport/reader.css?v=${build}"`);
+home = home.replace('content="build-placeholder"', `content="${build}"`);
+if (!home.includes(`content="${build}"`)) throw new Error("Built index.html is missing the build marker");
 await writeFile(fromBuild("index.html"), home);
 await writeFile(fromBuild("version.json"), JSON.stringify({
   build,
   manifestVersion: manifest.manifestVersion
 }, null, 2) + "\n");
 if (offline) {
-  const paths = (await readdir(pending, { recursive: true })).map((path) => path.replaceAll("\\", "/"))
-    .filter((path) => /^(?:app\/|data\/).+\.(?:json|mjs|css)$/.test(path) ||
-      /^assets\/passports\/.+\.(?:png|svg|webp)$/.test(path) ||
-      /^assets\/brand\/v1\.0\/(?:01_Standard_Logo|03_Web_Favicon|04_App_PWA)\/.+\.(?:png|svg|ico)$/.test(path))
+  const paths = (await pendingFiles())
+    .filter((path) => new RegExp(`^(?:app-${ns}|data-${ns})/.+\\.(?:json|mjs|js|css)$`).test(path) ||
+      new RegExp(`^assets-${ns}/passports/.+\\.(?:png|svg|webp)$`).test(path) ||
+      new RegExp(`^assets-${ns}/brand/v1\\.0/(?:01_Standard_Logo|03_Web_Favicon|04_App_PWA)/.+\\.(?:png|svg|ico)$`).test(path))
     .filter((path) => !/(^|\/)(?:api|auth|private|backups|staging|profile)(?:\/|$)/.test(path))
-    .concat(...(accountPilot ? [] : ["index.html"]), "manifest.webmanifest", "favicon.ico",
-      "assets/maps/country-ownership.png", "assets/maps/ne-50m-admin0.geojson").sort();
-  await writeFile(fromBuild("offline-worker.js"), worker.replace("/* offline-files */ []", () => JSON.stringify(paths))
+    .concat(...(accountPilot ? [] : ["index.html"]), `manifest-${ns}.webmanifest`, "favicon.ico",
+      `assets-${ns}/maps/country-ownership.png`, `assets-${ns}/maps/ne-50m-admin0.geojson`).sort();
+  const builtWorker = worker.replace("/* offline-files */ []", () => JSON.stringify(paths))
     .replace("/* noindex */ false", String(accountPilot))
-    .replace("offline-build-version", build));
+    .replace("offline-build-version", build);
+  await writeFile(fromBuild("offline-worker.js"), builtWorker);
+  await writeFile(fromBuild(`offline-worker-${build}.js`), builtWorker);
 }
 await rm(output, { recursive: true, force: true });
 await rename(pending, output);

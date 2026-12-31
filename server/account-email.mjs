@@ -8,12 +8,17 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 // Opt in to the verified sending domain only in the intended environment.
+// staging.culipassia.com is an isolated test-only sending domain; its emails
+// still point to the canonical culipassia.com site and feedback mailbox.
 export function accountMailProfile(env = {}) {
-  const domain = env.ACCOUNT_EMAIL_FROM_DOMAIN === "culipassia.com" ? "culipassia.com" : "foodpassport.net";
+  const requested = env.ACCOUNT_EMAIL_FROM_DOMAIN;
+  const staging = requested === "staging.culipassia.com" && env.ACCOUNT_TEST_MODE === "true";
+  const domain = requested === "culipassia.com" ? "culipassia.com" : staging ? "staging.culipassia.com" : "foodpassport.net";
+  const identityDomain = domain === "staging.culipassia.com" ? "culipassia.com" : domain;
   return {
     from: `Culipassia <noreply@${domain}>`,
-    siteUrl: `https://${domain}/`,
-    feedbackEmail: `feedback@${domain}`
+    siteUrl: `https://${identityDomain}/`,
+    feedbackEmail: `feedback@${identityDomain}`
   };
 }
 

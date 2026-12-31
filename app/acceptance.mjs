@@ -34,7 +34,7 @@ export function mountDebug({ namespace, globe, labels, catalog }) {
   const data = document.createElement("pre");
   data.style.cssText = "white-space:pre-wrap;font-size:.78rem;";
   panel.append(heading, data);
-  document.querySelector(".global-menu-section")?.before(panel);
+  document.querySelector(".global-menu-rows")?.before(panel);
   const badge = document.createElement("small");
   badge.id = "acceptance-badge";
   badge.style.cssText = "display:block;margin-top:3px;font:400 .65rem system-ui;color:var(--gold,#e6c384);";

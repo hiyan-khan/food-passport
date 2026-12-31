@@ -63,7 +63,7 @@ async function setLocale(page, locale) {
 }
 
 async function diagnostics(page) {
-  return page.evaluate(async () => (await import("/app/explore.mjs")).globeDiagnostics());
+  return page.evaluate(() => window.foodPassportExplore.globeDiagnostics());
 }
 
 async function runViewport(name, contextOptions) {
@@ -75,8 +75,8 @@ async function runViewport(name, contextOptions) {
   page.on("response", (response) => {
     const url = response.url();
     if (response.status() >= 400) badResponses.push(`${response.status()} ${url}`);
-    if (/\/assets\/passports\/stamps\/archive\/countries\/(hk|mo)\.webp$/.test(url)) archiveRequests.push(url);
-    if (/\/assets\/passports\/stamps\/countries\/(hk|mo)\.webp$/.test(url)) badResponses.push(`active archived path requested: ${url}`);
+    if (/\/assets(?:-[a-f0-9]+)?\/passports\/stamps\/archive\/countries\/(hk|mo)\.webp$/.test(url)) archiveRequests.push(url);
+    if (/\/assets(?:-[a-f0-9]+)?\/passports\/stamps\/countries\/(hk|mo)\.webp$/.test(url)) badResponses.push(`active archived path requested: ${url}`);
   });
   try {
     await waitReady(page);
@@ -93,12 +93,12 @@ async function runViewport(name, contextOptions) {
     assert.equal((await diagnostics(page)).level, "world");
     assert.equal((await diagnostics(page)).zoom, 1);
     await page.locator('.globe-label.is-visible[data-kind="continent"]').first().click();
-    await page.waitForFunction(async () => (await import("/app/explore.mjs")).globeDiagnostics().level === "region");
+    await page.waitForFunction(() => window.foodPassportExplore.globeDiagnostics().level === "region");
     const regionDiag = await diagnostics(page);
     assert.equal(regionDiag.filter?.open, true);
     await page.locator("#level-up").click();
-    await page.waitForFunction(async () => {
-      const value = (await import("/app/explore.mjs")).globeDiagnostics();
+    await page.waitForFunction(() => {
+      const value = window.foodPassportExplore.globeDiagnostics();
       return value.level === "world" && Math.abs(value.zoom - 1) < 0.01 && value.filter === null;
     });
     assert.equal(await page.locator("#focus-panel").isHidden(), true);
@@ -108,16 +108,16 @@ async function runViewport(name, contextOptions) {
       for (let index = 0; index < 2; index++) document.querySelector("#earth").dispatchEvent(
         new WheelEvent("wheel", { deltaY: -900, bubbles: true, cancelable: true }));
     });
-    await page.waitForFunction(async () => {
-      const value = (await import("/app/explore.mjs")).globeDiagnostics();
+    await page.waitForFunction(() => {
+      const value = window.foodPassportExplore.globeDiagnostics();
       return value.level === "region" && value.zoom > 1.5;
     });
     await page.evaluate(() => {
       for (let index = 0; index < 2; index++) document.querySelector("#earth").dispatchEvent(
         new WheelEvent("wheel", { deltaY: 900, bubbles: true, cancelable: true }));
     });
-    await page.waitForFunction(async () => {
-      const value = (await import("/app/explore.mjs")).globeDiagnostics();
+    await page.waitForFunction(() => {
+      const value = window.foodPassportExplore.globeDiagnostics();
       return value.level === "world" && Math.abs(value.zoom - 1) < 0.02;
     });
 
@@ -198,12 +198,12 @@ async function runViewport(name, contextOptions) {
     }
     await page.waitForTimeout(150);
     const hkPlacement = page.locator(`.v02-stamp-placed[data-placement-id="${seeded.placementId}"]`);
-    const hkArt = hkPlacement.locator('.country-stamp-art[data-art-src="./assets/passports/stamps/archive/countries/hk.webp"]');
+    const hkArt = hkPlacement.locator('.country-stamp-art[data-art-src$="/stamps/archive/countries/hk.webp"]');
     await hkArt.waitFor({ state: "attached" });
     await page.waitForFunction((id) => {
       const node = document.querySelector(`.v02-stamp-placed[data-placement-id="${id}"] .country-stamp-art`);
       return node?.classList.contains("is-loaded") &&
-        getComputedStyle(node).getPropertyValue("--passport-art").includes("/assets/passports/stamps/archive/countries/hk.webp");
+        getComputedStyle(node).getPropertyValue("--passport-art").includes("passports/stamps/archive/countries/hk.webp");
     }, seeded.placementId, { timeout: 15000 });
     await page.locator("#passport-stamp-open").click();
     await page.locator("#v02-stamp-drawer").waitFor({ state: "visible" });
@@ -245,9 +245,9 @@ async function runViewport(name, contextOptions) {
     await page.locator('.nav-item[data-tab="passport"]').click();
     await page.locator("#passport-cover-toggle").click();
     await page.locator("#passport-stamp-open").waitFor({ state: "visible" });
-    const moArt = page.locator('.v02-stamp-placed .country-stamp-art[data-art-src="./assets/passports/stamps/archive/countries/mo.webp"]');
+    const moArt = page.locator('.v02-stamp-placed .country-stamp-art[data-art-src$="/stamps/archive/countries/mo.webp"]');
     await moArt.waitFor({ state: "attached" });
-    await page.waitForFunction(() => document.querySelector('.v02-stamp-placed .country-stamp-art[data-art-src="./assets/passports/stamps/archive/countries/mo.webp"]')?.classList.contains("is-loaded"));
+    await page.waitForFunction(() => document.querySelector('.v02-stamp-placed .country-stamp-art[data-art-src$="/stamps/archive/countries/mo.webp"]')?.classList.contains("is-loaded"));
 
     assert.ok(archiveRequests.length >= 2, `expected archived artwork network requests, got ${archiveRequests.join(", ")}`);
     assert.deepEqual(errors, [], `${name}: page errors`);
@@ -270,10 +270,11 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("response", (response) => { if (response.status() >= 400) bad.push(`${response.status()} ${response.url()}`); });
   try {
+    const manifestRoute = /\/data-[a-f0-9]+\/manifest\.json$/;
     await waitReady(page);
-    const manifest = await page.evaluate(async () => (await fetch("/data/manifest.json")).json());
+    const manifest = await page.evaluate(() => window.foodPassportData.getManifest());
     assert.equal(await page.locator(".data-load-error").isHidden(), true);
-    await page.route("**/data/manifest.json", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{\"error\":\"offline\"}" }));
+    await page.route(manifestRoute, (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{\"error\":\"offline\"}" }));
     const refreshed = await page.evaluate(() => window.foodPassportData.refresh());
     assert.equal(refreshed, false);
     await page.locator(".data-load-error").waitFor({ state: "visible" });
@@ -287,8 +288,8 @@ try {
     await page.locator('.nav-item[data-tab="restaurants"]').click();
     await page.locator("#directory-query").waitFor({ state: "visible" });
     assert.ok(await page.evaluate(() => window.foodPassportExplore.getDirectoryCounts().shown) > 200);
-    await page.unroute("**/data/manifest.json");
-    await page.route("**/data/manifest.json", async (route) => {
+    await page.unroute(manifestRoute);
+    await page.route(manifestRoute, async (route) => {
       const response = await route.fetch();
       const body = await response.json();
       await route.fulfill({ response, body: JSON.stringify({ ...body, manifestVersion: `${body.manifestVersion}-cachecheck` }) });
@@ -297,7 +298,7 @@ try {
     assert.equal(updated, true);
     await page.locator(".data-load-error").waitFor({ state: "hidden" });
     assert.match(await page.evaluate(() => window.foodPassportData.getManifest().manifestVersion), /-cachecheck$/);
-    await page.unroute("**/data/manifest.json");
+    await page.unroute(manifestRoute);
     assert.equal(await page.evaluate(() => window.foodPassportData.refresh()), true);
     assert.equal((await page.evaluate(() => window.foodPassportData.getManifest().manifestVersion)), manifest.manifestVersion);
     assert.deepEqual(errors, []);

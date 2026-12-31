@@ -26,6 +26,18 @@ test("new-domain sender is opt-in with matching reply and site addresses", () =>
     from: "Culipassia <noreply@culipassia.com>",
     siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
   });
+  // staging.culipassia.com is accepted only in explicit test mode and keeps
+  // canonical site/feedback links instead of pointing at the sending subdomain.
+  assert.equal(accountMailProfile({ ACCOUNT_EMAIL_FROM_DOMAIN: "staging.culipassia.com" }).from,
+    "Culipassia <noreply@foodpassport.net>");
+  assert.deepEqual(accountMailProfile({ ACCOUNT_TEST_MODE: "true", ACCOUNT_EMAIL_FROM_DOMAIN: "staging.culipassia.com" }), {
+    from: "Culipassia <noreply@staging.culipassia.com>",
+    siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
+  });
+  assert.deepEqual(accountMailProfile({ ACCOUNT_TEST_MODE: "true", ACCOUNT_EMAIL_FROM_DOMAIN: "culipassia.com" }), {
+    from: "Culipassia <noreply@culipassia.com>",
+    siteUrl: "https://culipassia.com/", feedbackEmail: "feedback@culipassia.com"
+  });
 });
 import restrictedPages from "../server/restricted-pages.mjs";
 
@@ -544,7 +556,8 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
 
   const status = await (await handleAccountWithInvites(new Request(`${url}/api/account/status`), gated, "status", fetcher)).json();
   assert.deepEqual(status, { available: true, captchaRequired: true, captchaSiteKey: "public-site-key",
-    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
+    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true,
+    nativeBearerEnabled: false, nativeGoogleIdTokenEnabled: false });
   assert.equal(JSON.stringify(status).includes("private-secret-key"), false);
   const hiddenUi = await (await handleAccount(new Request(`${url}/api/account/status`),
     { ...gated, ACCOUNT_EMAIL_UI_ENABLED: "false" }, "status", fetcher)).json();
@@ -586,7 +599,8 @@ test("Turnstile gates only the OTP send when enabled, and the ungated flow stays
   const broken = { ...env, TURNSTILE_ENABLED: "true" };
   const brokenStatus = await (await handleAccountWithInvites(new Request(`${url}/api/account/status`), broken, "status", fetcher)).json();
   assert.deepEqual(brokenStatus, { available: false, captchaRequired: false, captchaSiteKey: "",
-    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true });
+    passwordEnabled: false, googleEnabled: false, emailUiEnabled: true,
+    nativeBearerEnabled: false, nativeGoogleIdTokenEnabled: false });
   assert.equal((await handleAccountWithInvites(post("otp", { email: member, captchaToken: "token-from-widget" }), broken, "otp", fetcher)).status, 503);
 
   // When Turnstile is not enabled the original OTP request path is unchanged.

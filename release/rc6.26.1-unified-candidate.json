@@ -1,0 +1,197 @@
+{
+  "release": "rc6.26.1-unified",
+  "version": "Alpha 0.1 RC6.26.1 unified candidate (menu, appearance and account icon remediation)",
+  "status": "candidate-verified-preview-deployed-not-production",
+  "generatedOn": "2026-12-31",
+  "branch": "development/unified-account-api",
+  "sourceCommit": "d5f6fa7a3c90466fa568c1d92875b1dee1a96afe",
+  "build": "ad515367bb90950d150b",
+  "buildCommand": "node scripts/build-restricted.mjs",
+  "namespace": "a10691221ea0",
+  "webVersion": "RC6.26",
+  "adminVersion": "2.0",
+  "manifestVersion": "2026-12-28-alpha-0.1-rc6.26-preview",
+  "fileCount": 891,
+  "totalBytes": 113367648,
+  "filesManifest": "rc6.26.1-unified-candidate-files.json",
+  "zip": "..\\culipassia-alpha01-rc6.26.1-unified-d5f6fa7.zip",
+  "zipSha256": "85FF1404AAF5B608EDFC93C1AE6CBDEED373C42A7AE72855314BB49CA9D89618",
+  "zipBytes": 106742241,
+  "workerSha256": "CAF48F7C7E3CB3B5243E309D1C020579EE3CB3F4B54DD12C2C763646B7346974",
+  "workerBundleSha256": "8F15BE761D3441B0261DFEFE4EB713D8DC9251597031989FA87A6BF476F565C8",
+  "versionedWorker": "offline-worker-ad515367bb90950d150b.js",
+  "mergedBaseline": {
+    "originMain": "b0a9e9efe19c1641d4fe76b7664cdb8cfc10a380",
+    "currentProductionRelease": "rc6.26-admin-v2.0.7",
+    "previousMerges": [
+      "e0a19c9e4728af9f5d19c5a2d47583d3a834dbc2",
+      "2cdf577da1b6f178226f0ed58f538a7e488bdbd0",
+      "9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d"
+    ],
+    "implementationCommits": [
+      "6522bf1fbc5f333a44cdcff05edeb63df6eda6ce",
+      "d1a27b3c80f06a7e710bf4545705a71e827e1d77"
+    ],
+    "remediationCommits": [
+      "3317e7a473dc9dff759c1964aa5874a90f1fdbcd",
+      "3f1522bcc04f4f42fe2353e27d2b74279592f182",
+      "d5f6fa7a3c90466fa568c1d92875b1dee1a96afe"
+    ]
+  },
+  "previousCandidate": {
+    "sourceCommit": "9fc9e8f3a01027f3ee631a147ea70c0c9d827b1d",
+    "build": "bde05ae90d2829349538",
+    "namespace": "c79a119302a0",
+    "fileCount": 887,
+    "totalBytes": 113329695,
+    "zip": "..\\culipassia-alpha01-rc6.26.1-unified-9fc9e8f.zip",
+    "zipBytes": 106732300,
+    "zipSha256": "9B7E2846FCCDB45C4A32E74088275B5091184FC60B79BE65713E37A5A9CB2D6A",
+    "supersededBy": "d5f6fa7a3c90466fa568c1d92875b1dee1a96afe",
+    "note": "Historical merged candidate retained for traceability; superseded by the global menu/appearance remediation candidate 3f1522b and then by the account icon remediation candidate d5f6fa7. Do not deploy this ZIP for the current candidate."
+  },
+  "remediation": {
+    "title": "Web global menu aligned with Android; appearance theme added; account icon replaced",
+    "globalMenu": {
+      "layout": "Android-style rounded two-row card with CULIPASSIA label, title, close button, build number, interface language and appearance selects",
+      "removedActions": [
+        "dietary filter (reuses restaurant page #directory-advanced / #diet-picker)",
+        "use current location (reuses restaurant page advanced distance/location entries)",
+        "reset globe (reset button #world-view remains visible on explore)",
+        "About Culipassia (moved to Mine #mine-about and shared openAbout entry)"
+      ]
+    },
+    "appearance": {
+      "preferences": [
+        "system",
+        "light",
+        "dark"
+      ],
+      "storageKey": "food-passport-theme",
+      "acceptanceNamespaceIsolated": true,
+      "notes": "Loaded in <head> before app CSS by app/theme-boot.js; follows prefers-color-scheme in system mode, updates html[data-theme] and meta theme-color, switches light/dark brand lockups including dynamically rendered dialogs, and is precached by the offline worker."
+    },
+    "accountIcon": {
+      "asset": "assets/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg",
+      "surfaces": [
+        "login/registration/invite/verification auth hero (.account-auth-mark)",
+        "account center confirmation hero (.account-mark)"
+      ],
+      "usage": "Vendored official Culipassia V1.0 standalone graphic logo, no wordmark, no redraw or stretching; rendered in a square box with object-fit: contain and width/height attributes.",
+      "theme": "Icon trays adapt through existing html[data-theme] light/dark and system-follow theme rules; the official standalone asset is identical in both themes.",
+      "removedPlaceholders": [
+        "authHero FP tile",
+        "account hero FP tile",
+        "journey stamp FP fallback text",
+        "account/profile avatar FP fallback initial"
+      ],
+      "compatibility": "Internal compatibility identifiers (storage keys, FP-* UIDs, fp_account schema, legacy migration paths) are unchanged."
+    }
+  },
+  "data": {
+    "cityDataVersion": "tokyo-2026-12-27-rc6.25",
+    "canonicalGeographyContentVersion": "b5d7287952837eab",
+    "versionedGeographyContentVersion": "56fb495e47bfb9ec",
+    "cuisinesContentVersion": "95d4d66bf85e87d7",
+    "cameraIndexContentVersion": "e35ccd0e69a74b94",
+    "activeCountries": 246,
+    "archivedCountries": 2,
+    "cuisineRegions": 42,
+    "chinaCuisineRegions": 17,
+    "publicFiles": 425
+  },
+  "preview": {
+    "deployed": true,
+    "via": "Cloudflare Pages GitHub integration automatic branch preview after push; not a manual deployment from the candidate ZIP",
+    "project": "food-passport-preview",
+    "environment": "preview",
+    "branch": "development/unified-account-api",
+    "commit": "d5f6fa7a3c90466fa568c1d92875b1dee1a96afe",
+    "deployment": "c70d9620-847f-4617-9e27-27c24d1ddf06",
+    "url": "https://c70d9620.food-passport-preview.pages.dev/",
+    "alias": "https://development-unified-account.food-passport-preview.pages.dev/",
+    "build": "ad515367bb90950d150b",
+    "accessProtected": true,
+    "accountSwitches": "all false",
+    "note": "All deployment stages succeeded. Anonymous requests to /version.json and /offline-worker-ad515367bb90950d150b.js return 302 to Cloudflare Access. The four ACCOUNT_* switches in Preview remain false. Later documentation-only commits may update the branch alias to a new deployment with the same build content; this record refers to the deployment for source commit d5f6fa7."
+  },
+  "production": {
+    "deployed": false,
+    "modified": false,
+    "currentRelease": "rc6.26-admin-v2.0.7",
+    "currentBuild": "46ed68eac36d587d7a5a",
+    "sourceCommit": "3fb92cd47dc2f8f55f5485658d19005f21f77f4a",
+    "deployment": "fed4586f-de75-4c63-a1c3-a9460223644e",
+    "accountStatus": "legacy fields only; native fields absent",
+    "cacheRuleObservation": "Latest read-only probe saw /version.json 200 no-store / DYNAMIC and /offline-worker.js 200 application/javascript no-cache / DYNAMIC. All /offline-worker-*.js paths (including undeployed/ad515367bb90950d150b.js and nonexistent paths) returned 200 text/html SPA fallback with Cache-Control private, max-age=0, must-revalidate / DYNAMIC and no longer returned Access 302; after production deployment verify the actual versioned worker returns application/javascript with no-cache / DYNAMIC. Zone API remains invisible to the current token."
+  },
+  "rollbackBaseline": {
+    "release": "rc6.26-admin-v2.0.7",
+    "build": "46ed68eac36d587d7a5a",
+    "sourceCommit": "3fb92cd47dc2f8f55f5485658d19005f21f77f4a",
+    "deployment": "fed4586f-de75-4c63-a1c3-a9460223644e",
+    "zip": "..\\culipassia-admin-v2.0.7-3fb92cd.zip",
+    "zipSha256": "8B78E02D653CC0FCB5967483096F980B0170613393367E40FB56662E4215529B",
+    "previousDeployment": "20a88c3e-961a-4a5a-9630-ea17e1e4f72d",
+    "previousRelease": "rc6.26-admin-v2.0.6",
+    "previousBuild": "6ab0852150fefd204489"
+  },
+  "tests": {
+    "node": "367/367 passed (including account/icon placeholder regression plus 3 theme persistence/follow-system/namespace-isolation tests)",
+    "dataValidate": "passed (238 unique stable IDs / 238 records; 246 active + 2 archived; 42 local cuisine nodes)",
+    "dataBuild": "passed (232 searchable stores, 1 memorial entry)",
+    "workers": "6 files / 20 tests passed",
+    "builtSmoke": "4/4 passed on build ad515367bb90950d150b",
+    "postgres": "1/1 passed",
+    "menuThemeUi": "passed on desktop 1366x900 and Pixel 7: two-row global menu, removed legacy actions, system/light/dark themes, persistence, trilingual labels/options, globe reset entry, About under Mine, dynamic brand lockups, no horizontal overflow",
+    "accountBrandUi": "passed on desktop 1366x900 and Pixel 7: login auth hero and authenticated account hero use the official standalone icon, no FP placeholders, light/dark/system themes change tray colors while preserving square aspect ratio and object-fit: contain",
+    "adminEntryBrowser": "passed (desktop click, mobile touch, offline worker includes entry and excludes admin routes)",
+    "legacyUpgradeUi": "6/6 passed on final build ad515367bb90950d150b (Chromium+WebKit x official RC6.23/RC6.25/RC6.26 packages; automatic versioned worker repair, cache isolation, data retention, HK/MO/TW ownership)",
+    "mapOwnershipUi": "5/5 passed (desktop/mobile x dark/light + future China L4)",
+    "adminUi": "17 browser checks passed (same release baseline; admin code untouched by remediation)",
+    "brandUi": "5 environments passed on final build; PWA upgrade/consent/cache isolation/reload and cold-load comparison against the previous unified candidate passed",
+    "explorationUi": "8 groups passed on final build (desktop/android/firefox/webkit/iphone + denied/timeout/restricted location)",
+    "alphaUi": "passed on final build (includes official login icon assertion)",
+    "stampDrawerUi": "passed (authenticated mobile drawer, global earned stamps, hidden independent pending section, cross-passport placement, reprint and account sync)",
+    "legacyMigrationUi": "passed",
+    "productionReadOnly": "Production previously verified 33/33 on https://culipassia.com; this round only rechecked https://culipassia.com/version.json read-only (200, build 46ed68eac36d587d7a5a unchanged)"
+  },
+  "artifacts": {
+    "report": "docs/RC6.26.1-FINAL-CLOSEOUT-REPORT.md",
+    "candidateFilesManifest": "release/rc6.26.1-unified-candidate-files.json",
+    "zip": "..\\culipassia-alpha01-rc6.26.1-unified-d5f6fa7.zip",
+    "preReleaseAcceptance": "docs/RC6.26.1-PRE-RELEASE-ACCEPTANCE.md"
+  },
+  "remainingBeforeProduction": [
+    "owner authorization and enabling of isolated unified account staging (old dev Google Provider, Auth Hooks, test invites, missing Preview variables, four ACCOUNT_* switches, exact-host Access /api/account/* exception)",
+    "real Google login, Resend email delivery and Web/Android sync validation on staging only, followed by separate production approval",
+    "Recheck Cloudflare zone cache rule on culipassia.com after Access allowance and before production so /offline-worker* and /version.json stay no-cache/no-store (final repeated probes already showed no-cache/no-store DYNAMIC, after an earlier max-age=14400 observation)",
+    "Latest anonymous probe no longer gets Access 302 on /offline-worker-*.js (undeployed paths return 200 SPA fallback HTML); after production deployment verify anonymous /offline-worker-ad515367bb90950d150b.js returns application/javascript with no-cache / DYNAMIC and keep prefix /offline-worker-*.js public",
+    "real iPhone Safari ordinary/private/home-screen PWA upgrade acceptance including the new global menu, appearance theme and official account icon",
+    "explicit owner approval to merge main and deploy through scripts/deploy-cloudflare.mjs from this registered ZIP in an isolated temp directory"
+  ],
+  "notExecuted": [
+    "production deployment",
+    "manual preview deployment from the candidate ZIP (the branch preview was auto-deployed by GitHub integration)",
+    "main branch merge or push of main",
+    "production database migration or real user data modification",
+    "real Google account / Supabase / Resend live integration",
+    "real iPhone physical device testing",
+    "Cloudflare zone cache rule or Access changes",
+    "Android repository changes or Android test execution",
+    "food/travel postcard feature"
+  ],
+  "updatedOn": "2026-12-31",
+  "previousMenuThemeCandidate": {
+    "sourceCommit": "3f1522bcc04f4f42fe2353e27d2b74279592f182",
+    "build": "17157b84aed46a16f37a",
+    "namespace": "4cda156ee71a",
+    "fileCount": 891,
+    "totalBytes": 113366683,
+    "zip": "..\\culipassia-alpha01-rc6.26.1-unified-3f1522b.zip",
+    "zipBytes": 106741999,
+    "zipSha256": "DE79659430DB11DB76B6D2E572009EB85BF3B4A9F11918D7932E272CBAC1807A",
+    "supersededBy": "d5f6fa7a3c90466fa568c1d92875b1dee1a96afe",
+    "note": "Historical menu/appearance remediation candidate retained for traceability; superseded after replacing the old FP account placeholders with the official Culipassia V1.0 standalone icon. Do not deploy this ZIP for the current candidate."
+  }
+}

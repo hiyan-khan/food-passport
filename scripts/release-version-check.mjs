@@ -22,6 +22,12 @@ for (const [name, base] of Object.entries(urls)) {
     const version = versionResponse.ok ? await versionResponse.json() : null;
     const worker = workerResponse.ok ? await workerResponse.text() : "";
     const workerBuild = worker.match(/const BUILD = "([^"]+)"/)?.[1] || null;
+    const versionedWorkerUrl = /^[a-f0-9]{20}$/.test(version?.build || "")
+      ? `${base}/offline-worker-${version.build}.js?check=${stamp}` : null;
+    const versionedWorkerResponse = versionedWorkerUrl
+      ? await fetch(versionedWorkerUrl, { headers: { "Cache-Control": "no-cache", Pragma: "no-cache" } }) : null;
+    const versionedWorker = versionedWorkerResponse?.ok ? await versionedWorkerResponse.text() : "";
+    const versionedWorkerBuild = versionedWorker.match(/const BUILD = "([^"]+)"/)?.[1] || null;
     results[name] = {
       versionStatus: versionResponse.status,
       versionCache: versionResponse.headers.get("cache-control") || "",
@@ -29,15 +35,21 @@ for (const [name, base] of Object.entries(urls)) {
       workerStatus: workerResponse.status,
       workerCache: workerResponse.headers.get("cache-control") || "",
       workerCfCache: workerResponse.headers.get("cf-cache-status") || "",
+      versionedWorkerStatus: versionedWorkerResponse?.status || null,
+      versionedWorkerCache: versionedWorkerResponse?.headers.get("cache-control") || "",
+      versionedWorkerBuild,
       build: version?.build || null,
       manifestVersion: version?.manifestVersion || null,
       workerBuild
     };
     const pass = versionResponse.status === 200 && workerResponse.status === 200 &&
-      Boolean(results[name].build) && results[name].build === results[name].workerBuild;
+      versionedWorkerResponse?.status === 200 &&
+      Boolean(results[name].build) && results[name].build === results[name].workerBuild &&
+      results[name].build === versionedWorkerBuild && worker === versionedWorker;
     if (!pass) failed = true;
     console.log(`${pass ? "PASS" : "FAIL"} ${name}: build=${results[name].build || "-"} ` +
-      `worker=${workerBuild || "-"} version=${versionResponse.status} worker=${workerResponse.status} ` +
+      `worker=${workerBuild || "-"} versioned=${versionedWorkerBuild || "-"} ` +
+      `version=${versionResponse.status} worker=${workerResponse.status} versioned=${versionedWorkerResponse?.status || "-"} ` +
       `cf=${results[name].versionCfCache || "-"}`);
   } catch (error) {
     failed = true;

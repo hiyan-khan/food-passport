@@ -275,17 +275,29 @@ test("V0.2 keeps the five-tab shell, Tokyo entry, Osaka unavailable, and the fou
   assert.doesNotMatch(scripts, /merchantOnboarding|publicProfile/i);
   assert.match(fs.readFileSync(new URL("../app/release-mode.mjs", import.meta.url), "utf8"), /accountPilot = false/);
 });
-test("global menu links to the single dietary picker and keeps manual location/reset actions", () => {
+test("global menu keeps only language and appearance while moved actions stay in their business pages", () => {
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const scripts = fs.readFileSync(new URL("../app/shell.mjs", import.meta.url), "utf8");
   const v1 = fs.readFileSync(new URL("../app/explore.mjs", import.meta.url), "utf8");
-  for (const id of ["global-menu-button", "global-language", "global-exploration-filters", "global-locate", "global-reset-globe", "global-about-open"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ["global-menu-button", "global-language", "global-theme"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ["global-exploration-filters", "global-locate", "global-reset-globe", "global-about-open"]) assert.ok(!html.includes(`id="${id}"`), id);
+  for (const value of ["system", "light", "dark"]) assert.ok(html.includes(`<option value="${value}">`), value);
+  assert.match(html, /src="\.\/app\/theme-boot\.js"/);
+  assert.match(html, /href="\.\/app\/theme\.css"/);
+  assert.match(scripts, /FoodPassportTheme/);
+  assert.match(scripts, /mine-about/);
+  assert.match(scripts, /__FOOD_PASSPORT_OPEN_ABOUT/);
+  assert.doesNotMatch(scripts, /global-exploration-filters|global-about-open|global-locate|global-reset-globe/);
   assert.match(scripts, /foodPassportExplore\?\.setDietaryFilters/);
-  assert.match(scripts, /foodPassportExplore\.locate\(\)/);
-  assert.match(scripts, /foodPassportExplore\?\.resetGlobe\(\)/);
   assert.match(scripts, /foodPassportMenu/);
+  assert.ok(html.includes('id="directory-advanced"'));
+  assert.ok(html.includes('id="diet-picker"'));
+  assert.ok(html.includes('id="filter-distance"'));
+  assert.ok(html.includes('id="location-retry"'));
+  assert.ok(html.includes('id="world-view"'));
   assert.match(v1, /function currentData\(\)/);
-  assert.match(v1, /groupRestaurantsByBrand\(ordered\)/);
+  assert.match(v1, /function resetWorld/);
+  assert.match(v1, /async function locate/);
 });
 
 test("V0.2 enrichment schema reserves brand and evidence-backed dietary fields", () => {
