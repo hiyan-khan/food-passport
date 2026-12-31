@@ -65,7 +65,25 @@ GET https://culipassia.com/manifest-a10691221ea0.webmanifest
 
 完成后可用只读 `curl`/`fetch` 验证 `https://culipassia.com/app-a10691221ea0/theme-boot.js`、`https://culipassia.com/assets-a10691221ea0/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg`、`https://foodpassport.net/offline-worker-ad515367bb90950d150b.js` 均为 200 且不再跳转 Access，再通知开发方用同一已登记 ZIP（SHA-256 `85FF1404AAF5B608EDFC93C1AE6CBDEED373C42A7AE72855314BB49CA9D89618`）重新部署；**不得重新生成未登记构建**。
 
-## 五、证据文件
+## 五、负责人修复两域 Access 后的第二轮全量核查（2026-12-31，仍未部署）
+
+负责人通知已完成两个正式域名的版本化静态资源 Access 配置后，使用全量公开资源脚本遍历候选包 891 个文件中的 **882 个公开路径**（排除 `admin/**`、`_worker.js`、`_headers`、`.nojekyll`），在两个域名共探测 **1774 次**：
+
+- `https://culipassia.com`：**仅根 `/favicon.ico` 仍为既有 Access 302**（历史已知例外，页面使用版本化品牌图标，离线 Worker 容错），其余 881 个公开路径（含 `/app-a10691221ea0/*`、`/assets-a10691221ea0/*`、`/data-a10691221ea0/*`、`/manifest-a10691221ea0.webmanifest`、`/offline-worker-ad515367bb90950d150b.js`）均已不再返回 Access 登录跳转。
+- `https://foodpassport.net`：**仍有 437 个版本化公开路径（另加既有 `/favicon.ico`）返回 302 Access 登录页**，包括：
+  - `/app-a10691221ea0/*`（含旧域游客迁移页依赖的 `/app-a10691221ea0/legacy-migration.mjs`）
+  - `/assets-a10691221ea0/*`
+  - `/data-a10691221ea0/*`
+  - `/manifest-a10691221ea0.webmanifest`
+  - `/offline-worker-ad515367bb90950d150b.js`
+- 旧域 `https://foodpassport.net/legacy-migration` 当前仍返回旧版 HTML（引用 `/app/legacy-migration.mjs`）；候选包中的 `legacy-migration.html` 引用 `/app-a10691221ea0/legacy-migration.mjs`，若在旧域未放行版本化路径时部署，会直接打断旧域游客数据导出页与旧域 PWA 升级，因此本轮**停止在部署前，未再次上传候选包，生产保持回滚后的 `rc6.26-admin-v2.0.7` 内容**。
+- 全量日志：`rc6261-release-20261231/access-audit-before-deploy.log`。
+
+已新增长期发布门禁：`scripts/release-access-audit.mjs`、`scripts/deploy-cloudflare.mjs access-audit <release-id>`，并让 `deploy` / dry-run 在上传前自动遍历清单全部公开资源、对两域名执行 Access 检查；失败即阻断部署。详细说明见 `docs/CLOUDFLARE-DEPLOYMENT.md`。
+
+**仍需负责人补齐 `foodpassport.net` 的以下 Access 公开路径（与 `culipassia.com` 相同规则）**：`/app-a10691221ea0/*`、`/assets-a10691221ea0/*`、`/data-a10691221ea0/*`、`/manifest-a10691221ea0.webmanifest`、`/offline-worker-*.js`（含 `/offline-worker-ad515367bb90950d150b.js`）。修复后先运行 `node scripts/deploy-cloudflare.mjs access-audit rc6.26.1-unified`，两域均无阻断后再用同一 ZIP/SHA-256 部署。
+
+## 六、证据文件
 
 - `C:\Users\Administrator\Documents\ChatGPT\美食护照\rc6261-release-20261231\cloudflare-before.json`
 - `C:\Users\Administrator\Documents\ChatGPT\美食护照\rc6261-release-20261231\cloudflare-after.json`
