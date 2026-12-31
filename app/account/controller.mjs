@@ -927,7 +927,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
     const key = event.target.closest("[data-account-action]")?.dataset.accountAction;
     if (!key) return;
     if (key === "close") { dialog.close(); return; }
-    if (key === "policy") { dialog.close(); document.querySelector("#global-about-open")?.click(); return; }
+    if (key === "policy") { dialog.close(); window.__FOOD_PASSPORT_OPEN_ABOUT?.(); return; }
     if (key === "toggle-password") {
       event.preventDefault();
       const wrapper = event.target.closest(".account-password-field");

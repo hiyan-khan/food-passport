@@ -19,6 +19,7 @@ import { accountCopy } from "./account/copy.mjs";
 
 const q = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+window.FoodPassportTheme?.configure(acceptanceNamespace ? `${acceptanceNamespace}:` : "");
 const countryStampObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -150,8 +151,7 @@ function applyShellLanguage() {
   document.querySelectorAll(".bottom-nav .nav-item").forEach((button) => { const span = q(":scope > span:last-child", button); if (span) span.textContent = t(button.dataset.tab); if (button.dataset.tab === "passport") button.setAttribute("aria-label", t("passport")); });
   const explore = q("#explore-view"); if (explore) { const h = q(".world-label h1", explore), p = q(".world-label p", explore); if (h) h.textContent = t("exploreTitle"); if (p) p.textContent = t("exploreSubtitle"); }
   const directory = q("#restaurants-view"); if (directory) { const h = q(".directory-heading h1", directory), input = q("#directory-query", directory), random = q("#directory-random", directory), summary = q("#advanced-title", directory); if (h) h.textContent = t("restaurants"); if (input) { input.placeholder = t("search"); input.setAttribute("aria-label", t("search")); } if (random) random.textContent = t("random"); if (summary) summary.textContent = t("advanced"); }
-  const filterLink=q("#global-exploration-filters"); if(filterLink)filterLink.textContent=t("dietaryFilters");
-  const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-locate-label":"useLocation", "global-locate-help":"locationPermissionNote", "global-reset-label":"resetGlobe", "global-reset-help":"resetGlobeHelp", "global-about-label":"aboutFoodPassport", "global-about-help":"aboutFoodPassportHelp" };
+  const labels = { "global-menu-title":"globalMenu", "global-language-label":"language", "global-theme-label":"appearance" };
   for (const [id,key] of Object.entries(labels)) { const node=q(`#${id}`); if(node)node.textContent=t(key); }
   window.__FOOD_PASSPORT_LOCALE = user.locale;
   window.__FOOD_PASSPORT_TRANSLATE = t;
@@ -163,8 +163,9 @@ function applyShellLanguage() {
   updatePassportNav();
   q("#global-menu-button")?.setAttribute("aria-label", t("globalMenu"));
   q("#global-menu-close")?.setAttribute("aria-label", t("close"));
-  q("#global-language") && (q("#global-language").value=user.locale);
-  const reset=q("#global-reset-globe"); if(reset)reset.disabled=activeTab!=="explore";
+  const languageSelect=q("#global-language"); if(languageSelect)languageSelect.value=user.locale;
+  const themeSelect=q("#global-theme");
+  if(themeSelect){themeSelect.value=window.FoodPassportTheme?.preference?.()||"system";for(const [value,key] of [["system","themeSystem"],["light","themeLight"],["dark","themeDark"]]){const option=themeSelect.querySelector(`option[value="${value}"]`);if(option)option.textContent=t(key);}}
   if (q("#about-page").open) renderAbout();
 }
 
@@ -250,8 +251,15 @@ function openGlobalMenu() {
   menuOpen = true; menuReturnFocus = document.activeElement; q("#global-menu-backdrop").hidden = false; q("#global-menu-button").setAttribute("aria-expanded", "true");
   history.pushState({ ...(history.state || {}), foodPassportMenu: true }, "", "#menu"); q("#global-menu-close").focus({ preventScroll: true }); applyShellLanguage();
 }
+function openAbout() {
+  const aboutPage = q("#about-page");
+  if (!aboutPage || aboutPage.open) return;
+  prepareFeedback();
+  aboutPage.showModal();
+  aboutPage.scrollTop = 0;
+  if (aboutCopy) renderAbout(); else loadAbout();
+}
 function bindGlobalMenu() {
-  q("#global-exploration-filters")?.addEventListener("click", () => { closeGlobalMenu(); document.querySelector('.nav-item[data-tab="restaurants"]').click(); q("#directory-advanced").open = true; q("#diet-picker summary").focus(); });
   q("#global-menu-button")?.addEventListener("click", openGlobalMenu);
   q("#global-menu-close")?.addEventListener("click", () => closeGlobalMenu());
   q("#global-menu-backdrop")?.addEventListener("click", (event) => { if (event.target.id === "global-menu-backdrop") closeGlobalMenu(); });
@@ -278,15 +286,8 @@ function bindGlobalMenu() {
     await accountController?.languageChanged();
   };
   q("#global-language").addEventListener("change", updateLanguage);
-  q("#global-locate")?.addEventListener("click", () => { closeGlobalMenu(); if (window.foodPassportExplore) window.foodPassportExplore.locate(); else toast(t("unknown")); });
-  q("#global-reset-globe")?.addEventListener("click", () => { if (activeTab !== "explore") return; closeGlobalMenu(); window.foodPassportExplore?.resetGlobe(); });
+  q("#global-theme")?.addEventListener("change", (event) => { window.FoodPassportTheme?.set(event.currentTarget.value); });
   const aboutPage = q("#about-page");
-  q("#global-about-open").addEventListener("click", () => {
-    prepareFeedback();
-    aboutPage.showModal();
-    aboutPage.scrollTop = 0;
-    if (aboutCopy) renderAbout(); else loadAbout();
-  });
   q("#about-close").addEventListener("click", () => aboutPage.close());
   q("#about-retry").addEventListener("click", loadAbout);
   q("#feedback-copy").addEventListener("click", () => copyFeedback(false));
@@ -842,8 +843,10 @@ function renderMine(reopenVisits = false) {
   const accountAction = identity ?
     `<button id="mine-settings" class="v02-secondary v02-mine-settings" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z"/><path d="m19 13.5 1.4 1.1-1.8 3.1-1.7-.7a7 7 0 0 1-1.8 1l-.2 1.9h-3.6l-.2-1.9a7 7 0 0 1-1.8-1l-1.7.7-1.8-3.1L8 13.5a7 7 0 0 1 0-2.1L6.6 10.3l1.8-3.1 1.7.7a7 7 0 0 1 1.8-1l.2-1.9h3.6l.2 1.9a7 7 0 0 1 1.8 1l1.7-.7 1.8 3.1-1.4 1.1a7 7 0 0 1 0 2.1Z"/></svg><span>${esc(copy.settings)}</span></button>` :
     `<button id="mine-account" class="v02-secondary v02-mine-login" type="button" aria-haspopup="dialog">${esc(copy.signInRegister)}</button>`;
-  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-mine-head"><div class="v02-mine-profile"><span class="v02-mine-avatar${identity ? "" : " is-guest"}" aria-hidden="true">${avatar}</span><div class="v02-mine-copy"><h1 title="${esc(displayName)}">${esc(displayName)}</h1>${subline ? `<p>${esc(subline)}</p>` : ""}</div></div>${accountAction}</header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.geographicRegions}</strong><small>${esc(t("regionsExplored"))}</small></article><article><strong>${summary.exploredCountries}</strong><small>${esc(t("countriesExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section>${store === guestStore ? `<section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section>` : ""}<dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog><footer class="mine-brand-footer">${brandLockup}</footer></div>`;
+  q("#placeholder-view").innerHTML = `<div class="v02-screen v02-mine"><header class="v02-mine-head"><div class="v02-mine-profile"><span class="v02-mine-avatar${identity ? "" : " is-guest"}" aria-hidden="true">${avatar}</span><div class="v02-mine-copy"><h1 title="${esc(displayName)}">${esc(displayName)}</h1>${subline ? `<p>${esc(subline)}</p>` : ""}</div></div>${accountAction}</header><section class="v02-stats"><button id="mine-visits-open" type="button" aria-haspopup="dialog"><strong>${summary.visits}</strong><small>${esc(t("visitedRestaurants"))}</small></button><article><strong>${summary.geographicRegions}</strong><small>${esc(t("regionsExplored"))}</small></article><article><strong>${summary.exploredCountries}</strong><small>${esc(t("countriesExplored"))}</small></article></section><section class="v02-card"><h2>${esc(t("passportArchive"))}</h2>${user.volumes.length ? `<ul class="v02-record-list">${user.volumes.map((volume) => `<li><button type="button" class="v02-quiet" data-read-volume="${esc(volume.id)}">${esc(bookName(volume))}</button><small>${esc(t("pageNumber", { page: volume.activePage + 1 }))}</small></li>`).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`}${unresolved ? `<p class="v02-empty">${esc(t("legacyUnassigned", { count: unresolved }))}</p>` : ""}<button id="mine-passport" class="v02-secondary" type="button">${esc(t("passport"))}</button></section><section class="v02-card"><h2>${esc(t("favoritesHeading"))}</h2>${renderFavorites()}</section>${store === guestStore ? `<section class="v02-card v02-backup"><button id="backup-export" class="v02-secondary" type="button">${esc(t("exportBackup"))}</button><button id="backup-import-button" class="v02-secondary" type="button">${esc(t("importBackup"))}</button><input id="backup-import-file" type="file" accept="application/json,.json" hidden><p>${esc(t("localOnly"))}</p></section>` : ""}<dialog id="mine-visits" class="about-page mine-visits" aria-labelledby="mine-visits-title"><header class="about-header"><h2 id="mine-visits-title">${esc(t("visitHistory"))}</h2><button id="mine-visits-close" class="icon-button" type="button" aria-label="${esc(t("close"))}" autofocus>×</button></header><div class="about-body">${renderVisits()}</div></dialog><section class="v02-card v02-mine-links"><button id="mine-about" class="v02-quiet" type="button" aria-haspopup="dialog">${esc(t("aboutFoodPassport"))}</button></section><footer class="mine-brand-footer">${brandLockup}</footer></div>`;
+  window.FoodPassportTheme?.sync?.();
   bindAdminEntry(q(".mine-brand-footer .brand-lockup"));
+  q("#mine-about")?.addEventListener("click", openAbout);
   q("#mine-settings")?.addEventListener("click", () => accountController.openSettings());
   q("#mine-account")?.addEventListener("click", () => accountController.open());
   q("#mine-passport").addEventListener("click", () => enterPassport("mine"));
@@ -1013,6 +1016,7 @@ await migrateSavedPassports().catch(console.error);
 window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
 window.foodPassportExplore?.setExplorationAwards(user.awards || []);
 window.__FOOD_PASSPORT_REQUIRE_ACCOUNT = requireAccount;
+window.__FOOD_PASSPORT_OPEN_ABOUT = openAbout;
 window.__FOOD_PASSPORT_OPEN_ACCOUNT = () => {
   if (!accountController) return;
   if (guestRestricted()) accountController.openPrompt();

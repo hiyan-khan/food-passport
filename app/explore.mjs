@@ -811,7 +811,7 @@ function renderPanel(){
       recommend.type = "button";
       recommend.className = "v02-secondary";
       recommend.textContent = ({"zh-CN":"推荐相关餐厅","ja-JP":"レストランを推薦","en-US":"Suggest a restaurant"})[locale()];
-      recommend.onclick = () => $("#global-about-open").click();
+      recommend.onclick = () => window.__FOOD_PASSPORT_OPEN_ABOUT?.();
       content.append(recommend);
     }
     else renderRestaurantGroups(content,sortRestaurants(found,"recommended"));

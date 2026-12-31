@@ -175,8 +175,9 @@ try {
   await page.waitForFunction(() => document.querySelector(".world-label h1")?.textContent === "Find your next meal around the globe");
   assert.equal(await page.evaluate(() => localStorage.getItem("food-passport-locale")), null);
   assert.equal((await guestState()).locale, "zh-CN");
-  await page.locator("#global-exploration-filters").click();
-  await page.waitForFunction(() => document.querySelector("#restaurants-view")?.hidden === false);
+  await page.locator("#global-menu-close").click();
+  await page.locator('[data-tab="restaurants"]').click();
+  await page.locator("#directory-advanced > summary").click();
   assert.equal(await page.locator("#directory-advanced").evaluate(node => node.open), true);
   await page.locator("#diet-picker > summary").click();
   await page.locator('#diet-options input[value="halal_friendly"]').check();

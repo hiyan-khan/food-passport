@@ -112,8 +112,8 @@ async function visualCase(name, engine, options) {
     }));
     await capture(page, name + "-app-dark");
 
-    await page.locator("#global-menu-button").click();
-    await page.locator("#global-about-open").click();
+    await page.locator('[data-tab="mine"]').click();
+    await page.locator("#mine-about").click();
     await assertBrand(page, "#about-page .brand-lockup");
     await capture(page, name + "-about-dark");
 
