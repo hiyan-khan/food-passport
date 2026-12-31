@@ -79,7 +79,17 @@
 - 参考图 URL 拒绝私网/非 HTTPS；任务与图片接口按用户隔离；请求体 16MB 上限；错误响应不暴露上游密钥或图像内容。
 - TEXT_ONLY 完全本地程序排版，零付费 API 调用。
 
-## 四、已知限制与后续待批准事项
+## 四、分支预览交付
+
+- 分支：`development/food-travel-postcards-v1`（代码提交 `ced0b532113835863e7d03615657c693b64b7a80`；远端已推送）。
+- Cloudflare Pages `food-passport-preview` 自动分支预览部署：`08ec1df8-b039-43b1-95df-57c5c0f458ac`（queued/initialize/clone_repo/build/deploy 全部成功）。
+  - 固定地址：`https://08ec1df8.food-passport-preview.pages.dev/`
+  - 分支别名：`https://development-food-travel-post.food-passport-preview.pages.dev/`
+- 预览站整体保持 Cloudflare Access 保护（匿名根路径与 `/version.json` 均 302）；Preview 的四个 `ACCOUNT_*` 开关仍为 `false`，未修改 Preview/Production 环境变量、Access、生产部署或数据库。
+- 预览验收路径：使用授权进入后打开应用 →「我的」→「美食旅行明信片」卡片 → 选择默认风格并保存 →「预览明信片样式」→ 编辑多语言文字/切换风格/上传照片 → 查看本地 TEXT_ONLY 或图文布局预览 → 下载 1080px PNG。当前预览未配置图像 Provider 与账户开关，云端 AI 生成按钮会优雅回退本地预览，不会产生付费调用。
+- 后续仅文档提交会由 GitHub 集成自动更新分支别名到同代码内容的新部署（构建内容一致）；本记录对应代码提交 `ced0b53`。
+
+## 五、已知限制与后续待批准事项
 
 1. **付费 API 未实调**：真实 Gemini 模型 ID、价格、额度与视觉质检/OCR 服务未核查、未联调；需负责人单独批准额度与密钥后方可启用 `POSTCARDS_IMAGE_ENABLED`。当前未接入独立 OCR/视觉质检模型，已通过提示词、重试、降级与错误路径覆盖。
 2. **任务存储为 Worker 内存**：多 isolate/重启不共享任务与每日额度；正式上线前需另行批准 Durable Object/KV/数据库方案或外部队列；本轮无数据库迁移。
