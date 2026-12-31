@@ -197,6 +197,7 @@ test("the V0.3 offline build precaches the passport artwork and only public asse
   const namespace = distEntries.find((name) => /^app-[a-f0-9]{12}$/.test(name))?.slice(4);
   assert.ok(namespace, "build must emit a content-addressed namespace");
   for (const publicFile of [
+    `app-${namespace}/theme-boot.js`,
     `app-${namespace}/passport/reader.css`, `app-${namespace}/passport/config.json`,
     `assets-${namespace}/passports/marks.svg`,
     `assets-${namespace}/passports/antarctica/page-01.webp`,

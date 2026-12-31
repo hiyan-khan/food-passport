@@ -259,7 +259,7 @@ await writeFile(fromBuild("version.json"), JSON.stringify({
 }, null, 2) + "\n");
 if (offline) {
   const paths = (await pendingFiles())
-    .filter((path) => new RegExp(`^(?:app-${ns}|data-${ns})/.+\\.(?:json|mjs|css)$`).test(path) ||
+    .filter((path) => new RegExp(`^(?:app-${ns}|data-${ns})/.+\\.(?:json|mjs|js|css)$`).test(path) ||
       new RegExp(`^assets-${ns}/passports/.+\\.(?:png|svg|webp)$`).test(path) ||
       new RegExp(`^assets-${ns}/brand/v1\\.0/(?:01_Standard_Logo|03_Web_Favicon|04_App_PWA)/.+\\.(?:png|svg|ico)$`).test(path))
     .filter((path) => !/(^|\/)(?:api|auth|private|backups|staging|profile)(?:\/|$)/.test(path))
