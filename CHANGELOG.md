@@ -1,5 +1,11 @@
 # Culipassia 发布记录
 
+## Alpha 0.1 RC6.26.1（2026-12-31 正式发布）
+
+已通过 PR #28 合并候选（合并提交 `b65ca4d3b37f977c7f80b84e716adfea83c8ac0a`）、PR #29 登记生产包（合并提交 `0930e89f6ddd823b5d558328600f8254f86e0e00`），完成两域 Access 全量资源门禁（PR #31）后，使用登记 ZIP `culipassia-alpha01-rc6.26.1-unified-d5f6fa7.zip`（SHA-256 `85FF1404AAF5B608EDFC93C1AE6CBDEED373C42A7AE72855314BB49CA9D89618`）正式部署至 https://culipassia.com。最终生产部署 `adf1d052-4dd9-4b76-9cd4-382df23af78a`，构建 `ad515367bb90950d150b`（891 文件），发布源码 `d5f6fa7a3c90466fa568c1d92875b1dee1a96afe`；回滚基线 `rc6.26-admin-v2.0.7` 保留。上线后验证、首次 Access 阻断回滚经过、全量资源/Service Worker/缓存升级与冒烟结果见 [正式发布报告](docs/RC6.26.1-RELEASE-REPORT.md)。
+
+本版包含统一账户 API 代码（生产开关与原生入口保持关闭，不启用联调）、RC6.26.1 PWA 版本化静态资源与缓存升级修复、全局菜单对齐 Android 与系统/浅色/深色外观主题、账户界面 Culipassia V1.0 官方独立图形 Logo 及旧 FP 占位清理。未修改生产环境变量、管理员密码、隐藏后台入口、数据库/Auth/RLS 或真实用户数据。
+
 ## Alpha 0.1 RC6.26（2026-12-29 正式发布）
 
 已通过 PR #25 合并（合并提交 `cb0f08614809b075af7b0d9b31f926be2a0e70aa`），经 PR #26 登记生产包（合并提交 `42388bde354c09346d9e82981983189044666c31`）后部署至 https://culipassia.com。生产部署 `1925cba4-f1ed-4e46-9fc2-aedc085cd1c5`，构建 `51c8e9ba56d68d28f851`（450 文件），发布源码 `db2f900d3c42dd75ddef4edb4bd8a5dbd4a1bec2`，ZIP SHA-256 `D44DB8030933A71325DE408553F2662EC0089DAC511F5D46821C4C77CC05F6FB`；上线后验收、兼容性、Android 同步交接与 RC6.25 回滚方案见 [正式发布报告](docs/RC6.26-RELEASE-REPORT.md)。

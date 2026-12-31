@@ -3,7 +3,7 @@
 日期：2026-12-31（日本时间；含真机验收整改及账户图标整改后的重新登记）
 阶段：**Web First 阶段一（RC6.26.1 收尾及发布前验收）**；阶段二统一账户真实联调、阶段三 Web 美食旅行明信片均未启动。
 
-> **发布阻断记录（2026-12-31 晚）**：负责人批准后执行了生产部署尝试（Deployment `09c5c583-bb73-4db6-9497-b0ccc50c1fc5`），上线后发现 Cloudflare Access 对内容寻址路径 `/app-a10691221ea0/*`、`/assets-a10691221ea0/*`、`/data-a10691221ea0/*`、`/manifest-a10691221ea0.webmanifest` 返回 302，正式站脚本/样式无法加载；已立即回滚至 `rc6.26-admin-v2.0.7` 内容（当前 canonical Deployment `18092c1c-044d-473e-b2ec-e1b3b2c4beef`）。**RC6.26.1 正式发布未完成、基线尚未冻结。** 完整证据、回滚与重试条件见 [RC6.26.1-RELEASE-BLOCKED-ROLLBACK.md](./RC6.26.1-RELEASE-BLOCKED-ROLLBACK.md)。
+> **发布结果（2026-12-31 晚）**：首次部署尝试 `09c5c583-bb73-4db6-9497-b0ccc50c1fc5` 因 Cloudflare Access 拦截版本化静态路径而立即回滚；负责人补齐两域 Access 并通过新增全量门禁后，使用同一登记 ZIP 正式发布成功。最终生产部署 `adf1d052-4dd9-4b76-9cd4-382df23af78a`，构建 `ad515367bb90950d150b`，已归档冻结；详见 [RC6.26.1 正式发布报告](./RC6.26.1-RELEASE-REPORT.md) 与历史事故记录 [RC6.26.1-RELEASE-BLOCKED-ROLLBACK.md](./RC6.26.1-RELEASE-BLOCKED-ROLLBACK.md)。
 分支：`development/unified-account-api`（独立开发分支，未合并 `main`、未部署生产）。
 状态：**已完成本轮整改（Web 全局菜单对齐 Android + 外观主题；账户界面旧 FP 占位图标替换为 Culipassia V1.0 官方独立图形 Logo），重新构建、回归、登记候选 ZIP 并更新自动预览；等待负责人验收新候选及完成外部发布门禁。正式发布未获批准、未执行。**
 
