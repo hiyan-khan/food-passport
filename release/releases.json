@@ -13,7 +13,7 @@
       "zip": "../culipassia-alpha01-rc6.26.1-unified-d5f6fa7.zip",
       "sha256": "85FF1404AAF5B608EDFC93C1AE6CBDEED373C42A7AE72855314BB49CA9D89618",
       "commit": "d5f6fa7a3c90466fa568c1d92875b1dee1a96afe",
-      "status": "approved",
+      "status": "blocked-rolled-back",
       "fileCount": 891,
       "manifest": "rc6.26.1-unified-files.json",
       "build": "ad515367bb90950d150b",
@@ -32,7 +32,14 @@
         "app/i18n.mjs": "e9670c7e71ef0d08395a9c7ba28282969ce6ace8",
         "app/explore.mjs": "4456ab723d888ef3bab45fb0bcec0c83125e5a2f",
         "app/globe/ownership.mjs": "896648b4baf631e3d891fb6d3decbbb3de1a006c"
-      }
+      },
+      "deployment": "09c5c583-bb73-4db6-9497-b0ccc50c1fc5",
+      "attemptedAt": "2026-12-31T12:53:28.719489Z",
+      "rollbackDeployment": "18092c1c-044d-473e-b2ec-e1b3b2c4beef",
+      "rolledBackAt": "2026-12-31T12:55:35.869751Z",
+      "rollbackRelease": "rc6.26-admin-v2.0.7",
+      "registrationMergeCommit": "0930e89f6ddd823b5d558328600f8254f86e0e00",
+      "blockedReason": "Cloudflare Access blocks content-addressed /app-a10691221ea0/*, /assets-a10691221ea0/*, /data-a10691221ea0/* and /manifest-a10691221ea0.webmanifest with 302 (plus old-domain versioned worker); app scripts/styles cannot load. Rolled back to rc6.26-admin-v2.0.7 content."
     },
     "rc6.26-admin-v2.0.7": {
       "zip": "../culipassia-admin-v2.0.7-3fb92cd.zip",

@@ -175,3 +175,24 @@ GET https://development-unified-account.food-passport-preview.pages.dev/offline-
 2. 最新匿名探测中所有 `/offline-worker-*.js`（含不存在的 `deadbeef`）均不再 302，而是返回 `200 text/html` 的 SPA 回退 HTML，因此此前记录的 bde05 路径 `200` 不能视为“已部署 Worker 字节”，应更正为 SPA 回退；这也说明版本化前缀目前不再被 Access 直接拦截（较上轮 302 已改善）。
 3. 正式部署 `ad515367bb90950d150b` 后必须匿名核验 `/offline-worker-ad515367bb90950d150b.js` 返回 `application/javascript`、`no-cache` / `DYNAMIC`，而非 SPA HTML；发布前仍需保持对 `/offline-worker-*.js` 的公开规则，不扩大其他受保护路径。
 4. 本轮未修改 Cloudflare zone、Access、部署或生产数据。
+
+## 2026-12-31 发布尝试后 Access 阻断与回滚（已执行回滚）
+
+随后负责人批准正式发布。部署尝试 `09c5c583-bb73-4db6-9497-b0ccc50c1fc5` 上线后：
+
+```text
+GET https://culipassia.com/offline-worker-ad515367bb90950d150b.js
+200  application/javascript  Cache-Control: no-cache  cf-cache-status: DYNAMIC  （真实 JS）
+GET https://culipassia.com/app-a10691221ea0/theme-boot.js
+302  Location: Cloudflare Access 登录页
+GET https://culipassia.com/assets-a10691221ea0/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg
+302  Location: Cloudflare Access 登录页
+GET https://culipassia.com/data-a10691221ea0/manifest.json
+302  Location: Cloudflare Access 登录页
+GET https://culipassia.com/manifest-a10691221ea0.webmanifest
+302  Location: Cloudflare Access 登录页
+GET https://foodpassport.net/offline-worker-ad515367bb90950d150b.js
+302  Location: Cloudflare Access 登录页
+```
+
+即主域版本化 Worker 已公开且内容/缓存正确，但生产 Cloudflare Access 仅放行旧 canonical `/app/*`、`/assets/*`、`/data/*`、`/manifest.webmanifest`，未放行新的内容寻址静态路径；同时旧域版本化 Worker 仍被 302。正式站新 HTML 无法加载脚本与样式，已立即执行回滚，当前生产为 `rc6.26-admin-v2.0.7` 内容（canonical Deployment `18092c1c-044d-473e-b2ec-e1b3b2c4beef`，原 `fed4586f-de75-4c63-a1c3-a9460223644e` 保留）。需负责人在 Access 中为两域放行受限的公开内容寻址静态路径与 `/offline-worker-*.js` 后，使用同一已登记 ZIP 重试；详见 `docs/RC6.26.1-RELEASE-BLOCKED-ROLLBACK.md`。
