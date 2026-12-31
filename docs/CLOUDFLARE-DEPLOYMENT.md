@@ -76,6 +76,10 @@ node scripts/deploy-cloudflare.mjs deploy rc3
 # 实际部署到 Production
 node scripts/deploy-cloudflare.mjs deploy rc3 --yes
 
+# 发布前遍历候选包全部公开资源，检查两个正式域名的 Access 放行情况
+node scripts/release-access-audit.mjs <release-id>
+node scripts/deploy-cloudflare.mjs access-audit <release-id>
+
 # 检查正式域名和固定部署地址的公开 200/noindex，以及管理路径 401
 node scripts/deploy-cloudflare.mjs check <deployment-id>
 
@@ -85,6 +89,24 @@ node scripts/deploy-cloudflare.mjs logs <deployment-id>
 # 回滚到已知包（例如 RC2）
 node scripts/deploy-cloudflare.mjs rollback rc2 --yes
 ```
+
+## 发布前版本化资源 Access 审计（长期门禁）
+
+RC6.26.1 起，构建使用内容寻址的公开静态路径。每次新构建都会产生新的版本化目录与 Worker 文件名，因此**发布前必须遍历该候选包全部公开文件并核对两个正式域名的 Cloudflare Access 放行**，不能只检查首页、`/version.json` 或 `/offline-worker.js`。
+
+- 审计范围：`release/releases.json` 指定条目的文件清单中，除 `admin/**`、`_worker.js`、`_headers`、`.nojekyll` 外的全部公开文件（含 `app-<ns>/**`、`assets-<ns>/**`、`data-<ns>/**`、`manifest-<ns>.webmanifest`、版本化 Worker、根入口/法律/迁移页、canonical 资源）。默认同时探测 `https://culipassia.com` 与 `https://foodpassport.net`。
+- 判定：任何公开路径返回 Cloudflare Access 登录跳转（302 至 `*.cloudflareaccess.com/cdn-cgi/access/login`）或 401/403、网络错误、5xx 即失败。部署前路径尚不存在时由 Pages 返回 SPA HTML 或 404 不算失败。
+- 已知既有例外：根路径 `/favicon.ico` 仍受既有 Access 规则保护，不被页面引用（页面使用版本化品牌图标），离线 Worker 对单个预缓存失败容错；审计会报告但不将其作为发布阻断项。其他任何公开资源均不得遗漏。
+- 门禁：`deploy-cloudflare.mjs deploy <release-id>`（包括 dry-run）在调用 Wrangler 上传前自动执行同一审计并打印 `PASS access audit`；失败即停止，不生成新生产部署。`rollback` 为保障应急回滚不执行该前置审计。
+- Access 放行清单生成规则（两个正式域名均需覆盖，新构建只需按新 `<ns>` / `<build>` 更新）：
+  - `/app-<ns>/*`（含旧域 `/legacy-migration` 引用的 `/app-<ns>/legacy-migration.mjs`）
+  - `/assets-<ns>/*`（品牌、地图、护照与印章素材）
+  - `/data-<ns>/*`（manifest、地理、料理、城市目录）
+  - `/manifest-<ns>.webmanifest`
+  - `/offline-worker-<build>.js`（两个域名的旧 PWA/版本更新路径）
+  - 公开根路径与 `/version.json`、`/offline-worker.js`、`/legacy-migration`、`/privacy`、`/terms`（沿用既有规则）
+  - 不将 `/admin*`、`/api/admin/*`、`/api/internal/*`、`/api/account/*`、`/api/diagnostic/*` 或其他受保护路径加入公开例外；不修改管理员密码、隐藏入口或环境变量。
+- 每次发布前可直接运行 `node scripts/release-access-audit.mjs <release-id>`（可加 `--base https://...`）保存日志；发布后仍需用真实浏览器验证资源内容、MIME、Service Worker、旧版本升级与全部冒烟测试，不能仅以 HTTP 200 代替。
 
 ## 部署安全措施
 

@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { auditReleaseAccess, KNOWN_PROTECTED_PATHS } from "./release-access-audit.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const releaseFile = join(root, "release", "releases.json");
@@ -244,11 +245,54 @@ async function commandVerify(args) {
   console.log(`  _worker.js SHA-256: ${result.workerSha}`);
   rmSync(result.temp, { recursive: true, force: true });
 }
+async function runReleaseAccessAudit(state, args = []) {
+  const bases = [];
+  for (let index = 0; index < args.length; index++) {
+    if (args[index] === "--base" && args[index + 1]) bases.push(args[index + 1]);
+  }
+  const hosts = bases.length ? bases : [`https://${domain}`, `https://${oldDomain}`];
+  console.log("ACCESS AUDIT");
+  console.log(`  hosts: ${hosts.join(", ")}`);
+  const report = await auditReleaseAccess({
+    manifest: state.manifest,
+    bases: hosts,
+    knownProtected: KNOWN_PROTECTED_PATHS,
+    concurrency: 20,
+    onProgress: ({ completed, total }) => { if (process.stdout.isTTY) process.stdout.write(`\r  probed ${completed}/${total}`); }
+  });
+  if (process.stdout.isTTY) process.stdout.write("\n");
+  for (const base of hosts) {
+    const bucket = report.byBase[base];
+    console.log(`  ${base}: public=${report.publicPaths.length} probes=${bucket.probes} blocked=${bucket.blocked} errors=${bucket.errors}`);
+  }
+  if (report.knownProtectedBlocked.length) {
+    console.log(`  known protected (not release blockers): ${[...new Set(report.knownProtectedBlocked.map((item) => `/${item.file}`))].join(", ")}`);
+  }
+  if (!report.passed) {
+    for (const item of report.failures.slice(0, 40)) {
+      console.log(`  BLOCKED ${item.reason}: ${item.url}${item.error ? ` (${item.error})` : ` -> ${item.status} ${item.location || item.contentType || ""}`}`);
+    }
+    if (report.failures.length > 40) console.log(`  ... and ${report.failures.length - 40} more`);
+    fail(`Access audit failed for ${state.release.commit}: ${report.failures.length} public resource probes blocked or failed. Update Cloudflare Access public path rules before deploying.`);
+  }
+  console.log(`PASS access audit: ${report.publicPaths.length} public package paths across ${hosts.length} host(s)`);
+}
+
+async function commandAccessAudit(args) {
+  const id = args[0];
+  if (!id) fail("Usage: node scripts/deploy-cloudflare.mjs access-audit <release-id> [--base https://...]");
+  const state = releaseState(id);
+  await runReleaseAccessAudit(state, args.slice(1));
+}
+
 async function commandDeploy(args, { rollback = false } = {}) {
   const id = args[0];
   const yes = args.includes("--yes");
   if (!id) fail(`Usage: node scripts/deploy-cloudflare.mjs ${rollback ? "rollback" : "deploy"} <release-id> --yes`);
   const state = releaseState(id);
+  // Rollback must stay available even when production Access rules are the
+  // very thing being recovered from; new deployments fail closed on audit.
+  if (!rollback) await runReleaseAccessAudit(state, args.slice(1));
   const { token, accountId, project } = await projectState(args);
   const branch = project.production_branch || project.source?.production_branch;
   if (!branch) fail("Cannot determine Pages production branch. Stop and inspect the project in Cloudflare.");
@@ -319,6 +363,7 @@ async function commandList() {
 const [command, ...args] = process.argv.slice(2);
 try {
   if (command === "verify") await commandVerify(args);
+  else if (command === "access-audit") await commandAccessAudit(args);
   else if (command === "deploy") await commandDeploy(args);
   else if (command === "rollback") await commandDeploy(args, { rollback: true });
   else if (command === "check") await commandCheck(args);
@@ -330,7 +375,8 @@ try {
   auth-check            Verify token, account, project and production branch
   list                  List known release packages
   verify <id>           Verify ZIP SHA-256, files and _worker.js
-  deploy <id> --yes     Deploy a verified release to production
+  access-audit <id>     Probe every public package path on both domains for Access blocks
+  deploy <id> --yes     Audit Access, verify and deploy a registered release to production
   rollback <id> --yes   Redeploy a known-good release to production
   check <deployment-id> Check anonymous Access redirects on both domains and fixed URL
   logs <deployment-id>  Tail deployment logs`);
