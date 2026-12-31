@@ -101,7 +101,8 @@
     "currentBuild": "46ed68eac36d587d7a5a",
     "sourceCommit": "3fb92cd47dc2f8f55f5485658d19005f21f77f4a",
     "deployment": "fed4586f-de75-4c63-a1c3-a9460223644e",
-    "accountStatus": "legacy fields only; native fields absent"
+    "accountStatus": "legacy fields only; native fields absent",
+    "cacheRuleObservation": "An earlier read-only probe in this session saw /offline-worker.js with max-age=14400 / REVALIDATED, but repeated final probes saw /offline-worker.js no-cache / DYNAMIC and /version.json no-store / DYNAMIC. Recheck versioned Worker after Access allowance and before production."
   },
   "rollbackBaseline": {
     "release": "rc6.26-admin-v2.0.7",
@@ -142,7 +143,7 @@
   "remainingBeforeProduction": [
     "owner authorization and enabling of isolated unified account staging (old dev Google Provider, Auth Hooks, test invites, missing Preview variables, four ACCOUNT_* switches, exact-host Access /api/account/* exception)",
     "real Google login, Resend email delivery and Web/Android sync validation on staging only, followed by separate production approval",
-    "Cloudflare zone cache rule repair on culipassia.com so /offline-worker* and /version.json return no-cache/no-store",
+    "Recheck Cloudflare zone cache rule on culipassia.com after Access allowance and before production so /offline-worker* and /version.json stay no-cache/no-store (final repeated probes already showed no-cache/no-store DYNAMIC, after an earlier max-age=14400 observation)",
     "Cloudflare Access allowance for anonymous /offline-worker-17157b84aed46a16f37a.js (or prefix /offline-worker-*.js); the previously allowed exact path /offline-worker-bde05ae90d2829349538.js does not cover the new build and the new path currently returns 302 to Access",
     "real iPhone Safari ordinary/private/home-screen PWA upgrade acceptance including the new global menu and appearance theme",
     "explicit owner approval to merge main and deploy through scripts/deploy-cloudflare.mjs from this registered ZIP in an isolated temp directory"

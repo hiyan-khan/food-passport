@@ -83,8 +83,8 @@
 
 | 只读项 | 当前结果 |
 | --- | --- |
-| `https://culipassia.com/version.json` | `200`，`no-store`，`build = 46ed68eac36d587d7a5a`，`sourceCommit = 3fb92cd47dc2f8f55f5485658d19005f21f77f4a`（`rc6.26-admin-v2.0.7`，部署 `fed4586f-de75-4c63-a1c3-a9460223644e`） |
-| `https://culipassia.com/offline-worker.js` | `200`，`Cache-Control: max-age=14400`，`cf-cache-status: REVALIDATED`（Zone 缓存规则仍未修复） |
+| `https://culipassia.com/version.json` | `200`，`Cache-Control: no-store`，`cf-cache-status: DYNAMIC`，`build = 46ed68eac36d587d7a5a`，`sourceCommit = 3fb92cd47dc2f8f55f5485658d19005f21f77f4a`（`rc6.26-admin-v2.0.7`，部署 `fed4586f-de75-4c63-a1c3-a9460223644e`） |
+| `https://culipassia.com/offline-worker.js` | 最终多次只读探测（含 `?probe=`）均为 `200`、`Cache-Control: no-cache`、`cf-cache-status: DYNAMIC`（本轮较早一次探测仍见 `max-age=14400`，随后已观察到规则生效；发布前需再核对） |
 | `https://culipassia.com/offline-worker-bde05ae90d2829349538.js` | 负责人此前放行的旧精确路径，匿名 `200`（仅对应旧候选构建，不覆盖新构建） |
 | `https://culipassia.com/offline-worker-17157b84aed46a16f37a.js` | **`302` → Cloudflare Access 登录页**（新构建路径尚未放行） |
 | `https://culipassia.com/api/account/status` | 仅返回旧字段，无 native 字段；生产未启用统一账户 API |
@@ -100,7 +100,7 @@
 | A. 代码候选与产物冻结 | **通过（已重登记）** | build `17157b84aed46a16f37a`；891 文件；ZIP SHA-256 `DE79659430DB11DB76B6D2E572009EB85BF3B4A9F11918D7932E272CBAC1807A`；独立解压逐文件一致 |
 | B. 本地自动回归 | **通过** | 366/366、Workers 6/20、built 4/4、PostgreSQL 1/1、数据校验/构建、菜单主题与浏览器/PWA 回归均通过（模拟引擎，不等同真 iPhone） |
 | C. 自动预览可验收 | **通过（受 Access 保护）** | 部署 `62111625-7467-4102-bf50-91e7c2c890ed` 全阶段成功；Preview 四个 `ACCOUNT_*` 开关为 false；需负责人登录后验收 |
-| D. `culipassia.com` Zone Cache Rule | **阻塞（负责人）** | 当前 Token 只看到 `foodpassport.net`，无法读取/修改 `culipassia.com` zone；生产 `/offline-worker.js` 仍 `max-age=14400` |
+| D. `culipassia.com` Zone Cache Rule | **最终只读观察通过，发布前复核** | 当前 Token 只看到 `foodpassport.net`，无法读取/修改 `culipassia.com` zone；但最终多次匿名探测 `/offline-worker.js` 已为 `no-cache` / `DYNAMIC`、`/version.json` 已为 `no-store` / `DYNAMIC`，与此前一次 `max-age=14400` 不同；正式发布前及放行 Access 后需再次核对版本化 Worker 路径 |
 | E. `culipassia.com` Access 公开路径 | **阻塞（负责人）** | 旧构建精确路径已放行，但新构建 `/offline-worker-17157b84aed46a16f37a.js` 仍 302；正式发布前需放行该文件或按前缀 `/offline-worker-*.js` 放行 |
 | F. 真 iPhone 验收 | **待负责人** | 新候选全局菜单、外观主题、PWA 离线/更新需在真实 iPhone Safari 复核；跨旧生产缓存升级受同源限制见下 |
 | G. 合并 `main` / 生产登记 / 部署 | **未批准，未执行** | 需负责人明确批准；必须从新登记 ZIP 在独立临时目录 `--no-bundle` 部署 |
@@ -117,9 +117,9 @@
 4. 真实 iPhone Safari 检查普通/无痕/主屏幕 PWA：加载、菜单与主题、三语、游客护照预览、离线重载与版本更新。现有自动化不等同真机。
 5. 确认 Preview 四个 `ACCOUNT_*` 开关仍为 `false`、`/api/account/status` 因 Access 保护返回 302（阶段二账户联调未开始）。
 
-### B. 修复 `culipassia.com` Zone Cache Rule（需有该 Zone 权限的账号）
+### B. 复核 `culipassia.com` Zone Cache Rule（需有该 Zone 权限的账号）
 
-当前本机 Token 的 `/zones` 仅能看到 `foodpassport.net`，看不到 `culipassia.com`；旧 Zone 规则保持原样（仅精确匹配 `/offline-worker.js` 与 `/version.json`）。请在包含 `culipassia.com` 的 Cloudflare 账号/Zone 新增或合并下列规则（不要删除无关规则）：
+当前本机 Token 的 `/zones` 仅能看到 `foodpassport.net`，看不到 `culipassia.com`；旧 Zone 规则保持原样（仅精确匹配 `/offline-worker.js` 与 `/version.json`）。阶段一较早只读探测曾见生产 `/offline-worker.js` 返回 `max-age=14400` / `REVALIDATED`；最终多次只读探测已变为 `no-cache` / `DYNAMIC`，`/version.json` 为 `no-store` / `DYNAMIC`，疑似负责人已应用规则。请在包含 `culipassia.com` 的 Cloudflare 账号/Zone 复核当前规则，确保覆盖版本化 Worker 且不要删除无关规则；若仍有漂移，使用下列规则新增或合并：
 
 ```json
 {
@@ -155,6 +155,6 @@
 
 ## 六、本阶段结论与边界
 
-- 阶段一整改代码、回归、新候选 ZIP/文件清单/登记记录及预览环境更新均已完成；外部 B/C（Cache Rule 与 Access 放行）与真机/发布审批仍待负责人执行。
+- 阶段一整改代码、回归、新候选 ZIP/文件清单/登记记录及预览环境更新均已完成；Zone Cache Rule 最终只读响应已符合要求（发布前及放行后复核），Access 新版本化 Worker 路径放行、真机验收与发布审批仍待负责人执行。
 - 阶段二统一账户真实联调未启动：四个 `ACCOUNT_*` 开关保持 `false`，未修改隔离后端/生产数据库/真实用户数据；阶段三美食旅行明信片未开发；未修改 Android 仓库、管理后台或品牌资产。
 - 等待负责人验收新预览并完成阶段一外部事项；收到阶段二授权后再继续。

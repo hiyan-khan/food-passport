@@ -128,9 +128,10 @@ GET https://foodpassport.net/
 
 ```text
 GET https://culipassia.com/version.json
-200  Cache-Control: no-store   build = 46ed68eac36d587d7a5a（生产未变）
+200  Cache-Control: no-store   cf-cache-status: DYNAMIC   build = 46ed68eac36d587d7a5a（生产未变）
 GET https://culipassia.com/offline-worker.js
-200  Cache-Control: max-age=14400   cf-cache-status: REVALIDATED（规则仍漂移）
+较早一次探测：200  Cache-Control: max-age=14400  cf-cache-status: REVALIDATED
+随后三次带 ?probe= 的探测：200  Cache-Control: no-cache  cf-cache-status: DYNAMIC
 GET https://culipassia.com/offline-worker-bde05ae90d2829349538.js
 200  （负责人已放行的旧候选精确路径；仅覆盖旧构建）
 GET https://culipassia.com/offline-worker-17157b84aed46a16f37a.js
@@ -141,4 +142,4 @@ GET https://development-unified-account.food-passport-preview.pages.dev/offline-
 302  Location: Cloudflare Access 登录页
 ```
 
-结论：负责人此前保存的 Access 规则放行了旧候选精确路径 `/offline-worker-bde05ae90d2829349538.js`，但**不覆盖新候选**；正式发布前仍需按上文规则修复 `culipassia.com` Zone Cache Rule，并在 Access 中放行 `/offline-worker-17157b84aed46a16f37a.js`（推荐前缀 `/offline-worker-*.js`）。本轮未修改 Cloudflare zone、Access、部署或生产数据。
+结论：`culipassia.com` 的 `/offline-worker.js` 与 `/version.json` 最终多次只读探测已符合 `no-cache` / `no-store` + `DYNAMIC`（较早探测曾见 `max-age=14400`，疑似负责人随后已使缓存规则生效）；但当前 Token 仍看不到 `culipassia.com` zone，发布前/放行 Access 后仍需复核版本化 Worker 路径。负责人此前保存的 Access 规则放行了旧候选精确路径 `/offline-worker-bde05ae90d2829349538.js`，但**不覆盖新候选**；正式发布前仍需在 Access 中放行 `/offline-worker-17157b84aed46a16f37a.js`（推荐前缀 `/offline-worker-*.js`）。本轮未修改 Cloudflare zone、Access、部署或生产数据。
