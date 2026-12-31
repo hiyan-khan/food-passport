@@ -1,6 +1,7 @@
 import { productionAdmin } from "../console/production.mjs";
 
 import { handleAccount, handleOAuthCallback } from "./account.mjs";
+import { handlePostcards } from "./postcards.mjs";
 
 
 const BUILD = "worker-build-placeholder";
@@ -33,6 +34,9 @@ export default {
       /^\/offline-worker(?:-[a-z0-9]+)?\.js$/.test(url.pathname);
     const path = url.pathname.match(/^\/api\/account\/([a-z-]+)$/);
     if (path) return handleAccount(request, env, path[1]);
+    if (url.pathname === "/api/v1/postcards" || url.pathname.startsWith("/api/v1/postcards/")) {
+      return handlePostcards(request, env, ctx);
+    }
     if (url.pathname.startsWith("/api/") || url.pathname === "/_worker.js") return blocked("Not found.", 404);
     if (!["GET", "HEAD"].includes(request.method)) return blocked("Method not allowed.", 405);
     const headers = new Headers(request.headers);

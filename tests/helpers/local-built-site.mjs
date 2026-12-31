@@ -10,7 +10,13 @@ export async function localBuiltSite(directory) {
   const mime = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp", ".webmanifest": "application/manifest+json", ".ico": "image/x-icon" };
   const server = createServer(async (request, response) => {
     try {
-      const incoming = new Request(new URL(request.url, `http://${request.headers.host}`), { headers: request.headers });
+      const init = { method: request.method, headers: request.headers };
+      if (!["GET", "HEAD"].includes(request.method)) {
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        init.body = Buffer.concat(chunks);
+      }
+      const incoming = new Request(new URL(request.url, `http://${request.headers.host}`), init);
       const result = await worker.fetch(incoming, { ASSETS: { fetch: asset => {
         const pathname = new URL(asset.url).pathname, file = resolve(directory, "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname));
         const bytes = files.get(file); return bytes ? new Response(bytes, { headers: { "Content-Type": mime[extname(file)] || "application/octet-stream" } }) : new Response(null, { status: 404 });

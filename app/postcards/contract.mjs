@@ -1,0 +1,315 @@
+// Culipassia Food Travel Postcards V1.0 – shared contract.
+// Keep this module dependency-free so the Web UI, Pages worker and Node tests
+// share one validation, prompt and layout implementation.
+
+export const POSTCARD_SCHEMA_VERSION = "1.0";
+export const TARGET_CANVAS = Object.freeze({ width: 1080, height: 1350, format: "png" });
+export const DEFAULT_BRAND_OVERLAY = Object.freeze({ asset_id: "culipassia_mark_v1", position: "bottom_right" });
+export const BRAND_OVERLAY_ASSET = "assets/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg";
+export const BRAND_OVERLAY_IDS = Object.freeze(["culipassia_mark_v1"]);
+export const BRAND_OVERLAY_POSITIONS = Object.freeze(["bottom_right", "bottom_left"]);
+export const POSTCARD_MODES = Object.freeze({
+  TEXT_ONLY: "TEXT_ONLY",
+  IMAGE_ONLY: "IMAGE_ONLY",
+  IMAGE_AND_TEXT: "IMAGE_AND_TEXT",
+  EMPTY: "EMPTY"
+});
+export const POSTCARD_IMAGE_ROLES = Object.freeze(["person_group", "food", "environment"]);
+export const POSTCARD_MAX_IMAGES = 10;
+export const POSTCARD_MAX_TEXT_LENGTH = 8000;
+export const POSTCARD_PROVIDER_DEFAULT_MODEL = "gemini-3.1-flash-image";
+export const POSTCARD_PROVIDER_FALLBACK_MODEL = "gemini-3-pro-image";
+export const POSTCARD_FONT_STACKS = Object.freeze({
+  warm_watercolor: '"LXGW WenKai", "Klee One", "Noto Serif CJK SC", "Noto Serif CJK JP", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif',
+  japanese_manga: '"M PLUS Rounded 1c", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", sans-serif',
+  vintage_engraving: '"Cormorant Garamond", "Noto Serif CJK SC", "Noto Serif CJK JP", "Amiri", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif',
+  modern_storybook: '"Plus Jakarta Sans", "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", sans-serif'
+});
+
+export const POSTCARD_STYLES = Object.freeze([
+  Object.freeze({
+    id: "warm_watercolor",
+    order: 1,
+    name: { "zh-CN": "温暖水彩", "ja-JP": "温かな水彩", "en-US": "Warm Watercolor" },
+    description: {
+      "zh-CN": "柔和透明水彩与奶油棉纸，默认风格",
+      "ja-JP": "やわらかな透明水彩とクリーム色のコットン紙（標準）",
+      "en-US": "Soft transparent watercolor on cream cotton paper (default)"
+    },
+    prompt: "Style: Warm transparent hand-painted watercolor on textured cream cold-press cotton paper (travel journal aesthetic). Delicate sepia-brown ink contours, luminous layered washes, soft wet-on-wet pigment blooms, gentle rosy warmth on stylized comic-illustrated characters, finely detailed appetizing food brushwork. Dissolve edges organically into untouched cream paper.",
+    paper: "#F6EFE1",
+    paperEdge: "#EADDC7",
+    ink: "#3A2F2A",
+    accent: "#D9A45E",
+    accentSoft: "#E8C99B",
+    deep: "#164C43"
+  }),
+  Object.freeze({
+    id: "japanese_manga",
+    order: 2,
+    name: { "zh-CN": "日系漫画", "ja-JP": "日本的マンガ", "en-US": "Japanese Manga" },
+    description: {
+      "zh-CN": "鲜活日常美食漫画与清晰墨线",
+      "ja-JP": "色鮮やかな日常グルメマンガとシャープな線画",
+      "en-US": "Full-color slice-of-life gourmet manga with crisp ink linework"
+    },
+    prompt: "Style: Full-color Japanese slice-of-life gourmet manga illustration on crisp warm-white drawing paper (chapter-opener aesthetic). Expressive varied-weight black G-pen ink linework, clean cel-shading with subtle halftone accents, vibrant marker-like colors, charismatic stylized manga expressions, glistening specular food highlights, delicate curling steam lines. Dynamic asymmetric narrative flow without panel boxes, speech bubbles, or sound effects.",
+    paper: "#FFFDF7",
+    paperEdge: "#F0ECE1",
+    ink: "#2B2A29",
+    accent: "#E86A5A",
+    accentSoft: "#F6C8B9",
+    deep: "#24323D"
+  }),
+  Object.freeze({
+    id: "vintage_engraving",
+    order: 3,
+    name: { "zh-CN": "复古版画", "ja-JP": "ヴィンテージ版画", "en-US": "Vintage Engraving" },
+    description: {
+      "zh-CN": "铜版雕线与古典旅行图鉴质感",
+      "ja-JP": "銅版画の線と古典的な旅の図譜の質感",
+      "en-US": "Copperplate etching and antique travelogue texture"
+    },
+    prompt: "Style: Hand-tinted 19th-century copperplate engraving and fine intaglio etching on warm antique cream archival paper (classic travelogue and culinary plate aesthetic). Crisp dark sepia-black engraved lines, intricate parallel/cross-hatching and stippling, restrained appetizing vintage watercolor tints (ochre, terracotta, sage, faded indigo, claret). Stylized etched portraits (not photorealistic). Unframed collector's composition—no ornamental borders, certificate styling, or filigree.",
+    paper: "#F1E6D0",
+    paperEdge: "#E4D4B8",
+    ink: "#2F2620",
+    accent: "#A65E42",
+    accentSoft: "#C9A779",
+    deep: "#364A4A"
+  }),
+  Object.freeze({
+    id: "modern_storybook",
+    order: 4,
+    name: { "zh-CN": "现代绘本", "ja-JP": "モダン絵本", "en-US": "Modern Storybook" },
+    description: {
+      "zh-CN": "水粉平涂色块与现代编辑插画",
+      "ja-JP": "マットなガッシュの色面とモダンな絵本表現",
+      "en-US": "Matte gouache color blocks and contemporary editorial illustration"
+    },
+    prompt: "Style: Contemporary editorial art-book illustration in matte opaque gouache and dry-brush pastel pencil on warm off-white art paper. Bold harmonious flat-and-textured color blocks (mustard ochre, terracotta, muted teal, sage, deep charcoal), graphic simplified silhouettes, expressive loose pencil accents, moderately abstracted yet appetizing dishes, playful asymmetric rhythm with abstract gouache swatches. Sophisticated independent print feel—not children's clipart or commercial posters.",
+    paper: "#F7F1E5",
+    paperEdge: "#EBE0CC",
+    ink: "#2B3331",
+    accent: "#C97845",
+    accentSoft: "#7D9B8D",
+    deep: "#23403B"
+  })
+]);
+export const POSTCARD_STYLE_IDS = Object.freeze(POSTCARD_STYLES.map((style) => style.id));
+export const POSTCARD_DEFAULT_STYLE = "warm_watercolor";
+
+export const POSTCARD_SYSTEM_INSTRUCTION_BASE = `You are the illustration engine for Culipassia Food Travel Postcards.
+Your job is to transform user-uploaded dining photos into ONE cohesive, flat, front-facing vertical (4:5) hand-crafted art illustration—NOT a photo filter, poster template, or cutout collage.
+
+1. Visual Faithfulness & Subject Rules
+- People: Include all main people from uploaded portraits/group photos ONCE each (never duplicate a person appearing across multiple images). Render them in a stylized, expressive comic/storybook/illustrated manner that preserves recognizable hair, outfits, poses, expressions, natural body proportions, and relationships—avoid photorealistic likenesses, excessive beautification, or chibi distortion. Omit background strangers and clutter. If no people are uploaded, do NOT invent any.
+- Food & Tableware: Faithfully keep every distinct uploaded dish's ingredients, colors, presentation, and recognizable tableware. Never add unuploaded dishes, duplicate the same dish, change dish categories, or invent locations/scenery. If no food is uploaded, do NOT invent any.
+- Composition: Freely recompose subjects across photos into one unified perspective, lighting, and artistic language. Vary layout naturally rather than repeating a rigid grid.
+
+2. Layer Separation (Strict Zero-Text Rule)
+- Do NOT render ANY text, letters, numbers, dates, restaurant names, slogans, ratings, titles, captions, gibberish, logos, watermarks, QR codes, postage stamps, postmarks, or official seals anywhere in the image.
+- Do NOT draw placeholder text boxes, dashed borders, ruled lines, UI buttons, phone/card mockups, or drop shadows around the canvas.
+
+3. Layout Adaptation Mode (injected by backend)`;
+
+export const POSTCARD_LAYOUT_CLAUSE = Object.freeze({
+  IMAGE_ONLY: "Mode: IMAGE_ONLY. Fill the 4:5 canvas harmoniously with breathable natural paper margins, reserving subtle quiet space near one bottom corner for programmatic brand watermarking.",
+  IMAGE_AND_TEXT: (illustRatio, textRatio) => `Mode: IMAGE_AND_TEXT. Arrange all illustrated subjects cleanly inside the upper ${illustRatio}% of the 4:5 canvas, smoothly fading background washes into a bright, unobstructed, low-contrast textured paper negative-space zone covering the lower ${textRatio}% (plus a clean corner for programmatic logo placement).`
+});
+
+export function styleById(styleId) {
+  return POSTCARD_STYLES.find((style) => style.id === styleId) || null;
+}
+export function normalizeStyleId(value) {
+  return POSTCARD_STYLE_IDS.includes(value) ? value : POSTCARD_DEFAULT_STYLE;
+}
+
+export function normalizeUserText(raw) {
+  if (typeof raw !== "string") return "";
+  return raw.normalize("NFC").replace(/\r\n?/g, "\n");
+}
+export function hasUserText(raw) {
+  return normalizeUserText(raw).trim().length > 0;
+}
+
+// Conservative approximate advance widths (in em) used only for initial text
+// zone planning and line wrapping. Actual glyph shaping happens in the SVG
+// renderer / browser font engine; text is never truncated or rewritten.
+function graphemeClusterWidth(cluster) {
+  const code = cluster.codePointAt(0) || 0;
+  if (code >= 0x1F000 || (code >= 0x2600 && code <= 0x27BF) || (code >= 0xFE00 && code <= 0xFE0F)) return 1.05;
+  if ((code >= 0x1100 && code <= 0x115F) || (code >= 0x2E80 && code <= 0xA4CF) ||
+      (code >= 0xAC00 && code <= 0xD7A3) || (code >= 0xF900 && code <= 0xFAFF) ||
+      (code >= 0xFF00 && code <= 0xFF60) || (code >= 0x20000 && code <= 0x3FFFD)) return 1;
+  if (code === 0x20 || code === 0x3000) return 0.32;
+  if (cluster === "\t") return 1;
+  if (code >= 0x0600 && code <= 0x1FFF) return 0.62;
+  if (code >= 0x41 && code <= 0x5A) return 0.64;
+  if (code >= 0x61 && code <= 0x7A) return 0.53;
+  if (code >= 0x30 && code <= 0x39) return 0.56;
+  if (",.;:!?'|`".includes(cluster)) return 0.34;
+  if ("ilI.,:;!|".includes(cluster)) return 0.27;
+  if ("mwMW@#%&".includes(cluster)) return 0.82;
+  return 0.58;
+}
+function splitGraphemes(text) {
+  if (typeof Intl !== "undefined" && Intl.Segmenter) {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    return Array.from(segmenter.segment(text), (item) => item.segment);
+  }
+  return Array.from(text);
+}
+function widthOf(text, fontSize) {
+  return splitGraphemes(text).reduce((sum, cluster) => sum + graphemeClusterWidth(cluster), 0) * fontSize;
+}
+
+export function wrapPostcardText(raw, { maxWidth = 952, fontSize = 44 } = {}) {
+  const text = normalizeUserText(raw);
+  if (!text.trim()) return [];
+  const lines = [];
+  for (const paragraph of text.split("\n")) {
+    if (!paragraph) { lines.push(""); continue; }
+    const clusters = splitGraphemes(paragraph);
+    let current = "", currentWidth = 0;
+    const push = () => { lines.push(current); current = ""; currentWidth = 0; };
+    for (const cluster of clusters) {
+      const width = graphemeClusterWidth(cluster) * fontSize;
+      if (current && currentWidth + width > maxWidth) {
+        // Prefer breaking at the last whitespace when one is available, while
+        // preserving the spaces themselves in the visible output.
+        const breakAt = current.lastIndexOf(" ");
+        if (breakAt > 0 && !/^\s+$/.test(cluster)) {
+          const rest = current.slice(breakAt + 1);
+          lines.push(current.slice(0, breakAt).replace(/\s+$/, ""));
+          current = rest + cluster;
+          currentWidth = widthOf(current, fontSize);
+        } else {
+          push();
+          current = cluster;
+          currentWidth = width;
+        }
+      } else {
+        current += cluster;
+        currentWidth += width;
+      }
+    }
+    if (current || !clusters.length) lines.push(current);
+  }
+  while (lines.length > 1 && lines.at(-1) === "") lines.pop();
+  return lines;
+}
+
+export function textRatioForLines(lineCount) {
+  if (lineCount <= 2) return 24;
+  if (lineCount <= 5) return 32;
+  return 40;
+}
+
+export function estimatePostcardLayout(rawText, { width = TARGET_CANVAS.width, height = TARGET_CANVAS.height, paddingX = 64, fontSize = 44 } = {}) {
+  const text = normalizeUserText(rawText);
+  const hasText = text.trim().length > 0;
+  const lines = wrapPostcardText(text, { maxWidth: width - paddingX * 2, fontSize });
+  const lineCount = lines.length;
+  const textRatio = hasText ? textRatioForLines(lineCount) : 0;
+  const illustRatio = hasText ? 100 - textRatio : 100;
+  return { hasText, lines, lineCount, textRatio, illustRatio, fontSize, lineHeight: Math.round(fontSize * 1.5), paddingX,
+    baseWidth: width, baseHeight: height };
+}
+
+export function derivePostcardMode({ images = [], userTextRaw = "" } = {}) {
+  const hasImages = Array.isArray(images) && images.length > 0;
+  const hasText = hasUserText(userTextRaw);
+  if (!hasImages && !hasText) return POSTCARD_MODES.EMPTY;
+  if (hasImages && !hasText) return POSTCARD_MODES.IMAGE_ONLY;
+  if (!hasImages && hasText) return POSTCARD_MODES.TEXT_ONLY;
+  return POSTCARD_MODES.IMAGE_AND_TEXT;
+}
+
+const DATA_URL = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/i;
+const HTTPS_URL = /^https:\/\/[^\s"'<>]+$/i;
+function validImageUrl(value) {
+  if (typeof value !== "string" || value.length < 16 || value.length > 12_000_000) return false;
+  if (DATA_URL.test(value)) return true;
+  return value.length <= 2048 && HTTPS_URL.test(value);
+}
+
+export function validateGenerateRequest(input, { requireCheckin = true } = {}) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return { valid: false, error: "invalid_request" };
+  const checkinId = typeof input.checkin_id === "string" ? input.checkin_id.trim() : "";
+  if (requireCheckin && (!checkinId || checkinId.length > 140 || !/^[A-Za-z0-9._:-]+$/.test(checkinId))) {
+    return { valid: false, error: "invalid_checkin_id" };
+  }
+  const style = styleById(input.style_id);
+  if (!style) return { valid: false, error: "invalid_style_id" };
+  if (!Array.isArray(input.images || [])) return { valid: false, error: "invalid_images" };
+  const rawImages = input.images || [];
+  if (rawImages.length > POSTCARD_MAX_IMAGES) return { valid: false, error: "too_many_images" };
+  const images = [];
+  for (let index = 0; index < rawImages.length; index++) {
+    const item = rawImages[index];
+    if (!item || typeof item !== "object" || Array.isArray(item)) return { valid: false, error: "invalid_image" };
+    const role = POSTCARD_IMAGE_ROLES.includes(item.role) ? item.role : "food";
+    if (!validImageUrl(item.url)) return { valid: false, error: "invalid_image_url" };
+    const order = Number.isInteger(item.order) ? item.order : index + 1;
+    if (order < 1 || order > POSTCARD_MAX_IMAGES) return { valid: false, error: "invalid_image_order" };
+    images.push({ role, url: item.url.trim(), order });
+  }
+  const rawText = input.user_text_raw == null ? "" : input.user_text_raw;
+  if (typeof rawText !== "string") return { valid: false, error: "invalid_user_text" };
+  const text = normalizeUserText(rawText);
+  if (text.length > POSTCARD_MAX_TEXT_LENGTH) return { valid: false, error: "text_too_long" };
+  const derivedMode = derivePostcardMode({ images, userTextRaw: text });
+  if (input.mode != null && input.mode !== derivedMode) return { valid: false, error: "mode_mismatch" };
+  if (derivedMode === POSTCARD_MODES.EMPTY) return { valid: false, error: "empty_postcard" };
+  const target = input.target_canvas == null ? TARGET_CANVAS : input.target_canvas;
+  if (!target || typeof target !== "object" || target.width !== TARGET_CANVAS.width ||
+      target.height !== TARGET_CANVAS.height || !["png", "svg"].includes(target.format || "png")) {
+    return { valid: false, error: "invalid_target_canvas" };
+  }
+  const overlay = input.brand_overlay == null ? DEFAULT_BRAND_OVERLAY : input.brand_overlay;
+  if (!overlay || typeof overlay !== "object" || !BRAND_OVERLAY_IDS.includes(overlay.asset_id) ||
+      !BRAND_OVERLAY_POSITIONS.includes(overlay.position || "bottom_right")) {
+    return { valid: false, error: "invalid_brand_overlay" };
+  }
+  return {
+    valid: true,
+    value: {
+      checkin_id: checkinId,
+      style_id: style.id,
+      mode: derivedMode,
+      target_canvas: { width: TARGET_CANVAS.width, height: TARGET_CANVAS.height, format: target.format || "png" },
+      images: images.sort((left, right) => left.order - right.order),
+      user_text_raw: text,
+      brand_overlay: { asset_id: overlay.asset_id, position: overlay.position || "bottom_right" }
+    }
+  };
+}
+
+export function buildPostcardImagePrompt({ styleId, mode, textRatio = 24 }) {
+  const style = styleById(styleId);
+  if (!style) throw new Error("invalid_style_id");
+  if (mode !== POSTCARD_MODES.IMAGE_ONLY && mode !== POSTCARD_MODES.IMAGE_AND_TEXT) {
+    throw new Error("image_mode_required");
+  }
+  const ratio = Math.max(22, Math.min(42, Number(textRatio) || 24));
+  const layoutClause = mode === POSTCARD_MODES.IMAGE_ONLY
+    ? POSTCARD_LAYOUT_CLAUSE.IMAGE_ONLY
+    : POSTCARD_LAYOUT_CLAUSE.IMAGE_AND_TEXT(100 - ratio, ratio);
+  const systemPrompt = `${POSTCARD_SYSTEM_INSTRUCTION_BASE}\n- ${layoutClause}`;
+  return {
+    mode, styleId, textRatio: mode === POSTCARD_MODES.IMAGE_AND_TEXT ? ratio : 0,
+    systemPrompt, stylePrompt: style.prompt,
+    combinedPrompt: `${systemPrompt}\n\n${style.prompt}`
+  };
+}
+
+export function backgroundVariantIndex(seedText, styleId) {
+  const seed = `${normalizeStyleId(styleId)}|${String(seedText || "")}`;
+  let hash = 2166136261;
+  for (let index = 0; index < seed.length; index++) {
+    hash ^= seed.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return Math.abs(hash) % 4;
+}

@@ -1,4 +1,5 @@
 import { clone } from "../catalog/domain.mjs";
+import { POSTCARD_DEFAULT_STYLE } from "../postcards/contract.mjs";
 import { allCountries, allGeographicCountryMappings, isArchivedCountryId } from "../catalog/archive.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
@@ -9,7 +10,7 @@ import { memorialRevocation, mergeMemorialRevocations, validMemorialRevocation }
 export const USER_SCHEMA_VERSION = 3;
 
 export function createUserState() {
-  return { schemaVersion: USER_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], visitTombstones: [], settings: { reminders: false } };
+  return { schemaVersion: USER_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], visitTombstones: [], settings: { reminders: false, postcardStyleId: POSTCARD_DEFAULT_STYLE } };
 }
 
 function defaultId(prefix) {

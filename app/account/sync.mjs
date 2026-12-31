@@ -1,4 +1,5 @@
 import { createUserState, validateUserState } from "../passport/model.mjs";
+import { normalizeStyleId } from "../postcards/contract.mjs";
 import { isRevokedMemorial, mergeMemorialRevocations, validMemorialRevocation } from "../passport/memorial-revocations.mjs";
 import { reconcileMemorialEligibility } from "./memorial-reconciliation.mjs";
 
@@ -57,6 +58,7 @@ export function accountSnapshot(state) {
   }
   projection.settings = {
     reminders: state.settings?.reminders === true,
+    postcardStyleId: normalizeStyleId(state.settings?.postcardStyleId),
     dietaryPreferences: {
       halal: state.settings?.dietaryPreferences?.halal === true,
       vegetarian: state.settings?.dietaryPreferences?.vegetarian === true
@@ -153,9 +155,10 @@ export function reconcileAccount(base, local, remote, context) {
     return award;
   });
   const settings = {};
-  for (const key of ["reminders", "dietaryPreferences"]) {
+  for (const key of ["reminders", "postcardStyleId", "dietaryPreferences"]) {
     settings[key] = equal(base.settings?.[key], local.settings?.[key]) ? remote.settings?.[key] : local.settings?.[key];
   }
+  settings.postcardStyleId = normalizeStyleId(settings.postcardStyleId);
   const passport = !remote.passport || !equal(base.passport, localPassport) && equal(base.passport, remote.passport)
     ? localPassport || remote.passport : remote.passport;
   const locale = base.locale === local.locale ? remote.locale : local.locale;

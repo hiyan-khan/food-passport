@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0",
+  "usage": "TEXT_ONLY deterministic paper texture / abstract decoration pool; 4 variants per style, no AI illustration.",
+  "styles": [
+    {
+      "id": "warm_watercolor",
+      "name": {
+        "zh-CN": "温暖水彩",
+        "ja-JP": "温かな水彩",
+        "en-US": "Warm Watercolor"
+      },
+      "variants": [
+        {
+          "variant": 0,
+          "path": "assets/postcards/backgrounds/warm_watercolor-1.svg",
+          "bytes": 10245,
+          "sha256": "47E80B2BE3A717C2F7FF0A901C0ECAD9F6FA1B1188D6DCA8E08FDB3D60E035AA"
+        },
+        {
+          "variant": 1,
+          "path": "assets/postcards/backgrounds/warm_watercolor-2.svg",
+          "bytes": 10233,
+          "sha256": "9773C06ADF702018357AAD536AE551924E42D601E55EE1E2D99572F8D78AB986"
+        },
+        {
+          "variant": 2,
+          "path": "assets/postcards/backgrounds/warm_watercolor-3.svg",
+          "bytes": 10225,
+          "sha256": "74806B6566037D957C2CED815F4C086383534801824BBF04C1926AAB86D48873"
+        },
+        {
+          "variant": 3,
+          "path": "assets/postcards/backgrounds/warm_watercolor-4.svg",
+          "bytes": 10234,
+          "sha256": "48066E4D009606C6E9612BCB9FD772E0FD508E485625BCF8540CF1CDC5215478"
+        }
+      ]
+    },
+    {
+      "id": "japanese_manga",
+      "name": {
+        "zh-CN": "日系漫画",
+        "ja-JP": "日本的マンガ",
+        "en-US": "Japanese Manga"
+      },
+      "variants": [
+        {
+          "variant": 0,
+          "path": "assets/postcards/backgrounds/japanese_manga-1.svg",
+          "bytes": 10408,
+          "sha256": "7D4EE2C3329E00E6C452E10BDD986555BF20F748B20414A713F6204A5058B1EA"
+        },
+        {
+          "variant": 1,
+          "path": "assets/postcards/backgrounds/japanese_manga-2.svg",
+          "bytes": 10401,
+          "sha256": "56FB8BA17A5E59F35F7C4E911DAB59CB2EA63CAE1BC816872010167C469F0203"
+        },
+        {
+          "variant": 2,
+          "path": "assets/postcards/backgrounds/japanese_manga-3.svg",
+          "bytes": 10378,
+          "sha256": "724252186BBBC8BA18E6675BD8B5A8930D1633D7102D6C396FEC0BF9D04D2E95"
+        },
+        {
+          "variant": 3,
+          "path": "assets/postcards/backgrounds/japanese_manga-4.svg",
+          "bytes": 10398,
+          "sha256": "4B448BAB47AF51FFEE6A1CD8BEBB4B3121A6E294F66DFDDEEAD9E6701BAFDDE9"
+        }
+      ]
+    },
+    {
+      "id": "vintage_engraving",
+      "name": {
+        "zh-CN": "复古版画",
+        "ja-JP": "ヴィンテージ版画",
+        "en-US": "Vintage Engraving"
+      },
+      "variants": [
+        {
+          "variant": 0,
+          "path": "assets/postcards/backgrounds/vintage_engraving-1.svg",
+          "bytes": 10464,
+          "sha256": "3D315722230EF48D75E122E279EC3A1C8AD9CDDB2A00DF31EACAD31D3B07FE52"
+        },
+        {
+          "variant": 1,
+          "path": "assets/postcards/backgrounds/vintage_engraving-2.svg",
+          "bytes": 10474,
+          "sha256": "84DD59E5D48C34850644866CBCD6F67E73428FCD3DF4E5BB24B810251AB58EC1"
+        },
+        {
+          "variant": 2,
+          "path": "assets/postcards/backgrounds/vintage_engraving-3.svg",
+          "bytes": 10479,
+          "sha256": "239DECE9405DC743207B919722BA0E3A8F4A3325C016414F5F64800B29941381"
+        },
+        {
+          "variant": 3,
+          "path": "assets/postcards/backgrounds/vintage_engraving-4.svg",
+          "bytes": 10462,
+          "sha256": "BCD8405DAC5B84321FFC2CF983DFD6A2811C54ED6D550C895BB0514DBA7A4A8E"
+        }
+      ]
+    },
+    {
+      "id": "modern_storybook",
+      "name": {
+        "zh-CN": "现代绘本",
+        "ja-JP": "モダン絵本",
+        "en-US": "Modern Storybook"
+      },
+      "variants": [
+        {
+          "variant": 0,
+          "path": "assets/postcards/backgrounds/modern_storybook-1.svg",
+          "bytes": 10219,
+          "sha256": "1921CFDFCA172A2575EB2BA29634983F30D3873EBB66C1CC487CEBC01014D340"
+        },
+        {
+          "variant": 1,
+          "path": "assets/postcards/backgrounds/modern_storybook-2.svg",
+          "bytes": 10226,
+          "sha256": "443B22841A9C3B48433AB3DA8C8381D252ADA13DC339250B51815AFAF24997DB"
+        },
+        {
+          "variant": 2,
+          "path": "assets/postcards/backgrounds/modern_storybook-3.svg",
+          "bytes": 10216,
+          "sha256": "02A8DBD4CADEFE326926D80AD89798464F68BA71CD0C6560B84B93B8FA009CCE"
+        },
+        {
+          "variant": 3,
+          "path": "assets/postcards/backgrounds/modern_storybook-4.svg",
+          "bytes": 10225,
+          "sha256": "70A10B21B460F65F72A0B9661C7926A41AE2E2425867ED12472C7BB6E62FF209"
+        }
+      ]
+    }
+  ]
+}

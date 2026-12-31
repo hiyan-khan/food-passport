@@ -25,6 +25,13 @@ it("built artifact serves the public site while protecting management paths", as
   expect(await status.json()).toEqual({ available: true, captchaRequired: false, captchaSiteKey: "",
     passwordEnabled: false, googleEnabled: false, emailUiEnabled: true,
     nativeBearerEnabled: false, nativeGoogleIdTokenEnabled: false });
+  const postcards = await SELF.fetch(new Request("https://culipassia.com/api/v1/postcards/generate", {
+    method: "POST", headers: { Origin: "https://culipassia.com", "Content-Type": "application/json" },
+    body: JSON.stringify({ checkin_id: "chk_built", style_id: "warm_watercolor", user_text_raw: "built smoke" })
+  }));
+  expect(postcards.status).toBe(401);
+  expect(postcards.headers.get("Cache-Control")).toContain("no-store");
+  expect(await postcards.json()).toEqual({ error: "authentication_required" });
   const callback = await SELF.fetch("https://culipassia.com/api/account/oauth-callback", { redirect: "manual" });
   expect(callback.status).toBe(302);
   expect(callback.headers.get("Location")).toContain("account_error=oauth");

@@ -1,5 +1,6 @@
 import { clone } from "../catalog/domain.mjs";
 import { USER_SCHEMA_VERSION, createUserState, reprintStamp, validateUserState } from "./model.mjs";
+import { normalizeStyleId } from "../postcards/contract.mjs";
 import { isRevokedMemorial, mergeMemorialRevocations } from "./memorial-revocations.mjs";
 
 export const USER_DB_NAME = "food-passport-private";
@@ -31,7 +32,7 @@ export function migrateUserState(input, fromVersion = Number(input?.schemaVersio
   state.visitTombstones = Array.isArray(state.visitTombstones) ? state.visitTombstones : [];
   state.locale = ["zh-CN", "ja-JP", "en-US"].includes(state.locale) ? state.locale : "zh-CN";
   state.passport = state.passport && typeof state.passport === "object" ? state.passport : null;
-  state.settings = { ...(state.settings || {}), reminders: state.settings?.reminders === true, dietaryPreferences: { halal: state.settings?.dietaryPreferences?.halal === true, vegetarian: state.settings?.dietaryPreferences?.vegetarian === true } };
+  state.settings = { ...(state.settings || {}), reminders: state.settings?.reminders === true, postcardStyleId: normalizeStyleId(state.settings?.postcardStyleId), dietaryPreferences: { halal: state.settings?.dietaryPreferences?.halal === true, vegetarian: state.settings?.dietaryPreferences?.vegetarian === true } };
   return state;
 }
 
