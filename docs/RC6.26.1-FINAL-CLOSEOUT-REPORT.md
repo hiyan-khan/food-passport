@@ -7,7 +7,7 @@
 
 > **后续状态更新（2026-12-31，Web First 阶段一）**：负责人已解除阶段性冻结并仅启动阶段一（RC6.26.1 收尾及发布前验收）。本报告作为历史收尾基线保留；分支推送后 GitHub 集成已自动创建受 Access 保护的预览部署（`food-passport-preview` / `3a2cb910-f724-447b-a4b6-cdd5b4c00ff1`，分支别名 `https://development-unified-account.food-passport-preview.pages.dev/`），并非从候选 ZIP 手动部署，生产未动。最新阶段一复核、Cloudflare 修复准备与负责人门禁见 [RC6.26.1-PRE-RELEASE-ACCEPTANCE.md](./RC6.26.1-PRE-RELEASE-ACCEPTANCE.md)；阶段二/三未启动。
 >
-> **真机验收整改补充（2026-12-31 晚）**：负责人真机验收后进行了全局菜单对齐 Android 与外观主题整改，并修复离线 Worker 主题脚本预缓存。**本报告以下内容保留为 `9fc9e8f` / build `bde05ae90d2829349538` 的历史交付记录，已被新候选取代，不得用于当前发布。** 当前候选为源提交 `3f1522bcc04f4f42fe2353e27d2b74279592f182`、build `17157b84aed46a16f37a`、891 文件 / 113,366,683 字节、ZIP `culipassia-alpha01-rc6.26.1-unified-3f1522b.zip`（106,741,999 字节，SHA-256 `DE79659430DB11DB76B6D2E572009EB85BF3B4A9F11918D7932E272CBAC1807A`）；自动预览部署 `62111625-7467-4102-bf50-91e7c2c890ed`（提交 `3f1522b`，分支别名不变，受 Access 保护）。完整整改说明、回归结果、新候选登记与剩余门禁见 [RC6.26.1-PRE-RELEASE-ACCEPTANCE.md](./RC6.26.1-PRE-RELEASE-ACCEPTANCE.md) 和 `release/rc6.26.1-unified-candidate.json`；生产仍未部署。
+> **真机验收及账户图标整改补充（2026-12-31 晚）**：负责人真机验收后进行了全局菜单对齐 Android、外观主题整改及离线 Worker 主题脚本预缓存修复，随后完成账户界面旧 FP 占位图标替换为 Culipassia V1.0 官方独立图形 Logo。**本报告以下内容保留为 `9fc9e8f` / build `bde05ae90d2829349538` 的历史交付记录，已被新候选取代，不得用于当前发布。** 当前候选为源提交 `d5f6fa7a3c90466fa568c1d92875b1dee1a96afe`、build `ad515367bb90950d150b`、891 文件 / 113,367,648 字节、ZIP `culipassia-alpha01-rc6.26.1-unified-d5f6fa7.zip`（106,742,241 字节，SHA-256 `85FF1404AAF5B608EDFC93C1AE6CBDEED373C42A7AE72855314BB49CA9D89618`）；自动预览部署 `c70d9620-847f-4617-9e27-27c24d1ddf06`（提交 `d5f6fa7`，分支别名不变，受 Access 保护）。完整整改说明、回归结果、新候选登记与剩余门禁见 [RC6.26.1-PRE-RELEASE-ACCEPTANCE.md](./RC6.26.1-PRE-RELEASE-ACCEPTANCE.md) 和 `release/rc6.26.1-unified-candidate.json`；生产仍未部署。
 
 ---
 

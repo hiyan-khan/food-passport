@@ -2,7 +2,7 @@
 
 日期：2026-12-29（初始两轮复核；2026-12-31 最终收尾更新）  
 分支：`development/unified-account-api`（已合并正式 `origin/main` 至 `b0a9e9e`（含 RC6.26 及 Admin V2.0.5–V2.0.7），本地合并提交 `9fc9e8f`；仍为独立开发分支，不合并 `main`、不部署生产）  
-状态：**后端实现、第二轮安全复核、隔离测试、受限范围云配置整改（`food-passport` Preview 关闭账户/移除生产密钥/删除 6 个历史 Preview 部署）、逐步联调教程、旧 dev 审计/加密备份/隔离恢复/16 个迁移与 RC6.26/Admin 基线合并均已完成；2026-12-31 真机验收后完成全局菜单与外观主题整改并重新回归（Node 366/366、Workers 6 文件/20 项、built 4/4、PostgreSQL 1/1、浏览器回归与正式站只读 33/33），最终候选 build `17157b84aed46a16f37a`（sourceCommit `3f1522b`）已重新生成登记与校验 ZIP，自动预览已更新但未部署生产。四个 `ACCOUNT_*` 开关保持 false；未部署生产、未修改生产环境变量/生产部署/生产数据库/Google Cloud/Supabase/Auth 配置或真实用户数据。详细交付与整改说明见 `RC6.26.1-PRE-RELEASE-ACCEPTANCE.md`（历史收尾见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`）。**
+状态：**后端实现、第二轮安全复核、隔离测试、受限范围云配置整改（`food-passport` Preview 关闭账户/移除生产密钥/删除 6 个历史 Preview 部署）、逐步联调教程、旧 dev 审计/加密备份/隔离恢复/16 个迁移与 RC6.26/Admin 基线合并均已完成；2026-12-31 真机验收后完成全局菜单与外观主题整改，并完成账户界面旧 FP 占位图标替换为 Culipassia V1.0 官方独立图形 Logo，重新回归（Node 367/367、Workers 6 文件/20 项、built 4/4、PostgreSQL 1/1、浏览器回归与正式站只读 33/33），最终候选 build `ad515367bb90950d150b`（sourceCommit `d5f6fa7`）已重新生成登记与校验 ZIP，自动预览已更新但未部署生产。四个 `ACCOUNT_*` 开关保持 false；未部署生产、未修改生产环境变量/生产部署/生产数据库/Google Cloud/Supabase/Auth 配置或真实用户数据。详细交付与整改说明见 `RC6.26.1-PRE-RELEASE-ACCEPTANCE.md`（历史收尾见 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md`）。**
 
 ## 一、第二轮复核交付
 
@@ -47,7 +47,7 @@
 
 - 邀请被移除后：BFF 原生 `google-id-token`/`token-refresh` 撤销新会话并拒绝；Token Hook 拒绝后续刷新；`fp_account_read/write/nickname` 内 `fp_account_is_invited()` 立即拒绝并映射 `403 invite_required`；`locale`/`password-code`/`password-set`/`delete-code`/`delete`/`nickname`/`review` 前置 BFF 邀请守卫，在上游写元数据/发信/改密/删除/评价前拒绝；`logout` 仍允许用户撤销本地会话；受保护读写接口逐一自动化验证均 `403 invite_required` 且无副作用。残余边界：已签发的短命 Access Token 在过期前仍可调用 Supabase 直连 Auth metadata 等非业务端点（业务 RPC 被数据库 `fp_account_is_invited()` 拒绝），建议 JWT expiry 设 900 秒；必要时由 Supabase 管理端手动吊销会话。
 - 同一 Google 账户：Web OAuth 与 Android/iOS ID Token 都经 Supabase Auth 同一 `auth.users.id`，由既有 `fp_account_read` 返回同一永久 10 位 UID 与 snapshot；测试验证首次创建/既有 profile 复用/Web 与 native session 返回同一 UID。
-- 环境隔离：`food-passport-preview` 当前无 `ACCOUNT_*`/`SUPABASE_*` 变量，其部署 `env_vars` 仅两个构建变量，账户 API 关闭，分支预览受 Cloudflare Access 保护，不写任何数据库。`food-passport` 生产项目下 6 个历史 Preview 部署（`alpha01-qa`）原绑定生产 Supabase + Service Role Key，**已完成授权范围内整改**：Preview 环境关闭账户并移除生产账户密钥/URL，6 个 Preview 部署已删除（`preview=0, production=39`），Production 环境/部署/正式站未变；详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。真实联调必须新建独立测试 Supabase，并使用 `ACCOUNT_TEST_MODE=true`（拒绝生产地址）+ `ACCOUNT_TEST_SUPABASE_URL` + `ACCOUNT_TEST_ALLOWED_HOSTS` 精确 host 白名单（共享 Preview 环境不会让其他分支启用账户 API）。
+- 环境隔离：`food-passport-preview` Preview 已配置隔离测试基础变量（旧 dev 测试 URL、`ACCOUNT_TEST_MODE=true`、精确 host 白名单、Google 测试 `aud`/`azp`、测试发信域等），但四个 `ACCOUNT_*` 开关仍为 `false` 且关键密钥/邀请闸门变量仍待补齐；账户 API fail-closed 关闭，分支预览受 Cloudflare Access 保护，不写任何数据库。`food-passport` 生产项目下 6 个历史 Preview 部署（`alpha01-qa`）原绑定生产 Supabase + Service Role Key，**已完成授权范围内整改**：Preview 环境关闭账户并移除生产账户密钥/URL，6 个 Preview 部署已删除（`preview=0, production=39`），Production 环境/部署/正式站未变；详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。真实联调必须新建独立测试 Supabase，并使用 `ACCOUNT_TEST_MODE=true`（拒绝生产地址）+ `ACCOUNT_TEST_SUPABASE_URL` + `ACCOUNT_TEST_ALLOWED_HOSTS` 精确 host 白名单（共享 Preview 环境不会让其他分支启用账户 API）。
 
 ### 5. snapshot v3 并发更新、冲突处理与数据丢失风险
 
@@ -61,16 +61,16 @@
 
 ## 三、验证结果
 
-| 检查 | 结果（2026-12-31 整改后候选 build `17157b84aed46a16f37a`） |
+| 检查 | 结果（2026-12-31 账户图标整改后候选 build `ad515367bb90950d150b`） |
 | --- | --- |
-| Node.js 全量回归 `npm test` | **366/366 通过**（含 6 项验签、18 项原生账户流程、真实 PostgreSQL 并发专项、3 项主题测试与既有 Web 回归） |
+| Node.js 全量回归 `npm test` | **367/367 通过**（含 6 项验签、18 项原生账户流程、真实 PostgreSQL 并发专项、3 项主题测试、官方账户图标/无 FP 占位回归与既有 Web 回归） |
 | Cloudflare Workers 运行时 `npm run test:workers` | **6 文件 / 20 项通过**（workerd WebCrypto 真实 RS256 验签与原生流程） |
 | 构建产物冒烟 `npm run test:built` | **4/4 通过**（构建成功；原生关闭时新入口 503 且无 Cookie；status 字段正确） |
 | 隔离 PostgreSQL `npm run test:postgres` | **1/1 通过**（首次写入/tombstones/墓碑/重印不变式） |
 | 额外真实 PostgreSQL 并发（已含在 `npm test`） | `native-account-postgres.test.mjs` 通过：重放桶并发仅 1 成功；snapshot 同 revision 冲突与合并重试无数据丢失；`postgres-concurrency.test.mjs` UID 并发分配/退役复用测试通过 |
 | 数据校验 `npm run data:validate` | 通过：238 unique stable IDs / 238 records；246 active + 2 archived countries；42 local cuisine nodes |
 | 数据构建 `npm run data:build` | 通过：232 可搜索门店，1 条纪念条目（`tokyo-2026-12-27-rc6.25`） |
-| 浏览器回归（整改后最终 dist） | `menu-theme-ui`（桌面 + Pixel 7：双行菜单、移除旧动作、系统/浅色/深色、持久化、三语、关于在「我的」、动态品牌锁图）通过；`admin-entry-browser`（桌面点击/移动触控/Worker 含入口且排除 admin 路由）通过；`rc6261-upgrade-ui` 6/6；`map-ownership-ui` 5 组；`admin-ui/run` 17 项；`brand-ui`（5 环境 + PWA 升级/缓存隔离/性能对比）通过；`exploration-ui` 8 组；`alpha-ui`、`stamp-drawer-ui`、`legacy-migration-ui` 全部通过 |
+| 浏览器回归（整改后最终 dist） | `account-brand-ui`（桌面 + Pixel 7：登录/账户中心官方独立图标、无 FP 占位、浅/深/跟随系统、比例保持）通过；`menu-theme-ui`（桌面 + Pixel 7：双行菜单、移除旧动作、系统/浅色/深色、持久化、三语、关于在「我的」、动态品牌锁图）通过；`admin-entry-browser`（桌面点击/移动触控/Worker 含入口且排除 admin 路由）通过；`rc6261-upgrade-ui` 6/6；`map-ownership-ui` 5 组；`brand-ui`（5 环境 + PWA 升级/缓存隔离/性能对比）通过；`exploration-ui` 8 组；`alpha-ui`、`stamp-drawer-ui`、`legacy-migration-ui` 全部通过（`admin-ui/run` 17 项沿用上一轮既有结果，本轮未修改管理后台） |
 | 正式站只读检查 | `node final-prod-check.mjs` **33/33 通过**（`https://culipassia.com`，桌面/移动、地球仪/港澳台归属/L4 中国地方料理、搜索/随机/筛选、游客登录提示与护照预览、三语、暗/亮、PWA 注册与缓存命名空间；HTTP 头与版本核对） |
 | 依赖检查 | `package.json`/锁文件未新增依赖（沿用既有 Playwright/Vitest/Wrangler） |
 | 真实 Google / 测试 Supabase / 真机 | **未测试**（隔离后端开关仍为 false、Access 例外未开放；需负责人按教程与 `RC6.26.1-FINAL-CLOSEOUT-REPORT.md` 清单批准后联调） |
@@ -79,6 +79,6 @@
 
 - 未部署生产；未修改 `food-passport-preview` 的任何环境变量/Access 策略；分支推送后仅由 GitHub 集成自动更新受 Access 保护的预览部署（最新记录见 `release/rc6.26.1-unified-candidate.json`），未从候选 ZIP 手动部署。最终候选未写入 `release/releases.json` 生产记录，仅以独立候选记录 `release/rc6.26.1-unified-candidate.json` 登记（状态 `candidate-verified-preview-deployed-not-production`）。旧 `fix/rc6.26.1-globe-ownership` 分支及整改前 `9fc9e8f` 候选的预览与 ZIP 仅作历史参考，不代表当前候选。
 - 已按负责人限定授权完成 `food-passport` Preview 安全整改：Preview 关闭账户/移除生产账户密钥；删除 6 个 `alpha01-qa` Preview 部署；Production 环境/部署/正式站配置未动。详见 [ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md](ACCOUNT-API-REMEDIATION-REPORT-2026-12-29.md)。
-- 正式站只读复核（2026-12-31）：`https://culipassia.com` 当前为 `rc6.26-admin-v2.0.7`，build `46ed68eac36d587d7a5a`，sourceCommit `3fb92cd47dc2f8f55f5485658d19005f21f77f4a`，部署 `fed4586f-de75-4c63-a1c3-a9460223644e`；`foodpassport.net` 根路径 301 到 `culipassia.com`；`/api/account/status` 仍只返回旧字段（`available:true,captchaRequired:false,passwordEnabled:true,googleEnabled:true,emailUiEnabled:false`，无 native 字段）。`culipassia.com/offline-worker.js` 仍为 `max-age=14400`；匿名访问 `/offline-worker-<build>.js` 返回 302 至 Cloudflare Access 登录页（新版本化 Worker 上线阻塞项，详见 `CLOUDFLARE-CACHE-RULE.md`）。
+- 正式站只读复核（2026-12-31 最新）：`https://culipassia.com` 当前为 `rc6.26-admin-v2.0.7`，build `46ed68eac36d587d7a5a`，sourceCommit `3fb92cd47dc2f8f55f5485658d19005f21f77f4a`，部署 `fed4586f-de75-4c63-a1c3-a9460223644e`；`foodpassport.net` 根路径 301 到 `culipassia.com`；`/api/account/status` 仍只返回旧字段（`available:true,captchaRequired:false,passwordEnabled:true,googleEnabled:true,emailUiEnabled:false`，无 native 字段）。最新只读探测 `/offline-worker.js` 为 `no-cache` / `DYNAMIC`、`/version.json` 为 `no-store` / `DYNAMIC`；匿名访问 `/offline-worker-<build>.js` 不再 302，而是返回 `200 text/html` SPA 回退（非 Worker 字节），部署后需复核实际版本化 Worker 返回 `application/javascript` 与 `no-cache` / `DYNAMIC`（详见 `CLOUDFLARE-CACHE-RULE.md`）。
 - 未改动 Supabase（生产/测试均未创建项目、未执行 SQL）、Auth Hooks/RLS、Google Cloud OAuth 客户端、Android 仓库；未触碰真实用户数据。Android 仓库为只读核对（当前 `feature/phase-1.3-full-web-parity` HEAD `4961f51`，工作树干净，已归档 Phase 1.3 收尾报告），本轮未修改任何 Android 文件，也未独立执行 Android 测试。
-- 下一步：负责人按 [ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md](ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md) 与 [ACCOUNT-API-REAL-INTEGRATION-SETUP.md](ACCOUNT-API-REAL-INTEGRATION-SETUP.md) 完成旧 dev Google Provider/Auth Hooks/2 个测试邮箱、补齐 Preview 变量、翻四个 `ACCOUNT_*` 开关与精确主机 Access `/api/account/*` 例外；随后另行批准真实 Google 登录、发信、Web/Android 同步联调。Cloudflare 负责人还需修复 `culipassia.com` 的 zone 缓存规则并放行版本化 Worker 公开路径。Android 对齐契约见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md)。正式发布/合并 `main` 仍需另行明确批准；本分支不得混入现有正式发布。
+- 下一步：负责人按 [ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md](ACCOUNT-API-STAGING-ENABLEMENT-PLAN.md) 与 [ACCOUNT-API-REAL-INTEGRATION-SETUP.md](ACCOUNT-API-REAL-INTEGRATION-SETUP.md) 完成旧 dev Google Provider/Auth Hooks/2 个测试邮箱、补齐 Preview 变量、翻四个 `ACCOUNT_*` 开关与精确主机 Access `/api/account/*` 例外；随后另行批准真实 Google 登录、发信、Web/Android 同步联调。Cloudflare 负责人还需复核 `culipassia.com` 的 zone 缓存规则，并在正式部署后核验版本化 Worker 返回实际 JavaScript 与 `no-cache` / `DYNAMIC`；保持 `/offline-worker-*.js` 公开策略且不扩大其他受保护路径。Android 对齐契约见 [ACCOUNT-API-ANDROID-ALIGNMENT.md](ACCOUNT-API-ANDROID-ALIGNMENT.md)。正式发布/合并 `main` 仍需另行明确批准；本分支不得混入现有正式发布。

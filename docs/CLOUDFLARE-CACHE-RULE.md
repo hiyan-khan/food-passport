@@ -143,3 +143,35 @@ GET https://development-unified-account.food-passport-preview.pages.dev/offline-
 ```
 
 结论：`culipassia.com` 的 `/offline-worker.js` 与 `/version.json` 最终多次只读探测已符合 `no-cache` / `no-store` + `DYNAMIC`（较早探测曾见 `max-age=14400`，疑似负责人随后已使缓存规则生效）；但当前 Token 仍看不到 `culipassia.com` zone，发布前/放行 Access 后仍需复核版本化 Worker 路径。负责人此前保存的 Access 规则放行了旧候选精确路径 `/offline-worker-bde05ae90d2829349538.js`，但**不覆盖新候选**；正式发布前仍需在 Access 中放行 `/offline-worker-17157b84aed46a16f37a.js`（推荐前缀 `/offline-worker-*.js`）。本轮未修改 Cloudflare zone、Access、部署或生产数据。
+
+## 2026-12-31 账户图标整改后只读复核（仍未修改 zone / Access）
+
+账户界面旧 FP 占位图标整改完成后重新登记候选：源提交 `d5f6fa7a3c90466fa568c1d92875b1dee1a96afe`、构建 **`ad515367bb90950d150b`**、命名空间 `a10691221ea0`、ZIP `culipassia-alpha01-rc6.26.1-unified-d5f6fa7.zip`（SHA-256 `85FF1404AAF5B608EDFC93C1AE6CBDEED373C42A7AE72855314BB49CA9D89618`）。分支自动预览部署 `c70d9620-847f-4617-9e27-27c24d1ddf06`（提交 `d5f6fa7`）各阶段成功，Preview 四个 `ACCOUNT_*` 开关保持 `false`。
+
+只读复核结果（约 2026-12-31 21:40 JST）：
+
+```text
+GET https://culipassia.com/version.json
+200  application/json  Cache-Control: no-store   cf-cache-status: DYNAMIC   build = 46ed68eac36d587d7a5a（生产未变）
+GET https://culipassia.com/offline-worker.js
+200  application/javascript  Cache-Control: no-cache  cf-cache-status: DYNAMIC
+GET https://culipassia.com/offline-worker-ad515367bb90950d150b.js
+200  text/html  Cache-Control: private, max-age=0, must-revalidate  cf-cache-status: DYNAMIC  （SPA 回退 HTML，非 Worker）
+GET https://culipassia.com/offline-worker-17157b84aed46a16f37a.js
+200  text/html  Cache-Control: private, max-age=0, must-revalidate  cf-cache-status: DYNAMIC  （SPA 回退 HTML）
+GET https://culipassia.com/offline-worker-bde05ae90d2829349538.js
+200  text/html  Cache-Control: private, max-age=0, must-revalidate  cf-cache-status: DYNAMIC  （SPA 回退 HTML；生产从未部署该候选 Worker）
+GET https://culipassia.com/offline-worker-deadbeef.js
+200  text/html  Cache-Control: private, max-age=0, must-revalidate  cf-cache-status: DYNAMIC  （不存在的路径同样为 SPA 回退）
+GET https://development-unified-account.food-passport-preview.pages.dev/version.json
+302  Location: Cloudflare Access 登录页
+GET https://development-unified-account.food-passport-preview.pages.dev/offline-worker-ad515367bb90950d150b.js
+302  Location: Cloudflare Access 登录页
+```
+
+复核结论与更正：
+
+1. `/offline-worker.js`（`no-cache` / `DYNAMIC`）与 `/version.json`（`no-store` / `DYNAMIC`）符合要求；但当前 Token 仍看不到 `culipassia.com` zone，无法直接核验版本化路径的 Cache Rule。
+2. 最新匿名探测中所有 `/offline-worker-*.js`（含不存在的 `deadbeef`）均不再 302，而是返回 `200 text/html` 的 SPA 回退 HTML，因此此前记录的 bde05 路径 `200` 不能视为“已部署 Worker 字节”，应更正为 SPA 回退；这也说明版本化前缀目前不再被 Access 直接拦截（较上轮 302 已改善）。
+3. 正式部署 `ad515367bb90950d150b` 后必须匿名核验 `/offline-worker-ad515367bb90950d150b.js` 返回 `application/javascript`、`no-cache` / `DYNAMIC`，而非 SPA HTML；发布前仍需保持对 `/offline-worker-*.js` 的公开规则，不扩大其他受保护路径。
+4. 本轮未修改 Cloudflare zone、Access、部署或生产数据。
