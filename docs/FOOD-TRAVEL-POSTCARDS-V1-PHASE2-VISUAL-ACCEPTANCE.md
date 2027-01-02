@@ -1,5 +1,7 @@
 # Culipassia｜美食旅行明信片 V1.0 Phase 2 首轮视觉验收报告
 
+> **归档说明（2027-01-03，Phase 4）**：本文记录的四风格试验与样稿已在 Phase 4 归档，不再作为活动代码或用户可选风格；最终统一风格为「手绘旅行手账 / Illustrated Travel Journal」，见 [V1.0 正式规范](./FOOD-TRAVEL-POSTCARDS-V1.md) 与 [Phase 4 报告](./FOOD-TRAVEL-POSTCARDS-V1-PHASE4.md)。原四张样稿仍保留于仓库外 `postcard-phase2-output/` 供历史追溯。
+>
 > **日期**：2027-01-02  
 > **分支**：`development/food-travel-postcards-v1`（基线 `52a9d0f`，本次整改集中提交）  
 > **范围**：保留已通过初步美术验收的 `warm_watercolor` 原始插画；更新永久美术规范与四种风格正式提示词；用 Gemini Nano Banana 2.1 1K 各生成剩余 3 种风格；统一整改程序合成层并离线重排四张成品；提供四风格对比画廊与测试结果。  

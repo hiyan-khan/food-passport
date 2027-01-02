@@ -1,5 +1,7 @@
 # Culipassia｜美食旅行明信片 V1.0 Phase 3 正式服务建设候选方案与审批清单
 
+> **后续状态（2027-01-03，Phase 4）**：本方案已由 [Phase 4 单风格终稿规范](./FOOD-TRAVEL-POSTCARDS-V1.md) 与 [Phase 4 联调/真实测试报告](./FOOD-TRAVEL-POSTCARDS-V1-PHASE4.md) 落地：用户端四风格选择已归档，统一为手绘旅行手账；迁移脚本仅执行于隔离旧 dev Supabase（`cvamoknezejnuqloxpat`，非生产库）；独立单密码测试站已部署于 `food-passport-postcards-test.pages.dev`；生产库/正式站/Demo 未改动。本文保留为 Phase 3 候选方案与审批追溯记录。
+>
 > **日期**：2027-01-02（JST）  
 > **分支**：`development/food-travel-postcards-v1`（基线 `cc7768e`）  
 > **当前状态**：**候选代码与本地测试已完成；未部署生产或 Demo；未执行 Phase 3 数据库迁移；未创建云端私有存储桶；未产生新的付费 AI 调用。**  
