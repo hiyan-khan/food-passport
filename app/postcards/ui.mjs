@@ -261,7 +261,7 @@ export async function svgImageToPngBlob(imageSource, width, height) {
 
 export function openPostcardStudio({
   visit, row = null, user, locale, rows = [], getUser = () => user,
-  persist = null, requireAccount = () => true, toast = () => {}, onClose = null
+  persist = null, requireAccount = () => true, toast = () => {}, onClose = null, localOnly = false
 }) {
   const copy = postcardCopy(locale);
   const currentUser = () => getUser() || user || {};
@@ -411,6 +411,7 @@ export function openPostcardStudio({
     throw Object.assign(new Error("poll_timeout"), { status: 408 });
   }
   async function requestServerGeneration(regenerate = false) {
+    if (localOnly) { await renderLocalPreview(); return; }
     const token = ++serverToken;
     const images = normalizeImagesForRequest();
     const text = textValue();
@@ -519,7 +520,10 @@ export function openPostcardStudio({
     if (photos[index]) photos[index].role = select.value;
     await renderLocalPreview();
   });
-  generateButton.addEventListener("click", () => void requestServerGeneration(false));
+  generateButton.addEventListener("click", () => {
+    if (localOnly) { void renderLocalPreview(); return; }
+    void requestServerGeneration(false);
+  });
   regenerateButton.addEventListener("click", () => void requestServerGeneration(true));
   downloadButton.addEventListener("click", async () => {
     try {
@@ -538,6 +542,7 @@ export function openPostcardStudio({
   dialog.addEventListener("close", () => { localToken++; serverToken++; dialog.remove(); onClose?.(); });
 
   textArea.value = visit.note || (visit.demo ? copy.demoVisitNote : "");
+  if (localOnly) regenerateButton.hidden = true;
   renderPhotos();
   updateCount();
   document.body.append(dialog);
@@ -547,7 +552,7 @@ export function openPostcardStudio({
   return dialog;
 }
 
-export function bindPostcardCard({ card, view, user, locale, visits = [], rows = [], getUser = () => user, persist, requireAccount, toast, onStyleSaved }) {
+export function bindPostcardCard({ card, view, user, locale, visits = [], rows = [], getUser = () => user, persist, requireAccount, toast, onStyleSaved, localOnly = false }) {
   if (!card) return;
   const copy = postcardCopy(locale);
   const styleSelect = card.querySelector("[data-postcard-style-select]");
@@ -564,7 +569,7 @@ export function bindPostcardCard({ card, view, user, locale, visits = [], rows =
     const row = rows.find((item) => item.id === visit.restaurantId) || null;
     openPostcardStudio({
       visit, row, user: getUser(), locale, rows, getUser, persist, requireAccount,
-      toast: toast || (() => {})
+      toast: toast || (() => {}), localOnly
     });
   };
   const latest = [...visits].reverse()[0] || null;

@@ -107,7 +107,14 @@ it("built artifact exposes only update metadata without Basic Auth and never cac
 
   const releaseMode = await SELF.fetch(`https://culipassia.com/app-${namespace}/release-mode.mjs`);
   expect(releaseMode.status).toBe(200);
-  expect(await releaseMode.text()).toContain("export const accountPilot = true;");
+  const releaseModeText = await releaseMode.text();
+  expect(releaseModeText).toContain("export const accountPilot = true;");
+  expect(releaseModeText).toContain("export const demoMode = false;");
+  expect(releaseModeText).toContain("export const demoModuleUrl = null;");
+  expect(releaseModeText).toContain("export const demoNamespace = null;");
+  expect(releaseModeText).not.toContain("food-passport-demo-preview");
+  const demoModule = await SELF.fetch(`https://culipassia.com/app-${namespace}/demo/controller.mjs`);
+  expect(demoModule.status).toBe(404);
   const shell = await SELF.fetch(`https://culipassia.com/app-${namespace}/shell.mjs`);
   expect(shell.status).toBe(200);
   const shellText = await shell.text();
@@ -138,6 +145,7 @@ it("built artifact exposes only update metadata without Basic Auth and never cac
   const publicFiles = JSON.parse(workerText.match(/const PUBLIC_FILES = (\[.*\]);/)[1]);
   expect(publicFiles).not.toContain("index.html");
   expect(publicFiles).toContain(`app-${namespace}/passport/reader.css`);
+  expect(publicFiles.some((path) => /(?:^|\/)demo\//.test(path))).toBe(false);
   expect(publicFiles).toContain(`manifest-${namespace}.webmanifest`);
   expect(publicFiles).toContain(`assets-${namespace}/maps/country-ownership.png`);
   expect(publicFiles.some((path) => path.startsWith(`data-${namespace}/cities/tokyo/`))).toBe(true);

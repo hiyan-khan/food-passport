@@ -266,6 +266,19 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     }
     for (const name of [FALLBACK_KEY, PREVIOUS_KEY]) localStorage?.removeItem(key(name));
   }
+  async function clearDemoState() {
+    if (!namespace?.startsWith("food-passport-demo-")) throw new Error("demo_storage_required");
+    const db = await ready();
+    if (db) {
+      const tx = db.transaction(["profile", "backups"], "readwrite");
+      const done = transactionDone(tx);
+      tx.objectStore("profile").clear();
+      tx.objectStore("backups").clear();
+      await done;
+    }
+    for (const name of [FALLBACK_KEY, PREVIOUS_KEY]) localStorage?.removeItem(key(name));
+    observedImportRevision = 0;
+  }
   async function commitReprint(request) {
     let result;
     const state = await updateState((previous) => {
@@ -294,5 +307,5 @@ export function createUserStore({ indexedDB = globalThis.indexedDB, localStorage
     }
   }
   return { ready, getState, saveState: putState, mutateState: updateState, replaceState, exportJson, importJson,
-    commitReprint, saveAccountState, clearAccountState, namespace };
+    commitReprint, saveAccountState, clearAccountState, clearDemoState, namespace };
 }

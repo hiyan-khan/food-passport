@@ -70,6 +70,10 @@ export function openReviewDialog(kind, restaurant = null, initialMessage = "") {
     }
     if (previousMessage !== null && previousMessage !== message) requestId = crypto.randomUUID();
     previousMessage = message;
+    if (globalThis.__FOOD_PASSPORT_DEMO_MODE === true) {
+      status.textContent = globalThis.__FOOD_PASSPORT_DEMO_REVIEW_MESSAGE?.(kind) || "";
+      return;
+    }
     submit.disabled = true;
     field.disabled = true;
     cancel.disabled = true;

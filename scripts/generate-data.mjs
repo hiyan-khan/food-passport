@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { validateAbout, validateArchivedCountryStamps, validateCityCatalog, validateGlobalTaxonomy, validateManifest } from "../app/catalog/validation.mjs";
 import { isPublicRestaurant } from "../app/catalog/eligibility.mjs";
 import { mapFeatureCountryId } from "../app/globe/ownership.mjs";
+import { DEMO_NAMESPACE } from "./demo-mode-gate.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.at(-1) === "--offline";
@@ -13,7 +14,10 @@ const acceptance = args[0] === "--acceptance" ? args[1] : null;
 const brandRoot = "assets/brand/v1.0/";
 const favicon = `${brandRoot}03_Web_Favicon/favicon.ico`;
 const accountPilot = process.env.FOOD_PASSPORT_ACCOUNT_PILOT === "1";
+const demoMode = process.env.FOOD_PASSPORT_DEMO_MODE === "1";
+if (demoMode && !accountPilot) throw new Error("Demo Mode requires FOOD_PASSPORT_ACCOUNT_PILOT=1 via scripts/build-restricted.mjs.");
 if (accountPilot && acceptance) throw new Error("Account and anonymous acceptance builds must use separate deployments.");
+if (demoMode && acceptance) throw new Error("Demo Mode and anonymous acceptance builds must use separate deployments.");
 if (args.length && (args.length !== 2 || !/^food-passport-acceptance-[a-z0-9-]+$/.test(acceptance || ""))) {
   throw new Error("Use [--acceptance food-passport-acceptance-<release>] [--offline].");
 }
@@ -78,16 +82,20 @@ await mkdir(pending, { recursive: true });
 for (const path of ["index.html", "legacy-migration.html", "sitemap.xml", "manifest.webmanifest", "app/", "assets/"]) {
   await cp(fromSource(path), fromBuild(path), { recursive: true, filter: (source) =>
     (acceptance || basename(source) !== "acceptance.mjs") &&
+    (demoMode || !/(^|[\\/])demo([\\/]|$)/.test(source)) &&
     !/[\\/]commemorative[\\/](?:continents|world)[\\/][^\\/]+\.png$/i.test(source) });
 }
 // Browsers without an explicit icon link fall back to the origin root.
 await cp(fromSource(favicon), fromBuild("favicon.ico"));
-if (acceptance || offline || accountPilot) {
+if (acceptance || offline || accountPilot || demoMode) {
   const module = await readFile(fromSource("app/release-mode.mjs"), "utf8");
   await writeFile(fromBuild("app/release-mode.mjs"), module.replace("acceptanceNamespace = null", `acceptanceNamespace = ${JSON.stringify(acceptance)}`)
     .replace("offlineEnabled = false", `offlineEnabled = ${offline}`)
     .replace("accountPilot = false", `accountPilot = ${accountPilot}`)
-    .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@culipassia.com" : "")}`));
+    .replace('feedbackEmail = ""', `feedbackEmail = ${JSON.stringify(accountPilot ? "feedback@culipassia.com" : "")}`)
+    .replace("demoMode = false", `demoMode = ${demoMode}`)
+    .replace("demoModuleUrl = null", `demoModuleUrl = ${demoMode ? 'new URL("./demo/controller.mjs", import.meta.url).href' : "null"}`)
+    .replace("demoNamespace = null", `demoNamespace = ${JSON.stringify(demoMode ? DEMO_NAMESPACE : null)}`));
 }
 if (accountPilot) {
   await writeFile(fromBuild("_headers"), "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow, noarchive\n\n/\n  Cache-Control: no-store\n\n/index.html\n  Cache-Control: no-store\n\n/*.html\n  Cache-Control: no-store\n\n/*.mjs\n  Cache-Control: no-cache\n\n/*.css\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/manifest-*.webmanifest\n  Cache-Control: no-cache\n\n/version.json\n  Cache-Control: no-store\n\n/offline-worker.js\n  Cache-Control: no-cache\n\n/offline-worker-*.js\n  Cache-Control: no-cache\n");
@@ -210,6 +218,30 @@ await rewriteVersionedApp("legacy-migration.mjs", [
   ['"/data/manifest.json"', `"/data-${ns}/manifest.json"`],
   ['new URL("/data/", location.origin)', `new URL("/data-${ns}/", location.origin)`]
 ]);
+
+const builtDemoPaths = (await pendingFiles()).filter((path) => /^app(?:-[a-f0-9]{12})?\/demo\//.test(path));
+for (const directory of ["app", `app-${ns}`]) {
+  const releaseMode = await readFile(fromBuild(`${directory}/release-mode.mjs`), "utf8");
+  if (demoMode) {
+    if (!builtDemoPaths.includes(`${directory}/demo/controller.mjs`)) {
+      throw new Error(`Demo build is missing ${directory}/demo/controller.mjs`);
+    }
+    if (!releaseMode.includes("demoMode = true") ||
+        !releaseMode.includes(`demoNamespace = "${DEMO_NAMESPACE}"`) ||
+        !releaseMode.includes('demoModuleUrl = new URL("./demo/controller.mjs", import.meta.url).href')) {
+      throw new Error(`Demo build is missing injected flags in ${directory}/release-mode.mjs`);
+    }
+  } else {
+    if (builtDemoPaths.some((path) => path.startsWith(`${directory}/`))) {
+      throw new Error(`Non-demo build unexpectedly includes demo files in ${directory}`);
+    }
+    if (!releaseMode.includes("demoMode = false") ||
+        !releaseMode.includes("demoModuleUrl = null") ||
+        !releaseMode.includes("demoNamespace = null")) {
+      throw new Error(`Non-demo build exposes Demo Mode flags in ${directory}/release-mode.mjs`);
+    }
+  }
+}
 
 const pwaManifest = JSON.parse(await readFile(fromBuild("manifest.webmanifest"), "utf8"));
 pwaManifest.icons = pwaManifest.icons.map((icon) => ({ ...icon, src: icon.src.replace("./assets/", `./assets-${ns}/`) }));

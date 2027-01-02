@@ -108,6 +108,15 @@ RC6.26.1 起，构建使用内容寻址的公开静态路径。每次新构建�
   - 不将 `/admin*`、`/api/admin/*`、`/api/internal/*`、`/api/account/*`、`/api/diagnostic/*` 或其他受保护路径加入公开例外；不修改管理员密码、隐藏入口或环境变量。
 - 每次发布前可直接运行 `node scripts/release-access-audit.mjs <release-id>`（可加 `--base https://...`）保存日志；发布后仍需用真实浏览器验证资源内容、MIME、Service Worker、旧版本升级与全部冒烟测试，不能仅以 HTTP 200 代替。
 
+## 预览 Demo Mode 门禁（仅预览分支）
+
+`development/food-travel-postcards-v1` 分支的预览构建使用隔离的预览演示模式，详见 `docs/DEMO-MODE-PREVIEW.md`。构建门禁（`scripts/demo-mode-gate.mjs`）规则：
+
+- 自动启用仅当 `CF_PAGES=1`、`CF_PAGES_BRANCH` 精确等于 `development/food-travel-postcards-v1`，且 `CF_PAGES_URL` 为 `https://<单级标签>.food-passport-preview.pages.dev`。裸域、其他项目域、`*.food-passport.pages.dev`、`main` 或正式域一律不启用。
+- 仅允许在满足上述条件时显式设置 `FOOD_PASSPORT_DEMO_MODE=1`；在 `CF_PAGES=1` 的其他分支/域名上显式开启会直接抛错终止构建。本地可用 `FOOD_PASSPORT_DEMO_MODE=1` 手动构建验证。
+- Demo Mode 只写入独立的 `food-passport-demo-preview` 命名空间；非 Demo 构建必须过滤 `app/demo/` 并在 `release-mode.mjs` 保持 `demoMode=false`、`demoModuleUrl=null`、`demoNamespace=null`。`npm run test:built` 的 built-smoke 同时确认正式结构产物中 `app-<ns>/demo/controller.mjs` 为 404。
+- 该门禁不修改 Cloudflare 项目配置、Access、环境变量或生产部署；预览访问若被 Cloudflare Access 302 拦截，仍需负责人仅在 Zero Trust 中为对应 Demo 预览主机配置放行，不开放全部预览分支。
+
 ## 部署安全措施
 
 部署脚本会：
