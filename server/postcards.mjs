@@ -209,8 +209,9 @@ export function createPostcardHandler({
   store = defaultStore, repository = null, objectStore = null,
   now = () => Date.now(), randomUUID = () => crypto.randomUUID(),
   dailyLimit, maxConcurrentJobs, sleep, timeoutMs = null, config: configOverrides = null,
-  staleJobMs = null
+  configOverrides: configOverridesAlias = null, staleJobMs = null
 } = {}) {
+  const configuredOverride = configOverridesAlias ?? configOverrides;
   const hasInjectedGenerator = typeof generateImage === "function";
   const repo = repository || createMemoryPostcardRepository(store, { now, staleMs: staleJobMs || POSTCARD_PHASE3_STALE_JOB_MS });
   const objects = objectStore || (repo.supportsCloud ? null : createMemoryObjectStore());
@@ -218,7 +219,7 @@ export function createPostcardHandler({
     ? Number(staleJobMs ?? env.POSTCARDS_JOB_STALE_MS) : POSTCARD_PHASE3_STALE_JOB_MS;
   if (repo.supportsCloud && !objects) throw new PostcardError("postcard_storage_unavailable", 503);
   const resolveRequestConfig = async () => {
-    const override = typeof configOverrides === "function" ? await configOverrides() : configOverrides;
+    const override = typeof configuredOverride === "function" ? await configuredOverride() : configuredOverride;
     return resolvePostcardConfig(env, override);
   };
   const generate = generateImage || (async (args) => {
@@ -603,7 +604,7 @@ export async function handlePostcards(request, env, ctx = null, options = {}) {
         services = createPostcardServices(env, { fetchImpl: options.fetchImpl || fetch });
         if (cacheable) cloudServicesCache.set(env, services);
       }
-      auto = { repository: services.repository, objectStore: services.objectStore, configOverrides: services.configOverrides };
+      auto = { repository: services.repository, objectStore: services.objectStore, config: services.configOverrides };
     } catch {
       return new Response(JSON.stringify({ error: "postcard_storage_unavailable" }), {
         status: 503,

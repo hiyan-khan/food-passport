@@ -42,6 +42,38 @@ const IMAGE_BODY = {
   images: [{ role: "food", url: DATA_URL, order: 1 }], user_text_raw: ""
 };
 
+test("Admin runtime config overrides reach the postcard handler and fail closed when AI is disabled", async () => {
+  let override = { aiEnabled: true, provider: "gemini", model: "gemini-nano-banana-2.1", resolution: "1K", dailyLimit: 1, maxConcurrent: 1, totalBudgetJpy: 100, fxUsdJpy: 150 };
+  const { handler } = userHandler({ config: async () => override, env: { POSTCARDS_DAILY_LIMIT: "10" } });
+  const first = await handler(req("POST", "/api/v1/postcards/generate", { checkin_id: "chk_cfg_1", style_id: "illustrated_travel_journal", user_text_raw: "first" }));
+  assert.equal(first.status, 200);
+  const listed = await (await handler(req("GET", "/api/v1/postcards"))).json();
+  assert.equal(listed.daily_limit, 1, "admin daily limit override wins over env/default");
+  assert.equal(listed.config.daily_limit, 1);
+  const limited = await handler(req("POST", "/api/v1/postcards/generate", { checkin_id: "chk_cfg_2", style_id: "illustrated_travel_journal", user_text_raw: "second" }));
+  assert.equal(limited.status, 429);
+  assert.equal((await limited.json()).error, "daily_limit_reached");
+
+  // ai_enabled=false must fail closed before any provider request is attempted.
+  let providerCalls = 0;
+  override = { ...override, aiEnabled: false, dailyLimit: 10 };
+  const disabledHandler = createPostcardHandler({
+    env: { POSTCARDS_IMAGE_ENABLED: "true", GEMINI_API_KEY: "secret-gemini", POSTCARDS_TOTAL_BUDGET_JPY: "100" },
+    fetchImpl: async () => { providerCalls += 1; return Response.json({}); },
+    brandSvg, authenticate: async () => ({ id: "user-1" }), config: async () => override,
+    randomUUID: () => "00000000-0000-4000-8000-0000000000c1"
+  });
+  const blocked = await disabledHandler(req("POST", "/api/v1/postcards/generate", { ...IMAGE_BODY, checkin_id: "chk_cfg_img" }));
+  assert.equal(blocked.status, 422);
+  const blockedJob = await blocked.json();
+  assert.equal(blockedJob.status, "FAILED");
+  assert.equal(blockedJob.error, "provider_unavailable");
+  assert.equal(providerCalls, 0, "AI switch off never calls the provider");
+  const disabledList = await (await disabledHandler(req("GET", "/api/v1/postcards"))).json();
+  assert.equal(disabledList.config.ai_enabled, false);
+  assert.equal(disabledList.budget_spent_jpy, 0, "failed-closed job reserves no budget");
+});
+
 test("Phase 3 durable jobs survive isolate hand-off and reconnect without duplicate generation", async () => {
   const store = createPostcardStore();
   const objects = createMemoryObjectStore();

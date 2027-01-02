@@ -265,7 +265,7 @@ export async function renderPostcardsAdmin({ root, api, notice }) {
       controls.append(dailyInput, concurrentInput, saveBtn, clearBtn);
       return [
         [u.nickname || '—', u.uid || '—'].join(' / '), u.user_id,
-        num(u.used_today), num(u.jobs), num(u.succeeded), num(u.failed), '¥' + num(u.estimated_cost_jpy, 2),
+        num(u.used_today ?? u.today_used), num(u.jobs), num(u.succeeded), num(u.failed), '¥' + num(u.estimated_cost_jpy, 2),
         num(u.daily_limit), String(u.max_concurrent ?? '—'), controls
       ];
     });

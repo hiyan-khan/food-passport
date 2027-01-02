@@ -421,6 +421,8 @@ begin
           count(*) filter (where j.status = 'SUCCEEDED')::int as succeeded,
           count(*) filter (where j.status in ('FAILED', 'CANCELLED'))::int as failed,
           (select count(*)::int from fp_postcards.jobs j2 where j2.user_id = j.user_id
+            and (j2.created_at at time zone 'UTC')::date = (v_now at time zone 'UTC')::date) as used_today,
+          (select count(*)::int from fp_postcards.jobs j2 where j2.user_id = j.user_id
             and (j2.created_at at time zone 'UTC')::date = (v_now at time zone 'UTC')::date) as today_used,
           round(coalesce(sum(j.cost_estimate_jpy), 0), 2) as estimated_cost_jpy,
           ul.daily_limit as daily_limit_override, ul.max_concurrent as max_concurrent_override,
