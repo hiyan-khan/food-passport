@@ -1,162 +1,169 @@
-// Food Travel Postcards V1.0 – Web card + studio dialog.
-// Local preview uses the same deterministic SVG renderer and official brand
-// asset; when an authenticated account and server provider are available the
-// studio submits the shared /api/v1/postcards contract and polls the job.
+// Food Travel Postcards V1.0 – check-in ceremony and finished-postcard viewer.
+// The check-in flow never asks for a style or photo role: it reads the user's
+// saved default style and automatically prepares a finished postcard when a
+// photo and/or note was supplied. Demo Mode renders locally only and clearly
+// states that no real AI image generation was used.
 
 import {
-  BRAND_OVERLAY_ASSET, DEFAULT_BRAND_OVERLAY, POSTCARD_MODES, POSTCARD_MAX_IMAGES,
-  POSTCARD_MAX_TEXT_LENGTH, POSTCARD_STYLES, TARGET_CANVAS, derivePostcardMode,
-  normalizeStyleId, styleById
+  BRAND_OVERLAY_ASSET, DEFAULT_BRAND_OVERLAY, POSTCARD_MODES,
+  POSTCARD_STYLES, TARGET_CANVAS, derivePostcardMode, normalizeStyleId, styleById
 } from "./contract.mjs";
-import { renderPostcardSvg, svgToDataUrl } from "./render.mjs";
+import { renderPostcardSvg, svgToDataUrl, backgroundVariantFor } from "./render.mjs";
+import { removePostcardFavorite, upsertPostcardFavorite } from "../passport/model.mjs";
 
 const COPY = {
   "zh-CN": {
     cardTitle: "美食旅行明信片",
     action: "明信片",
-    cardHelp: "用打卡照片与真实感想制作一张可收藏的明信片。AI 只绘制插画，文字与官方 Logo 由程序排版；不会改动你的原文。",
-    defaultStyle: "默认风格",
-    createWithLatest: "用最近一次打卡制作",
-    previewSample: "预览明信片样式",
-    empty: "还没有打卡记录。可以先预览样式，打卡后即可用自己的照片与文字制作。",
-    studioTitle: "制作美食旅行明信片",
-    close: "关闭",
-    style: "艺术风格",
-    text: "想说的话（原文保留，不翻译、不润色）",
-    textPlaceholder: "写下这一餐的回忆……支持多语言与 Emoji",
-    photos: "照片（可选，最多 8 张，自动压缩至长边 1280px）",
-    photosHelp: "照片会发送到已授权的插画生成服务；本地预览不会调用 AI 或上传照片。",
-    role: "照片内容",
-    roleFood: "料理",
-    rolePerson: "人物合照",
-    roleEnvironment: "环境",
-    remove: "移除",
-    generate: "生成明信片",
-    regenerate: "重新生成",
-    download: "下载 PNG",
-    generating: "正在生成…",
-    localPreview: "本地预览",
-    serverPreview: "云端生成",
-    localNote: "当前为本地排版预览；未调用付费 AI，也不会保存到云端。",
-    serverNote: "已由服务端排版并生成。",
-    authNote: "登录并开启云端生成后，可生成 AI 插画明信片。",
-    imageOnlyNeedText: "纯图片模式不需要文字；也可以填写文字制作图文明信片。",
-    previewAlt: "美食旅行明信片预览",
-    errorDaily: "今日生成次数已达上限，请明天再试。",
-    errorProvider: "插画生成服务尚未开启或暂不可用；已保留本地预览。",
-    errorGeneration: "明信片生成失败，请稍后重试。",
-    errorImage: "照片无法读取。请换一张 JPG/PNG/WebP 照片。",
-    errorTooMany: "最多上传 8 张照片。",
-    pollTimeout: "生成等待超时，请稍后重试。",
-    pickVisit: "请选择一次打卡记录。",
-    registerDetail: "记录详情",
-    demoVisitName: "示例餐厅",
-    demoVisitNote: "今天的晚餐很温暖，想记住这一刻。",
+    openPostcard: "查看明信片",
+    cardHelp: "每一次打卡，都可能成为一张值得收藏的美食旅行明信片。",
+    flowHint: "打卡时添加照片或写下感想，会自动生成明信片；无需在打卡页选择风格或分类照片。",
+    defaultStyle: "明信片默认风格",
+    styleHint: "打卡成功后将自动使用此风格生成明信片。",
     savedStyle: "默认风格已保存",
-    noText: "未填写文字",
-    chars: "{count} / {max}",
-    dimensions: "{width} × {height} px",
-    brand: "Culipassia 官方品牌水印由程序叠加",
-    photoCount: "已选 {count} / {max} 张",
-    regenerateNote: "重绘会沿用当前风格、文字和照片，并占用当日额度。"
+    savedTitle: "收藏的明信片",
+    galleryEmpty: "还没有收藏的明信片。打卡生成后点击「收藏」，就会出现在这里。",
+    viewPostcard: "查看明信片",
+    noPostcard: "这次打卡没有照片或感想，因此没有生成明信片。",
+    viewerTitle: "我的美食旅行明信片",
+    viewerKicker: "CULIPASSIA · FOOD TRAVEL POSTCARD",
+    close: "关闭",
+    previewAlt: "美食旅行明信片成品",
+    ceremonyKicker: "CULIPASSIA · CHECK-IN",
+    ceremonyTitle: "打卡成功！",
+    ceremonySubtitle: "这一刻已经收进你的美食护照。",
+    ceremonyUnlocked: "已解锁新的护照册",
+    ceremonyStamps: "获得 {count} 枚新印章，可前往护照领取。",
+    ceremonyEmpty: "这次没有添加照片或感想，因此不生成明信片；打卡与印章权益已保存。",
+    ceremonySkipped: "已跳过明信片。你的打卡记录与印章权益都已保存。",
+    claimStamp: "领取印章",
+    done: "完成",
+    preparing: "正在为你制作明信片…",
+    regenerating: "正在重新生成…",
+    resultReadyNote: "你的美食旅行明信片已完成。",
+    localNote: "本地排版模拟生成 · 未使用真实 AI",
+    localSimulationNote: "演示模式：本地排版模拟生成，未使用真实 AI。",
+    localFallbackNote: "当前由本地排版生成，未使用真实 AI 生图。",
+    saveImage: "保存图片",
+    share: "分享",
+    favorite: "收藏",
+    favorited: "已收藏",
+    regenerate: "重新生成",
+    skipPostcard: "跳过明信片",
+    retry: "重试",
+    savedToast: "已收藏明信片。",
+    removedToast: "已取消收藏明信片。",
+    shareTitle: "我的 Culipassia 美食旅行明信片",
+    shareText: "来自 Culipassia 的美食旅行明信片。",
+    shareDone: "已打开系统分享。",
+    shareFallback: "当前浏览器不支持直接分享图片，请先保存图片再分享。",
+    saveFailed: "保存图片失败，请重试。",
+    errorDaily: "今日生成次数已达上限，请稍后再试；打卡与印章权益不受影响。",
+    errorGeneration: "本次未能生成明信片，打卡与印章权益已保存。你可以重试或跳过。",
+    errorRegenerate: "重新生成失败，已保留当前明信片。",
+    errorEmpty: "没有可生成明信片的内容。"
   },
   "ja-JP": {
     cardTitle: "フードトラベル ポストカード",
     action: "ポストカード",
-    cardHelp: "訪問写真と実際の感想から、記念のポストカードを作成します。AI はイラストのみを描き、文字と公式ロゴはプログラムで配置します。原文は変更しません。",
-    defaultStyle: "標準スタイル",
-    createWithLatest: "最新の訪問記録で作る",
-    previewSample: "スタイルをプレビュー",
-    empty: "訪問記録はまだありません。まずスタイルをプレビューでき、記録後に写真と文章で作成できます。",
-    studioTitle: "フードトラベル ポストカードを作成",
-    close: "閉じる",
-    style: "アートスタイル",
-    text: "メッセージ（原文を保持し、翻訳・添削しません）",
-    textPlaceholder: "この食事の思い出を書いてください… 多言語と絵文字に対応",
-    photos: "写真（任意、最大 8 枚、長辺 1280px に自動圧縮）",
-    photosHelp: "写真は許可されたイラスト生成サービスに送信されます。ローカルプレビューでは AI を呼び出さず、写真を送信しません。",
-    role: "写真の内容",
-    roleFood: "料理",
-    rolePerson: "人物",
-    roleEnvironment: "環境",
-    remove: "削除",
-    generate: "ポストカードを生成",
-    regenerate: "再生成",
-    download: "PNG をダウンロード",
-    generating: "生成中…",
-    localPreview: "ローカルプレビュー",
-    serverPreview: "クラウド生成",
-    localNote: "現在はローカルレイアウトのプレビューです。有料 AI を呼び出さず、クラウドにも保存しません。",
-    serverNote: "サーバーでレイアウトと生成が完了しました。",
-    authNote: "ログインしてクラウド生成を有効にすると、AI イラストのポストカードを生成できます。",
-    imageOnlyNeedText: "画像のみのモードでは文字は不要です。文章を入力すると画像＋文章モードになります。",
-    previewAlt: "フードトラベル ポストカードのプレビュー",
-    errorDaily: "本日の生成回数上限に達しました。明日もう一度お試しください。",
-    errorProvider: "イラスト生成サービスが未設定または利用できません。ローカルプレビューを保持しています。",
-    errorGeneration: "生成に失敗しました。後でもう一度お試しください。",
-    errorImage: "写真を読み込めません。JPG/PNG/WebP の写真をお試しください。",
-    errorTooMany: "写真は最大 8 枚までです。",
-    pollTimeout: "生成待ちがタイムアウトしました。もう一度お試しください。",
-    pickVisit: "訪問記録を選択してください。",
-    registerDetail: "記録の詳細",
-    demoVisitName: "サンプルレストラン",
-    demoVisitNote: "今日の夕食はあたたかく、この瞬間を残したい。",
+    openPostcard: "ポストカードを見る",
+    cardHelp: "訪問のたびに、記念に残したい旅のポストカードになります。",
+    flowHint: "訪問時に写真を追加するか感想を書くと、自動でポストカードを生成します。訪問画面でのスタイル選択や写真分類は不要です。",
+    defaultStyle: "ポストカードの標準スタイル",
+    styleHint: "訪問記録の保存後、このスタイルで自動的に生成されます。",
     savedStyle: "標準スタイルを保存しました",
-    noText: "文章なし",
-    chars: "{count} / {max}",
-    dimensions: "{width} × {height} px",
-    brand: "Culipassia 公式ブランドマークはプログラムで重ねます",
-    photoCount: "選択済み {count} / {max} 枚",
-    regenerateNote: "再生成は現在のスタイル・文章・写真を引き継ぎ、当日の回数を使用します。"
+    savedTitle: "お気に入りのポストカード",
+    galleryEmpty: "お気に入りのポストカードはまだありません。生成後に「お気に入り」を押すとここに表示されます。",
+    viewPostcard: "ポストカードを見る",
+    noPostcard: "今回は写真も感想もないため、ポストカードは生成されません。",
+    viewerTitle: "マイ・フードトラベル ポストカード",
+    viewerKicker: "CULIPASSIA · FOOD TRAVEL POSTCARD",
+    close: "閉じる",
+    previewAlt: "フードトラベル ポストカードの完成イメージ",
+    ceremonyKicker: "CULIPASSIA · CHECK-IN",
+    ceremonyTitle: "チェックイン完了！",
+    ceremonySubtitle: "この瞬間をフードパスポートに記録しました。",
+    ceremonyUnlocked: "新しいパスポートを獲得しました",
+    ceremonyStamps: "新しいスタンプを {count} 個獲得しました。パスポートから押せます。",
+    ceremonyEmpty: "写真も感想もないため、ポストカードは生成しません。訪問記録とスタンプの権利は保存されています。",
+    ceremonySkipped: "ポストカードをスキップしました。訪問記録とスタンプの権利は保存されています。",
+    claimStamp: "スタンプを受け取る",
+    done: "完了",
+    preparing: "ポストカードを作成しています…",
+    regenerating: "再生成しています…",
+    resultReadyNote: "フードトラベル ポストカードが完成しました。",
+    localNote: "ローカルレイアウトによる模擬生成 · 実際の AI は未使用",
+    localSimulationNote: "デモモード：ローカルレイアウトで模擬生成しており、実際の AI は使用していません。",
+    localFallbackNote: "現在はローカルレイアウトで生成しており、実際の AI 画像生成は使用していません。",
+    saveImage: "画像を保存",
+    share: "共有",
+    favorite: "お気に入り",
+    favorited: "お気に入り済み",
+    regenerate: "再生成",
+    skipPostcard: "ポストカードをスキップ",
+    retry: "再試行",
+    savedToast: "ポストカードをお気に入りに追加しました。",
+    removedToast: "ポストカードをお気に入りから外しました。",
+    shareTitle: "Culipassia フードトラベル ポストカード",
+    shareText: "Culipassia のフードトラベル ポストカードです。",
+    shareDone: "共有画面を開きました。",
+    shareFallback: "このブラウザは画像の直接共有に対応していません。画像を保存してから共有してください。",
+    saveFailed: "画像を保存できませんでした。もう一度お試しください。",
+    errorDaily: "本日の生成回数上限に達しました。後でもう一度お試しください。訪問記録とスタンプの権利は影響を受けません。",
+    errorGeneration: "今回はポストカードを生成できませんでした。訪問記録とスタンプの権利は保存されています。再試行するかスキップできます。",
+    errorRegenerate: "再生成に失敗しました。現在のポストカードを保持しています。",
+    errorEmpty: "生成できる内容がありません。"
   },
   "en-US": {
     cardTitle: "Food Travel Postcards",
     action: "Postcard",
-    cardHelp: "Turn a check-in photo and your real words into a collectible postcard. AI illustrates only; text and the official logo are typeset by code. Your original text is never translated or rewritten.",
-    defaultStyle: "Default style",
-    createWithLatest: "Create with latest check-in",
-    previewSample: "Preview a postcard",
-    empty: "No check-ins yet. Preview a style now; after a check-in you can create one with your own photos and words.",
-    studioTitle: "Create a Food Travel Postcard",
-    close: "Close",
-    style: "Art style",
-    text: "Your words (kept verbatim; never translated or polished)",
-    textPlaceholder: "Write down a memory from this meal… multilingual and emoji welcome",
-    photos: "Photos (optional, up to 8, auto-compressed to 1280px long edge)",
-    photosHelp: "Photos are sent to the approved illustration service when cloud generation is enabled. Local preview never calls AI or uploads photos.",
-    role: "Photo contains",
-    roleFood: "Food",
-    rolePerson: "People",
-    roleEnvironment: "Environment",
-    remove: "Remove",
-    generate: "Generate postcard",
-    regenerate: "Regenerate",
-    download: "Download PNG",
-    generating: "Generating…",
-    localPreview: "Local preview",
-    serverPreview: "Cloud result",
-    localNote: "Local layout preview only: no paid AI call and nothing saved to the cloud.",
-    serverNote: "Generated and typeset on the server.",
-    authNote: "Sign in with cloud generation enabled to create AI-illustrated postcards.",
-    imageOnlyNeedText: "Photo-only mode needs no text; add words to create an image-and-text postcard.",
-    previewAlt: "Food Travel Postcard preview",
-    errorDaily: "Daily generation limit reached. Please try again tomorrow.",
-    errorProvider: "Illustration generation is not enabled or unavailable; the local preview is kept.",
-    errorGeneration: "Could not generate the postcard. Please try again.",
-    errorImage: "Could not read this photo. Try a JPG/PNG/WebP image.",
-    errorTooMany: "You can add up to 8 photos.",
-    pollTimeout: "Generation timed out. Please try again.",
-    pickVisit: "Choose a check-in first.",
-    registerDetail: "Record details",
-    demoVisitName: "Sample restaurant",
-    demoVisitNote: "A warm dinner worth remembering.",
+    openPostcard: "View postcard",
+    cardHelp: "Every check-in can become a collectible food travel postcard.",
+    flowHint: "Add a photo or write a note when you check in, and a postcard is created automatically. No style choice or photo sorting is needed during check-in.",
+    defaultStyle: "Default postcard style",
+    styleHint: "Your next check-in postcard will use this style automatically.",
     savedStyle: "Default style saved",
-    noText: "No text",
-    chars: "{count} / {max}",
-    dimensions: "{width} × {height} px",
-    brand: "Official Culipassia brand mark is overlaid programmatically",
-    photoCount: "{count} / {max} photos selected",
-    regenerateNote: "Regenerate reuses the current style, text and photos and uses today's quota."
+    savedTitle: "Saved postcards",
+    galleryEmpty: "No saved postcards yet. After a check-in creates one, tap Save to collect it here.",
+    viewPostcard: "View postcard",
+    noPostcard: "This check-in had no photo or note, so no postcard was created.",
+    viewerTitle: "My Food Travel Postcard",
+    viewerKicker: "CULIPASSIA · FOOD TRAVEL POSTCARD",
+    close: "Close",
+    previewAlt: "Finished food travel postcard",
+    ceremonyKicker: "CULIPASSIA · CHECK-IN",
+    ceremonyTitle: "Check-in complete!",
+    ceremonySubtitle: "This moment is now part of your food passport.",
+    ceremonyUnlocked: "A new passport was unlocked",
+    ceremonyStamps: "{count} new stamp(s) earned — claim them in your passport.",
+    ceremonyEmpty: "No photo or note was added, so no postcard is created. Your check-in and stamp rights are saved.",
+    ceremonySkipped: "Postcard skipped. Your check-in and stamp rights are safely saved.",
+    claimStamp: "Claim stamp",
+    done: "Done",
+    preparing: "Preparing your postcard…",
+    regenerating: "Regenerating…",
+    resultReadyNote: "Your food travel postcard is ready.",
+    localNote: "Local layout simulation · no real AI used",
+    localSimulationNote: "Demo mode: simulated with local layout; no real AI was used.",
+    localFallbackNote: "Generated with local layout; no real AI image generation was used.",
+    saveImage: "Save image",
+    share: "Share",
+    favorite: "Save",
+    favorited: "Saved",
+    regenerate: "Regenerate",
+    skipPostcard: "Skip postcard",
+    retry: "Try again",
+    savedToast: "Postcard saved to your collection.",
+    removedToast: "Postcard removed from your collection.",
+    shareTitle: "My Culipassia Food Travel Postcard",
+    shareText: "A Food Travel Postcard from Culipassia.",
+    shareDone: "System share opened.",
+    shareFallback: "This browser cannot share images directly. Save the image first, then share it.",
+    saveFailed: "Could not save the image. Please try again.",
+    errorDaily: "Today's generation limit has been reached. Please try later; your check-in and stamp rights are unaffected.",
+    errorGeneration: "The postcard could not be generated this time. Your check-in and stamp rights are saved. You can retry or skip.",
+    errorRegenerate: "Regeneration failed. The current postcard was kept.",
+    errorEmpty: "There is nothing to generate a postcard from."
   }
 };
 export function postcardCopy(locale) { return COPY[locale] || COPY["zh-CN"]; }
@@ -175,38 +182,7 @@ export function loadBrandSvg() {
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const fmt = (template, vars) => template.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? ""));
-
-export function postcardCardMarkup({ user, visits = [], rows = [], locale, rowName = (row, id) => row?.name || id }) {
-  const copy = postcardCopy(locale);
-  const styleId = normalizeStyleId(user?.settings?.postcardStyleId);
-  const recent = [...visits].reverse().slice(0, 5);
-  const options = POSTCARD_STYLES.slice().sort((a, b) => a.order - b.order).map((style) =>
-    `<option value="${style.id}"${style.id === styleId ? " selected" : ""}>${esc(style.name[locale] || style.name["zh-CN"])}</option>`).join("");
-  const visitRows = recent.map((visit) => {
-    const row = rows.find((item) => item.id === visit.restaurantId);
-    return `<li><span>${esc(visit.visitedOn || "")} · ${esc(rowName(row, visit.restaurantId))}</span><button type="button" class="v02-quiet postcard-mini-button" data-postcard-visit="${esc(visit.id)}">${esc(copy.generate)}</button></li>`;
-  }).join("");
-  return `<section id="postcard-card" class="v02-card postcard-card" data-postcard-card>
-    <div class="postcard-card-head"><div><span class="v02-kicker">POSTCARDS · V1.0</span><h2>${esc(copy.cardTitle)}</h2></div></div>
-    <p class="postcard-card-help">${esc(copy.cardHelp)}</p>
-    <label class="postcard-style-label" for="postcard-style-select">${esc(copy.defaultStyle)}<select id="postcard-style-select" data-postcard-style-select>${options}</select></label>
-    ${recent.length ? `<ul class="postcard-visit-list">${visitRows}</ul>` : `<p class="v02-empty">${esc(copy.empty)}</p>`}
-    <div class="postcard-card-actions">
-      <button type="button" class="v02-primary" id="postcard-open-latest" data-postcard-open="latest" ${recent.length ? "" : "hidden"}>${esc(copy.createWithLatest)}</button>
-      <button type="button" class="v02-secondary" id="postcard-demo-open" data-postcard-open="sample">${esc(copy.previewSample)}</button>
-    </div>
-  </section>`;
-}
-
-function renderPhotoItems(photos, copy) {
-  return photos.map((photo, index) => `<li class="postcard-photo-item" data-photo-index="${index}">
-    <img src="${esc(photo.url)}" alt="">
-    <div><label>${esc(copy.role)}<select data-photo-role="${index}">${[
-      ["food", copy.roleFood], ["person_group", copy.rolePerson], ["environment", copy.roleEnvironment]
-    ].map(([value, label]) => `<option value="${value}"${photo.role === value ? " selected" : ""}>${esc(label)}</option>`).join("")}</select></label>
-    <button type="button" class="v02-quiet" data-photo-remove="${index}">${esc(copy.remove)}</button></div>
-  </li>`).join("");
-}
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function compressImageDataUrl(dataUrl, { maxSide = 1280, quality = 0.86 } = {}) {
   return new Promise((resolve, reject) => {
@@ -228,21 +204,6 @@ export async function compressImageDataUrl(dataUrl, { maxSide = 1280, quality = 
     image.src = dataUrl;
   });
 }
-async function compressFile(file) {
-  if (!file?.type?.startsWith("image/")) throw new Error("not_an_image");
-  const dataUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
-    reader.onerror = () => reject(new Error("file_read_failed"));
-    reader.readAsDataURL(file);
-  });
-  if (!dataUrl.startsWith("data:image/")) throw new Error("not_an_image");
-  try { return await compressImageDataUrl(dataUrl); }
-  catch {
-    if (file.size <= 1_500_000 && /^data:image\/(?:png|jpeg|webp);base64,/i.test(dataUrl)) return dataUrl;
-    throw new Error("image_decode_failed");
-  }
-}
 
 export async function svgImageToPngBlob(imageSource, width, height) {
   const image = new Image();
@@ -252,307 +213,503 @@ export async function svgImageToPngBlob(imageSource, width, height) {
     image.src = imageSource;
   });
   const canvas = document.createElement("canvas");
-  canvas.width = width; canvas.height = height;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext("2d");
   context.fillStyle = "#fff"; context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("png_encode_failed")), "image/png"));
 }
 
-export function openPostcardStudio({
-  visit, row = null, user, locale, rows = [], getUser = () => user,
-  persist = null, requireAccount = () => true, toast = () => {}, onClose = null, localOnly = false
+function visitMode(visit) {
+  const images = visit?.photoData ? [{ role: "food", url: visit.photoData }] : [];
+  return derivePostcardMode({ images, userTextRaw: visit?.note || "" });
+}
+
+function resultPaneMarkup(copy, { allowSkip = true } = {}) {
+  return `<section class="postcard-result-pane" data-postcard-pane>
+    <div class="postcard-result-frame" data-postcard-frame>
+      <img data-postcard-preview alt="${esc(copy.previewAlt)}" hidden>
+      <div class="postcard-result-loading" data-postcard-loading>
+        <span class="postcard-spinner" aria-hidden="true"></span>
+        <p data-postcard-loading-text>${esc(copy.preparing)}</p>
+      </div>
+    </div>
+    <p class="postcard-result-note" data-postcard-note hidden></p>
+    <p class="postcard-result-status" data-postcard-status role="status"></p>
+    <div class="postcard-result-error" data-postcard-error hidden>
+      <p data-postcard-error-text></p>
+      <button type="button" class="v02-primary" data-postcard-retry>${esc(copy.retry)}</button>
+    </div>
+    <div class="postcard-result-actions" data-postcard-actions hidden>
+      <button type="button" class="v02-primary" data-postcard-save>${esc(copy.saveImage)}</button>
+      <button type="button" class="v02-secondary" data-postcard-share>${esc(copy.share)}</button>
+      <button type="button" class="v02-secondary" data-postcard-favorite aria-pressed="false">${esc(copy.favorite)}</button>
+      <button type="button" class="v02-secondary" data-postcard-regenerate>${esc(copy.regenerate)}</button>
+    </div>
+    ${allowSkip ? `<div class="postcard-result-skip" data-postcard-skip-wrap><button type="button" class="v02-quiet" data-postcard-skip>${esc(copy.skipPostcard)}</button></div>` : ""}
+  </section>`;
+}
+
+function createPostcardResultController({
+  root, visit, row = null, locale, getUser, persist, toast = () => {},
+  localOnly = false, initialStyleId = null, initialGeneration = 0,
+  allowSkip = true, onSkipped = null, onCollectionChanged = null
 }) {
   const copy = postcardCopy(locale);
-  const currentUser = () => getUser() || user || {};
-  const rowName = row?.name || visit.restaurantId || copy.demoVisitName;
-  const initialStyle = normalizeStyleId(visit.styleId || currentUser().settings?.postcardStyleId);
-  const dialog = document.createElement("dialog");
-  dialog.className = "postcard-studio";
-  dialog.setAttribute("aria-labelledby", "postcard-studio-title");
-  const styleOptions = POSTCARD_STYLES.slice().sort((a, b) => a.order - b.order).map((style) =>
-    `<option value="${style.id}"${style.id === initialStyle ? " selected" : ""}>${esc(style.name[locale] || style.name["zh-CN"])}</option>`).join("");
-  dialog.innerHTML = `<header class="postcard-studio-head">
-      <div><span class="v02-kicker">CULIPASSIA · FOOD TRAVEL POSTCARD</span><h2 id="postcard-studio-title">${esc(copy.studioTitle)}</h2></div>
-      <button type="button" class="icon-button" data-pc-close aria-label="${esc(copy.close)}">×</button>
-    </header>
-    <div class="postcard-studio-body">
-      <section class="postcard-form">
-        <div class="postcard-visit-meta"><strong>${esc(rowName)}</strong><small>${esc(visit.visitedOn || "")} · ${esc(copy.registerDetail)}</small></div>
-        <label>${esc(copy.style)}<select data-pc-style>${styleOptions}</select></label>
-        <label>${esc(copy.text)}<textarea data-pc-text rows="6" maxlength="${POSTCARD_MAX_TEXT_LENGTH}" placeholder="${esc(copy.textPlaceholder)}"></textarea></label>
-        <div class="postcard-char-count" data-pc-count></div>
-        <label>${esc(copy.photos)}<input data-pc-photos type="file" accept="image/png,image/jpeg,image/webp,image/*" multiple></label>
-        <p class="postcard-help" data-pc-photo-count>${esc(fmt(copy.photoCount, { count: 0, max: 8 }))}</p>
-        <p class="postcard-help">${esc(copy.photosHelp)}</p>
-        <ul class="postcard-photo-list" data-pc-photo-list></ul>
-        <div class="postcard-actions">
-          <button type="button" class="v02-primary" data-pc-generate>${esc(copy.generate)}</button>
-          <button type="button" class="v02-secondary" data-pc-regenerate hidden>${esc(copy.regenerate)}</button>
-          <button type="button" class="v02-secondary" data-pc-download hidden>${esc(copy.download)}</button>
-        </div>
-        <p class="postcard-status" data-pc-status role="status"></p>
-      </section>
-      <section class="postcard-preview-pane">
-        <div class="postcard-preview-frame"><img data-pc-preview alt="${esc(copy.previewAlt)}"></div>
-        <p class="postcard-preview-meta" data-pc-meta></p>
-        <p class="postcard-preview-note" data-pc-note>${esc(copy.localNote)}</p>
-      </section>
-    </div>`;
-  const styleSelect = dialog.querySelector("[data-pc-style]");
-  const textArea = dialog.querySelector("[data-pc-text]");
-  const countNode = dialog.querySelector("[data-pc-count]");
-  const photoInput = dialog.querySelector("[data-pc-photos]");
-  const photoCount = dialog.querySelector("[data-pc-photo-count]");
-  const photoList = dialog.querySelector("[data-pc-photo-list]");
-  const previewImage = dialog.querySelector("[data-pc-preview]");
-  const metaNode = dialog.querySelector("[data-pc-meta]");
-  const noteNode = dialog.querySelector("[data-pc-note]");
-  const statusNode = dialog.querySelector("[data-pc-status]");
-  const generateButton = dialog.querySelector("[data-pc-generate]");
-  const regenerateButton = dialog.querySelector("[data-pc-regenerate]");
-  const downloadButton = dialog.querySelector("[data-pc-download]");
-  let photos = [];
-  let activeJob = null;
-  let localToken = 0, serverToken = 0;
-  let previewSvg = "", previewWidth = TARGET_CANVAS.width, previewHeight = TARGET_CANVAS.height;
-  let serverPreviewUrl = "";
+  const styleId = normalizeStyleId(initialStyleId || getUser()?.settings?.postcardStyleId);
+  const previewImage = root.querySelector("[data-postcard-preview]");
+  const frame = root.querySelector("[data-postcard-frame]");
+  const loadingNode = root.querySelector("[data-postcard-loading]");
+  const loadingText = root.querySelector("[data-postcard-loading-text]");
+  const noteNode = root.querySelector("[data-postcard-note]");
+  const statusNode = root.querySelector("[data-postcard-status]");
+  const errorBox = root.querySelector("[data-postcard-error]");
+  const errorText = root.querySelector("[data-postcard-error-text]");
+  const actions = root.querySelector("[data-postcard-actions]");
+  const saveButton = root.querySelector("[data-postcard-save]");
+  const shareButton = root.querySelector("[data-postcard-share]");
+  const favoriteButton = root.querySelector("[data-postcard-favorite]");
+  const regenerateButton = root.querySelector("[data-postcard-regenerate]");
+  const retryButton = root.querySelector("[data-postcard-retry]");
+  const skipWrap = root.querySelector("[data-postcard-skip-wrap]");
+  const skipButton = root.querySelector("[data-postcard-skip]");
 
-  function normalizeImagesForRequest() {
-    return photos.slice(0, POSTCARD_MAX_IMAGES).map((photo, index) => ({ role: photo.role, url: photo.url, order: index + 1 }));
-  }
-  function textValue() { return textArea.value; }
-  function modeForInput() {
-    return derivePostcardMode({ images: normalizeImagesForRequest(), userTextRaw: textValue() });
+  let mode = visitMode(visit);
+  let generation = Number.isInteger(initialGeneration) && initialGeneration >= 0 ? initialGeneration : 0;
+  let destroyed = false, token = 0, loading = false, hasResult = false, skipped = false;
+  let errorState = false, errorMessage = "", statusMessage = "", statusKind = "";
+  let previewSvg = "", previewWidth = TARGET_CANVAS.width, previewHeight = TARGET_CANVAS.height;
+  let previewLines = [], textRatio = null, illustRatio = null;
+  let serverPreviewUrl = "", previewSourceUrl = "", activeJob = null, localFallback = false;
+  let shareBusy = false, saveBusy = false, completedGeneration = -1;
+
+  function isFavorite() {
+    return (getUser()?.postcards || []).some((item) => item?.visitId === visit.id);
   }
   function setStatus(message, kind = "") {
-    statusNode.textContent = message || "";
-    statusNode.dataset.state = kind;
+    statusMessage = message || "";
+    statusKind = kind;
+    if (statusNode) { statusNode.textContent = statusMessage; statusNode.dataset.state = kind; }
   }
-  function updateCount() {
-    countNode.textContent = fmt(copy.chars, { count: [...textValue()].length, max: POSTCARD_MAX_TEXT_LENGTH });
-    photoCount.textContent = fmt(copy.photoCount, { count: photos.length, max: 8 });
+  function publishPreview(source) {
+    if (!hasResult) return;
+    window.__FOOD_PASSPORT_POSTCARD_PREVIEW__ = {
+      svg: previewSvg, width: previewWidth, height: previewHeight, mode, styleId,
+      lines: previewLines, textRatio, illustRatio, source: source || (localOnly ? "local" : "cloud"),
+      visitId: visit.id, generation, favorite: isFavorite()
+    };
   }
-  function renderPhotos() {
-    photoList.innerHTML = renderPhotoItems(photos, copy);
-    updateCount();
+  function renderState() {
+    if (destroyed) return;
+    if (loadingNode) loadingNode.hidden = !loading;
+    if (loadingText) loadingText.textContent = copy.preparing;
+    if (frame) frame.classList.toggle("is-loading", loading);
+    if (previewImage) previewImage.hidden = !hasResult;
+    if (errorBox) errorBox.hidden = !errorState || loading;
+    if (errorText) errorText.textContent = errorMessage;
+    if (actions) actions.hidden = !hasResult;
+    for (const button of [saveButton, shareButton, favoriteButton, regenerateButton]) {
+      if (button) button.disabled = loading || shareBusy || saveBusy;
+    }
+    if (favoriteButton) {
+      const favorite = isFavorite();
+      favoriteButton.textContent = favorite ? copy.favorited : copy.favorite;
+      favoriteButton.setAttribute("aria-pressed", String(favorite));
+    }
+    if (skipWrap) skipWrap.hidden = !allowSkip || (!loading && (hasResult || !errorState));
+    if (noteNode) {
+      const note = localOnly ? copy.localSimulationNote
+        : (hasResult ? (localFallback ? copy.localFallbackNote : copy.resultReadyNote) : "");
+      noteNode.hidden = !note;
+      noteNode.textContent = note;
+    }
+    if (statusNode) { statusNode.textContent = statusMessage; statusNode.dataset.state = statusKind; }
+    if (root) root.dataset.state = loading ? "loading" : errorState ? "error" : hasResult ? "ready" : "idle";
   }
-  function setPreviewFromRendered(rendered, sourceLabel) {
+  function failGeneration(code, regenerate) {
+    const message = code === "daily_limit_reached" ? copy.errorDaily : copy.errorGeneration;
+    if (hasResult && regenerate) {
+      setStatus(copy.errorRegenerate, "error");
+      return;
+    }
+    errorState = true;
+    errorMessage = message;
+    setStatus("", "");
+  }
+
+  async function renderLocalPreview({ immediate = false } = {}) {
+    const myToken = token;
+    const delay = immediate ? 0 : Math.max(0, Number(globalThis.__FOOD_PASSPORT_POSTCARD_TEST_DELAY__ ?? 260));
+    if (delay) await wait(delay);
+    if (myToken !== token || destroyed) return;
+    if (globalThis.__FOOD_PASSPORT_POSTCARD_FORCE_ERROR__ === true) throw new Error("forced_postcard_error");
+    const brandSvg = await loadBrandSvg();
+    if (myToken !== token || destroyed) return;
+    let photoUrl = "";
+    if (visit.photoData) photoUrl = await compressImageDataUrl(visit.photoData).catch(() => visit.photoData);
+    if (myToken !== token || destroyed) return;
+    const images = photoUrl ? [{ role: "food", url: photoUrl }] : [];
+    mode = derivePostcardMode({ images, userTextRaw: visit.note || "" });
+    if (mode === POSTCARD_MODES.EMPTY) throw new Error("empty_postcard");
+    const baseVariant = backgroundVariantFor(styleId, visit.id);
+    const backgroundVariant = (baseVariant + generation) % 4;
+    const rendered = renderPostcardSvg({
+      styleId, mode, userTextRaw: visit.note || "",
+      baseImageUrl: mode === POSTCARD_MODES.TEXT_ONLY ? "" : photoUrl,
+      brandSvg, brandPosition: DEFAULT_BRAND_OVERLAY.position,
+      locale, backgroundVariant, seedText: `${visit.id}|${generation}`,
+      simulationVariant: mode === POSTCARD_MODES.TEXT_ONLY ? null : generation
+    });
+    if (myToken !== token || destroyed) return;
     previewSvg = rendered.svg;
     previewWidth = rendered.width; previewHeight = rendered.height;
-    const dataUrl = svgToDataUrl(rendered.svg);
-    previewImage.src = dataUrl;
-    window.__FOOD_PASSPORT_POSTCARD_PREVIEW__ = { svg: rendered.svg, width: rendered.width, height: rendered.height, mode: rendered.mode, styleId: rendered.styleId, lines: rendered.lines, textRatio: rendered.textRatio, illustRatio: rendered.illustRatio, source: sourceLabel };
-    const style = styleById(rendered.styleId);
-    metaNode.textContent = `${style.name[locale] || style.name["zh-CN"]} · ${rendered.mode} · ${fmt(copy.dimensions, { width: rendered.width, height: rendered.height })} · ${sourceLabel}`;
+    previewLines = rendered.lines; textRatio = rendered.textRatio; illustRatio = rendered.illustRatio;
+    previewSourceUrl = svgToDataUrl(rendered.svg);
+    serverPreviewUrl = ""; activeJob = null;
+    previewImage.src = previewSourceUrl;
+    hasResult = true; errorState = false; errorMessage = ""; completedGeneration = generation;
+    setStatus("", "");
+    publishPreview("local");
   }
-  async function renderLocalPreview() {
-    const token = ++localToken;
-    try {
-      const text = textValue();
-      const images = normalizeImagesForRequest();
-      let mode = derivePostcardMode({ images, userTextRaw: text });
-      if (mode === POSTCARD_MODES.EMPTY) {
-        // Keep a styled blank preview for the sample/demo composer.
-        previewImage.removeAttribute("src");
-        metaNode.textContent = copy.empty;
-        noteNode.textContent = copy.localNote;
-        return;
-      }
-      const styleId = normalizeStyleId(styleSelect.value);
-      const brandSvg = await loadBrandSvg();
-      if (token !== localToken) return;
-      const textRatio = mode === POSTCARD_MODES.IMAGE_AND_TEXT ? undefined : null;
-      const rendered = renderPostcardSvg({
-        styleId, mode, userTextRaw: text,
-        baseImageUrl: mode === POSTCARD_MODES.TEXT_ONLY ? "" : images[0].url,
-        brandSvg, brandPosition: DEFAULT_BRAND_OVERLAY.position,
-        seedText: `${visit.id}|${styleId}|${text}`,
-        targetTextRatio: textRatio
-      });
-      setPreviewFromRendered(rendered, copy.localPreview);
-      noteNode.textContent = mode === POSTCARD_MODES.TEXT_ONLY ? copy.localNote : `${copy.localNote} ${copy.imageOnlyNeedText}`;
-      serverPreviewUrl = "";
-      regenerateButton.hidden = true;
-      downloadButton.hidden = false;
-      activeJob = null;
-    } catch {
-      // Empty or unrenderable local draft: keep the form editable.
-    }
-  }
-  async function addPhotoFile(file) {
-    if (photos.length >= 8) { setStatus(copy.errorTooMany, "error"); return; }
-    try {
-      const url = await compressFile(file);
-      if (photos.length >= 8) { setStatus(copy.errorTooMany, "error"); return; }
-      photos.push({ url, role: "food" });
-      renderPhotos();
-      await renderLocalPreview();
-    } catch { setStatus(copy.errorImage, "error"); }
-  }
-  async function loadVisitPhoto() {
-    if (!visit.photoData || !visit.photoData.startsWith("data:image/")) return;
-    try {
-      const url = await compressImageDataUrl(visit.photoData).catch(() => visit.photoData);
-      photos.push({ url, role: "food" });
-      renderPhotos();
-      await renderLocalPreview();
-    } catch { /* optional */ }
-  }
-  async function pollJob(jobId, token) {
+
+  async function pollJob(jobId, myToken) {
     const started = Date.now();
-    while (Date.now() - started < 60_000 && token === serverToken) {
+    while (Date.now() - started < 60_000 && myToken === token && !destroyed) {
       const response = await fetch(`/api/v1/postcards/${encodeURIComponent(jobId)}`, { credentials: "same-origin", cache: "no-store" });
       if (!response.ok) throw Object.assign(new Error("job_poll_failed"), { status: response.status });
       const job = await response.json();
       if (job.status === "SUCCEEDED" || job.status === "FAILED") return job;
-      await new Promise((resolve) => setTimeout(resolve, 700));
+      await wait(700);
     }
     throw Object.assign(new Error("poll_timeout"), { status: 408 });
   }
-  async function requestServerGeneration(regenerate = false) {
-    if (localOnly) { await renderLocalPreview(); return; }
-    const token = ++serverToken;
-    const images = normalizeImagesForRequest();
-    const text = textValue();
-    const mode = derivePostcardMode({ images, userTextRaw: text });
-    if (mode === POSTCARD_MODES.EMPTY) { setStatus(copy.pickVisit, "error"); return; }
-    const styleId = normalizeStyleId(styleSelect.value);
+
+  async function requestServerGeneration(regenerate, myToken) {
+    const images = [];
+    if (visit.photoData) {
+      const url = await compressImageDataUrl(visit.photoData).catch(() => visit.photoData);
+      if (myToken !== token || destroyed) return;
+      images.push({ role: "food", url, order: 1 });
+    }
+    mode = derivePostcardMode({ images, userTextRaw: visit.note || "" });
+    if (mode === POSTCARD_MODES.EMPTY) throw new Error("empty_postcard");
     const payload = {
       checkin_id: visit.id, style_id: styleId, mode,
-      target_canvas: { ...TARGET_CANVAS },
-      images, user_text_raw: text,
-      brand_overlay: { ...DEFAULT_BRAND_OVERLAY }
+      target_canvas: { ...TARGET_CANVAS }, images, user_text_raw: visit.note || "",
+      brand_overlay: { ...DEFAULT_BRAND_OVERLAY }, locale
     };
-    generateButton.disabled = true; regenerateButton.disabled = true;
-    setStatus(copy.generating, "busy");
+    const url = regenerate && activeJob?.job_id
+      ? `/api/v1/postcards/${encodeURIComponent(activeJob.job_id)}/regenerate`
+      : "/api/v1/postcards/generate";
+    const response = await fetch(url, {
+      method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (myToken !== token || destroyed) return;
+    if ([401, 403, 501, 503].includes(response.status) || data?.error === "postcards_unavailable" || data?.error === "authentication_required") {
+      localFallback = true;
+      await renderLocalPreview({ immediate: true });
+      return;
+    }
+    if (response.status === 429 || data?.error === "daily_limit_reached") throw new Error("daily_limit_reached");
+    if (!response.ok && data?.status !== "FAILED") throw new Error(data?.error || "generation_failed");
+    let job = data;
+    if (!job.status || job.status === "PENDING" || job.status === "PROCESSING") {
+      const jobId = job.job_id || job.jobId;
+      if (jobId) job = await pollJob(jobId, myToken);
+    }
+    if (myToken !== token || destroyed) return;
+    if (job.status !== "SUCCEEDED") throw new Error(job.error || "generation_failed");
+    activeJob = job;
+    const result = job.result || {};
+    if (!result.image_url) throw new Error("missing_result_image");
+    serverPreviewUrl = `${result.image_url}?t=${encodeURIComponent(job.job_id || Date.now())}`;
+    previewSourceUrl = serverPreviewUrl;
+    previewWidth = result.width || TARGET_CANVAS.width;
+    previewHeight = result.height || TARGET_CANVAS.height;
+    previewSvg = ""; previewLines = []; textRatio = result.text_ratio ?? null; illustRatio = result.illust_ratio ?? null;
+    previewImage.src = serverPreviewUrl;
+    hasResult = true; errorState = false; errorMessage = ""; completedGeneration = generation;
+    setStatus("", "");
+    publishPreview("cloud");
+  }
+
+  async function requestGeneration(regenerate = false) {
+    if (loading || destroyed) return;
+    if (regenerate) generation += 1;
+    const myToken = ++token;
+    loading = true; errorState = false; errorMessage = ""; setStatus("", ""); renderState();
     try {
-      const url = regenerate && activeJob?.job_id
-        ? `/api/v1/postcards/${encodeURIComponent(activeJob.job_id)}/regenerate`
-        : "/api/v1/postcards/generate";
-      const response = await fetch(url, {
-        method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await response.json().catch(() => ({}));
-      if ([401, 403, 501, 503].includes(response.status) || data?.error === "postcards_unavailable" || data?.error === "authentication_required") {
-        setStatus(copy.errorProvider, "local");
-        noteNode.textContent = `${copy.localNote} ${copy.authNote}`;
-        await renderLocalPreview();
-        return;
-      }
-      if (response.status === 429 || data?.error === "daily_limit_reached") { setStatus(copy.errorDaily, "error"); return; }
-      if (!response.ok && data?.status !== "FAILED") {
-        const code = data?.error || "generation_failed";
-        setStatus(code === "provider_unavailable" ? copy.errorProvider : code === "provider_no_image" || code === "provider_safety_blocked" ? copy.errorGeneration : copy.errorGeneration, "error");
-        await renderLocalPreview();
-        return;
-      }
-      let job = data;
-      if (!job.status || job.status === "PENDING" || job.status === "PROCESSING") {
-        const jobId = job.job_id || job.jobId;
-        if (jobId) job = await pollJob(jobId, token);
-      }
-      if (token !== serverToken) return;
-      if (job.status === "SUCCEEDED") {
-        activeJob = job;
-        const result = job.result || {};
-        const hasSvgUrl = Boolean(result.image_url);
-        if (hasSvgUrl) {
-          // Cache-bust each new job; image is same-origin authenticated.
-          previewImage.src = `${result.image_url}?t=${encodeURIComponent(job.job_id || Date.now())}`;
-          serverPreviewUrl = previewImage.src;
-          previewWidth = result.width || TARGET_CANVAS.width;
-          previewHeight = result.height || TARGET_CANVAS.height;
-          const style = styleById(result.style_id || styleId);
-          metaNode.textContent = `${style.name[locale] || style.name["zh-CN"]} · ${result.mode} · ${fmt(copy.dimensions, { width: previewWidth, height: previewHeight })} · ${copy.serverPreview}`;
-          noteNode.textContent = `${copy.serverNote}${job.degraded ? ` (${job.fallback_reason || "fallback"})` : ""}`;
-          regenerateButton.hidden = false;
-          downloadButton.hidden = false;
-          setStatus("", "");
-        }
-      } else if (job.status === "FAILED") {
-        const code = job.error || "";
-        setStatus(code === "provider_no_image" || code === "provider_safety_blocked" ? copy.errorGeneration :
-          code === "provider_unavailable" || code === "provider_rate_limited" ? copy.errorProvider : copy.errorGeneration, "error");
-        await renderLocalPreview();
-      }
+      if (localOnly) { await renderLocalPreview(); return; }
+      await requestServerGeneration(regenerate, myToken);
     } catch (error) {
-      if (token !== serverToken) return;
-      setStatus(error?.message === "poll_timeout" ? copy.pollTimeout : copy.errorProvider, "error");
-      await renderLocalPreview();
+      if (myToken !== token || destroyed) return;
+      failGeneration(error?.message || "generation_failed", regenerate);
     } finally {
-      if (token === serverToken) { generateButton.disabled = false; regenerateButton.disabled = false; }
+      if (myToken === token && !destroyed) {
+        loading = false;
+        renderState();
+        if (regenerate && hasResult && completedGeneration === generation && isFavorite()) await syncFavoriteRecord();
+        publishPreview(localOnly ? "local" : (serverPreviewUrl ? "cloud" : "local"));
+      }
     }
   }
 
-  styleSelect.addEventListener("change", async () => {
-    const styleId = normalizeStyleId(styleSelect.value);
-    if (persist) {
-      try {
-        await persist((current) => ({ ...current, settings: { ...(current.settings || {}), postcardStyleId: styleId } }));
-        toast?.(copy.savedStyle);
-      } catch { /* preference save failure does not block preview */ }
-    }
-    await renderLocalPreview();
-  });
-  textArea.addEventListener("input", () => { updateCount(); void renderLocalPreview(); });
-  photoInput.addEventListener("change", async () => {
-    const files = [...(photoInput.files || [])];
-    photoInput.value = "";
-    for (const file of files) {
-      if (photos.length >= 8) { setStatus(copy.errorTooMany, "error"); break; }
-      await addPhotoFile(file);
-    }
-  });
-  photoList.addEventListener("click", async (event) => {
-    const removeIndex = event.target.closest("[data-photo-remove]")?.dataset.photoRemove;
-    if (removeIndex == null) return;
-    photos.splice(Number(removeIndex), 1);
-    renderPhotos();
-    await renderLocalPreview();
-  });
-  photoList.addEventListener("change", async (event) => {
-    const select = event.target.closest("[data-photo-role]");
-    if (!select) return;
-    const index = Number(select.dataset.photoRole);
-    if (photos[index]) photos[index].role = select.value;
-    await renderLocalPreview();
-  });
-  generateButton.addEventListener("click", () => {
-    if (localOnly) { void renderLocalPreview(); return; }
-    void requestServerGeneration(false);
-  });
-  regenerateButton.addEventListener("click", () => void requestServerGeneration(true));
-  downloadButton.addEventListener("click", async () => {
+  async function syncFavoriteRecord() {
     try {
-      const source = serverPreviewUrl || svgToDataUrl(previewSvg);
-      if (!source) return;
-      const blob = await svgImageToPngBlob(source, previewWidth, previewHeight);
+      await persist((current) => upsertPostcardFavorite(current, {
+        visitId: visit.id, restaurantId: visit.restaurantId, styleId, mode, generation
+      }));
+      onCollectionChanged?.();
+    } catch { /* favorite metadata failure never blocks the postcard */ }
+  }
+
+  async function toggleFavorite() {
+    if (loading || destroyed) return;
+    const favorite = isFavorite();
+    try {
+      await persist((current) => favorite
+        ? removePostcardFavorite(current, visit.id)
+        : upsertPostcardFavorite(current, {
+          visitId: visit.id, restaurantId: visit.restaurantId, styleId, mode, generation
+        }));
+      onCollectionChanged?.();
+      toast(favorite ? copy.removedToast : copy.savedToast);
+      publishPreview(localOnly ? "local" : (serverPreviewUrl ? "cloud" : "local"));
+    } catch { setStatus(copy.saveFailed, "error"); }
+    renderState();
+  }
+
+  async function currentPngBlob() {
+    if (!hasResult) throw new Error("no_result");
+    const source = serverPreviewUrl || previewSourceUrl || svgToDataUrl(previewSvg);
+    return svgImageToPngBlob(source, previewWidth, previewHeight);
+  }
+  function filename() {
+    const safe = String(visit.id || "preview").replace(/[^A-Za-z0-9._-]+/g, "-");
+    return `culipassia-postcard-${safe}.png`;
+  }
+
+  async function saveImage() {
+    if (loading || saveBusy || !hasResult) return;
+    saveBusy = true; renderState();
+    try {
+      const blob = await currentPngBlob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = url; link.download = `culipassia-postcard-${visit.id || "preview"}.png`;
+      link.href = url; link.download = filename();
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    } catch { setStatus(copy.errorGeneration, "error"); }
-  });
-  dialog.querySelector("[data-pc-close]").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("cancel", (event) => { event.preventDefault(); dialog.close(); });
-  dialog.addEventListener("close", () => { localToken++; serverToken++; dialog.remove(); onClose?.(); });
+      setStatus("", "");
+    } catch { setStatus(copy.saveFailed, "error"); }
+    finally { saveBusy = false; renderState(); }
+  }
 
-  textArea.value = visit.note || (visit.demo ? copy.demoVisitNote : "");
-  if (localOnly) regenerateButton.hidden = true;
-  renderPhotos();
-  updateCount();
+  async function shareImage() {
+    if (loading || shareBusy || !hasResult) return;
+    shareBusy = true; renderState();
+    try {
+      const blob = await currentPngBlob();
+      const file = new File([blob], filename(), { type: "image/png" });
+      const title = copy.shareTitle;
+      const text = [row?.name, visit.visitedOn, copy.shareText].filter(Boolean).join(" · ");
+      let shared = false;
+      if (typeof navigator.share === "function") {
+        try {
+          const data = { files: [file], title, text };
+          if (typeof navigator.canShare !== "function" || navigator.canShare(data)) {
+            await navigator.share(data);
+            shared = true;
+          }
+        } catch (error) {
+          if (error?.name === "AbortError") return;
+        }
+      }
+      setStatus(shared ? copy.shareDone : copy.shareFallback, shared ? "success" : "info");
+    } catch {
+      setStatus(copy.shareFallback, "info");
+    } finally {
+      shareBusy = false; renderState();
+    }
+  }
+
+  function skip() {
+    if (!allowSkip || skipped || destroyed) return;
+    skipped = true;
+    token += 1;
+    loading = false;
+    hasResult = false;
+    errorState = false;
+    root.hidden = true;
+    onSkipped?.();
+  }
+
+  saveButton?.addEventListener("click", () => void saveImage());
+  shareButton?.addEventListener("click", () => void shareImage());
+  favoriteButton?.addEventListener("click", () => void toggleFavorite());
+  regenerateButton?.addEventListener("click", () => { if (!loading) void requestGeneration(true); });
+  retryButton?.addEventListener("click", () => { if (!loading) void requestGeneration(false); });
+  skipButton?.addEventListener("click", () => skip());
+  renderState();
+  return {
+    start() { return requestGeneration(false); },
+    regenerate() { return requestGeneration(true); },
+    skip,
+    toggleFavorite,
+    saveImage,
+    shareImage,
+    isFavorite,
+    destroy() { destroyed = true; token += 1; },
+    get result() { return { hasResult, generation, mode, styleId }; }
+  };
+}
+
+export function openCheckInCeremony({
+  visit, row = null, newAwards = [], unlocked = [], locale, getUser, persist, toast = () => {},
+  localOnly = false, onClaimStamp = null, onDone = null
+}) {
+  if (!visit || document.querySelector("dialog.postcard-ceremony")) return null;
+  const copy = postcardCopy(locale);
+  const mode = visitMode(visit);
+  const user = getUser() || {};
+  const pending = (user.awards || []).filter((award) => award.status === "pending");
+  const preferred = pending.find((award) => newAwards.some((item) => item?.id === award.id)) || pending[0] || null;
+  const newAwardCount = Math.max(0, newAwards.length || 0);
+  const dialog = document.createElement("dialog");
+  dialog.id = "v02-checkin-ceremony";
+  dialog.className = "postcard-ceremony";
+  dialog.setAttribute("aria-labelledby", "postcard-ceremony-title");
+  dialog.innerHTML = `<div class="postcard-ceremony-shell">
+    <button type="button" class="icon-button postcard-ceremony-close" data-ceremony-close aria-label="${esc(copy.close)}">×</button>
+    <header class="postcard-ceremony-hero">
+      <div class="postcard-ceremony-emblem" aria-hidden="true"><span>✓</span></div>
+      <span class="v02-kicker">${esc(copy.ceremonyKicker)}</span>
+      <h2 id="postcard-ceremony-title">${esc(copy.ceremonyTitle)}</h2>
+      <p class="postcard-ceremony-subtitle">${esc(copy.ceremonySubtitle)}</p>
+      <p class="postcard-ceremony-meta"><strong>${esc(row?.name || visit.restaurantId || "")}</strong><span>${esc(visit.visitedOn || "")}</span></p>
+      ${unlocked.length ? `<p class="postcard-ceremony-unlocked">${esc(copy.ceremonyUnlocked)}</p>` : ""}
+      ${newAwardCount ? `<p class="postcard-ceremony-awards">${esc(fmt(copy.ceremonyStamps, { count: newAwardCount }))}</p>` : ""}
+    </header>
+    ${mode === POSTCARD_MODES.EMPTY
+      ? `<p class="postcard-ceremony-empty" data-ceremony-empty>${esc(copy.ceremonyEmpty)}</p>`
+      : `<div class="postcard-ceremony-postcard" data-ceremony-postcard>${resultPaneMarkup(copy, { allowSkip: true })}<p class="postcard-ceremony-skipped" data-ceremony-skipped role="status" hidden>${esc(copy.ceremonySkipped)}</p></div>`}
+    <footer class="postcard-ceremony-actions">
+      <button type="button" class="v02-quiet" data-ceremony-done>${esc(copy.done)}</button>
+      ${preferred ? `<button type="button" class="v02-primary" data-ceremony-claim data-award-id="${esc(preferred.id)}">${esc(copy.claimStamp)}</button>` : ""}
+    </footer>
+  </div>`;
   document.body.append(dialog);
+  let controller = null;
+  if (mode !== POSTCARD_MODES.EMPTY) {
+    const skipped = dialog.querySelector("[data-ceremony-skipped]");
+    controller = createPostcardResultController({
+      root: dialog.querySelector("[data-postcard-pane]"), visit, row, locale, getUser, persist, toast,
+      localOnly, allowSkip: true,
+      onSkipped: () => { if (skipped) skipped.hidden = false; }
+    });
+  }
+  let claimRequested = false, claimedAwardId = null;
+  const close = () => { if (dialog.open) dialog.close(); };
+  dialog.querySelector("[data-ceremony-close]")?.addEventListener("click", close);
+  dialog.querySelector("[data-ceremony-done]")?.addEventListener("click", close);
+  dialog.querySelector("[data-ceremony-claim]")?.addEventListener("click", (event) => {
+    if (claimRequested) return;
+    claimRequested = true;
+    claimedAwardId = event.currentTarget.dataset.awardId || null;
+    event.currentTarget.disabled = true;
+    close();
+  });
+  dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
+  let closed = false;
+  dialog.addEventListener("close", () => {
+    if (closed) return;
+    closed = true;
+    controller?.destroy();
+    dialog.remove();
+    if (claimRequested && claimedAwardId) onClaimStamp?.(claimedAwardId);
+    else onDone?.();
+  });
   dialog.showModal();
-  if (visit.photoData) void loadVisitPhoto();
-  else void renderLocalPreview();
+  controller?.start();
   return dialog;
 }
 
-export function bindPostcardCard({ card, view, user, locale, visits = [], rows = [], getUser = () => user, persist, requireAccount, toast, onStyleSaved, localOnly = false }) {
+export function openPostcardViewer({
+  visit, row = null, locale, getUser, persist, toast = () => {},
+  localOnly = false, onClose = null, onCollectionChanged = null
+}) {
+  if (!visit || visitMode(visit) === POSTCARD_MODES.EMPTY) return null;
+  if (document.querySelector("dialog.postcard-viewer")) return null;
+  const copy = postcardCopy(locale);
+  const current = getUser() || {};
+  const saved = (current.postcards || []).find((item) => item?.visitId === visit.id) || null;
+  const styleId = normalizeStyleId(saved?.styleId || current.settings?.postcardStyleId);
+  const generation = Number.isInteger(saved?.generation) && saved.generation >= 0 ? saved.generation : 0;
+  const dialog = document.createElement("dialog");
+  dialog.id = "postcard-viewer";
+  dialog.className = "postcard-viewer";
+  dialog.setAttribute("aria-labelledby", "postcard-viewer-title");
+  dialog.innerHTML = `<header class="postcard-viewer-head">
+      <div><span class="v02-kicker">${esc(copy.viewerKicker)}</span><h2 id="postcard-viewer-title">${esc(copy.viewerTitle)}</h2></div>
+      <button type="button" class="icon-button" data-postcard-viewer-close aria-label="${esc(copy.close)}">×</button>
+    </header>
+    <p class="postcard-viewer-meta"><strong>${esc(row?.name || visit.restaurantId || "")}</strong><span>${esc(visit.visitedOn || "")}</span></p>
+    ${resultPaneMarkup(copy, { allowSkip: false })}
+  </dialog>`;
+  document.body.append(dialog);
+  let collectionDirty = false;
+  const controller = createPostcardResultController({
+    root: dialog, visit, row, locale, getUser, persist, toast, localOnly,
+    initialStyleId: styleId, initialGeneration: generation, allowSkip: false,
+    onCollectionChanged: () => { collectionDirty = true; }
+  });
+  const close = () => { if (dialog.open) dialog.close(); };
+  dialog.querySelector("[data-postcard-viewer-close]")?.addEventListener("click", close);
+  dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
+  dialog.addEventListener("close", () => {
+    controller.destroy();
+    dialog.remove();
+    if (collectionDirty) onCollectionChanged?.();
+    onClose?.();
+  });
+  dialog.showModal();
+  controller.start();
+  return dialog;
+}
+
+export function postcardCardMarkup({ user, visits = [], rows = [], locale, rowName = (row, id) => row?.name || id }) {
+  const copy = postcardCopy(locale);
+  const styleId = normalizeStyleId(user?.settings?.postcardStyleId);
+  const options = POSTCARD_STYLES.slice().sort((a, b) => a.order - b.order).map((style) =>
+    `<option value="${style.id}"${style.id === styleId ? " selected" : ""}>${esc(style.name[locale] || style.name["zh-CN"])}</option>`).join("");
+  const visitsById = new Map(visits.filter((visit) => visit?.id).map((visit) => [visit.id, visit]));
+  const savedRecords = (user?.postcards || []).filter((record) => visitsById.has(record?.visitId));
+  const gallery = savedRecords.map((record) => {
+    const visit = visitsById.get(record.visitId);
+    const row = rows.find((item) => item.id === visit.restaurantId);
+    return `<li class="postcard-gallery-item" data-postcard-record="${esc(visit.id)}">
+      <div><strong>${esc(rowName(row, visit.restaurantId))}</strong><small>${esc(visit.visitedOn || "")}</small></div>
+      <button type="button" class="v02-secondary postcard-mini-button" data-postcard-saved="${esc(visit.id)}">${esc(copy.viewPostcard)}</button>
+    </li>`;
+  }).join("");
+  return `<section id="postcard-card" class="v02-card postcard-card" data-postcard-card>
+    <div class="postcard-card-head"><div><span class="v02-kicker">FOOD TRAVEL POSTCARD</span><h2>${esc(copy.cardTitle)}</h2></div></div>
+    <p class="postcard-card-help">${esc(copy.cardHelp)}</p>
+    <p class="postcard-flow-hint">${esc(copy.flowHint)}</p>
+    <label class="postcard-style-label" for="postcard-style-select"><span>${esc(copy.defaultStyle)}</span><select id="postcard-style-select" data-postcard-style-select>${options}</select><small>${esc(copy.styleHint)}</small></label>
+    <div class="postcard-gallery-head"><h3>${esc(copy.savedTitle)}</h3><span>${savedRecords.length}</span></div>
+    ${gallery ? `<ul class="postcard-gallery">${gallery}</ul>` : `<p class="v02-empty postcard-gallery-empty">${esc(copy.galleryEmpty)}</p>`}
+  </section>`;
+}
+
+export function bindPostcardCard({
+  card, view, user, locale, visits = [], rows = [], getUser = () => user,
+  persist, requireAccount, toast, onStyleSaved, localOnly = false, onCollectionChanged = null
+}) {
   if (!card) return;
   const copy = postcardCopy(locale);
   const styleSelect = card.querySelector("[data-postcard-style-select]");
@@ -562,31 +719,20 @@ export function bindPostcardCard({ card, view, user, locale, visits = [], rows =
       if (persist) await persist((current) => ({ ...current, settings: { ...(current.settings || {}), postcardStyleId: styleId } }));
       toast?.(copy.savedStyle);
       onStyleSaved?.(styleId);
-    } catch { /* keep UI usable */ }
+    } catch { /* preference save failure keeps the UI usable */ }
   });
   const openVisit = (visit) => {
     if (!visit) return;
     const row = rows.find((item) => item.id === visit.restaurantId) || null;
-    openPostcardStudio({
-      visit, row, user: getUser(), locale, rows, getUser, persist, requireAccount,
-      toast: toast || (() => {}), localOnly
+    openPostcardViewer({
+      visit, row, locale, getUser, persist, toast: toast || (() => {}), localOnly,
+      onCollectionChanged
     });
   };
-  const latest = [...visits].reverse()[0] || null;
-  card.querySelector("[data-postcard-open='latest']")?.addEventListener("click", () => {
-    if (!latest) return;
-    if (requireAccount && !requireAccount()) return;
-    openVisit(latest);
-  });
-  card.querySelector("[data-postcard-open='sample']")?.addEventListener("click", () => {
-    openVisit({
-      id: "demo-postcard", restaurantId: "demo-restaurant", visitedOn: new Date().toISOString().slice(0, 10),
-      note: copy.demoVisitNote, demo: true
-    });
-  });
-  for (const button of card.querySelectorAll("[data-postcard-visit]")) {
+  const findVisit = (id) => visits.find((item) => item.id === id);
+  for (const button of card.querySelectorAll("[data-postcard-saved], [data-postcard-visit]")) {
     button.addEventListener("click", () => {
-      const visit = visits.find((item) => item.id === button.dataset.postcardVisit);
+      const visit = findVisit(button.dataset.postcardSaved || button.dataset.postcardVisit);
       if (!visit) return;
       if (requireAccount && !requireAccount()) return;
       openVisit(visit);
@@ -595,17 +741,16 @@ export function bindPostcardCard({ card, view, user, locale, visits = [], rows =
   if (view) {
     const dialog = view.querySelector("#mine-visits");
     if (dialog) {
-      getVisitButtons(dialog, visits, openVisit, requireAccount);
+      for (const button of dialog.querySelectorAll("[data-postcard-visit]")) {
+        if (button.dataset.postcardBound === "true") continue;
+        button.dataset.postcardBound = "true";
+        button.addEventListener("click", () => {
+          const visit = findVisit(button.dataset.postcardVisit);
+          if (!visit) return;
+          if (requireAccount && !requireAccount()) return;
+          openVisit(visit);
+        });
+      }
     }
-  }
-}
-function getVisitButtons(dialog, visits, openVisit, requireAccount) {
-  for (const button of dialog.querySelectorAll("[data-postcard-visit]")) {
-    button.addEventListener("click", () => {
-      const visit = visits.find((item) => item.id === button.dataset.postcardVisit);
-      if (!visit) return;
-      if (requireAccount && !requireAccount()) return;
-      openVisit(visit);
-    });
   }
 }

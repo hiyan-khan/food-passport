@@ -1,5 +1,7 @@
-// Food Travel Postcards V1.0 browser acceptance (local built dist only).
-//   node scripts/build-restricted.mjs
+// Food Travel Postcards V1.0 – check-in integrated flow browser acceptance.
+// Runs against an isolated local Demo build so the entire flow starts from the
+// restaurant detail without calling account or postcard APIs, and no real AI is used.
+//   $env:FOOD_PASSPORT_DEMO_MODE='1'; node scripts/build-restricted.mjs
 //   node tests/postcards-ui.mjs
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -7,11 +9,11 @@ import { resolve } from "node:path";
 import { chromium, devices } from "playwright";
 import { localBuiltSite } from "./helpers/local-built-site.mjs";
 
+const NAMESPACE = "food-passport-demo-preview";
 const screenshots = process.env.POSTCARD_SCREENSHOTS && resolve(process.env.POSTCARD_SCREENSHOTS);
 if (screenshots) await mkdir(screenshots, { recursive: true });
 const site = await localBuiltSite(process.env.POSTCARD_DIST || "dist");
 const PNG_1X1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+X0nL6QAAAABJRU5ErkJggg==";
-const SERVER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><rect width="1080" height="1350" fill="#F6EFE1"/><text x="64" y="200">SERVER RESULT</text></svg>`;
 
 async function waitReady(page) {
   await page.waitForFunction(() => document.documentElement.dataset.appReady === "true" && Boolean(window.foodPassportExplore));
@@ -23,191 +25,534 @@ async function switchLanguage(page, locale) {
   await page.waitForFunction((value) => document.documentElement.lang === value, locale);
   if (await page.locator("#global-menu-close").isVisible().catch(() => false)) await page.locator("#global-menu-close").click();
 }
+async function chooseTheme(page, theme) {
+  await page.locator("#global-menu-button").click();
+  await page.locator("#global-theme").selectOption(theme);
+  await page.waitForFunction((value) => document.documentElement.dataset.themePreference === value, theme);
+  if (await page.locator("#global-menu-close").isVisible().catch(() => false)) await page.locator("#global-menu-close").click();
+}
+function demoState(page) {
+  return page.evaluate(async (namespace) => {
+    const { createUserStore } = await import("/app/passport/store.mjs");
+    window.__postcardTestStore ||= createUserStore({ namespace });
+    return window.__postcardTestStore.getState();
+  }, NAMESPACE);
+}
+async function waitForState(page, predicate, arg) {
+  await page.waitForFunction(async ({ namespace, source, arg }) => {
+    const { createUserStore } = await import("/app/passport/store.mjs");
+    window.__postcardTestStore ||= createUserStore({ namespace });
+    const state = await window.__postcardTestStore.getState();
+    return Function("state", "arg", `return (${source})(state, arg);`)(state, arg);
+  }, { namespace: NAMESPACE, source: predicate.toString(), arg });
+}
+function watchPage(page) {
+  const errors = [];
+  const api = [];
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(`console: ${message.text()}`); });
+  page.on("request", (request) => {
+    if (/\/api\/(?:account|v1\/postcards)(?:\/|$)/.test(new URL(request.url()).pathname)) api.push(`${request.method()} ${new URL(request.url()).pathname}`);
+  });
+  return { errors, api };
+}
 async function openMine(page) {
   await page.locator('[data-tab="mine"]').click();
   await page.locator("#postcard-card").waitFor({ state: "visible" });
-  await page.locator("#postcard-demo-open").waitFor({ state: "visible" });
+  await page.locator("#mine-settings").waitFor({ state: "visible" });
 }
-async function openSampleStudio(page) {
-  await page.locator("#postcard-demo-open").click();
-  const dialog = page.locator("dialog.postcard-studio");
-  await dialog.waitFor({ state: "visible" });
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.length > 0);
-  return dialog;
+async function openRandomDetail(page) {
+  await page.locator('[data-tab="restaurants"]').click();
+  await page.locator("#directory-random").click();
+  await page.locator("#detail-overlay").waitFor({ state: "visible" });
+  await page.locator("#v02-detail-tools").waitFor({ state: "visible" });
+}
+async function closeDetail(page) {
+  if (await page.locator("#detail-overlay").isVisible().catch(() => false)) {
+    await page.locator("#detail-close").click();
+    await page.locator("#detail-overlay").waitFor({ state: "hidden" });
+  }
+}
+async function submitCheckIn(page, { note = "", photo = false, doubleSubmit = false } = {}) {
+  await page.locator(".v02-checkin summary").click();
+  const form = page.locator("#v02-checkin-form");
+  assert.equal(await form.locator("select").count(), 0, "check-in has no style selector or manual photo-role classification");
+  assert.equal(await form.locator('textarea[name="note"]').count(), 1);
+  assert.equal(await form.locator('input[name="photo"]').count(), 1);
+  await form.locator('textarea[name="note"]').fill(note);
+  if (photo) {
+    await form.locator('input[name="photo"]').setInputFiles({
+      name: "dish.png", mimeType: "image/png", buffer: Buffer.from(PNG_1X1, "base64")
+    });
+  }
+  if (doubleSubmit) {
+    await form.evaluate((node) => { node.requestSubmit(); node.requestSubmit(); });
+  } else {
+    await form.locator('button[type="submit"]').click();
+  }
+  const ceremony = page.locator("#v02-checkin-ceremony");
+  await ceremony.waitFor({ state: "visible" });
+  return ceremony;
+}
+async function waitPreview(page, visitId, predicate = null) {
+  await page.waitForFunction(({ visitId, source }) => {
+    const preview = window.__FOOD_PASSPORT_POSTCARD_PREVIEW__;
+    if (!preview || preview.visitId !== visitId || !preview.svg) return false;
+    return source ? Function("preview", `return (${source})(preview);`)(preview) : true;
+  }, { visitId, source: predicate ? predicate.toString() : null });
+  return page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
+}
+async function closeCeremony(page, selector = "[data-ceremony-done]") {
+  const dialog = page.locator("#v02-checkin-ceremony");
+  await dialog.locator(selector).click();
+  await dialog.waitFor({ state: "detached" });
+}
+async function leavePassport(page) {
+  const drawer = page.locator("#v02-stamp-drawer");
+  if (await drawer.isVisible().catch(() => false)) {
+    await page.locator("[data-stamp-close]").click();
+    await drawer.waitFor({ state: "hidden" });
+  }
+  const dialog = page.locator("#v02-stamp-dialog");
+  if (await dialog.isVisible().catch(() => false)) await page.locator("#stamp-preview-cancel").click();
+  const close = page.locator("#passport-cover-close");
+  if (await close.isVisible().catch(() => false)) {
+    await close.click();
+    await page.waitForFunction(() => !document.body.classList.contains("passport-immersive"));
+  }
+}
+async function placePendingAwardFromPassport(page, selector = "[data-stamp-award]") {
+  await page.locator('[data-tab="passport"]').click();
+  if (await page.locator("#passport-cover-toggle").isVisible().catch(() => false)) {
+    await page.locator("#passport-cover-toggle").click();
+  }
+  await page.locator("#passport-stamp-open").waitFor({ state: "visible" });
+  await page.locator("#passport-stamp-open").click();
+  const drawer = page.locator("#v02-stamp-drawer");
+  await drawer.waitFor({ state: "visible" });
+  const button = drawer.locator(selector).first();
+  await button.waitFor({ state: "visible" });
+  const awardId = await button.getAttribute("data-stamp-award");
+  await button.click();
+  const paper = page.locator("#stamp-placement-paper");
+  await paper.waitFor({ state: "visible" });
+  const box = await paper.boundingBox();
+  await paper.click({ position: { x: box.width * 0.32, y: box.height * 0.28 } });
+  await page.locator("#stamp-place-confirm").click();
+  await page.locator("#v02-stamp-dialog").waitFor({ state: "detached" });
+  return awardId;
+}
+async function assertDialogFits(page, selector) {
+  const layout = await page.locator(selector).evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    return { left: rect.left, right: rect.right, width: innerWidth, overflow: node.scrollWidth > node.clientWidth + 1,
+      pageOverflow: document.documentElement.scrollWidth > innerWidth };
+  });
+  assert.ok(layout.left >= -1 && layout.right <= layout.width + 1, `${selector} stays in viewport`);
+  assert.equal(layout.overflow, false, `${selector} has no horizontal overflow`);
+  assert.equal(layout.pageOverflow, false, "page has no horizontal overflow");
+}
+async function downloadPng(page, button) {
+  const promise = page.waitForEvent("download");
+  await button.click();
+  const download = await promise;
+  assert.match(download.suggestedFilename(), /^culipassia-postcard-.*\.png$/);
+  const png = await readFile(await download.path());
+  assert.equal(png.toString("ascii", 1, 4), "PNG");
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20), bytes: png.length, filename: download.suggestedFilename() };
+}
+function assertNoDebugInfo(text) {
+  assert.doesNotMatch(text, /TEXT_ONLY|IMAGE_ONLY|IMAGE_AND_TEXT|warm_watercolor|japanese_manga|vintage_engraving|modern_storybook|gemini|1080|1350|\bpx\b/i);
 }
 
 const browser = await chromium.launch({ headless: true });
 try {
-  // Desktop: local preview, style persistence, photo upload, PNG download, disabled-cloud fallback.
-  const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, colorScheme: "dark", locale: "zh-CN", acceptDownloads: true, serviceWorkers: "block" });
+  // -------- Desktop zh-CN dark: full ceremony + all modes + errors + gallery --------
+  const context = await browser.newContext({
+    viewport: { width: 1366, height: 900 }, colorScheme: "dark", locale: "zh-CN", reducedMotion: "reduce",
+    serviceWorkers: "block", acceptDownloads: true
+  });
+  await context.addInitScript(() => {
+    window.__sharedPostcard = null;
+    try {
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+      Object.defineProperty(navigator, "share", { configurable: true, value: async (data) => {
+        const file = data.files?.[0];
+        window.__sharedPostcard = { count: data.files?.length || 0, type: file?.type || "", size: file?.size || 0, title: data.title || "", text: data.text || "" };
+      } });
+    } catch { /* optional share stub */ }
+  });
   const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("response", (response) => { if (response.status() >= 400 && !/\/api\/(?:account|v1\/postcards)\//.test(response.url()) && !/\/favicon\.ico$/.test(response.url())) errors.push(`${response.status()} ${response.url()}`); });
+  const zh = watchPage(page);
   await page.goto(site.url);
   await waitReady(page);
+  assert.equal(await page.evaluate(() => window.__FOOD_PASSPORT_DEMO_MODE), true);
+
   await openMine(page);
-  const card = await page.locator("#postcard-card").innerText();
-  assert.match(card, /美食旅行明信片/);
-  assert.match(card, /本地预览|预览/);
+  assert.equal(await page.locator("#postcard-demo-open").count(), 0, "standalone studio entry is removed");
+  assert.equal(await page.locator("[data-postcard-open]").count(), 0);
+  assert.match(await page.locator("#postcard-card").innerText(), /收藏的明信片/);
   assert.equal(await page.locator("#postcard-style-select").inputValue(), "warm_watercolor");
   await page.locator("#postcard-style-select").selectOption("vintage_engraving");
-  await page.waitForFunction(async () => {
-    const { createUserStore } = await import("/app/passport/store.mjs");
-    return (await createUserStore().getState()).settings.postcardStyleId === "vintage_engraving";
-  });
+  await waitForState(page, (state) => state.settings.postcardStyleId === "vintage_engraving");
 
-  const dialog = await openSampleStudio(page);
-  const initial = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
-  assert.equal(initial.mode, "TEXT_ONLY");
-  assert.equal(initial.styleId, "vintage_engraving");
-  assert.equal(initial.width, 1080);
-  assert.ok(initial.height >= 1350);
-  assert.match(initial.svg, /class="postcard-brand-overlay"/);
-  assert.match(initial.svg, /示例餐厅|今天的晚餐/);
-  assert.match(initial.lines.join(""), /今天的晚餐/);
-  assert.ok(await page.locator("[data-pc-preview]").evaluate(async (image) => {
+  // A. Mixed photo + text check-in, auto default style, idempotent submit.
+  await openRandomDetail(page);
+  const mixedNote = "今天的晚餐很温暖 🍜\nCafé — 東京\nمرحبا بالعالم";
+  const ceremony = await submitCheckIn(page, { note: mixedNote, photo: true, doubleSubmit: true });
+  await waitForState(page, (state) => state.visits.length === 1);
+  const mixedVisit = (await demoState(page)).visits[0];
+  assert.match(mixedVisit.photoData || "", /^data:image\//);
+  const mixedPreview = await waitPreview(page, mixedVisit.id, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "vintage_engraving");
+  assert.match(mixedPreview.svg, /class="postcard-illustration"/);
+  assert.match(mixedPreview.svg, /class="postcard-local-simulation"/);
+  assert.match(mixedPreview.svg, /class="postcard-user-text"/);
+  assert.match(mixedPreview.svg, /今天的晚餐很温暖 🍜/);
+  assert.match(mixedPreview.svg, /Café — 東京/);
+  assert.match(mixedPreview.svg, /مرحبا/);
+  assert.match(mixedPreview.svg, /class="postcard-brand-overlay"/);
+  assert.match(mixedPreview.svg, /class="postcard-brand-slogan"/);
+  assert.match(mixedPreview.svg, /从地球，找到下一餐/);
+  assert.equal(mixedPreview.width, 1080);
+  assert.ok(mixedPreview.height >= 1350);
+  await ceremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  assert.ok(await ceremony.locator("[data-postcard-preview]").evaluate(async (image) => {
     await image.decode();
     return image.naturalWidth === 1080 && image.naturalHeight >= 1350;
   }));
-  assert.equal(await dialog.locator("[data-pc-download]").isVisible(), true);
-  if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-postcard-studio.png"), animations: "disabled" });
+  const ceremonyText = await ceremony.innerText();
+  assert.match(ceremonyText, /打卡成功/);
+  assert.match(ceremonyText, /本地排版模拟生成，未使用真实 AI/);
+  assertNoDebugInfo(ceremonyText);
+  assert.equal(await ceremony.locator("select, textarea, input[type=file]").count(), 0);
+  if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-ceremony-mixed-zh.png"), animations: "disabled" });
 
-  // Style and original multilingual text update local preview; long text extends height without truncation.
-  await dialog.locator("[data-pc-style]").selectOption("japanese_manga");
-  const longText = "今天的晚餐很温暖 🍜\nCafé — 東京\nمرحبا بالعالم\n" + Array.from({ length: 24 }, (_, i) => `Line ${i + 1}: keep every character intact.`).join("\n");
-  await dialog.locator("[data-pc-text]").fill(longText);
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.styleId === "japanese_manga" && window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.some((line) => line.includes("Line 24")));
-  const longPreview = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
-  assert.equal(longPreview.mode, "TEXT_ONLY");
-  assert.ok(longPreview.height > 1350);
-  assert.match(longPreview.svg, /今天的晚餐很温暖 🍜/);
-  assert.match(longPreview.svg, /Café — 東京/);
-  assert.match(longPreview.svg, /مرحبا/);
-  assert.match(longPreview.svg, /Line 24: keep every character intact\./);
-  assert.match(longPreview.svg, /font-size="44"/);
+  // Share via system Web Share API (stubbed) + real PNG download.
+  await ceremony.locator("[data-postcard-share]").click();
+  await page.waitForFunction(() => window.__sharedPostcard?.size > 5000);
+  const shared = await page.evaluate(() => window.__sharedPostcard);
+  assert.equal(shared.count, 1);
+  assert.equal(shared.type, "image/png");
+  assert.match(shared.title, /Culipassia/);
+  assert.match(await ceremony.locator("[data-postcard-status]").innerText(), /已打开系统分享/);
+  const mixedPng = await downloadPng(page, ceremony.locator("[data-postcard-save]"));
+  assert.equal(mixedPng.width, 1080);
+  assert.ok(mixedPng.height >= 1350 && mixedPng.bytes > 5000);
 
-  // Photo upload compresses and switches to local IMAGE_AND_TEXT layout preview.
-  await dialog.locator("[data-pc-photos]").setInputFiles({ name: "dish.png", mimeType: "image/png", buffer: Buffer.from(PNG_1X1, "base64") });
-  await dialog.locator(".postcard-photo-item").waitFor({ state: "visible" });
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.mode === "IMAGE_AND_TEXT");
-  const mixed = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
-  assert.equal(mixed.mode, "IMAGE_AND_TEXT");
-  assert.match(mixed.svg, /class="postcard-illustration"/);
-  assert.match(mixed.svg, /class="postcard-user-text"/);
-  assert.ok(mixed.textRatio >= 40, "long text uses the long text-ratio tier before overflow extension");
-  assert.ok(mixed.height > 1350);
-  await dialog.locator("[data-photo-role='0']").selectOption("person_group");
-  await page.locator("[data-photo-remove='0']").click();
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.mode === "TEXT_ONLY");
-  assert.ok(!(await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__.svg)).includes("postcard-illustration"));
+  // Favorite toggle + regenerate (favorite record follows the new generation).
+  await ceremony.locator("[data-postcard-favorite]").click();
+  await waitForState(page, (state, id) => state.postcards?.length === 1 && state.postcards[0].visitId === id && state.postcards[0].generation === 0, mixedVisit.id);
+  assert.equal(await ceremony.locator("[data-postcard-favorite]").getAttribute("aria-pressed"), "true");
+  const beforeRegenerate = mixedPreview.svg;
+  await ceremony.locator("[data-postcard-regenerate]").click();
+  await page.waitForFunction(({ visitId, previous }) => {
+    const item = window.__FOOD_PASSPORT_POSTCARD_PREVIEW__;
+    return item?.visitId === visitId && item.svg && item.generation === 1 && item.svg !== previous;
+  }, { visitId: mixedVisit.id, previous: beforeRegenerate });
+  await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id && item.generation === 1), mixedVisit.id);
+  await ceremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
 
-  // Download is a real 1080-wide PNG rasterized from the programmatic SVG.
-  const downloadPromise = page.waitForEvent("download");
-  await dialog.locator("[data-pc-download]").click();
-  const download = await downloadPromise;
-  assert.match(download.suggestedFilename(), /^culipassia-postcard-.*\.png$/);
-  const downloadedPath = await download.path();
-  const png = await readFile(downloadedPath);
-  assert.equal(png.toString("ascii", 1, 4), "PNG");
-  const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
-  assert.equal(width, 1080);
-  assert.ok(height > 1350);
-  assert.ok(png.length > 5000);
+  // Claim stamp -> immersive passport placement; double confirmation stays single.
+  await ceremony.locator("[data-ceremony-claim]").click();
+  await ceremony.waitFor({ state: "detached" });
+  await page.locator("#detail-overlay").waitFor({ state: "hidden" });
+  const paper = page.locator("#stamp-placement-paper");
+  await paper.waitFor({ state: "visible" });
+  const paperBox = await paper.boundingBox();
+  await paper.click({ position: { x: paperBox.width * 0.3, y: paperBox.height * 0.25 } });
+  await page.locator("#stamp-place-confirm").evaluate((button) => { button.click(); button.click(); });
+  await page.locator("#v02-stamp-dialog").waitFor({ state: "detached" });
+  await waitForState(page, (state) => state.placements.length === 1 && state.awards.some((award) => award.status === "placed"));
+  await leavePassport(page);
 
-  // Without a configured cloud account/provider, generation falls back to local preview gracefully.
-  await dialog.locator("[data-pc-generate]").click();
-  await page.waitForFunction(() => {
-    const status = document.querySelector("[data-pc-status]")?.textContent || "";
-    return /本地|尚未开启|服务/.test(status);
-  });
-  await page.waitForFunction(() => document.querySelector("[data-pc-generate]")?.disabled === false);
-  assert.match(await dialog.locator("[data-pc-note]").innerText(), /本地|ローカル|Local/);
-  await dialog.locator("[data-pc-close]").click();
-  await dialog.waitFor({ state: "detached" });
-  assert.deepEqual(errors, []);
+  // Collection gallery + finished-product viewer, including regenerate from viewer.
+  await openMine(page);
+  assert.equal(await page.locator(`[data-postcard-record="${mixedVisit.id}"]`).count(), 1);
+  await page.locator(`[data-postcard-saved="${mixedVisit.id}"]`).click();
+  const viewer = page.locator("#postcard-viewer");
+  await viewer.waitFor({ state: "visible" });
+  await viewer.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  assert.equal(await viewer.locator("select, textarea, input[type=file]").count(), 0, "viewer is finished-product only");
+  assert.equal(await viewer.locator("[data-postcard-favorite]").getAttribute("aria-pressed"), "true");
+  const viewerBefore = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__.svg);
+  await viewer.locator("[data-postcard-regenerate]").click();
+  await page.waitForFunction((previous) => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.generation === 2 && window.__FOOD_PASSPORT_POSTCARD_PREVIEW__.svg !== previous, viewerBefore);
+  await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id && item.generation === 2), mixedVisit.id);
+  await viewer.locator("[data-postcard-favorite]").click();
+  await waitForState(page, (state) => (state.postcards || []).length === 0);
+  assert.equal(await viewer.locator("[data-postcard-favorite]").getAttribute("aria-pressed"), "false");
+  await viewer.locator("[data-postcard-favorite]").click();
+  await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id && item.generation === 2), mixedVisit.id);
+  assert.equal(await viewer.locator("[data-postcard-favorite]").getAttribute("aria-pressed"), "true");
+  if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-viewer-zh.png"), animations: "disabled" });
+  await viewer.locator("[data-postcard-viewer-close]").click();
+  await viewer.waitFor({ state: "detached" });
+  await page.locator("#mine-visits-open").click();
+  await page.locator(`#mine-visits [data-postcard-visit="${mixedVisit.id}"]`).click();
+  await viewer.waitFor({ state: "visible" });
+  await viewer.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  assert.equal(await viewer.locator("[data-postcard-favorite]").getAttribute("aria-pressed"), "true");
+  await viewer.locator("[data-postcard-viewer-close]").click();
+  await viewer.waitFor({ state: "detached" });
+  await page.locator("#mine-visits-close").click();
+
+  // B. Text-only check-in with long multilingual text: uses updated default style, no AI illustration, no truncation.
+  await page.locator("#postcard-style-select").selectOption("modern_storybook");
+  await waitForState(page, (state) => state.settings.postcardStyleId === "modern_storybook");
+  await openRandomDetail(page);
+  const longNote = "今天的晚餐很温暖 🍜\nCafé — 東京\nمرحبا بالعالم\n" + Array.from({ length: 18 }, (_, i) => `Line ${i + 1}: keep every character intact.`).join("\n");
+  const textCeremony = await submitCheckIn(page, { note: longNote });
+  const textVisitId = (await demoState(page)).visits.at(-1).id;
+  const textPreview = await waitPreview(page, textVisitId, (item) => item.mode === "TEXT_ONLY" && item.styleId === "modern_storybook");
+  assert.equal(textPreview.mode, "TEXT_ONLY");
+  assert.ok(!textPreview.svg.includes("postcard-illustration"));
+  assert.ok(!textPreview.svg.includes("postcard-local-simulation"));
+  assert.match(textPreview.svg, /postcard-user-text/);
+  assert.match(textPreview.svg, /Line 18: keep every character intact\./);
+  assert.match(textPreview.svg, /مرحبا/);
+  assert.match(textPreview.svg, /class="postcard-brand-overlay"/);
+  assert.match(textPreview.svg, /class="postcard-brand-slogan"/);
+  assert.ok(textPreview.height > 1350, "long text extends paper height without truncation");
+  await textCeremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  const textPng = await downloadPng(page, textCeremony.locator("[data-postcard-save]"));
+  assert.equal(textPng.width, 1080);
+  assert.ok(textPng.height > 1350);
+  assertNoDebugInfo(await textCeremony.innerText());
+  await closeCeremony(page);
+  await closeDetail(page);
+
+  // C. Photo-only check-in: pure illustration layout, regeneration changes local simulation variant.
+  await openRandomDetail(page);
+  const imageCeremony = await submitCheckIn(page, { photo: true });
+  const imageVisitId = (await demoState(page)).visits.at(-1).id;
+  const imagePreview = await waitPreview(page, imageVisitId, (item) => item.mode === "IMAGE_ONLY");
+  assert.match(imagePreview.svg, /class="postcard-illustration"/);
+  assert.match(imagePreview.svg, /class="postcard-local-simulation"/);
+  assert.ok(!imagePreview.svg.includes("postcard-user-text"));
+  assert.ok(!imagePreview.svg.includes("postcard-user-text"));
+  assert.match(imagePreview.svg, /class="postcard-brand-overlay"/);
+  assert.match(imagePreview.svg, /class="postcard-brand-slogan"/);
+  await imageCeremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  await imageCeremony.locator("[data-postcard-regenerate]").click();
+  await page.waitForFunction(({ visitId, previous }) => {
+    const item = window.__FOOD_PASSPORT_POSTCARD_PREVIEW__;
+    return item?.visitId === visitId && item.generation === 1 && item.svg !== previous;
+  }, { visitId: imageVisitId, previous: imagePreview.svg });
+  const imageAfter = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
+  assert.match(imageAfter.svg, /data-simulation-variant="1"/);
+  await closeCeremony(page);
+  await closeDetail(page);
+
+  // D. Empty check-in: normal success, no empty postcard generated, no API calls.
+  const beforeEmptyCount = (await demoState(page)).visits.length;
+  await openRandomDetail(page);
+  await page.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_PREVIEW__ = null; });
+  const emptyCeremony = await submitCheckIn(page);
+  await waitForState(page, (state, count) => state.visits.length === count + 1, beforeEmptyCount);
+  const emptyVisit = (await demoState(page)).visits.at(-1);
+  assert.equal(emptyVisit.note, "");
+  assert.equal(emptyVisit.photoData, null);
+  assert.equal(await emptyCeremony.locator("[data-ceremony-empty]").isVisible(), true);
+  assert.equal(await emptyCeremony.locator("[data-postcard-pane]").count(), 0);
+  assert.equal(await emptyCeremony.locator("[data-postcard-save]").count(), 0);
+  await page.waitForTimeout(350);
+  assert.equal(await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__), null, "EMPTY mode never generates a postcard");
+  assertNoDebugInfo(await emptyCeremony.innerText());
+  await closeCeremony(page);
+  await closeDetail(page);
+  assert.deepEqual(zh.errors, []);
+  assert.deepEqual(zh.api, []);
   await context.close();
-  console.log("PASS desktop: card, style persistence, local text-only/mixed preview, Unicode/overflow, photo compression/role/remove, PNG download, disabled-cloud fallback");
+  console.log("PASS desktop zh-CN: auto default style, mixed/photo/text/empty modes, duplicate-submit idempotency, save/share/favorite/regenerate, claim stamp + immersive placement, viewer gallery, zero API requests");
 
-  // Server-result UI path using same-origin API mocks.
-  const mocked = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "light", locale: "en-US", serviceWorkers: "block" });
-  const mockPage = await mocked.newPage();
-  const mockErrors = [];
-  mockPage.on("pageerror", (error) => mockErrors.push(error.message));
-  let regenerated = 0;
-  await mockPage.route("**/api/v1/postcards/generate", async (route) => {
-    const body = route.request().postDataJSON();
-    assert.equal(body.checkin_id, "demo-postcard");
-    assert.equal(body.mode, "TEXT_ONLY");
-    assert.equal(body.user_text_raw, "A warm dinner worth remembering.");
-    await route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({ job_id: "pc_testjob", status: "PENDING" }) });
+  // -------- Desktop zh-CN: failure/retry, skip, close during generation, closed page --------
+  const failureContext = await browser.newContext({
+    viewport: { width: 1280, height: 860 }, colorScheme: "light", locale: "zh-CN", reducedMotion: "reduce",
+    serviceWorkers: "block"
   });
-  await mockPage.route("**/api/v1/postcards/pc_testjob", async (route) => {
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-      job_id: "pc_testjob", status: "SUCCEEDED", mode: "TEXT_ONLY", style_id: "warm_watercolor",
-      result: { job_id: "pc_testjob", status: "SUCCEEDED", mode: "TEXT_ONLY", style_id: "warm_watercolor",
-        image_url: "/api/v1/postcards/pc_testjob/image", image_format: "svg", download_format: "png",
-        width: 1080, height: 1350, text_ratio: 24, illust_ratio: 76, line_count: 2, brand_overlay: true, degraded: false }
-    }) });
-  });
-  await mockPage.route("**/api/v1/postcards/pc_testjob/image", async (route) => {
-    await route.fulfill({ status: 200, contentType: "image/svg+xml; charset=utf-8", body: SERVER_SVG });
-  });
-  await mockPage.route("**/api/v1/postcards/pc_testjob/regenerate", async (route) => {
-    regenerated++;
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-      job_id: "pc_regenerated", status: "SUCCEEDED", mode: "TEXT_ONLY", style_id: "modern_storybook",
-      regenerated_from: "pc_testjob",
-      result: { job_id: "pc_regenerated", status: "SUCCEEDED", mode: "TEXT_ONLY", style_id: "modern_storybook",
-        image_url: "/api/v1/postcards/pc_testjob/image", image_format: "svg", download_format: "png",
-        width: 1080, height: 1350, text_ratio: 24, illust_ratio: 76, line_count: 2, brand_overlay: true, degraded: false }
-    }) });
-  });
-  await mockPage.goto(site.url);
-  await waitReady(mockPage);
-  await switchLanguage(mockPage, "en-US");
-  await mockPage.locator('[data-tab="mine"]').click();
-  await mockPage.locator("#postcard-demo-open").click();
-  const mockDialog = mockPage.locator("dialog.postcard-studio");
-  await mockDialog.waitFor({ state: "visible" });
-  assert.match(await mockDialog.innerText(), /Create a Food Travel Postcard/);
-  await mockDialog.locator("[data-pc-generate]").click();
-  await mockPage.waitForFunction(() => document.querySelector("[data-pc-preview]")?.src.includes("/api/v1/postcards/pc_testjob/image"));
-  assert.equal(await mockDialog.locator("[data-pc-regenerate]").isVisible(), true);
-  assert.match(await mockDialog.locator("[data-pc-meta]").innerText(), /Cloud result/);
-  await mockDialog.locator("[data-pc-regenerate]").click();
-  await mockPage.waitForFunction(() => document.querySelector("[data-pc-meta]")?.textContent?.includes("Modern Storybook"));
-  assert.equal(regenerated, 1);
-  assert.deepEqual(mockErrors, []);
-  await mocked.close();
-  console.log("PASS mocked cloud path: submit, poll, authenticated image URL, regenerate; English UI");
+  const fpage = await failureContext.newPage();
+  const fwatch = watchPage(fpage);
+  await fpage.goto(site.url);
+  await waitReady(fpage);
+  await openRandomDetail(fpage);
+  await fpage.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_FORCE_ERROR__ = true; });
+  await submitCheckIn(fpage, { note: "Failure flow" });
+  const fCeremony = fpage.locator("#v02-checkin-ceremony");
+  await fCeremony.locator("[data-postcard-error]").waitFor({ state: "visible" });
+  await waitForState(fpage, (state) => state.visits.length === 1);
+  assert.match(await fCeremony.locator("#postcard-ceremony-title").innerText(), /打卡成功/);
+  assert.match(await fCeremony.locator("[data-postcard-error]").innerText(), /打卡与印章权益已保存/);
+  assert.equal(await fCeremony.locator("[data-postcard-retry]").isVisible(), true);
+  assert.equal(await fCeremony.locator("[data-postcard-skip]").isVisible(), true);
+  assert.equal(await fCeremony.locator("[data-ceremony-claim]").isVisible(), true);
+  const failureState = await demoState(fpage);
+  assert.ok(failureState.awards.some((award) => award.status === "pending"));
+  await fpage.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_FORCE_ERROR__ = false; });
+  await fCeremony.locator("[data-postcard-retry]").click();
+  const retriedVisitId = failureState.visits[0].id;
+  const retried = await waitPreview(fpage, retriedVisitId, (item) => item.mode === "TEXT_ONLY");
+  assert.match(retried.svg, /Failure flow/);
+  await fCeremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  assert.equal(await fCeremony.locator("[data-postcard-error]").isVisible(), false);
+  await closeCeremony(fpage);
+  await closeDetail(fpage);
+  // The stamp right remains available later even though generation failed first.
+  const claimedLater = await placePendingAwardFromPassport(fpage, '[data-stamp-award^="country:"]');
+  assert.match(claimedLater, /^country:/);
+  await waitForState(fpage, (state) => state.placements.length === 1);
+  await leavePassport(fpage);
 
-  // Mobile layout smoke.
-  const mobile = await browser.newContext({ ...devices["Pixel 7"], colorScheme: "light", locale: "ja-JP", serviceWorkers: "block" });
+  // Skip during loading leaves check-in + stamp rights untouched.
+  await openRandomDetail(fpage);
+  await fpage.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_TEST_DELAY__ = 800; });
+  const skipCeremony = await submitCheckIn(fpage, { note: "Skip flow" });
+  await skipCeremony.locator("[data-postcard-loading]").waitFor({ state: "visible" });
+  await skipCeremony.locator("[data-postcard-skip]").click();
+  await skipCeremony.locator("[data-ceremony-skipped]").waitFor({ state: "visible" });
+  assert.equal(await skipCeremony.locator("[data-postcard-pane]").isVisible(), false);
+  await waitForState(fpage, (state) => state.visits.some((visit) => visit.note === "Skip flow"));
+  assert.equal(await skipCeremony.locator("[data-ceremony-claim]").isVisible(), true);
+  await closeCeremony(fpage);
+  await closeDetail(fpage);
+  await fpage.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_TEST_DELAY__ = 0; });
+  await fpage.waitForTimeout(900);
+
+  // Closing the ceremony during loading keeps the saved check-in and does not error.
+  await openRandomDetail(fpage);
+  await fpage.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_TEST_DELAY__ = 800; });
+  const closeCeremonyDialog = await submitCheckIn(fpage, { note: "Close dialog flow" });
+  await closeCeremony(fpage, "[data-ceremony-close]");
+  await waitForState(fpage, (state) => state.visits.some((visit) => visit.note === "Close dialog flow"));
+  await closeDetail(fpage);
+  await fpage.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_TEST_DELAY__ = 0; });
+  await fpage.waitForTimeout(900);
+  assert.deepEqual(fwatch.errors, []);
+  assert.deepEqual(fwatch.api, []);
+
+  // Closing the whole page during generation still preserves check-in + stamp eligibility.
+  const closePage = await failureContext.newPage();
+  watchPage(closePage);
+  await closePage.goto(site.url);
+  await waitReady(closePage);
+  await openRandomDetail(closePage);
+  await closePage.evaluate(() => { window.__FOOD_PASSPORT_POSTCARD_TEST_DELAY__ = 1200; });
+  await submitCheckIn(closePage, { note: "Closed page flow", photo: true });
+  await waitForState(closePage, (state) => state.visits.some((visit) => visit.note === "Closed page flow"));
+  await closePage.close();
+  const reopened = await failureContext.newPage();
+  const reopenedWatch = watchPage(reopened);
+  await reopened.goto(site.url);
+  await waitReady(reopened);
+  const persisted = await demoState(reopened);
+  assert.ok(persisted.visits.some((visit) => visit.note === "Closed page flow"));
+  assert.ok(persisted.awards.some((award) => award.status === "pending"));
+  assert.deepEqual(reopenedWatch.errors, []);
+  assert.deepEqual(reopenedWatch.api, []);
+  await failureContext.close();
+  console.log("PASS failure/retry/skip/close: generation error keeps check-in + stamp, retry works, skip/close during loading and closing the page never lose visit/stamp rights, zero API requests");
+
+  // -------- Desktop en-US light: English ceremony, light theme, share fallback --------
+  const enContext = await browser.newContext({
+    viewport: { width: 1280, height: 860 }, colorScheme: "light", locale: "en-US", reducedMotion: "reduce",
+    serviceWorkers: "block", acceptDownloads: true
+  });
+  const enPage = await enContext.newPage();
+  const enWatch = watchPage(enPage);
+  await enPage.goto(site.url);
+  await waitReady(enPage);
+  await switchLanguage(enPage, "en-US");
+  await chooseTheme(enPage, "light");
+  await openMine(enPage);
+  await enPage.locator("#postcard-style-select").selectOption("japanese_manga");
+  await waitForState(enPage, (state) => state.settings.postcardStyleId === "japanese_manga");
+  await openRandomDetail(enPage);
+  const enCeremony = await submitCheckIn(enPage, { note: "A quiet supper in Tokyo", photo: true });
+  const enVisitId = (await demoState(enPage)).visits.at(-1).id;
+  const enPreview = await waitPreview(enPage, enVisitId, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "japanese_manga");
+  assert.match(enPreview.svg, /Find your next meal around the globe/);
+  assert.match(enPreview.svg, /A quiet supper in Tokyo/);
+  assert.match(await enCeremony.locator("#postcard-ceremony-title").innerText(), /Check-in complete!/);
+  assert.match(await enCeremony.locator("[data-postcard-note]").innerText(), /Demo mode: simulated with local layout; no real AI was used\./);
+  assert.match(await enCeremony.locator("[data-ceremony-claim]").innerText(), /Claim stamp/);
+  assertNoDebugInfo(await enCeremony.innerText());
+  const lightBackground = await enCeremony.evaluate((node) => getComputedStyle(node).backgroundImage);
+  assert.match(lightBackground, /255, 253, 247|244, 238, 226/, "light dialog uses the light themed surface");
+  await assertDialogFits(enPage, "#v02-checkin-ceremony");
+  await enCeremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  await enCeremony.locator("[data-postcard-favorite]").click();
+  await waitForState(enPage, (state, id) => state.postcards?.some((item) => item.visitId === id), enVisitId);
+  await enCeremony.locator("[data-postcard-share]").click();
+  await enPage.waitForFunction(() => /cannot share images directly/i.test(document.querySelector("#v02-checkin-ceremony [data-postcard-status]")?.textContent || ""));
+  if (screenshots) await enPage.screenshot({ path: resolve(screenshots, "desktop-ceremony-en-light.png"), animations: "disabled" });
+  await enCeremony.locator("[data-ceremony-claim]").click();
+  await enCeremony.waitFor({ state: "detached" });
+  await enPage.locator("#stamp-placement-paper").waitFor({ state: "visible" });
+  const enBox = await enPage.locator("#stamp-placement-paper").boundingBox();
+  await enPage.locator("#stamp-placement-paper").click({ position: { x: enBox.width * 0.5, y: enBox.height * 0.5 } });
+  await enPage.locator("#stamp-place-confirm").click();
+  await enPage.locator("#v02-stamp-dialog").waitFor({ state: "detached" });
+  await waitForState(enPage, (state) => state.placements.length === 1);
+  await leavePassport(enPage);
+  await openMine(enPage);
+  await enPage.locator(`[data-postcard-saved="${enVisitId}"]`).click();
+  await enPage.locator("#postcard-viewer [data-postcard-actions]").waitFor({ state: "visible" });
+  await assertDialogFits(enPage, "#postcard-viewer");
+  assert.match(await enPage.locator("#postcard-viewer").innerText(), /Saved postcards|My Food Travel Postcard/);
+  await enPage.locator("[data-postcard-viewer-close]").click();
+  await enPage.locator("#postcard-viewer").waitFor({ state: "detached" });
+  assert.deepEqual(enWatch.errors, []);
+  assert.deepEqual(enWatch.api, []);
+  await enContext.close();
+  console.log("PASS desktop en-US light: localized slogan/ceremony, auto style, share fallback, stamp claim, saved viewer, zero API requests");
+
+  // -------- Mobile Pixel 7 emulation ja-JP dark (not a physical device test) --------
+  const mobile = await browser.newContext({ ...devices["Pixel 7"], colorScheme: "dark", locale: "ja-JP", reducedMotion: "reduce", serviceWorkers: "block" });
   const mpage = await mobile.newPage();
-  const mErrors = [];
-  mpage.on("pageerror", (error) => mErrors.push(error.message));
+  const mwatch = watchPage(mpage);
   await mpage.goto(site.url);
   await waitReady(mpage);
   await switchLanguage(mpage, "ja-JP");
+  await chooseTheme(mpage, "dark");
+  await openRandomDetail(mpage);
+  const mCeremony = await submitCheckIn(mpage, { note: "モバイルの夕食 🍜", photo: true });
+  const mVisitId = (await demoState(mpage)).visits.at(-1).id;
+  const mPreview = await waitPreview(mpage, mVisitId, (item) => item.mode === "IMAGE_AND_TEXT");
+  assert.match(mPreview.svg, /地球から、次の一食へ/);
+  assert.match(mPreview.svg, /モバイルの夕食 🍜/);
+  assert.match(await mCeremony.locator("#postcard-ceremony-title").innerText(), /チェックイン完了/);
+  assert.match(await mCeremony.locator("[data-postcard-note]").innerText(), /デモモード：ローカルレイアウトで模擬生成しており、実際の AI は使用していません。/);
+  assertNoDebugInfo(await mCeremony.innerText());
+  await mCeremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  await assertDialogFits(mpage, "#v02-checkin-ceremony");
+  if (screenshots) await mpage.screenshot({ path: resolve(screenshots, "mobile-ceremony-ja-dark.png"), animations: "disabled" });
+  await mCeremony.locator("[data-postcard-favorite]").click();
+  await waitForState(mpage, (state, id) => state.postcards?.some((item) => item.visitId === id), mVisitId);
+  await mCeremony.locator("[data-postcard-share]").click();
+  await mpage.waitForFunction(() => /画像の直接共有に対応していません/.test(document.querySelector("#v02-checkin-ceremony [data-postcard-status]")?.textContent || ""));
+  await mCeremony.locator("[data-ceremony-claim]").click();
+  await mCeremony.waitFor({ state: "detached" });
+  await mpage.locator("#stamp-placement-paper").waitFor({ state: "visible" });
+  await assertDialogFits(mpage, "#v02-stamp-dialog");
+  const mBox = await mpage.locator("#stamp-placement-paper").boundingBox();
+  await mpage.locator("#stamp-placement-paper").click({ position: { x: mBox.width * 0.5, y: mBox.height * 0.55 } });
+  await mpage.locator("#stamp-place-confirm").click();
+  await mpage.locator("#v02-stamp-dialog").waitFor({ state: "detached" });
+  await waitForState(mpage, (state) => state.placements.length === 1);
+  await leavePassport(mpage);
   await openMine(mpage);
-  assert.match(await mpage.locator("#postcard-card").innerText(), /フードトラベル ポストカード/);
-  await mpage.locator("#postcard-demo-open").click();
-  const mdialog = mpage.locator("dialog.postcard-studio");
-  await mdialog.waitFor({ state: "visible" });
-  await mpage.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.length > 0);
-  const layout = await mpage.evaluate(() => {
-    const node = document.querySelector("dialog.postcard-studio");
-    const rect = node.getBoundingClientRect();
-    return { left: rect.left, right: rect.right, width: innerWidth, overflow: node.scrollWidth > node.clientWidth + 1, cardOverflow: document.documentElement.scrollWidth > innerWidth };
-  });
-  assert.ok(layout.left >= 0 && layout.right <= layout.width + 1);
-  assert.equal(layout.overflow, false);
-  assert.equal(layout.cardOverflow, false);
-  assert.deepEqual(mErrors, []);
-  if (screenshots) await mpage.screenshot({ path: resolve(screenshots, "mobile-postcard-studio-ja.png"), animations: "disabled" });
+  await assertDialogFits(mpage, "#placeholder-view");
+  await mpage.locator(`[data-postcard-saved="${mVisitId}"]`).click();
+  await mpage.locator("#postcard-viewer").waitFor({ state: "visible" });
+  await mpage.locator("#postcard-viewer [data-postcard-actions]").waitFor({ state: "visible" });
+  await assertDialogFits(mpage, "#postcard-viewer");
+  assert.equal(await mpage.locator("#postcard-viewer select, #postcard-viewer textarea, #postcard-viewer input[type=file]").count(), 0);
+  if (screenshots) await mpage.screenshot({ path: resolve(screenshots, "mobile-viewer-ja-dark.png"), animations: "disabled" });
+  await mpage.locator("[data-postcard-viewer-close]").click();
+  await mpage.locator("#postcard-viewer").waitFor({ state: "detached" });
+  assert.deepEqual(mwatch.errors, []);
+  assert.deepEqual(mwatch.api, []);
   await mobile.close();
-  console.log("PASS mobile Japanese: card and studio fit Pixel 7 without overflow");
+  console.log("PASS mobile Pixel 7 emulation ja-JP dark: ceremony/local postcard, claim stamp layout, saved viewer, no overflow, zero API requests");
 } finally {
   await browser.close();
   await site.close();

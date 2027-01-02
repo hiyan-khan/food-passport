@@ -1,5 +1,5 @@
 // Preview-only Demo Mode browser acceptance against a local demo build.
-//   FOOD_PASSPORT_DEMO_MODE=1 node scripts/build-restricted.mjs
+//   $env:FOOD_PASSPORT_DEMO_MODE='1'; node scripts/build-restricted.mjs
 //   node tests/demo-mode-ui.mjs
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -15,6 +15,7 @@ const PNG_1X1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/
 
 async function waitReady(page) {
   await page.waitForFunction(() => document.documentElement.dataset.appReady === "true" && Boolean(window.foodPassportExplore));
+  await page.waitForFunction(() => document.documentElement.dataset.themePreference === "system" || document.documentElement.dataset.themePreference === "light" || document.documentElement.dataset.themePreference === "dark");
   await page.waitForFunction(() => [...document.querySelectorAll(".globe-label.is-visible")].length > 0);
 }
 async function switchLanguage(page, locale) {
@@ -82,7 +83,7 @@ async function claimFirstPassport(page, continent = "asia") {
   assert.equal(await page.locator("[data-starter]").count(), 6);
   await page.locator(`[data-starter="${continent}"]`).click();
   await page.locator("#passport-cover-toggle").waitFor({ state: "visible" });
-  await waitForState(page, (state) => state.volumes.some((volume) => volume.continentId === "asia"));
+  await waitForState(page, (state, name) => state.volumes.some((volume) => volume.continentId === name), continent);
 }
 async function placeAward(page, awardSelector) {
   const drawer = await openPassportDrawer(page);
@@ -104,34 +105,43 @@ async function openRandomDetail(page) {
   await page.locator("#detail-overlay").waitFor({ state: "visible" });
   await page.locator("#v02-detail-tools").waitFor({ state: "visible" });
 }
-async function favoriteAndCheckIn(page, { note, photo = false }) {
-  await page.locator("#v02-favorite-button").click();
-  await waitForState(page, (state) => state.favorites.length === 1);
+async function submitCheckIn(page, { note = "", photo = false, doubleSubmit = false } = {}) {
   await page.locator(".v02-checkin summary").click();
   assert.match(await page.locator("#v02-checkin-form p").first().innerText(), /演示模式|デモモード|Demo mode/);
+  assert.equal(await page.locator("#v02-checkin-form select").count(), 0, "check-in never asks for a style or photo role");
   await page.locator('#v02-checkin-form textarea[name="note"]').fill(note);
   if (photo) {
     await page.locator('#v02-checkin-form input[name="photo"]').setInputFiles({
       name: "demo-dish.png", mimeType: "image/png", buffer: Buffer.from(PNG_1X1, "base64")
     });
   }
-  await page.locator('#v02-checkin-form button[type="submit"]').click();
-  await waitForState(page, (state, expected) => state.visits.some((visit) => visit.note === expected), note);
-  const visits = (await demoState(page)).visits;
-  assert.equal(visits.length, 1);
-  if (photo) assert.match(visits[0].photoData || "", /^data:image\//);
-  await page.locator("#detail-close").click();
-  await page.locator("#detail-overlay").waitFor({ state: "hidden" });
-  return visits[0];
+  if (doubleSubmit) {
+    await page.locator("#v02-checkin-form").evaluate((form) => { form.requestSubmit(); form.requestSubmit(); });
+  } else {
+    await page.locator('#v02-checkin-form button[type="submit"]').click();
+  }
+  const ceremony = page.locator("#v02-checkin-ceremony");
+  await ceremony.waitFor({ state: "visible" });
+  return ceremony;
 }
-async function openSampleStudio(page) {
-  await page.locator('[data-tab="mine"]').click();
-  await page.locator("#postcard-demo-open").waitFor({ state: "visible" });
-  await page.locator("#postcard-demo-open").click();
-  const dialog = page.locator("dialog.postcard-studio");
-  await dialog.waitFor({ state: "visible" });
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.length > 0);
-  return dialog;
+async function waitPreview(page, visitId, predicate = null) {
+  await page.waitForFunction(({ visitId, source }) => {
+    const preview = window.__FOOD_PASSPORT_POSTCARD_PREVIEW__;
+    if (!preview || preview.visitId !== visitId || !preview.svg) return false;
+    return source ? Function("preview", `return (${source})(preview);`)(preview) : true;
+  }, { visitId, source: predicate ? predicate.toString() : null });
+  return page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
+}
+async function closeCeremony(page, selector = "[data-ceremony-done]") {
+  const dialog = page.locator("#v02-checkin-ceremony");
+  await dialog.locator(selector).click();
+  await dialog.waitFor({ state: "detached" });
+}
+async function closeDetail(page) {
+  if (await page.locator("#detail-overlay").isVisible().catch(() => false)) {
+    await page.locator("#detail-close").click();
+    await page.locator("#detail-overlay").waitFor({ state: "hidden" });
+  }
 }
 async function resetViaSettings(page, { openMineFirst = true } = {}) {
   if (openMineFirst) await openMine(page);
@@ -192,6 +202,10 @@ try {
   assert.equal(await page.locator("#mine-settings").isVisible(), true);
   assert.equal(await page.locator("#backup-export").count(), 0);
   assert.equal(await page.locator(".v02-stats button strong").innerText(), "0");
+  assert.equal(await page.locator("#postcard-card select").count(), 1, "only the saved default style preference is present");
+  assert.equal(await page.locator("#postcard-card textarea, #postcard-card input[type=file]").count(), 0, "no standalone complex postcard editor entry");
+  await page.locator("#postcard-style-select").selectOption("vintage_engraving");
+  await waitForState(page, (state) => state.settings.postcardStyleId === "vintage_engraving");
   if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-demo-mine.png"), animations: "disabled" });
 
   // First-run passport claim works without signing in.
@@ -199,91 +213,79 @@ try {
   assert.equal((await demoState(page)).volumes[0].continentId, "asia");
   await leavePassport(page);
 
-  // Explore favorite + check-in with photo persists only in the demo namespace.
+  // Explore favorite + check-in from the restaurant detail with photo & note.
   await openRandomDetail(page);
-  const visit = await favoriteAndCheckIn(page, { note: "Demo dinner 🍜", photo: true });
-  assert.ok(visit.restaurantId);
+  await page.locator("#v02-favorite-button").click();
+  await waitForState(page, (state) => state.favorites.length === 1);
+  const ceremony = await submitCheckIn(page, { note: "Demo dinner 🍜", photo: true, doubleSubmit: true });
+  assert.match(await ceremony.locator("#postcard-ceremony-title").innerText(), /打卡成功/);
+  await waitForState(page, (state) => state.visits.length === 1);
+  const visit = (await demoState(page)).visits[0];
+  assert.match(visit.photoData || "", /^data:image\//);
+  const preview = await waitPreview(page, visit.id, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "vintage_engraving");
+  assert.match(preview.svg, /class="postcard-illustration"/);
+  assert.match(preview.svg, /class="postcard-brand-overlay"/);
+  assert.match(preview.svg, /class="postcard-brand-slogan"/);
+  assert.match(preview.svg, /从地球，找到下一餐/);
+  const ceremonyText = await ceremony.innerText();
+  assert.match(ceremonyText, /演示模式：本地排版模拟生成，未使用真实 AI/);
+  assert.doesNotMatch(ceremonyText, /TEXT_ONLY|IMAGE_ONLY|IMAGE_AND_TEXT|1080|1350|gemini|warm_watercolor|vintage_engraving/i, "no debug metadata in the ceremony");
+  assert.equal(await ceremony.locator("select, textarea, input[type=file]").count(), 0, "ceremony is finished-product only");
   assert.equal(await page.evaluate(() => localStorage.getItem("food-passport-demo-preview:food-passport-user-state-v3")), null,
     "demo state persists in IndexedDB rather than the unprefixed fallback key");
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("food-passport-user-state-v3")).visits[0].id), "formal-visit",
     "demo writes must not touch the formal local profile");
-
-  // Stamp collection: place the visited-country stamp, then reprint it once.
-  await page.locator('[data-tab="passport"]').click();
-  const placedAward = await placeAward(page, '[data-stamp-award^="country:"]');
-  assert.match(placedAward, /^country:/);
-  await waitForState(page, (state) => state.placements.length === 1);
-  const placed = (await demoState(page)).placements[0];
-  const asiaVolumeId = (await demoState(page)).volumes.find((volume) => volume.continentId === "asia").id;
-  assert.equal(placed.awardId, placedAward);
-  assert.equal(placed.volumeId, asiaVolumeId);
-  assert.ok(placed.x >= 0 && placed.x <= 1 && placed.y >= 0 && placed.y <= 1);
-  let drawer = await openPassportDrawer(page);
-  await drawer.locator(`[data-stamp-reprint="${placed.id}"]`).click();
-  await page.locator("#stamp-placement-paper").waitFor({ state: "visible" });
-  const paperBox = await page.locator("#stamp-placement-paper").boundingBox();
-  await page.locator("#stamp-placement-paper").click({ position: { x: paperBox.width * 0.72, y: paperBox.height * 0.68 } });
-  await page.locator("#stamp-place-confirm").click();
-  await page.locator("#v02-stamp-dialog").waitFor({ state: "detached" });
-  await waitForState(page, (state, id) => state.placements[0].id === id && Boolean(state.placements[0].reprintId), placed.id);
-  const reprinted = (await demoState(page)).placements[0];
-  assert.equal(reprinted.id, placed.id);
-  assert.notEqual(reprinted.x, placed.x);
-  assert.notEqual(reprinted.y, placed.y);
-  await leavePassport(page);
-
-  // Mine + local-only postcard studio (text, photo, layout, download; no cloud requests).
-  await openMine(page);
-  assert.equal(await page.locator(".v02-stats button strong").innerText(), "1");
-  await page.locator("#postcard-demo-open").click();
-  const studio = page.locator("dialog.postcard-studio");
-  await studio.waitFor({ state: "visible" });
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.length > 0);
-  assert.equal(await studio.locator("[data-pc-regenerate]").isVisible(), false, "cloud regenerate stays hidden in demo mode");
-  assert.match(await studio.locator("[data-pc-note]").innerText(), /本地|ローカル|Local/);
-  const multiline = "演示明信片 · Demo Postcard\nCafé — 東京 🍜\n" + "Keep every character intact. ".repeat(3).trim();
-  await studio.locator("[data-pc-style]").selectOption("japanese_manga");
-  await studio.locator("[data-pc-text]").fill(multiline);
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.styleId === "japanese_manga" &&
-    window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.some((line) => line.includes("Keep every character")));
-  let preview = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
-  assert.equal(preview.mode, "TEXT_ONLY");
-  assert.match(preview.svg, /演示明信片/);
-  assert.match(preview.svg, /Café — 東京/);
-  const beforeGenerate = JSON.stringify(preview.lines);
-  await studio.locator("[data-pc-generate]").click();
-  await page.waitForTimeout(150);
-  assert.equal(JSON.stringify((await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__)).lines), beforeGenerate);
-  assert.deepEqual(apiRequests, [], "demo generate must stay local");
-  await studio.locator("[data-pc-photos]").setInputFiles({ name: "dish.png", mimeType: "image/png", buffer: Buffer.from(PNG_1X1, "base64") });
-  await studio.locator(".postcard-photo-item").waitFor({ state: "visible" });
-  await page.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.mode === "IMAGE_AND_TEXT");
-  preview = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__);
-  assert.match(preview.svg, /class="postcard-illustration"/);
-  assert.match(preview.svg, /class="postcard-brand-overlay"/);
   const downloadPromise = page.waitForEvent("download");
-  await studio.locator("[data-pc-download]").click();
+  await ceremony.locator("[data-postcard-save]").click();
   const download = await downloadPromise;
   assert.match(download.suggestedFilename(), /^culipassia-postcard-.*\.png$/);
   const png = await readFile(await download.path());
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.equal(png.readUInt32BE(16), 1080);
   assert.ok(png.readUInt32BE(20) >= 1350);
-  if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-demo-postcard.png"), animations: "disabled" });
-  await studio.locator("[data-pc-close]").click();
-  await studio.waitFor({ state: "detached" });
+  await ceremony.locator("[data-postcard-favorite]").click();
+  await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id), visit.id);
+  const beforeRegenerate = preview.svg;
+  await ceremony.locator("[data-postcard-regenerate]").click();
+  await page.waitForFunction(({ visitId, previous }) => {
+    const item = window.__FOOD_PASSPORT_POSTCARD_PREVIEW__;
+    return item?.visitId === visitId && item.svg && item.generation > 0 && item.svg !== previous;
+  }, { visitId: visit.id, previous: beforeRegenerate });
+  await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id && item.generation === 1), visit.id);
+  if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-demo-ceremony.png"), animations: "disabled" });
 
-  // Visit history postcard opens with the saved note and stays local.
-  await page.locator("#mine-visits-open").click();
-  await page.locator(`#mine-visits [data-postcard-visit="${visit.id}"]`).click();
-  await studio.waitFor({ state: "visible" });
-  await page.waitForFunction((note) => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.some((line) => line.includes(note)),
-    visit.note.split(" ")[0]);
-  await studio.locator("[data-pc-close]").click();
-  await studio.waitFor({ state: "detached" });
-  await page.locator("#mine-visits-close").click();
+  // Claim stamp -> immersive passport stamp placement; duplicate confirm cannot duplicate placement.
+  await ceremony.locator("[data-ceremony-claim]").click();
+  await ceremony.waitFor({ state: "detached" });
+  await page.locator("#detail-overlay").waitFor({ state: "hidden" });
+  await page.locator("#stamp-placement-paper").waitFor({ state: "visible" });
+  const paperBox = await page.locator("#stamp-placement-paper").boundingBox();
+  await page.locator("#stamp-placement-paper").click({ position: { x: paperBox.width * 0.3, y: paperBox.height * 0.25 } });
+  await page.locator("#stamp-place-confirm").evaluate((button) => { button.click(); button.click(); });
+  await page.locator("#v02-stamp-dialog").waitFor({ state: "detached" });
+  await waitForState(page, (state) => state.placements.length === 1 && state.awards.some((award) => award.status === "placed"));
+  const placed = (await demoState(page)).placements[0];
+  assert.match(placed.awardId, /^country:/);
+  await leavePassport(page);
 
-  // Demo feedback does not call /api/account/review.
+  // Mine gallery opens the finished postcard viewer (no editor), and the collection persists.
+  await openMine(page);
+  assert.equal(await page.locator(".v02-stats button strong").innerText(), "1");
+  assert.equal(await page.locator(`[data-postcard-record="${visit.id}"]`).count(), 1);
+  await page.locator(`[data-postcard-saved="${visit.id}"]`).click();
+  const viewer = page.locator("#postcard-viewer");
+  await viewer.waitFor({ state: "visible" });
+  await viewer.locator("[data-postcard-actions]").waitFor({ state: "visible" });
+  await waitPreview(page, visit.id);
+  assert.equal(await viewer.locator("select, textarea, input[type=file]").count(), 0, "viewer shows the finished postcard only");
+  assert.equal(await viewer.locator("[data-postcard-save]").isVisible(), true);
+  assert.equal(await viewer.locator("[data-postcard-share]").isVisible(), true);
+  assert.equal(await viewer.locator("[data-postcard-regenerate]").isVisible(), true);
+  assert.match(await viewer.locator("[data-postcard-favorite]").innerText(), /已收藏/);
+  await viewer.locator("[data-postcard-viewer-close]").click();
+  await viewer.waitFor({ state: "detached" });
+
+  // Local feedback does not call /api/account/review.
   await page.locator("#mine-about").click();
   await page.locator("#about-page").waitFor({ state: "visible" });
   await page.locator("#feedback-review").click();
@@ -322,12 +324,13 @@ try {
   assert.equal(cleared.awards.length, 0);
   assert.equal(cleared.placements.length, 0);
   assert.equal(cleared.volumes.length, 0);
+  assert.equal(cleared.postcards.length, 0);
   assert.equal(cleared.locale, "en-US");
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("food-passport-user-state-v3")).visits[0].id), "formal-visit");
   assert.match(await page.locator(".v02-mine-head").innerText(), /Demo Traveler/);
   assert.equal(await page.locator(".v02-stats button strong").innerText(), "0");
 
-  // Repeat the complete first-run claim + stamp flow after reset.
+  // Repeat the complete first-run claim + stamp + check-in flow after reset.
   await switchLanguage(page, "zh-CN");
   await claimFirstPassport(page, "europe");
   const journeyAward = await placeAward(page);
@@ -335,8 +338,13 @@ try {
   await waitForState(page, (state) => state.placements.length === 1 && !state.placements[0].reprintId);
   await leavePassport(page);
   await openRandomDetail(page);
-  const secondVisit = await favoriteAndCheckIn(page, { note: "Reset replay" });
-  assert.ok(secondVisit.restaurantId);
+  const secondCeremony = await submitCheckIn(page, { note: "Reset replay" });
+  await waitForState(page, (state, expected) => state.visits.some((visit) => visit.note === expected), "Reset replay");
+  const secondVisit = (await demoState(page)).visits.at(-1);
+  await waitPreview(page, secondVisit.id, (item) => item.mode === "TEXT_ONLY");
+  assert.match(await secondCeremony.locator("[data-postcard-note]").innerText(), /演示模式：本地排版模拟生成，未使用真实 AI/);
+  await closeCeremony(page, "[data-ceremony-close]");
+  await closeDetail(page);
   await page.locator('[data-tab="passport"]').click();
   await openPassportDrawer(page);
   assert.ok(await page.locator('[data-stamp-award^="country:"]').count() >= 1);
@@ -344,7 +352,7 @@ try {
   assert.deepEqual(errors, []);
   assert.deepEqual(apiRequests, []);
   await context.close();
-  console.log("PASS desktop zh-CN + en-US reset: isolated profile, no-login passport claim, favorite/check-in photo, stamp place/reprint, local postcard text/photo/download, local feedback, reset preserves locale/theme, repeat first-run flow, zero account/postcard API requests");
+  console.log("PASS desktop zh-CN + en-US reset: isolated profile, no-login passport claim, favorite/check-in photo, ceremony, automatic local postcard, save/favorite/regenerate, claim stamp + immersive placement, viewer gallery, local feedback, reset preserves locale/theme, repeat first-run flow, zero account/postcard API requests");
 
   // Mobile Japanese layout and first-run flow in Pixel 7 emulation (not a physical device test).
   const mobile = await browser.newContext({ ...devices["Pixel 7"], locale: "ja-JP", reducedMotion: "reduce", serviceWorkers: "block" });
@@ -365,23 +373,25 @@ try {
   assert.equal(mJourney, "journey:begins");
   await leavePassport(mpage);
   await openRandomDetail(mpage);
-  await favoriteAndCheckIn(mpage, { note: "モバイルのデモ記録" });
-  await openMine(mpage);
-  await mpage.locator("#postcard-demo-open").click();
-  const mStudio = mpage.locator("dialog.postcard-studio");
-  await mStudio.waitFor({ state: "visible" });
-  await mpage.waitForFunction(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.lines?.length > 0);
-  const studioLayout = await mStudio.evaluate((node) => {
+  const mCeremony = await submitCheckIn(mpage, { note: "モバイルのデモ記録", photo: true });
+  await waitForState(mpage, (state) => state.visits.length === 1);
+  const mVisit = (await demoState(mpage)).visits[0];
+  const mPreview = await waitPreview(mpage, mVisit.id, (item) => item.mode === "IMAGE_AND_TEXT");
+  assert.match(mPreview.svg, /地球から、次の一食へ/);
+  assert.match(await mCeremony.innerText(), /チェックイン完了/);
+  assert.match(await mCeremony.locator("[data-postcard-note]").innerText(), /デモモード：.*AI/);
+  const ceremonyLayout = await mCeremony.evaluate((node) => {
     const rect = node.getBoundingClientRect();
     return { left: rect.left, right: rect.right, width: innerWidth, overflow: node.scrollWidth > node.clientWidth + 1,
       pageOverflow: document.documentElement.scrollWidth > innerWidth };
   });
-  assert.ok(studioLayout.left >= -1 && studioLayout.right <= studioLayout.width + 1);
-  assert.equal(studioLayout.overflow, false);
-  assert.equal(studioLayout.pageOverflow, false);
-  if (screenshots) await mpage.screenshot({ path: resolve(screenshots, "mobile-demo-postcard-ja.png"), animations: "disabled" });
-  await mStudio.locator("[data-pc-close]").click();
-  await mStudio.waitFor({ state: "detached" });
+  assert.ok(ceremonyLayout.left >= -1 && ceremonyLayout.right <= ceremonyLayout.width + 1);
+  assert.equal(ceremonyLayout.overflow, false);
+  assert.equal(ceremonyLayout.pageOverflow, false);
+  if (screenshots) await mpage.screenshot({ path: resolve(screenshots, "mobile-demo-ceremony-ja.png"), animations: "disabled" });
+  await closeCeremony(mpage, "[data-ceremony-done]");
+  await closeDetail(mpage);
+  await openMine(mpage);
   await mpage.locator("#mine-settings").click();
   const mSettings = mpage.locator("#demo-settings-dialog");
   await mSettings.waitFor({ state: "visible" });
@@ -403,7 +413,7 @@ try {
   assert.match(await mpage.locator("#toast").innerText(), /デモデータをリセット/);
   assert.equal(await mpage.locator("html").getAttribute("lang"), "ja-JP");
   const mCleared = await demoState(mpage);
-  assert.equal(mCleared.visits.length + mCleared.favorites.length + mCleared.awards.length + mCleared.placements.length + mCleared.volumes.length, 0);
+  assert.equal(mCleared.visits.length + mCleared.favorites.length + mCleared.awards.length + mCleared.placements.length + mCleared.volumes.length + mCleared.postcards.length, 0);
   await mpage.locator('[data-tab="passport"]').click();
   await mpage.locator("#passport-starter-title").waitFor({ state: "visible" });
   await mpage.locator('[data-starter="asia"]').click();
@@ -411,7 +421,7 @@ try {
   assert.deepEqual(mobileErrors, []);
   assert.deepEqual(mobileApi, []);
   await mobile.close();
-  console.log("PASS mobile Pixel 7 emulation ja-JP: simulated identity, claim/stamp, check-in, local postcard layout fit, reset and repeat claim, zero API requests");
+  console.log("PASS mobile Pixel 7 emulation ja-JP: simulated identity, claim/stamp, check-in, ceremony/local postcard layout fit, reset and repeat claim, zero API requests");
 } finally {
   await browser.close();
   await site.close();

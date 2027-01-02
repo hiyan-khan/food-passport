@@ -4,7 +4,7 @@
 // engine. The worker never asks an image model to draw text, dates or logos.
 
 import {
-  POSTCARD_MODES, POSTCARD_FONT_STACKS, TARGET_CANVAS, normalizeStyleId,
+  POSTCARD_BRAND_SLOGANS, POSTCARD_MODES, POSTCARD_FONT_STACKS, TARGET_CANVAS, normalizeStyleId,
   normalizeUserText, wrapPostcardText, textRatioForLines, styleById, derivePostcardMode
 } from "./contract.mjs";
 import { backgroundVariantFor, renderPaperBackground } from "./backgrounds.mjs";
@@ -102,6 +102,22 @@ export function planPostcardLayout({
   };
 }
 
+function renderSimulationOverlay(style, width, height, variant) {
+  // Local Demo / offline layout simulation only. This is deliberately
+  // programmatic vector decoration around the user's own photo so the Demo
+  // never implies a real AI illustration was generated.
+  if (variant === 0) {
+    return `<rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="22" fill="none" stroke="${style.paper}" stroke-width="12" opacity="0.86"/><rect x="44" y="44" width="${width - 88}" height="${height - 88}" rx="14" fill="none" stroke="${style.accent}" stroke-width="2.5" opacity="0.62"/>`;
+  }
+  if (variant === 1) {
+    return `<rect x="0" y="0" width="${width}" height="104" fill="${style.paper}" opacity="0.9"/><rect x="0" y="${height - 118}" width="${width}" height="118" fill="${style.paper}" opacity="0.9"/><rect x="0" y="104" width="${width}" height="9" fill="${style.accent}" opacity="0.72"/><rect x="0" y="${height - 127}" width="${width}" height="9" fill="${style.accent}" opacity="0.72"/>`;
+  }
+  if (variant === 2) {
+    return `<ellipse cx="176" cy="214" rx="286" ry="204" fill="${style.accent}" opacity="0.2"/><ellipse cx="934" cy="${height - 180}" rx="308" ry="226" fill="${style.deep}" opacity="0.16"/><rect x="34" y="34" width="${width - 68}" height="${height - 68}" rx="18" fill="none" stroke="${style.deep}" stroke-width="3" opacity="0.42"/><circle cx="${width - 112}" cy="118" r="42" fill="${style.accentSoft}" opacity="0.62"/>`;
+  }
+  return `<path d="M 0 0 H ${width} V 156 Q ${width * 0.72} 78 0 184 Z" fill="${style.paper}" opacity="0.84"/><path d="M ${width} ${height} H 0 V ${height - 142} Q ${width * 0.28} ${height - 70} ${width} ${height - 172} Z" fill="${style.paper}" opacity="0.84"/><path d="M 0 184 Q ${width * 0.72} 78 ${width} 156" fill="none" stroke="${style.accent}" stroke-width="4" opacity="0.62"/><circle cx="108" cy="${height - 104}" r="34" fill="${style.accentSoft}" opacity="0.55"/>`;
+}
+
 export function renderPostcardSvg({
   styleId = "warm_watercolor",
   mode = "TEXT_ONLY",
@@ -109,6 +125,9 @@ export function renderPostcardSvg({
   baseImageUrl = "",
   brandSvg = "",
   brandPosition = "bottom_right",
+  brandSlogan = null,
+  locale = "zh-CN",
+  simulationVariant = null,
   backgroundVariant = null,
   seedText = "",
   targetTextRatio = null,
@@ -141,6 +160,10 @@ export function renderPostcardSvg({
       const zoneHeight = Math.round(plan.baseHeight * plan.textRatio / 100);
       parts.push(`<rect x="0" y="${plan.baseHeight - zoneHeight}" width="${plan.width}" height="${zoneHeight}" fill="${style.paper}" opacity="0.16"/>`);
     }
+    if (simulationVariant != null && Number.isFinite(Number(simulationVariant))) {
+      const variant = ((Math.round(Number(simulationVariant)) % 4) + 4) % 4;
+      parts.push(`<g class="postcard-local-simulation" data-simulation-variant="${variant}">${renderSimulationOverlay(style, plan.width, plan.baseHeight, variant)}</g>`);
+    }
   } else {
     const background = renderPaperBackground(style.id, variant, { width: plan.width, height: plan.height });
     defs = background.defs;
@@ -158,20 +181,32 @@ export function renderPostcardSvg({
   }
 
   const brandData = postcardBrandDataUrl(brandSvg);
+  const brandWidth = Math.round(plan.width * 0.2);
+  const margin = 48;
+  let brandX = null, brandY = null;
   if (brandData) {
-    const brandWidth = Math.round(plan.width * 0.2);
-    const margin = 48;
-    const x = brandPosition === "bottom_left" ? margin : plan.width - brandWidth - margin;
-    const y = plan.height - brandWidth - margin;
-    parts.push(`<image class="postcard-brand-overlay" href="${escAttr(brandData)}" x="${x}" y="${y}" width="${brandWidth}" height="${brandWidth}" opacity="${watermarkOpacity}" preserveAspectRatio="xMidYMid meet"/>`);
+    brandX = brandPosition === "bottom_left" ? margin : plan.width - brandWidth - margin;
+    brandY = plan.height - brandWidth - margin;
+    parts.push(`<image class="postcard-brand-overlay" href="${escAttr(brandData)}" x="${brandX}" y="${brandY}" width="${brandWidth}" height="${brandWidth}" opacity="${watermarkOpacity}" preserveAspectRatio="xMidYMid meet"/>`);
+  }
+  const slogan = brandSlogan === false ? "" :
+    (typeof brandSlogan === "string" && brandSlogan.trim() ? brandSlogan.trim() :
+      (POSTCARD_BRAND_SLOGANS[locale] || POSTCARD_BRAND_SLOGANS["zh-CN"]));
+  if (slogan) {
+    const sloganFont = plan.width < 900 ? 20 : 22;
+    const anchor = brandPosition === "bottom_left" ? "start" : "end";
+    const logoLeft = brandX ?? (brandPosition === "bottom_left" ? margin : plan.width - brandWidth - margin);
+    const sloganX = brandPosition === "bottom_left" ? logoLeft + brandWidth + 22 : logoLeft - 22;
+    const sloganY = plan.height - margin;
+    parts.push(`<text class="postcard-brand-slogan" x="${sloganX}" y="${sloganY}" text-anchor="${anchor}" font-size="${sloganFont}" font-family="${escAttr(POSTCARD_FONT_STACKS[style.id])}" font-weight="500" fill="${style.deep}" fill-opacity="0.72" letter-spacing="0.4" xml:space="preserve">${escXml(slogan)}</text>`);
   }
 
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${plan.width}" height="${plan.height}" viewBox="0 0 ${plan.width} ${plan.height}" data-postcard-style="${escAttr(style.id)}" data-postcard-mode="${escAttr(plan.mode)}" data-text-ratio="${plan.textRatio == null ? "" : plan.textRatio}"><title>Culipassia Food Travel Postcard</title>${defs ? `<defs>${defs.replace(/^<defs>|<\/defs>$/g, "")}</defs>` : ""}${parts.join("")}</svg>`;
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${plan.width}" height="${plan.height}" viewBox="0 0 ${plan.width} ${plan.height}" data-postcard-style="${escAttr(style.id)}" data-postcard-mode="${escAttr(plan.mode)}" data-text-ratio="${plan.textRatio == null ? "" : plan.textRatio}" data-postcard-locale="${escAttr(locale)}"><title>Culipassia Food Travel Postcard</title>${defs ? `<defs>${defs.replace(/^<defs>|<\/defs>$/g, "")}</defs>` : ""}${parts.join("")}</svg>`;
   return {
     svg, width: plan.width, height: plan.height, mode: plan.mode, styleId: style.id,
     lines: plan.lines, lineCount: plan.lineCount, textRatio: plan.textRatio, illustRatio: plan.illustRatio,
     fontSize: plan.fontSize, lineHeight: plan.lineHeight, textTop: plan.textTop,
-    backgroundVariant: variant, brandOverlay: Boolean(brandData), brandPosition
+    backgroundVariant: variant, brandOverlay: Boolean(brandData), brandPosition, brandSlogan: slogan
   };
 }
 

@@ -19,7 +19,7 @@ const COPY = {
       "演示存储与正式站游客、账户数据独立，互不影响。"
     ],
     resetHeading: "重置演示数据",
-    resetHelp: "清空本演示环境中的打卡、收藏、护照、印章与明信片设置，并恢复首次使用状态。界面语言与主题会保留。",
+    resetHelp: "清空本演示环境中的打卡、餐厅收藏、明信片收藏与设置、护照与印章，并恢复首次使用状态。界面语言与主题会保留。",
     resetButton: "重置演示数据",
     resetConfirm: "确认重置演示数据？本演示环境中的全部个人记录会被清空，且无法撤销。",
     resetConfirmButton: "确认重置",
@@ -28,7 +28,7 @@ const COPY = {
     resetDone: "演示数据已重置，可以重新体验首次领取护照与印章。",
     resetFailed: "重置失败，请重试。",
     close: "关闭",
-    visitHelp: "演示模式：打卡与备注仅保存在此浏览器，不会上传到服务器或真实账户。",
+    visitHelp: "演示模式：打卡、照片与感想仅保存在此浏览器，不会上传到服务器或真实账户；有照片或感想时会在本机排版模拟生成明信片，不调用真实 AI。",
     reviewLocal: "演示模式：反馈不会发送到服务器，请直接在预览反馈中告知负责人。"
   },
   "ja-JP": {
@@ -48,7 +48,7 @@ const COPY = {
       "デモ用ストレージは本番サイトのゲスト・アカウントデータと分離され、互いに影響しません。"
     ],
     resetHeading: "デモデータをリセット",
-    resetHelp: "このデモ環境の訪問記録、お気に入り、パスポート、スタンプ、絵はがき設定を消去し、初回利用の状態に戻します。表示言語とテーマは保持されます。",
+    resetHelp: "このデモ環境の訪問記録、レストランと絵はがきのお気に入り、絵はがき設定、パスポート、スタンプを消去し、初回利用の状態に戻します。表示言語とテーマは保持されます。",
     resetButton: "デモデータをリセット",
     resetConfirm: "デモデータをリセットしますか？このデモ環境の個人記録はすべて消去され、元に戻せません。",
     resetConfirmButton: "リセットを実行",
@@ -57,7 +57,7 @@ const COPY = {
     resetDone: "デモデータをリセットしました。最初のパスポートとスタンプ取得をもう一度体験できます。",
     resetFailed: "リセットに失敗しました。もう一度お試しください。",
     close: "閉じる",
-    visitHelp: "デモモード：訪問記録とメモはこのブラウザにのみ保存され、サーバーや実際のアカウントには送信されません。",
+    visitHelp: "デモモード：訪問記録・写真・メモはこのブラウザにのみ保存され、サーバーや実際のアカウントには送信されません。写真やメモがある場合は端末内でレイアウトを模擬生成し、実際の AI は使用しません。",
     reviewLocal: "デモモード：フィードバックはサーバーに送信されません。プレビューのフィードバックで担当者へ直接お知らせください。"
   },
   "en-US": {
@@ -77,7 +77,7 @@ const COPY = {
       "Demo storage is separate from production guest and account records on both sides."
     ],
     resetHeading: "Reset demo data",
-    resetHelp: "Clear check-ins, favorites, passports, stamps, and postcard settings in this demo environment and return to the first-run state. Your language and theme preferences are kept.",
+    resetHelp: "Clear check-ins, restaurant and postcard collections, postcard preferences, passports, and stamps in this demo environment and return to the first-run state. Your language and theme preferences are kept.",
     resetButton: "Reset demo data",
     resetConfirm: "Reset demo data? All personal records in this demo environment will be cleared and cannot be undone.",
     resetConfirmButton: "Confirm reset",
@@ -86,7 +86,7 @@ const COPY = {
     resetDone: "Demo data was reset. You can experience claiming your first passport and stamps again.",
     resetFailed: "Reset failed. Please try again.",
     close: "Close",
-    visitHelp: "Demo mode: check-ins and notes stay in this browser and are not uploaded to any server or real account.",
+    visitHelp: "Demo mode: check-ins, photos, and notes stay in this browser and are never uploaded to a server or real account. A photo or note is turned into a simulated local-layout postcard without real AI.",
     reviewLocal: "Demo mode: feedback is not sent to the server. Please share it directly with the reviewer."
   }
 };

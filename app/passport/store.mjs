@@ -9,7 +9,7 @@ const PROFILE_KEY = "current-user-state";
 const FALLBACK_KEY = "food-passport-user-state-v3";
 const PREVIOUS_KEY = "food-passport-user-state-v2";
 const LEGACY_KEY = "food-passport-v02-state";
-const profileLists = { visits: "id", awards: "id", placements: "id", volumes: "id", favorites: "restaurantId" };
+const profileLists = { visits: "id", awards: "id", placements: "id", volumes: "id", favorites: "restaurantId", postcards: "visitId" };
 
 export function migrateUserState(input, fromVersion = Number(input?.schemaVersion) || 1) {
   const state = input && typeof input === "object" && !Array.isArray(input) ? clone(input) : createUserState();
@@ -29,6 +29,7 @@ export function migrateUserState(input, fromVersion = Number(input?.schemaVersio
     });
   }
   state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
+  state.postcards = Array.isArray(state.postcards) ? state.postcards : [];
   state.visitTombstones = Array.isArray(state.visitTombstones) ? state.visitTombstones : [];
   state.locale = ["zh-CN", "ja-JP", "en-US"].includes(state.locale) ? state.locale : "zh-CN";
   state.passport = state.passport && typeof state.passport === "object" ? state.passport : null;

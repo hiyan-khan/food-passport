@@ -1,5 +1,5 @@
 import { clone } from "../catalog/domain.mjs";
-import { POSTCARD_DEFAULT_STYLE } from "../postcards/contract.mjs";
+import { POSTCARD_DEFAULT_STYLE, POSTCARD_MODES, POSTCARD_STYLE_IDS } from "../postcards/contract.mjs";
 import { allCountries, allGeographicCountryMappings, isArchivedCountryId } from "../catalog/archive.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
@@ -10,7 +10,7 @@ import { memorialRevocation, mergeMemorialRevocations, validMemorialRevocation }
 export const USER_SCHEMA_VERSION = 3;
 
 export function createUserState() {
-  return { schemaVersion: USER_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], visitTombstones: [], settings: { reminders: false, postcardStyleId: POSTCARD_DEFAULT_STYLE } };
+  return { schemaVersion: USER_SCHEMA_VERSION, locale: "zh-CN", passport: null, volumes: [], visits: [], awards: [], placements: [], favorites: [], postcards: [], visitTombstones: [], settings: { reminders: false, postcardStyleId: POSTCARD_DEFAULT_STYLE } };
 }
 
 function defaultId(prefix) {
@@ -151,9 +151,17 @@ export function enabledAwardCandidates(row, config = {}) {
 
 export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {}, taxonomy, rows = [] } = {}) {
   if (!isPublicRestaurant(row) || typeof row.id !== "string" || !row.id) throw new Error("restaurant_not_eligible_for_checkin");
-  const next = clone(state || createUserState());
+  const base = state || createUserState();
+  const requestId = typeof details.requestId === "string" && /^[A-Za-z0-9._:-]{1,140}$/.test(details.requestId) ? details.requestId : null;
+  if (requestId) {
+    const existing = (base.visits || []).find((item) => item?.clientRequestId === requestId);
+    if (existing) return { state: clone(base), visit: existing, newAwards: [], unlocked: [], duplicate: true };
+  }
+  const next = clone(base);
+  next.postcards = Array.isArray(next.postcards) ? next.postcards : [];
   const visitId = idFactory("visit"), date = /^\d{4}-\d{2}-\d{2}$/.test(details.visitedOn || "") ? details.visitedOn : now.slice(0, 10);
   const visit = { id: visitId, restaurantId: row.id, visitedOn: date, note: typeof details.note === "string" ? details.note.trim().slice(0, 2000) : "", photoData: typeof details.photoData === "string" && details.photoData.startsWith("data:image/") ? details.photoData : null, createdAt: now, storage: "device-only" };
+  if (requestId) visit.clientRequestId = requestId;
   next.visits.push(visit);
   const resolve = continentResolver(taxonomy);
   const before = next.volumes.length;
@@ -181,6 +189,7 @@ export function removeVisit(state, visitId, { rows = [], config = {}, taxonomy }
   if (!visit) return { state: current, removed: false, removedAwards: [], removedVolumes: [] };
   const next = clone(current);
   next.visits = next.visits.filter((item) => item.id !== visitId);
+  next.postcards = (next.postcards || []).filter((item) => item?.visitId !== visitId);
   next.visitTombstones = [...new Set([...(next.visitTombstones || []), visitId])].sort();
   const rowsById = new Map((rows || []).filter((row) => row?.id).map((row) => [row.id, row]));
   const resolve = continentResolver(taxonomy);
@@ -307,6 +316,39 @@ export function toggleFavorite(state, restaurantId, { now = new Date().toISOStri
   return next;
 }
 
+function postcardRecord(entry, { now, idFactory, existing = null }) {
+  const styleId = POSTCARD_STYLE_IDS.includes(entry?.styleId) ? entry.styleId : POSTCARD_DEFAULT_STYLE;
+  const mode = entry?.mode === POSTCARD_MODES.IMAGE_ONLY || entry?.mode === POSTCARD_MODES.IMAGE_AND_TEXT || entry?.mode === POSTCARD_MODES.TEXT_ONLY
+    ? entry.mode : POSTCARD_MODES.TEXT_ONLY;
+  const generation = Number.isInteger(entry?.generation) && entry.generation >= 0 ? entry.generation : 0;
+  return {
+    id: existing?.id || idFactory("postcard"),
+    visitId: String(entry.visitId),
+    restaurantId: typeof entry.restaurantId === "string" && entry.restaurantId ? entry.restaurantId.slice(0, 140) : null,
+    styleId, mode, generation,
+    createdAt: existing?.createdAt || now
+  };
+}
+
+export function upsertPostcardFavorite(state, entry, { now = new Date().toISOString(), idFactory = defaultId } = {}) {
+  if (!entry || typeof entry.visitId !== "string" || !entry.visitId || entry.visitId.length > 140) return clone(state);
+  if (!state || typeof state !== "object") return state;
+  const next = clone(state);
+  const list = Array.isArray(next.postcards) ? next.postcards : [];
+  const index = list.findIndex((item) => item?.visitId === entry.visitId);
+  const record = postcardRecord(entry, { now, idFactory, existing: index >= 0 ? list[index] : null });
+  if (index >= 0) list[index] = record; else list.push(record);
+  next.postcards = list;
+  return next;
+}
+
+export function removePostcardFavorite(state, visitId) {
+  if (!state || typeof state !== "object" || !Array.isArray(state.postcards)) return state;
+  const next = clone(state);
+  next.postcards = next.postcards.filter((item) => item?.visitId !== visitId);
+  return next;
+}
+
 export function explorationSummary(state, { rows = [], taxonomy } = {}) {
   const unique = (type) => new Set((state?.awards || []).filter((award) => award.type === type).map((award) => award.subjectId));
   const countries = unique("country"), cuisineRegions = unique("cuisine-region");
@@ -340,6 +382,15 @@ export function validateUserState(value) {
       value.visitTombstones.some((id) => typeof id !== "string" || !id || id.length > 140))) errors.push("invalid_visit_tombstones");
   if (value.memorialRevocations !== undefined && (!Array.isArray(value.memorialRevocations) ||
       value.memorialRevocations.some(record => !validMemorialRevocation(record, value.visitTombstones || [])))) errors.push("invalid_memorial_revocations");
+  if (value.postcards !== undefined && (!Array.isArray(value.postcards) ||
+      value.postcards.some((record) => !record || typeof record !== "object" ||
+        typeof record.id !== "string" || !record.id || record.id.length > 140 ||
+        typeof record.visitId !== "string" || !record.visitId || record.visitId.length > 140 ||
+        (record.restaurantId != null && (typeof record.restaurantId !== "string" || record.restaurantId.length > 140)) ||
+        !POSTCARD_STYLE_IDS.includes(record.styleId) ||
+        ![POSTCARD_MODES.TEXT_ONLY, POSTCARD_MODES.IMAGE_ONLY, POSTCARD_MODES.IMAGE_AND_TEXT].includes(record.mode) ||
+        !Number.isInteger(record.generation) || record.generation < 0 || record.generation > 100000 ||
+        typeof record.createdAt !== "string" || !Number.isFinite(Date.parse(record.createdAt))))) errors.push("invalid_postcards");
   if (errors.length) return { valid: false, errors };
   const volumes = new Map(value.volumes.map((item) => [item?.id, item]));
   if (volumes.size !== value.volumes.length || volumes.has(undefined)) errors.push("invalid_volume_ids");

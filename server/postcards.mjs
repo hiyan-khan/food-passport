@@ -341,6 +341,7 @@ export function createPostcardHandler({
         styleId: input.style_id, mode, userTextRaw: input.user_text_raw,
         baseImageUrl, brandSvg: brand,
         brandPosition: input.brand_overlay?.position || DEFAULT_BRAND_OVERLAY.position,
+        locale: input.locale || "zh-CN",
         backgroundVariant: backgroundVariantFor(input.style_id, job.id),
         seedText: job.id
       });

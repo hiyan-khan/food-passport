@@ -51,6 +51,9 @@ export function hasAccountData(snapshot) {
 
 export function accountSnapshot(state) {
   const projection = createUserState();
+  // Collected postcard references are device-local (like visit photos) and
+  // are intentionally excluded from the cloud snapshot size/schema contract.
+  delete projection.postcards;
   projection.locale = state.locale;
   projection.passport = state.passport ? select(state.passport, fields.passport) : null;
   for (const key of ["volumes", "visits", "awards", "placements", "favorites"]) {
@@ -175,8 +178,15 @@ export function reconcileAccount(base, local, remote, context) {
 export function attachLocalPhotos(snapshot, ...localStates) {
   const photos = new Map(localStates.flatMap((state) => state.visits)
     .filter((visit) => visit.photoData).map((visit) => [visit.id, visit.photoData]));
-  return { ...snapshot, visits: snapshot.visits.map((visit) => photos.has(visit.id)
+  const postcards = new Map();
+  for (const state of localStates) for (const item of state.postcards || []) {
+    if (item?.visitId && !postcards.has(item.visitId)) postcards.set(item.visitId, item);
+  }
+  const next = { ...snapshot, visits: snapshot.visits.map((visit) => photos.has(visit.id)
     ? { ...visit, photoData: photos.get(visit.id) } : visit) };
+  if (postcards.size) next.postcards = [...postcards.values()];
+  else if (Array.isArray(snapshot.postcards)) next.postcards = snapshot.postcards;
+  return next;
 }
 
 function placementPositionDiffers(guestPlacement, accountPlacement, guest, account) {

@@ -8,6 +8,12 @@ export const DEFAULT_BRAND_OVERLAY = Object.freeze({ asset_id: "culipassia_mark_
 export const BRAND_OVERLAY_ASSET = "assets/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg";
 export const BRAND_OVERLAY_IDS = Object.freeze(["culipassia_mark_v1"]);
 export const BRAND_OVERLAY_POSITIONS = Object.freeze(["bottom_right", "bottom_left"]);
+export const POSTCARD_BRAND_SLOGANS = Object.freeze({
+  "zh-CN": "从地球，找到下一餐",
+  "ja-JP": "地球から、次の一食へ",
+  "en-US": "Find your next meal around the globe"
+});
+export const POSTCARD_LOCALES = Object.freeze(["zh-CN", "ja-JP", "en-US"]);
 export const POSTCARD_MODES = Object.freeze({
   TEXT_ONLY: "TEXT_ONLY",
   IMAGE_ONLY: "IMAGE_ONLY",
@@ -272,6 +278,8 @@ export function validateGenerateRequest(input, { requireCheckin = true } = {}) {
       !BRAND_OVERLAY_POSITIONS.includes(overlay.position || "bottom_right")) {
     return { valid: false, error: "invalid_brand_overlay" };
   }
+  const locale = input.locale == null ? "zh-CN" : input.locale;
+  if (!POSTCARD_LOCALES.includes(locale)) return { valid: false, error: "invalid_locale" };
   return {
     valid: true,
     value: {
@@ -281,7 +289,8 @@ export function validateGenerateRequest(input, { requireCheckin = true } = {}) {
       target_canvas: { width: TARGET_CANVAS.width, height: TARGET_CANVAS.height, format: target.format || "png" },
       images: images.sort((left, right) => left.order - right.order),
       user_text_raw: text,
-      brand_overlay: { asset_id: overlay.asset_id, position: overlay.position || "bottom_right" }
+      brand_overlay: { asset_id: overlay.asset_id, position: overlay.position || "bottom_right" },
+      locale
     }
   };
 }
