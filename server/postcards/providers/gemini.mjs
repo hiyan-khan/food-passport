@@ -19,9 +19,11 @@ async function geminiRequestOnce({ fetchImpl, apiKey, prompt, images, model, res
   const layoutLock = prompt.mode === "IMAGE_AND_TEXT"
     ? `LAYOUT LOCK: the top-left 78% width × ${Math.max(36, Math.min(50, Number(prompt.textRatio || 24) + 4))}% height rectangle must be completely blank cream paper — draw nothing inside it.`
     : "";
+  const brandLock = "BRAND CORNER LOCK: the lower-right corner (right-most 38% width × bottom 20% height) must be completely blank cream paper — draw nothing inside it.";
   const userText = [
     prompt.combinedLayoutClause || "",
     layoutLock,
+    brandLock,
     prompt.stylePrompt || "",
     `Input images: ${images.length}. Use each uploaded person/dish once; never add unuploaded people, dishes, scenery, text, logos or frames.`,
     "Return only the 4:5 illustration image."

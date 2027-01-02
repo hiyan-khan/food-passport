@@ -62,6 +62,7 @@ test("V1.0 final art uses one Illustrated Travel Journal style with zero-text/ze
   const mixed = buildPostcardImagePrompt({ styleId: POSTCARD_STYLE_ID, mode: POSTCARD_MODES.IMAGE_AND_TEXT, textRatio: 32 });
   assert.match(mixed.systemPrompt, /upper-left rectangle of the 4:5 canvas covering 0–78% of the width and the upper 36% of the height MUST stay 100% empty/);
   assert.match(mixed.systemPrompt, /lower-right corner for the programmatic three-tier brand signature/);
+  assert.match(mixed.systemPrompt, /right-most 38% of the width and the bottom 20% of the height MUST stay 100% empty plain cream paper/);
   assert.match(mixed.systemPrompt, /Mode: IMAGE_AND_TEXT/);
   assert.equal(mixed.textRatio, 32);
   assert.equal(estimatePostcardLayout("一行\n两行").fontSize, 38);
@@ -296,6 +297,7 @@ test("programmatic composition builds an official vertical Logo / CULIPASSIA / S
   assert.ok(extended.height > 1350, "long text extends the journal canvas instead of truncating");
   assert.ok(extended.illustrationTop > 0, "illustration shifts down below the extended continuous text paper area");
   assert.match(extended.svg, /class="postcard-illustration"[^>]+y="\d+"[^>]+height="1350"/);
+  assert.match(extended.svg, /class="postcard-top-blend"[^>]+fill="url\(#postcardTopBlend\)"/, "shifted illustration blends seamlessly into the extended paper band");
   assert.ok(extended.lines.some((line) => line.includes("Long line 24")), "long input is wrapped without dropping content");
   assert.equal(extended.lines.join(" ").replace(/\s+/g, " ").includes("Long line 24: keep every character intact."), true);
   assert.ok(extended.textTop + extended.textBlockHeight <= extended.illustrationTop + 360 - 20, "text stays inside the reserved continuous paper band");
