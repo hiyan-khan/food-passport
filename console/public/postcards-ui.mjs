@@ -16,7 +16,7 @@ const LABELS = {
     effective: '当前生效状态', ready: '可用', notReady: '不可用/未就绪', providerNote: 'Qwen / Wan 适配保留但暂未启用；仅 Gemini 可在本页选择。',
     protectedMode: '受保护测试环境', consent: '照片处理授权提示',
     candidatesDisabled: '候选供应商未启用', candidatesEnabled: '候选供应商可由管理员启用',
-    stats: '运行统计', statsUnavailable: '统计暂不可用：', jobs: '任务总数', successRate: '成功率', avgDuration: '平均耗时', todayCost: '今日估算费用',
+    stats: '运行统计', statsUnavailable: '统计暂不可用：', jobs: '任务总数', successRate: '成功率', avgDuration: '平均耗时', todayCost: '今日估算费用', aiJobs: 'AI 生图', textOnly: '纯文字',
     totalCost: '区间估算费用', active: '进行中任务', succeeded: '成功', failed: '失败',
     providers: '按供应商 / 模型', failures: '失败原因', daily: '每日趋势', users: '用户额度与用量', audit: '配置与额度审计',
     provider: '供应商', model: '模型', resolution: '分辨率', avgMs: '平均耗时', costJpy: '估算费用（¥）', errorCode: '错误码', count: '次数',
@@ -36,7 +36,7 @@ const LABELS = {
     effective: '現在の有効状態', ready: '利用可能', notReady: '利用不可 / 未準備', providerNote: 'Qwen / Wan のアダプターは保持していますが無効です。この画面では Gemini のみ選択できます。',
     protectedMode: '保護されたテスト環境', consent: '写真処理の同意表示',
     candidatesDisabled: '候補プロバイダーは無効', candidatesEnabled: '候補プロバイダーは管理者が有効化可能',
-    stats: '運用統計', statsUnavailable: '統計は利用できません：', jobs: 'タスク数', successRate: '成功率', avgDuration: '平均所要時間', todayCost: '本日の推定費用',
+    stats: '運用統計', statsUnavailable: '統計は利用できません：', jobs: 'タスク数', successRate: '成功率', avgDuration: '平均所要時間', todayCost: '本日の推定費用', aiJobs: 'AI 画像', textOnly: 'テキストのみ',
     totalCost: '期間の推定費用', active: '実行中タスク', succeeded: '成功', failed: '失敗',
     providers: 'プロバイダー / モデル別', failures: '失敗理由', daily: '日別推移', users: 'ユーザー利用枠と利用状況', audit: '設定・利用枠監査ログ',
     provider: 'プロバイダー', model: 'モデル', resolution: '解像度', avgMs: '平均時間', costJpy: '推定費用（¥）', errorCode: 'エラーコード', count: '回数',
@@ -56,7 +56,7 @@ const LABELS = {
     effective: 'Effective status', ready: 'Ready', notReady: 'Unavailable / not ready', providerNote: 'Qwen / Wan adapters are retained but disabled; only Gemini is selectable here.',
     protectedMode: 'Protected test environment', consent: 'Photo processing consent notice',
     candidatesDisabled: 'Candidate providers disabled', candidatesEnabled: 'Candidate providers may be enabled by admin',
-    stats: 'Runtime statistics', statsUnavailable: 'Statistics unavailable: ', jobs: 'Total jobs', successRate: 'Success rate', avgDuration: 'Avg duration', todayCost: 'Today est. cost',
+    stats: 'Runtime statistics', statsUnavailable: 'Statistics unavailable: ', jobs: 'Total jobs', successRate: 'Success rate', avgDuration: 'Avg duration', todayCost: 'Today est. cost', aiJobs: 'AI image', textOnly: 'Text-only',
     totalCost: 'Range est. cost', active: 'Active jobs', succeeded: 'Succeeded', failed: 'Failed',
     providers: 'By provider / model', failures: 'Failure reasons', daily: 'Daily trend', users: 'User quotas & usage', audit: 'Config & quota audit',
     provider: 'Provider', model: 'Model', resolution: 'Resolution', avgMs: 'Avg ms', costJpy: 'Est. cost (¥)', errorCode: 'Error code', count: 'Count',
@@ -205,9 +205,17 @@ export async function renderPostcardsAdmin({ root, api, notice }) {
     const totals = stats.totals || {};
     const grid = el('div', null, 'grid metrics');
     const addMetric = (label, value, source) => { const c = el('section', null, 'card'); c.append(el('div', label, 'caption'), el('div', value, 'metric'), el('small', source || '', 'muted')); grid.append(c); };
-    addMetric(L('jobs'), num(totals.jobs), L('succeeded') + ' ' + num(totals.succeeded) + ' · ' + L('failed') + ' ' + num(totals.failed));
-    addMetric(L('successRate'), (Number(totals.success_rate || 0) * 100).toFixed(1) + '%', L('active') + ': ' + num(totals.active));
-    addMetric(L('avgDuration'), Number(totals.avg_duration_ms || 0) ? (Number(totals.avg_duration_ms) / 1000).toFixed(2) + 's' : '—', L('avgMs') + ': ' + num(totals.avg_duration_ms));
+    const hasAiBreakdown = totals.ai_jobs != null;
+    const jobsDetail = L('succeeded') + ' ' + num(totals.succeeded) + ' · ' + L('failed') + ' ' + num(totals.failed) +
+      (hasAiBreakdown ? ' · ' + L('aiJobs') + ' ' + num(totals.ai_jobs) + ' + ' + L('textOnly') + ' ' + num(totals.text_only_jobs) : '');
+    addMetric(L('jobs'), num(totals.jobs), jobsDetail);
+    const successValue = hasAiBreakdown ? totals.ai_success_rate : totals.success_rate;
+    const successDetail = hasAiBreakdown
+      ? 'AI ' + num(totals.ai_succeeded) + '/' + num(totals.ai_jobs) + ' · ' + L('active') + ': ' + num(totals.ai_active)
+      : L('active') + ': ' + num(totals.active);
+    addMetric(L('successRate'), (Number(successValue || 0) * 100).toFixed(1) + '%', successDetail);
+    const avgMs = hasAiBreakdown ? totals.ai_avg_duration_ms : totals.avg_duration_ms;
+    addMetric(L('avgDuration'), Number(avgMs || 0) ? (Number(avgMs) / 1000).toFixed(2) + 's' : '—', (hasAiBreakdown ? 'AI · ' : '') + L('avgMs') + ': ' + num(avgMs));
     addMetric(L('todayCost'), '¥' + num(totals.today_estimated_cost_jpy, 2), L('totalCost') + ': ¥' + num(totals.total_estimated_cost_jpy, 2));
     statsCard.append(grid);
     statsCard.append(el('p', L('noteBudget'), 'hint'));

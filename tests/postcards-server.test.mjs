@@ -65,6 +65,7 @@ test("TEXT_ONLY generates a full SVG postcard without an AI provider and enforce
   const job = await generated.json();
   assert.equal(job.status, "SUCCEEDED");
   assert.equal(job.mode, "TEXT_ONLY");
+  assert.equal(job.cost_estimate_jpy, 0, "TEXT_ONLY never reserves or reports AI cost");
   assert.equal(job.result.width, 1080);
   assert.equal(job.result.image_url, `/api/v1/postcards/${job.job_id}/image`);
   assert.equal(job.result.image_format, "svg");
@@ -93,6 +94,7 @@ test("TEXT_ONLY generates a full SVG postcard without an AI provider and enforce
   assert.equal(list.jobs.length, 2);
   assert.equal(list.used_today, 2);
   assert.equal(list.daily_limit, 2);
+  assert.equal(list.budget_spent_jpy, 0, "TEXT_ONLY jobs do not consume the AI budget");
 });
 
 test("IMAGE_ONLY calls the configured illustration provider and composites Logo separately", async () => {

@@ -57,10 +57,22 @@ test("Phase 3 SQL migration applies and RPCs enforce atomic reservation, favorit
     assert.equal(limit.rows[0].v.limit.daily_limit, 3);
     const stats = (await db.query("select public.fp_postcard_admin_stats($1,$2,$3) v", ["month", 5, 1])).rows[0].v;
     assert.equal(stats.totals.jobs, 1);
+    assert.equal(stats.totals.ai_jobs, 0);
+    assert.equal(stats.totals.text_only_jobs, 1);
+    assert.equal(stats.providers.length, 0, "TEXT_ONLY tasks are not counted as AI provider calls");
     assert.equal(stats.users[0].daily_limit, 3);
     const deleted = (await db.query("select public.fp_postcard_delete_job($1,$2) v", [user, "pc_sql_test1"])).rows[0].v;
     assert.equal(deleted.deleted, true);
     assert.deepEqual(deleted.object_keys, ["users/a/postcards/pc_sql_test1.svg"]);
+    // TEXT_ONLY reservations never store or consume AI cost even if a caller sends an estimate.
+    const freeReserve = (await db.query(
+      "select public.fp_postcard_reserve_job($1,$2,$3,$4,$5,$6) v",
+      [user, JSON.stringify({ ...job, job_id: "pc_sql_text_free", client_request_id: "req-sql-free", mode: "TEXT_ONLY", cost_estimate_jpy: 5.79, cost_estimate_usd: 0.0386 }), 5, 2, 100, false]
+    )).rows[0].v;
+    assert.equal(freeReserve.ok, true);
+    assert.equal(Number(freeReserve.budget_spent), 5.79, "TEXT_ONLY adds no budget reservation");
+    assert.equal(Number((await db.query("select cost_estimate_jpy from fp_postcards.jobs where job_id = 'pc_sql_text_free'")).rows[0].cost_estimate_jpy), 0);
+    await db.query("select public.fp_postcard_delete_job($1,$2) v", [user, "pc_sql_text_free"]);
     const tombstone = (await db.query("select * from fp_postcards.jobs where job_id = 'pc_sql_test1'")).rows[0];
     assert.ok(tombstone.deleted_at);
     assert.deepEqual(tombstone.request_json, { checkin_id: "chk_sql1", style_id: "illustrated_travel_journal", mode: "TEXT_ONLY" });

@@ -162,7 +162,7 @@ begin
 
   perform pg_advisory_xact_lock(hashtextextended('fp_postcard_global_budget', 0));
   select coalesce(sum(cost_estimate_jpy), 0) into v_spent from fp_postcards.jobs;
-  v_cost := coalesce((p_job->>'cost_estimate_jpy')::numeric, 0);
+  v_cost := case when p_reserve_cost then coalesce((p_job->>'cost_estimate_jpy')::numeric, 0) else 0 end;
   if p_reserve_cost and (coalesce(p_total_budget_jpy, 0) <= 0 or v_cost > coalesce(p_total_budget_jpy, 0) - v_spent + 0.000001) then
     return jsonb_build_object('ok', false, 'error', 'budget_exhausted', 'budget_spent', v_spent,
       'budget_remaining', greatest(0, coalesce(p_total_budget_jpy, 0) - v_spent));
@@ -375,6 +375,14 @@ begin
         'success_rate', case when count(*) filter (where status in ('SUCCEEDED', 'FAILED', 'CANCELLED')) = 0 then 0
           else round((count(*) filter (where status = 'SUCCEEDED'))::numeric / (count(*) filter (where status in ('SUCCEEDED', 'FAILED', 'CANCELLED'))), 4) end,
         'avg_duration_ms', coalesce(round(avg(duration_ms) filter (where status = 'SUCCEEDED' and duration_ms is not null))::bigint, 0),
+        'ai_jobs', count(*) filter (where mode <> 'TEXT_ONLY'),
+        'ai_succeeded', count(*) filter (where mode <> 'TEXT_ONLY' and status = 'SUCCEEDED'),
+        'ai_failed', count(*) filter (where mode <> 'TEXT_ONLY' and status in ('FAILED', 'CANCELLED')),
+        'ai_active', count(*) filter (where mode <> 'TEXT_ONLY' and status in ('PENDING', 'PROCESSING')),
+        'ai_success_rate', case when count(*) filter (where mode <> 'TEXT_ONLY' and status in ('SUCCEEDED', 'FAILED', 'CANCELLED')) = 0 then 0
+          else round((count(*) filter (where mode <> 'TEXT_ONLY' and status = 'SUCCEEDED'))::numeric / (count(*) filter (where mode <> 'TEXT_ONLY' and status in ('SUCCEEDED', 'FAILED', 'CANCELLED'))), 4) end,
+        'ai_avg_duration_ms', coalesce(round(avg(duration_ms) filter (where mode <> 'TEXT_ONLY' and status = 'SUCCEEDED' and duration_ms is not null))::bigint, 0),
+        'text_only_jobs', count(*) filter (where mode = 'TEXT_ONLY'),
         'total_estimated_cost_jpy', round(coalesce(sum(cost_estimate_jpy), 0), 2),
         'today_estimated_cost_jpy', round(coalesce(sum(cost_estimate_jpy) filter (where created_at >= (date_trunc('day', v_now at time zone 'UTC') at time zone 'UTC')), 0), 2)
       ) from fp_postcards.jobs where created_at >= v_start
@@ -403,7 +411,7 @@ begin
           count(*) filter (where status in ('FAILED', 'CANCELLED'))::int as failed,
           coalesce(round(avg(duration_ms) filter (where status = 'SUCCEEDED' and duration_ms is not null))::bigint, 0) as avg_duration_ms,
           round(coalesce(sum(cost_estimate_jpy), 0), 2) as estimated_cost_jpy
-        from fp_postcards.jobs where created_at >= v_start
+        from fp_postcards.jobs where created_at >= v_start and mode <> 'TEXT_ONLY'
         group by provider, model, resolution
       ) t
     ), '[]'::jsonb),

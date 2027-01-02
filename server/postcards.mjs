@@ -186,13 +186,14 @@ function providerErrorCode(error) {
 }
 
 function createJobRecord(input, nowMs, id, runtimeConfig = null, options = {}) {
+  const billable = input.mode === POSTCARD_MODES.IMAGE_ONLY || input.mode === POSTCARD_MODES.IMAGE_AND_TEXT;
   return {
     id, input, userId: options.userId || null, mode: input.mode, status: "PENDING",
     provider: runtimeConfig?.providerId || null,
     model: runtimeConfig?.model || null,
     resolution: runtimeConfig?.resolution || null,
-    costEstimateJpy: Number.isFinite(runtimeConfig?.estimateJpy) ? runtimeConfig.estimateJpy : null,
-    costEstimateUsd: Number.isFinite(runtimeConfig?.estimateUsd) ? runtimeConfig.estimateUsd : null,
+    costEstimateJpy: billable && Number.isFinite(runtimeConfig?.estimateJpy) ? runtimeConfig.estimateJpy : 0,
+    costEstimateUsd: billable && Number.isFinite(runtimeConfig?.estimateUsd) ? runtimeConfig.estimateUsd : 0,
     runtimeConfig,
     clientRequestId: input.client_request_id || null,
     consentVersion: input.consent_version || null,
