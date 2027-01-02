@@ -1,0 +1,248 @@
+# 美食旅行明信片 V1.0｜Phase 2 多供应商技术方案与配置说明
+
+日期：2027-01-02（日本时间）
+分支：`development/food-travel-postcards-v1`
+状态：**接入准备与配置说明已完成；尚未配置任何密钥、尚未执行任何真实生成调用、未产生费用。等待负责人完成密钥/免费额度配置并明确批准后再执行真实测试。**
+
+> 前端交互（打卡成功页、成品查看器、收藏等）保持已冻结状态不变；本文档所述变更仅涉及后端正片 Provider 接入、配置、预算守卫、测试与离线对比工具。
+
+---
+
+## 一、调整后的 Phase 2 目标与边界
+
+1. **优先接入 Gemini Nano Banana 2.1**：正式模型代码 `gemini-nano-banana-2.1`，确认现有 Gemini API 预付余额（9,583 日元）是否可用于该模型，并仅做受控真实测试。
+2. **新增候选供应商适配**：`Qwen-Image 2.1 Turbo`（`qwen-image-2.1-turbo`）与 `Wan 2.7`（`wan2.7-image`）接入统一 Provider 接口，优先使用各自免费试用额度。
+3. **统一 Provider 接口**：业务代码只调用统一接口，不直接依赖单一模型；按配置选择唯一 Provider/模型/分辨率。
+4. **管理后台能力预留**：配置解析器已支持无密钥的运行时覆盖对象，后续管理后台可切换 Provider、模型、分辨率、每日额度与总预算；密钥仍仅保存在 Worker Secret/环境变量。
+5. **横向对比方法**：同一组参考照片（1–4 张）、同一段固定原文、四种正式艺术风格（`warm_watercolor` / `japanese_manga` / `vintage_engraving` / `modern_storybook`）分别调用各模型，输出原始图 + 程序排版成品 + 对比画廊。
+6. **预算与安全红线**：
+   - 首轮 Gemini 真实测试预算 **≤ 300 日元**（脚本默认上限 300，超出需显式 `--allow-higher-budget`，且当前不应使用）。
+   - Qwen/Wan 默认 **0 日元付费预算**，仅允许在负责人确认免费额度并开启 `Free Quota Only` 后以 `--confirm-free-trial` 运行。
+   - **不自动跨供应商重试**：一个 Provider 失败不会自动切换另一个 Provider。
+   - **不擅自充值/开启自动充值**：脚本不执行任何购买、充值、余额转移操作。
+   - 未获批准前不配置生产环境变量、不部署生产、不调用任何真实 API。
+
+---
+
+## 二、模型与余额核对结论（截至 2027-01-02 官方文档）
+
+> 价格、模型代码与额度政策来自以下公开文档，实际账单、税费、汇率与额度归属以各供应商控制台为准；本文档不构成余额保证。
+
+### 2.1 Gemini Nano Banana 2.1（优先）
+
+- **模型代码**：`gemini-nano-banana-2.1`（Stable；2026-10 更新）。
+- **能力**：高性价比图像生成与多轮对话式编辑；支持 `1K` / `2K` / `4K` 输出（默认 `1K`），支持多参考图融合（官方文档说明最多 14 张参考输入、4 位人物/10 个对象一致性），支持 `4:5` 宽高比。
+- **计费层级**：官方定价表标注 **Free Tier: Not available**，属于付费层级模型，必须使用已关联有效账单/预付余额的 Paid Tier 项目。
+- **官方定价（Standard，按 1M tokens，USD）**：
+  - 输入（文本/图片/视频）：`$1.50` / 1M tokens
+  - 输出图像：`$30.00` / 1M tokens
+  - 折算每张图像输出：`1K = $0.0336`、`2K = $0.0504`、`4K = $0.113`
+  - Batch 层级约为上述标准价一半（本项目首轮对比不使用 Batch）。
+- **现有 9,583 日元余额适用性**：
+  - 官方 Billing 文档说明：**Prepay 余额用于抵扣关联账单账户下的 Gemini API 使用费用**；当预付余额为 0 时，该账单账户下所有项目 API Key 会返回 HTTP 402；余额购买后 12 个月过期、通常不可退款，仅适用于 Gemini API 费用，不适用于其他 Google Cloud 服务；用量扣减有约 10 分钟延迟，期间可能出现短暂超额。
+  - 因此 **9,583 日元余额只有在以下条件同时满足时才适用于 Nano Banana 2.1**：① API Key 所属 AI Studio/Google Cloud 项目已关联到显示该 9,583 日元 Prepay 余额的账单账户；② 项目处于 Paid Tier / Prepay 且有正余额；③ 未使用错误的 Key/项目或未开通自动充值。
+  - **代码无法读取负责人 Google 账户余额或账单归属**。执行真实调用前需负责人在 <https://aistudio.google.com/billing> 与 Projects 页面核对：项目 Billing Tier 显示 Prepay/Paid、可用预付余额约 ¥9,583、自动充值（Auto-reload）关闭；并优先用该项目的 API Key 做一次最小 1K 探针（本阶段暂不执行）。
+  - 若出现 HTTP 402 `prepayment credits are depleted` 或 403 鉴权/账单错误，应先核对项目与账单归属，**不得在脚本中绕过或充值**。
+- **本仓库默认值**：`GEMINI_IMAGE_MODEL` 默认 `gemini-nano-banana-2.1`；`GEMINI_IMAGE_FALLBACK_MODEL` 默认空（禁用自动同供应商回退，避免预算失控；仅当显式配置时才会在无图/安全拦截时尝试指定回退模型，仍不跨供应商）。
+
+### 2.2 Qwen-Image 2.1 Turbo（候选）
+
+- **模型代码**：`qwen-image-2.1-turbo`。
+- **接口**：阿里云 Model Studio OpenAI 兼容模式 `POST {QWEN_BASE_URL}/images/generations`；同步、非流式；支持 1–10 张参考图（Base64 `data:{mime};base64,...` 或公网 URL）；输出 `b64_json` 时 `n=1`。
+- **4:5 输出版式（本仓库暂定映射，可在后续配置中调整）**：`1K = 896x1120`、`2K = 1536x1920`（满足官方 512×512–2048×2048 像素面积范围与比例限制）。
+- **参考价格**：新加坡区域官方约 `$0.016/张`，中国北京区域公开列表约 `$0.014133/张`（最终以 Model Studio 账单为准；本仓库预算估算保守使用 `$0.016/张`）。
+- **免费试用**：
+  - 官方 Model Studio 新用户免费额度仅在 **中国（北京）区域** 提供，需完成实名认证，自激活/模型发布/审批较晚时间起 90 天有效；不同模型额度独立。
+  - **必须先在 Model Studio 控制台确认 `qwen-image-2.1-turbo` 是否包含剩余免费额度，并开启 “Free Quota Only（仅使用免费额度）”**；否则超额会自动按量付费。
+  - 本工具对该供应商默认预算 0 日元，真实调用需要 `--confirm-free-trial`，且不用于未确认免费额度的付费调用。
+
+### 2.3 Wan 2.7 Image（候选）
+
+- **模型代码**：`wan2.7-image`（标准版；本次不接入更贵的 `wan2.7-image-pro`）。
+- **接口**：Model Studio DashScope 同步多模态接口 `POST {WAN_BASE_URL}/api/v1/services/aigc/multimodal-generation/generation`；请求体为 `input.messages[0].content`（图片对象按序 + 文本提示词）与 `parameters`（`size`、`n:1`、`watermark:false`）；响应图片为有效期 24 小时的 URL，适配器立即下载转为 data URL。
+- **4:5 输出版式（暂定映射）**：`1K = 896*1120`、`2K = 1536*1920`（标准版参考图编辑/生成支持 1K/2K，不支持 4K；像素总范围 768×768–2048×2048）。
+- **参考价格**：公开参考约 `$0.0275–$0.03/张`（北京区域/标准列表有差异；本仓库保守使用 `$0.03/张`，最终以 Model Studio 账单为准）。
+- **免费试用**：与 Qwen 相同，仅中国（北京）区域新用户额度、90 天有效、需实名并确认模型包含免费额度，需在控制台开启 **Free Quota Only**；本工具默认 0 日元付费预算并要求 `--confirm-free-trial`。
+
+---
+
+## 三、统一 Provider 接口与实现（已完成）
+
+### 3.1 代码结构
+
+| 文件 | 职责 |
+| --- | --- |
+| `server/postcards/core.mjs` | 统一错误类型、参考图校验/解析、生成图安全下载（拒绝私网/非 HTTPS）、响应解析、错误码归一化 |
+| `server/postcards/config.mjs` | Provider/模型目录、分辨率/4:5 尺寸映射、估算价格与汇率、环境变量与后台覆盖解析、公开配置投影、预算检查与扣减 |
+| `server/postcards/providers/gemini.mjs` | Gemini Nano Banana 2.1 适配器（`x-goog-api-key` 请求头、`generateContent`、重试与安全降级、仅显式配置时同供应商回退） |
+| `server/postcards/providers/qwen.mjs` | Qwen-Image 2.1 Turbo 适配器（OpenAI 兼容 `/images/generations`，全部参考图 + 统一提示词，`b64_json`/URL 响应） |
+| `server/postcards/providers/wan.mjs` | Wan 2.7 Image 适配器（DashScope 多模态同步接口，全部参考图 + 统一提示词，输出 URL 立即下载） |
+| `server/postcards/providers/index.mjs` | 统一 `generatePostcardImage({ env, config, input, ... })` 调度；只调用当前配置的唯一 Provider，不做跨供应商循环/回退 |
+| `server/postcards.mjs` | BFF 路由与任务编排：按配置选择 Provider、每日额度、总预算守卫、结果合成；保留旧导出兼容测试 |
+| `scripts/postcards-provider-benchmark.mjs` | Phase 2 离线预检（默认 dry-run）与受控真实对比测试脚本（需显式 `--execute --approve`） |
+| `docs/postcards-phase2.env.example` | 本地配置模板（无真实密钥） |
+
+### 3.2 统一接口约定
+
+适配器实现同一契约：
+
+```js
+generatePostcardImage({
+  env,            // Worker env / 本地进程环境（含密钥，不写入日志）
+  config,         // resolvePostcardConfig(...) 的结果（Provider/模型/分辨率/凭据/超时）
+  input,          // 已通过 validateGenerateRequest 的统一请求（images 最多 4 张、原文、风格、模式）
+  textRatio,      // 程序文字区比例（文字仍由程序排版，模型不绘制文字）
+  fetchImpl,      // 可注入（测试用 mock；真实调用使用 fetch）
+  timeoutMs
+}) => {
+  dataUrl, mimeType, base64, model, provider, resolution, usage?
+}
+```
+
+- 所有适配器都接收全部参考照片（最多 4 张，无手动角色分类），发送统一的系统提示词 + 风格提示词；模型只输出 4:5 插画，文字、官方 Logo 与 Slogan 仍由程序叠加。
+- **不自动跨供应商重试**：`generatePostcardImage` 只调度 `config.providerId` 对应适配器；Gemini/Qwen/Wan 都不包含调用其他供应商的分支。`IMAGE_AND_TEXT` 在图片模型安全拦截/无图时降级为程序 `TEXT_ONLY` 是既有本地排版降级，不调用其他供应商，也不产生额外供应商费用。
+- 若需对比其他供应商，必须由负责人显式运行另一条命令/指定另一 Provider，而不是失败后自动切换。
+
+### 3.3 配置项（环境变量 / Worker Secrets）
+
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `POSTCARDS_ENABLED` | 开启（仅 `"false"` 关闭） | 明信片接口开关 |
+| `POSTCARDS_IMAGE_ENABLED` | 关闭 | 图片 Provider 总门禁；必须显式 `"true"` 才允许付费/真实调用；`TEXT_ONLY` 不受影响 |
+| `POSTCARDS_PROVIDER` | `gemini` | 当前 Provider：`gemini` / `qwen` / `wan` |
+| `POSTCARDS_MODEL` | 各 Provider 默认模型 | 统一模型覆盖；也可用 `GEMINI_IMAGE_MODEL` / `QWEN_IMAGE_MODEL` / `WAN_IMAGE_MODEL` |
+| `POSTCARDS_RESOLUTION` | `1K` | 分辨率：Gemini 支持 `1K/2K/4K`；Qwen/Wan 支持 `1K/2K` |
+| `POSTCARDS_DAILY_LIMIT` | `5` | 每账户每日生成/重绘次数上限（现有行为） |
+| `POSTCARDS_TOTAL_BUDGET_JPY` | `0` | 总预算上限（日元估算，0 表示阻止付费图片调用）；预检脚本 Gemini 首轮另硬限制 300 日元 |
+| `POSTCARDS_FX_USD_JPY` | `150` | 仅用于日元估算的美元汇率，可随实际汇率/后台配置调整；不参与真实扣款 |
+| `GEMINI_API_KEY` | 未设置 | Gemini API Key（仅 Gemini 使用；请求通过 `x-goog-api-key` 头发送，不放 URL） |
+| `GEMINI_IMAGE_MODEL` | `gemini-nano-banana-2.1` | Gemini 模型覆盖 |
+| `GEMINI_IMAGE_FALLBACK_MODEL` | 空 | 默认禁用；显式设置时仅允许同供应商模型回退，绝不跨供应商 |
+| `QWEN_API_KEY` / `DASHSCOPE_API_KEY` | 未设置 | Qwen 专用 Key 或通用 DashScope Key |
+| `QWEN_BASE_URL` | 未设置（必填） | 例如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`（或新加坡/其他区域工作区域名） |
+| `QWEN_IMAGE_MODEL` | `qwen-image-2.1-turbo` | Qwen 模型覆盖 |
+| `WAN_API_KEY` / `DASHSCOPE_API_KEY` | 未设置 | Wan 专用 Key 或通用 DashScope Key |
+| `WAN_BASE_URL` | 未设置（必填） | 例如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com`（适配器自动追加接口路径） |
+| `WAN_IMAGE_MODEL` | `wan2.7-image` | Wan 模型覆盖 |
+
+> 安全：`apiKey` 只在服务端内部使用；`publicPostcardConfig()`、`GET /api/v1/postcards` 与预检输出都不会返回密钥或完整 base URL。密钥仅允许放在本机 `%USERPROFILE%\.food-passport\postcards-phase2.env`（不入库）或后续经批准的 Cloudflare Worker Secrets；不得写入 Git、聊天、前端包或日志。
+>
+> 预算：当前服务端预算账本与每日额度一样使用 Worker 内存（`store.budget`），用于本阶段受控验证；正式上线如需跨 isolate/重启持久化、后台重置/审计，需另行批准持久化存储方案。预算按公开列表价 × 可配置汇率**估算**，每次图片任务在调用前预占，失败也保留预占（保守）；真实账单仍以供应商控制台为准。`TEXT_ONLY` 不消耗预算。
+
+### 3.4 管理后台后续接入约定（本次不修改前端/后台 UI）
+
+- `resolvePostcardConfig(env, overrides)` 与 `createPostcardHandler({ config })` 已支持传入**无密钥配置对象**（或返回该对象的函数），覆盖项：
+  ```json
+  {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "resolution": "1K",
+    "dailyLimit": 5,
+    "totalBudgetJpy": 300,
+    "fxUsdJpy": 150
+  }
+  ```
+- 后续管理后台只需：
+  1. 校验并保存上述非密钥字段（可按次/按日持久化）；
+  2. 把保存值作为 `config` 传给 `createPostcardHandler`（或改为从数据库/配置存储读取）；
+  3. 继续通过 Worker Secrets 管理各供应商 API Key 与 Base URL，不在后台页面回显密钥；
+  4. 提供切换 Provider/模型/分辨率、修改每日额度与总预算、查看估算消耗/剩余预算的能力。
+- 当前 `GET /api/v1/postcards` 已增加安全的 `config` 摘要及 `total_budget_jpy` / `budget_spent_jpy` / `budget_remaining_jpy` / `estimated_cost_jpy` 字段，供后续后台/验收读取；前端现有字段与交互不变。
+
+---
+
+## 四、首轮真实测试计划（待批准，尚未执行）
+
+### 4.1 参考素材与固定条件
+
+- **参考照片**：1–4 张 JPG/PNG/WebP，放在本机目录例如 `%USERPROFILE%\.food-passport\postcard-phase2-photos\`；同一批文件按文件名排序后用于所有 Provider 和四种风格，不在测试中临时换图。
+- **固定原文**：脚本默认 `今天的晚餐很温暖 🍜\nCafé — 東京\nA warm dinner worth remembering.`（可由 `--text` 固定覆盖，但所有对比保持相同）。
+- **四种正式风格**：`warm_watercolor`（温暖水彩）、`japanese_manga`（日系漫画）、`vintage_engraving`（复古版画）、`modern_storybook`（现代绘本）。
+- **统一模式**：`IMAGE_AND_TEXT`（4 张参考图上限内全量传入；模型只生成插画，原文与官方 Logo/Slogan 由程序排版）。
+- **输出**：每 Provider × 每风格生成 1 张；输出目录包含 `raw-<provider>-...`（供应商原始图）、`postcard-<provider>-...svg`（程序合成成品）、`comparison.json`（估算成本/用量/配置摘要）与 `comparison.html`（横向对比画廊）。
+
+### 4.2 预算估算（按默认 `POSTCARDS_FX_USD_JPY=150`，仅估算）
+
+| Provider / 模型 | 分辨率 | 单张估算（USD） | 单张估算（JPY） | 4 种风格估算（JPY） |
+| --- | --- | --- | --- | --- |
+| Gemini Nano Banana 2.1 | 1K | `$0.0386`（含 $0.005 输入余量） | ¥5.79 | ¥23.16 |
+| Gemini Nano Banana 2.1 | 2K | `$0.0554` | ¥8.31 | ¥33.24 |
+| Gemini Nano Banana 2.1 | 4K | `$0.118` | ¥17.70 | ¥70.80 |
+| Qwen-Image 2.1 Turbo | 1K/2K | `$0.016` | ¥2.40 | ¥9.60 |
+| Wan 2.7 Image | 1K/2K | `$0.030` | ¥4.50 | ¥18.00 |
+
+- Gemini 首轮 4 风格 1K 估算约 ¥23.16，远低于 **300 日元**硬上限；脚本在每次调用前检查 `已用估算 + 本次估算 ≤ 上限`，超过即停止且不发起请求。300 日元按 1K 估算约可容纳 51 次调用（实际受输入 tokens、汇率、税费与账单延迟影响）。
+- 9,583 日元余额在 1K 下理论可覆盖约 1,600+ 次估算调用，但**该数字仅作量级参考，不构成余额适用性证明**；必须先在 AI Studio Billing 核对项目/余额归属，并在首轮 300 日元内验证扣费。
+- Qwen/Wan 本轮默认 0 日元付费预算，仅在中国（北京）区域免费额度确认且开启 Free Quota Only 后运行；若免费额度不包含对应模型，则暂停该模型测试，不擅自充值。
+
+### 4.3 执行前负责人操作清单
+
+1. **Gemini 余额与 Key**
+   - 登录 <https://aistudio.google.com/billing> 与 Projects：确认目标项目 Billing Tier 为 Paid/Prepay、Prepay 余额显示约 9,583 日元、Auto-reload 关闭。
+   - 在 **同一项目** 创建/选择 `GEMINI_API_KEY`；不要把 Key 发到聊天或提交 Git。
+   - 若页面显示余额为 0、项目仍在 Free Tier、或余额币种/归属与预期不符，先暂停，不调用、不充值；把只读核对结果告知我。
+2. **Qwen / Wan 免费额度**
+   - 登录阿里云 Model Studio（中国北京区域，完成实名认证）：确认新用户免费额度剩余、目标模型 `qwen-image-2.1-turbo` / `wan2.7-image` 是否在免费额度内、90 天有效期；开启 **Free Quota Only**。
+   - 创建对应工作空间 API Key 与 Workspace 专属 Base URL；不要开启自动付费/充值。
+3. **本地配置文件**（不入库）
+   - 复制 `docs/postcards-phase2.env.example` 到 `%USERPROFILE%\.food-passport\postcards-phase2.env`。
+   - 获准执行前保持 `POSTCARDS_IMAGE_ENABLED=false`；批准后将对应 Provider 的 Key、Base URL 与 `POSTCARDS_IMAGE_ENABLED=true` 填入本地文件（仅该本机文件，不写 Cloudflare 生产环境变量）。
+4. **明确批准**
+   - 回复批准真实测试的 Provider（建议顺序：Gemini 单次 1K 探针 → Gemini 四风格 → Qwen/Wan 免费额度四风格）、参考照片目录和预算上限。
+   - 在批准前我只运行离线 dry-run/自动化 mock 测试。
+
+### 4.4 预检与受控执行命令（现在只可运行 dry-run）
+
+```powershell
+# 离线预检（不读真实密钥也可运行；无网络调用、无费用）
+node scripts/postcards-provider-benchmark.mjs --dry-run
+
+# 明确指定本地 env 文件时（不会打印密钥）
+node scripts/postcards-provider-benchmark.mjs --dry-run --provider-env-file "$env:USERPROFILE\.food-passport\postcards-phase2.env"
+
+# ↓↓↓ 以下仅在负责人配置密钥并明确批准后才可执行 ↓↓↓
+# Gemini 第一步：单次 1K 探针（验证 Key/模型可用性与 Prepay 扣费；默认上限 300 JPY）
+node scripts/postcards-provider-benchmark.mjs --execute --approve --provider gemini --resolution 1K --styles warm_watercolor --max-budget-jpy 300 --photos "$env:USERPROFILE\.food-passport\postcard-phase2-photos" --out ".\postcards-phase2-output"
+
+# Gemini 第二步：四种正式风格完整对比（去掉 --styles；同样拒绝超过 300 JPY）
+node scripts/postcards-provider-benchmark.mjs --execute --approve --provider gemini --resolution 1K --max-budget-jpy 300 --photos "$env:USERPROFILE\.food-passport\postcard-phase2-photos" --out ".\postcards-phase2-output"
+
+# Qwen / Wan（仅在确认免费额度并开启 Free Quota Only 后；默认 0 付费预算）
+node scripts/postcards-provider-benchmark.mjs --execute --approve --provider qwen --resolution 1K --confirm-free-trial --photos "$env:USERPROFILE\.food-passport\postcard-phase2-photos" --out ".\postcards-phase2-output"
+node scripts/postcards-provider-benchmark.mjs --execute --approve --provider wan --resolution 1K --confirm-free-trial --photos "$env:USERPROFILE\.food-passport\postcard-phase2-photos" --out ".\postcards-phase2-output"
+```
+
+- 说明：脚本参数使用 `--provider-env-file`（避免与 Node.js 自带 `--env-file` 冲突）。
+- 执行脚本会在每次调用前打印 Provider/模型/分辨率/估算费用/预算上限；任何 Provider 失败即停止，不自动切换/重试另一个 Provider；不执行充值。
+- 执行后核对：`comparison.html` 人工视觉对比；`comparison.json` 记录估算成本与配置摘要；供应商控制台核对实际扣费/免费额度变化（Gemini 用量有约 10 分钟延迟）。
+
+### 4.5 首轮验收观察点
+
+- 模型/Key/余额可用性（Gemini 是否成功扣减 Prepay；是否出现 401/402/403 配置问题）。
+- 四种风格下人物/料理还原、零文字/零 Logo/零印章违规、构图与留白质量；程序层文字不截断、官方 Logo/Slogan 正确叠加。
+- 各 Provider 耗时、失败码、估算 vs 实际扣费差异。
+- 横向对比结论只基于同一参考图/原文/四种风格，不自动跨供应商替代。
+
+---
+
+## 五、已完成的本地验证（无真实 API 调用）
+
+- `npm test`：405/405 通过；`npm run test:workers`：7 文件 22 项通过；`npm run test:built`：4 项通过；`npm run test:postgres`：1 项通过。
+- `node --test tests/postcards-providers.test.mjs`：配置目录/密钥不泄露/管理后台覆盖、预算守卫、Gemini Nano Banana 2.1 默认与显式同供应商回退、Qwen OpenAI 兼容请求、Wan DashScope 请求与输出下载、统一调度不跨供应商、Handler 预算/覆盖集成、dry-run 脚本与未批准拒绝执行。
+- `node --test tests/postcards-server.test.mjs`：既有 BFF 路由、配额、鉴权、Gemini 重试/降级测试全部通过（已按新默认模型与请求头更新断言）。
+- 所有 provider 测试均使用注入的 mock `fetchImpl`，**未访问 Google/Alibaba 网络接口，未读取任何真实密钥，未产生费用**。
+- 前端 `app/` 交互代码与 Demo 站本地渲染未改动；`POSTCARDS_IMAGE_ENABLED` 保持关闭，未部署生产。
+
+---
+
+## 六、参考来源（访问日期 2027-01-02）
+
+- Gemini Nano Banana 2.1 模型与定价：<https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1>
+- Gemini 图像生成文档：<https://ai.google.dev/gemini-api/docs/image-generation>
+- Gemini Billing / Prepay（含 12 个月有效期、402、约 10 分钟延迟）：<https://ai.google.dev/gemini-api/docs/billing>
+- Gemini 开发者定价：<https://ai.google.dev/gemini-api/docs/pricing>
+- Qwen-Image 生成与编辑 API 参考：<https://help.aliyun.com/en/model-studio/qwen-image-generation-and-editing-api-reference>
+- Qwen-Image 2.1 Turbo 模型信息：<https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-1-turbo>
+- Wan 2.7 图像生成与编辑 API 参考：<https://help.aliyun.com/en/model-studio/wan-image-generation-and-editing-api-reference>
+- Wan 2.7 模型信息：<https://help.aliyun.com/en/model-studio/wan-2-7-image>
+- Model Studio 新用户免费额度规则：<https://help.aliyun.com/en/model-studio/new-free-quota>

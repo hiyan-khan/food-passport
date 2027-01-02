@@ -184,7 +184,7 @@ test("Gemini provider retries 429/5xx with 1s and 3s backoff and picks the large
     ] } }] })
   ];
   const fetchImpl = async (url, init) => {
-    calls.push({ url: String(url), body: JSON.parse(init.body) });
+    calls.push({ url: String(url), headers: init.headers, body: JSON.parse(init.body) });
     return responses[calls.length - 1]();
   };
   const result = await generateGeminiPostcardImage({
@@ -197,8 +197,12 @@ test("Gemini provider retries 429/5xx with 1s and 3s backoff and picks the large
   assert.deepEqual(delays, [1000, 3000]);
   assert.equal(calls.length, 3);
   assert.equal(result.model, POSTCARD_PROVIDER_DEFAULT_MODEL);
+  assert.equal(POSTCARD_PROVIDER_DEFAULT_MODEL, "gemini-nano-banana-2.1");
   assert.equal(result.base64, "AAAAAAAA");
-  assert.match(calls[0].url, /models\/gemini-3\.1-flash-image:generateContent\?key=secret-test-key/);
+  assert.match(calls[0].url, /models\/gemini-nano-banana-2\.1:generateContent$/);
+  assert.equal(calls[0].url.includes("key="), false, "API key is sent in the x-goog-api-key header, not the URL");
+  assert.equal(calls[0].headers["x-goog-api-key"], "secret-test-key");
+  assert.equal(calls[0].body.generationConfig.imageConfig.imageSize, "1K");
   assert.match(calls[0].body.systemInstruction.parts[0].text, /Do NOT render ANY text/);
   assert.match(calls[0].body.systemInstruction.parts[0].text, /upper 70% of the 4:5 canvas/);
   assert.match(calls[0].body.contents[0].parts[0].text, /Warm transparent hand-painted watercolor/);
@@ -215,15 +219,15 @@ test("Gemini provider retries empty image with STRICT RETRY and falls back to Pr
     return Response.json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: "BBBB" } }] } }] });
   };
   const result = await generateGeminiPostcardImage({
-    env: { POSTCARDS_IMAGE_ENABLED: "true", GEMINI_API_KEY: "secret-test-key" },
+    env: { POSTCARDS_IMAGE_ENABLED: "true", GEMINI_API_KEY: "secret-test-key", GEMINI_IMAGE_FALLBACK_MODEL: POSTCARD_PROVIDER_FALLBACK_MODEL },
     fetchImpl, sleep: async () => {}, input: {
       style_id: "japanese_manga", mode: POSTCARD_MODES.IMAGE_ONLY, user_text_raw: "",
       images: [{ role: "food", url: DATA_URL, order: 1 }]
     }
   });
   assert.equal(calls.length, 3);
-  assert.match(calls[0].url, /models\/gemini-3\.1-flash-image/);
-  assert.match(calls[1].url, /models\/gemini-3\.1-flash-image/);
+  assert.match(calls[0].url, /models\/gemini-nano-banana-2\.1/);
+  assert.match(calls[1].url, /models\/gemini-nano-banana-2\.1/);
   assert.match(calls[2].url, new RegExp(`models/${POSTCARD_PROVIDER_FALLBACK_MODEL}`));
   assert.match(calls[1].body.systemInstruction.parts[0].text, /STRICT RETRY/);
   assert.match(calls[1].body.contents[0].parts[0].text, /STRICT RETRY/);

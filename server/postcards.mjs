@@ -16,32 +16,33 @@ import {
   estimatePostcardLayout, hasUserText
 } from "../app/postcards/contract.mjs";
 import { renderPostcardSvg, backgroundVariantFor } from "../app/postcards/render.mjs";
+import {
+  PostcardError, PostcardProviderError, parseReferenceImage, resolveReferenceImages,
+  pickLargestInlineImage, sanitizeRetryPrompt
+} from "./postcards/core.mjs";
+import {
+  POSTCARD_PROVIDER_CATALOG, POSTCARD_PROVIDER_IDS, resolvePostcardConfig, publicPostcardConfig,
+  budgetAvailableJpy, canAffordPostcardImage, consumePostcardBudget
+} from "./postcards/config.mjs";
+import {
+  generateGeminiPostcardImage, generateQwenPostcardImage, generateWanPostcardImage,
+  generatePostcardImage, getPostcardProvider, POSTCARD_PROVIDER_ADAPTERS
+} from "./postcards/providers/index.mjs";
+
+export {
+  PostcardError, PostcardProviderError, parseReferenceImage, resolveReferenceImages,
+  pickLargestInlineImage, sanitizeRetryPrompt, generateGeminiPostcardImage,
+  generateQwenPostcardImage, generateWanPostcardImage, generatePostcardImage,
+  getPostcardProvider, POSTCARD_PROVIDER_ADAPTERS, resolvePostcardConfig,
+  publicPostcardConfig, POSTCARD_PROVIDER_CATALOG, POSTCARD_PROVIDER_IDS
+};
 
 export const POSTCARD_JOB_TTL_MS = 24 * 60 * 60 * 1000;
 export const POSTCARD_DEFAULT_DAILY_LIMIT = 5;
-const JPEG_PNG_WEBP = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$/i;
 
-export class PostcardError extends Error {
-  constructor(code, status = 400, detail = "") {
-    super(code);
-    this.name = "PostcardError";
-    this.code = code;
-    this.status = status;
-    this.detail = detail;
-  }
-}
-export class PostcardProviderError extends PostcardError {
-  constructor(code, status = 503, detail = "", { retryable = false, category = "" } = {}) {
-    super(code, status, detail);
-    this.name = "PostcardProviderError";
-    this.retryable = retryable;
-    this.category = category;
-  }
-}
-
-const defaultStore = { jobs: new Map(), quota: new Map() };
+const defaultStore = { jobs: new Map(), quota: new Map(), budget: { spentJpy: 0, entries: [] } };
 export function createPostcardStore() {
-  return { jobs: new Map(), quota: new Map() };
+  return { jobs: new Map(), quota: new Map(), budget: { spentJpy: 0, entries: [] } };
 }
 
 function noStoreHeaders(extra = {}) {
@@ -62,166 +63,12 @@ function errorResponse(error, status = 400) {
   return json({ error: typeof error === "string" ? error : error.code }, status);
 }
 
-function validHttpsReference(url) {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:") return false;
-    const host = parsed.hostname.toLowerCase();
-    if (["localhost", "127.0.0.1", "::1", "0.0.0.0"].includes(host) || host.endsWith(".local") ||
-        /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host) ||
-        /^172\.(?:1[6-9]|2\d|3[01])\./.test(host)) return false;
-    return true;
-  } catch { return false; }
-}
-
-export function parseReferenceImage(url, { maxBytes = 8 * 1024 * 1024 } = {}) {
-  const value = String(url || "").trim();
-  const data = value.match(JPEG_PNG_WEBP);
-  if (data) {
-    const base64 = data[2].replace(/\s+/g, "");
-    const byteLength = Math.floor(base64.length * 3 / 4);
-    if (!base64 || byteLength > maxBytes) throw new PostcardError("invalid_image_url", 400);
-    return { mimeType: data[1].toLowerCase(), base64 };
-  }
-  if (!validHttpsReference(value)) throw new PostcardError("invalid_image_url", 400);
-  return { remoteUrl: value };
-}
-
-export async function resolveReferenceImages(images, { fetchImpl = fetch, timeoutMs = 15000, maxBytes = 8 * 1024 * 1024 } = {}) {
-  const resolved = [];
-  for (const image of images) {
-    const parsed = parseReferenceImage(image.url, { maxBytes });
-    if (parsed.base64) { resolved.push({ ...parsed, role: image.role }); continue; }
-    const signal = typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(timeoutMs) : undefined;
-    let response;
-    try {
-      response = await fetchImpl(parsed.remoteUrl, { redirect: "manual", signal });
-    } catch {
-      throw new PostcardError("reference_image_fetch_failed", 400);
-    }
-    if (!response?.ok || response.type === "opaqueredirect") throw new PostcardError("reference_image_fetch_failed", 400);
-    const type = String(response.headers?.get?.("content-type") || "").split(";")[0].toLowerCase();
-    if (!["image/png", "image/jpeg", "image/webp"].includes(type)) throw new PostcardError("reference_image_type_unsupported", 400);
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length > maxBytes) throw new PostcardError("reference_image_too_large", 413);
-    let binary = "";
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    resolved.push({ mimeType: type, base64: btoa(binary), role: image.role });
-  }
-  return resolved;
-}
-
-export function pickLargestInlineImage(data) {
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const images = parts.filter((part) => part?.inlineData?.data && part.inlineData.mimeType);
-  if (!images.length) return null;
-  return images.sort((left, right) => right.inlineData.data.length - left.inlineData.data.length)[0].inlineData;
-}
-
-export function sanitizeRetryPrompt(prompt) {
-  // Keep the zero-text rule explicit while removing polite/redundant phrasing
-  // on the single safety/empty-image retry.
-  const cleaned = String(prompt || "")
-    .replace(/\b(?:please|kindly|beautifully|gorgeously|nicely)\b/gi, " ")
-    .replace(/\s+/g, " ").trim();
-  return `${cleaned}\nSTRICT RETRY: Return exactly one image with zero text, zero letters, zero numbers, zero logos, zero stamps and zero frames.`;
-}
-
-async function geminiRequestOnce({ fetchImpl, env, prompt, images, model, size = "1K", timeoutMs = 30000 }) {
-  const apiKey = env.GEMINI_API_KEY;
-  if (!apiKey) throw new PostcardProviderError("provider_unavailable", 503, "", { category: "config" });
-  const refParts = images.map((image) => ({ inlineData: { mimeType: image.mimeType, data: image.base64 } }));
-  const userText = [
-    prompt.combinedLayoutClause || "",
-    prompt.stylePrompt || "",
-    `Input images: ${images.length}. Use each uploaded person/dish once; never add unuploaded people, dishes, scenery, text, logos or frames.`,
-    "Return only the 4:5 illustration image."
-  ].filter(Boolean).join("\n\n");
-  const parts = [{ text: userText }, ...refParts];
-  const body = {
-    systemInstruction: { parts: [{ text: prompt.systemPrompt }] },
-    contents: [{ role: "user", parts }],
-    generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "4:5", imageSize: size } }
-  };
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const signal = typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(timeoutMs) : undefined;
-  let response;
-  try {
-    response = await fetchImpl(url, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
-  } catch (error) {
-    throw new PostcardProviderError("provider_transport_error", 503, "", { retryable: true, category: error?.name === "TimeoutError" ? "timeout" : "transport" });
-  }
-  if (!response) throw new PostcardProviderError("provider_transport_error", 503, "", { retryable: true, category: "transport" });
-  if (response.status === 429) throw new PostcardProviderError("provider_rate_limited", 429, "", { retryable: true, category: "rate_limit" });
-  if (response.status >= 500) throw new PostcardProviderError("provider_unavailable", 503, "", { retryable: true, category: "upstream_5xx" });
-  if (response.status === 400 || response.status === 403) throw new PostcardProviderError("provider_safety_blocked", 422, "", { retryable: false, category: "safety" });
-  if (!response.ok) throw new PostcardProviderError("provider_error", 502, "", { retryable: false, category: `http_${response.status}` });
-  let data;
-  try { data = await response.json(); } catch { throw new PostcardProviderError("provider_invalid_json", 502, "", { category: "invalid_json" }); }
-  const best = pickLargestInlineImage(data);
-  if (!best) {
-    const finish = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "NO_IMAGE_RETURNED";
-    throw new PostcardProviderError(finish === "SAFETY" || finish === "PROHIBITED_CONTENT" ? "provider_safety_blocked" : "provider_no_image", 422, String(finish), { category: "no_image" });
-  }
-  if (!/^image\/(?:png|jpeg|webp)$/i.test(best.mimeType)) throw new PostcardProviderError("provider_invalid_image_type", 502, "", { category: "invalid_image" });
-  const base64 = String(best.data).replace(/\s+/g, "");
-  return { mimeType: best.mimeType.toLowerCase(), base64, dataUrl: `data:${best.mimeType.toLowerCase()};base64,${base64}`, model };
-}
-
-export async function generateGeminiPostcardImage({
-  env, fetchImpl = fetch, input, textRatio, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  model = env.GEMINI_IMAGE_MODEL || POSTCARD_PROVIDER_DEFAULT_MODEL,
-  fallbackModel = env.GEMINI_IMAGE_FALLBACK_MODEL || POSTCARD_PROVIDER_FALLBACK_MODEL,
-  timeoutMs = 30000, size = "1K"
-} = {}) {
-  if (env?.POSTCARDS_IMAGE_ENABLED !== "true") {
-    throw new PostcardProviderError("provider_unavailable", 503, "", { category: "disabled" });
-  }
-  if (!env?.GEMINI_API_KEY) throw new PostcardProviderError("provider_unavailable", 503, "", { category: "config" });
-  const images = await resolveReferenceImages(input.images, { fetchImpl });
-  const prompt = buildPostcardImagePrompt({ styleId: input.style_id, mode: input.mode, textRatio });
-  const layoutClause = prompt.systemPrompt.split("3. Layout Adaptation Mode (injected by backend)").at(-1)?.trim() || "";
-  const requestPrompt = { ...prompt, combinedLayoutClause: layoutClause };
-  const tryWithRetry = async (targetModel, promptToUse) => {
-    let lastError;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        return await geminiRequestOnce({ fetchImpl, env, prompt: promptToUse, images, model: targetModel, size, timeoutMs });
-      } catch (error) {
-        lastError = error;
-        const retryable = error instanceof PostcardProviderError && error.retryable;
-        const noImage = error instanceof PostcardProviderError && ["no_image", "safety"].includes(error.category);
-        if (noImage && attempt === 0) {
-          promptToUse = {
-            ...promptToUse,
-            stylePrompt: sanitizeRetryPrompt(promptToUse.stylePrompt),
-            systemPrompt: `${promptToUse.systemPrompt}\nSTRICT RETRY: Return exactly one image with zero text, zero letters, zero numbers, zero logos, zero stamps and zero frames.`
-          };
-          continue;
-        }
-        if (!retryable || attempt >= 2) break;
-        await sleep(attempt === 0 ? 1000 : 3000);
-      }
-    }
-    throw lastError;
-  };
-  try {
-    return await tryWithRetry(model, requestPrompt);
-  } catch (firstError) {
-    if (firstError instanceof PostcardProviderError && ["no_image", "safety"].includes(firstError.category) && fallbackModel && fallbackModel !== model) {
-      try {
-        return await tryWithRetry(fallbackModel, requestPrompt);
-      } catch { /* report the primary failure below */ }
-    }
-    throw firstError;
-  }
-}
-
 function quotaKey(userId, nowMs) {
   return `${userId}:${new Date(nowMs).toISOString().slice(0, 10)}`;
 }
-function quotaLimit(env, explicit) {
+function quotaLimit(env, explicit, config = null) {
   if (Number.isInteger(explicit) && explicit > 0) return explicit;
+  if (Number.isInteger(config?.dailyLimit) && config.dailyLimit > 0) return config.dailyLimit;
   const parsed = Number(env?.POSTCARDS_DAILY_LIMIT);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : POSTCARD_DEFAULT_DAILY_LIMIT;
 }
@@ -272,6 +119,10 @@ function publicJob(job) {
     created_at: job.createdAt, updated_at: job.updatedAt, attempts: job.attempts,
     result: job.result || null
   };
+  if (job.provider) base.provider = job.provider;
+  if (job.model) base.model = job.model;
+  if (job.resolution) base.resolution = job.resolution;
+  if (Number.isFinite(job.costEstimateJpy)) base.cost_estimate_jpy = job.costEstimateJpy;
   if (job.status === "FAILED") base.error = job.error || "generation_failed";
   if (job.degraded) base.degraded = true;
   if (job.fallbackReason) base.fallback_reason = job.fallbackReason;
@@ -283,9 +134,14 @@ function providerErrorCode(error) {
   return "generation_failed";
 }
 
-function createJobRecord(input, nowMs, id) {
+function createJobRecord(input, nowMs, id, runtimeConfig = null) {
   return {
     id, input, mode: input.mode, status: "PENDING",
+    provider: runtimeConfig?.providerId || null,
+    model: runtimeConfig?.model || null,
+    resolution: runtimeConfig?.resolution || null,
+    costEstimateJpy: Number.isFinite(runtimeConfig?.estimateJpy) ? runtimeConfig.estimateJpy : null,
+    runtimeConfig,
     createdAt: new Date(nowMs).toISOString(), updatedAt: new Date(nowMs).toISOString(),
     attempts: 0, result: null, svg: "", error: null, degraded: false, fallbackReason: null
   };
@@ -294,9 +150,20 @@ function createJobRecord(input, nowMs, id) {
 export function createPostcardHandler({
   env = {}, fetchImpl = fetch, authenticate, generateImage, brandSvg,
   store = defaultStore, now = () => Date.now(), randomUUID = () => crypto.randomUUID(),
-  dailyLimit, sleep, timeoutMs = 30000
+  dailyLimit, sleep, timeoutMs = null, config: configOverrides = null
 } = {}) {
-  const generate = generateImage || (async (args) => generateGeminiPostcardImage({ env, fetchImpl, sleep, timeoutMs, ...args }));
+  const hasInjectedGenerator = typeof generateImage === "function";
+  const resolveRequestConfig = async () => {
+    const override = typeof configOverrides === "function" ? await configOverrides() : configOverrides;
+    return resolvePostcardConfig(env, override);
+  };
+  const generate = generateImage || (async (args) => {
+    const runtime = args.config || await resolveRequestConfig();
+    return generatePostcardImage({
+      env, fetchImpl, sleep, input: args.input, textRatio: args.textRatio,
+      config: runtime, timeoutMs: timeoutMs ?? runtime.timeoutMs
+    });
+  });
   async function readJson(request, maxBytes = 16 * 1024 * 1024) {
     const contentLength = Number(request.headers.get("content-length") || 0);
     if (contentLength > maxBytes) throw new PostcardError("payload_too_large", 413);
@@ -320,7 +187,7 @@ export function createPostcardHandler({
       let degraded = false, fallbackReason = null;
       if (mode === POSTCARD_MODES.IMAGE_ONLY || mode === POSTCARD_MODES.IMAGE_AND_TEXT) {
         try {
-          const image = await generate({ input, textRatio: layout.textRatio, layout });
+          const image = await generate({ input, textRatio: layout.textRatio, layout, config: job.runtimeConfig });
           if (!image?.dataUrl) throw new PostcardProviderError("provider_no_image", 422, "", { category: "no_image" });
           baseImageUrl = image.dataUrl;
           job.providerModel = image.model || null;
@@ -357,6 +224,8 @@ export function createPostcardHandler({
         text_ratio: rendered.textRatio, illust_ratio: rendered.illustRatio,
         line_count: rendered.lineCount, brand_overlay: rendered.brandOverlay,
         degraded, ...(fallbackReason ? { fallback_reason: fallbackReason } : {}),
+        ...(job.provider ? { provider: job.provider } : {}),
+        ...(job.resolution ? { resolution: job.resolution } : {}),
         ...(job.providerModel ? { provider_model: job.providerModel } : {})
       };
       job.status = "SUCCEEDED";
@@ -372,15 +241,26 @@ export function createPostcardHandler({
   async function createAndMaybeStart(request, ctx, input, user, { regeneratedFrom = null } = {}) {
     const nowMs = now();
     cleanup(store, nowMs);
-    const limit = quotaLimit(env, dailyLimit);
+    const runtimeConfig = await resolveRequestConfig();
+    const needsImage = input.mode === POSTCARD_MODES.IMAGE_ONLY || input.mode === POSTCARD_MODES.IMAGE_AND_TEXT;
+    // Budgets only gate paid image providers; TEXT_ONLY remains free. When the
+    // provider is not configured at all, the provider path still returns the
+    // existing provider_unavailable failure (422 job failure).
+    if (needsImage && !hasInjectedGenerator && runtimeConfig.ready && !canAffordPostcardImage(store, runtimeConfig)) {
+      throw new PostcardError("budget_exhausted", 402);
+    }
+    const limit = quotaLimit(env, dailyLimit, runtimeConfig);
     const quota = consumeQuota(store, user.id, limit, nowMs);
     const id = `pc_${String(randomUUID()).replace(/-/g, "").slice(-20)}`;
-    const job = createJobRecord(input, nowMs, id);
+    const job = createJobRecord(input, nowMs, id, runtimeConfig);
     job.request = request;
     job.userId = user.id;
     job.regeneratedFrom = regeneratedFrom;
     job.quota = quota;
     store.jobs.set(id, job);
+    if (needsImage && !hasInjectedGenerator && runtimeConfig.ready && runtimeConfig.pricingKnown) {
+      consumePostcardBudget(store, runtimeConfig, { jobId: id, nowMs });
+    }
     if (ctx && typeof ctx.waitUntil === "function") {
       const pendingBody = publicJob(job);
       ctx.waitUntil(processJob(job));
@@ -426,11 +306,17 @@ export function createPostcardHandler({
     try {
       if (path === "/api/v1/postcards") {
         cleanup(store, now());
+        const runtimeConfig = await resolveRequestConfig();
         const jobs = [...store.jobs.values()].filter((job) => job.userId === user.id)
           .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))
           .map(publicJob);
-        return json({ jobs, daily_limit: quotaLimit(env, dailyLimit),
-          used_today: Number(store.quota.get(quotaKey(user.id, now())) || 0) });
+        return json({ jobs, daily_limit: quotaLimit(env, dailyLimit, runtimeConfig),
+          used_today: Number(store.quota.get(quotaKey(user.id, now())) || 0),
+          config: publicPostcardConfig(runtimeConfig),
+          total_budget_jpy: runtimeConfig.totalBudgetJpy,
+          budget_spent_jpy: Number(store.budget?.spentJpy || 0),
+          budget_remaining_jpy: budgetAvailableJpy(store, runtimeConfig),
+          estimated_cost_jpy: runtimeConfig.estimateJpy });
       }
       if (path === "/api/v1/postcards/generate") {
         const body = await readJson(request);

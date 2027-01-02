@@ -3,6 +3,7 @@
 > **文档状态**：V1.0 正式冻结（美术研发与场景验证阶段结束，待进入 OpenCode 开发阶段）
 > **适用范围**：Web、Android、iOS 共用后端服务
 > **约束声明**：本规范仅作研发交付与归档使用，不涉及网站、App、数据库改动或线上部署；所有无法由当前环境确切核实的 API 模型快照 ID 与实时单价均已明确标记为 **「待核查」**，不作猜测。
+> **Phase 2 方案调整（2027-01-02）**：多供应商接入、Gemini Nano Banana 2.1 优先方案、Qwen-Image 2.1 Turbo / Wan 2.7 候选适配、预算守卫与真实测试配置说明见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md)。
 
 ---
 

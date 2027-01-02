@@ -23,7 +23,7 @@ export const POSTCARD_MODES = Object.freeze({
 export const POSTCARD_IMAGE_ROLES = Object.freeze(["person_group", "food", "environment"]);
 export const POSTCARD_MAX_IMAGES = 4;
 export const POSTCARD_MAX_TEXT_LENGTH = 8000;
-export const POSTCARD_PROVIDER_DEFAULT_MODEL = "gemini-3.1-flash-image";
+export const POSTCARD_PROVIDER_DEFAULT_MODEL = "gemini-nano-banana-2.1";
 export const POSTCARD_PROVIDER_FALLBACK_MODEL = "gemini-3-pro-image";
 export const POSTCARD_FONT_STACKS = Object.freeze({
   warm_watercolor: '"LXGW WenKai", "Klee One", "Noto Serif CJK SC", "Noto Serif CJK JP", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif',
