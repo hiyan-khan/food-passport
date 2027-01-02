@@ -76,15 +76,15 @@ test("TEXT_ONLY generates a full SVG postcard without an AI provider and enforce
   assert.match(image.headers.get("Content-Type"), /^image\/svg\+xml/);
   assert.equal(image.headers.get("Cache-Control"), "no-store");
   const svg = await image.text();
-  assert.match(svg, /data-postcard-style="japanese_manga"/);
+  assert.match(svg, /data-postcard-style="illustrated_travel_journal"/);
   assert.match(svg, /今日の夕食 🍜/);
-  assert.match(svg, /class="postcard-brand-overlay"/);
+  assert.match(svg, /class="postcard-brand-overlay postcard-brand-logo"/);
   assert.ok(!svg.includes("postcard-illustration"));
   const regenerate = await handler(request("POST", `/api/v1/postcards/${job.job_id}/regenerate`, { style_id: "modern_storybook" }));
   assert.equal(regenerate.status, 200);
   const second = await regenerate.json();
   assert.equal(second.status, "SUCCEEDED");
-  assert.equal(second.result.style_id, "modern_storybook");
+  assert.equal(second.result.style_id, "illustrated_travel_journal");
   assert.equal(second.regenerated_from, job.job_id);
   const limited = await handler(request("POST", "/api/v1/postcards/generate", { checkin_id: "chk_2", style_id: "warm_watercolor", user_text_raw: "third" }));
   assert.equal(limited.status, 429);
@@ -111,13 +111,13 @@ test("IMAGE_ONLY calls the configured illustration provider and composites Logo 
   assert.equal(job.status, "SUCCEEDED");
   assert.equal(job.mode, "IMAGE_ONLY");
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].input.style_id, "vintage_engraving");
+  assert.equal(calls[0].input.style_id, "illustrated_travel_journal");
   assert.ok(calls[0].textRatio === 0);
   const svg = await (await handler(request("GET", `/api/v1/postcards/${job.job_id}/image`))).text();
   assert.match(svg, /class="postcard-illustration"/);
   assert.ok(!svg.includes("postcard-user-text"));
-  assert.match(svg, /class="postcard-brand-overlay"/);
-  assert.match(svg, /vintage_engraving/);
+  assert.match(svg, /class="postcard-brand-overlay postcard-brand-logo"/);
+  assert.match(svg, /illustrated_travel_journal/);
 });
 
 test("IMAGE_AND_TEXT degrades to programmatic TEXT_ONLY when no image is returned", async () => {
@@ -140,7 +140,7 @@ test("IMAGE_AND_TEXT degrades to programmatic TEXT_ONLY when no image is returne
   const svg = await (await handler(request("GET", `/api/v1/postcards/${job.job_id}/image`))).text();
   assert.ok(!svg.includes("postcard-illustration"));
   assert.match(svg, /Original words survive/);
-  assert.match(svg, /class="postcard-brand-overlay"/);
+  assert.match(svg, /class="postcard-brand-overlay postcard-brand-logo"/);
 });
 
 test("image modes fail closed when no provider/key is configured, while text-only still works", async () => {
@@ -204,8 +204,11 @@ test("Gemini provider retries 429/5xx with 1s and 3s backoff and picks the large
   assert.equal(calls[0].headers["x-goog-api-key"], "secret-test-key");
   assert.equal(calls[0].body.generationConfig.imageConfig.imageSize, "1K");
   assert.match(calls[0].body.systemInstruction.parts[0].text, /Do NOT render ANY text/);
-  assert.match(calls[0].body.systemInstruction.parts[0].text, /upper 70% of the 4:5 canvas/);
-  assert.match(calls[0].body.contents[0].parts[0].text, /Warm transparent hand-painted watercolor/);
+  assert.match(calls[0].body.systemInstruction.parts[0].text, /CRITICAL EMPTY TEXT ZONE/);
+  assert.match(calls[0].body.systemInstruction.parts[0].text, /0–78% of the width/);
+  assert.match(calls[0].body.systemInstruction.parts[0].text, /upper 36% of the height MUST stay 100% empty/);
+  assert.match(calls[0].body.contents[0].parts[0].text, /LAYOUT LOCK: the top-left 78% width × 36% height rectangle must be completely blank cream paper/);
+  assert.match(calls[0].body.contents[0].parts[0].text, /Culipassia signature Illustrated Travel Journal/);
   assert.deepEqual(calls[0].body.contents[0].parts[1].inlineData, { mimeType: "image/png", data: DATA_URL.split(",")[1] });
   assert.equal(calls[0].body.generationConfig.imageConfig.aspectRatio, "4:5");
   assert.equal(calls[0].body.generationConfig.responseModalities[0], "IMAGE");

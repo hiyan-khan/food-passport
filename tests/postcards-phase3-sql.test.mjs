@@ -20,10 +20,10 @@ test("Phase 3 SQL migration applies and RPCs enforce atomic reservation, favorit
     assert.equal(bucket.rows[0].public, false);
     const user = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
     const job = {
-      job_id: "pc_sql_test1", checkin_id: "chk_sql1", style_id: "warm_watercolor", mode: "TEXT_ONLY",
+      job_id: "pc_sql_test1", checkin_id: "chk_sql1", style_id: "illustrated_travel_journal", mode: "TEXT_ONLY",
       provider: "gemini", model: "gemini-nano-banana-2.1", resolution: "1K",
       cost_estimate_jpy: 5.79, cost_estimate_usd: 0.0386,
-      request_json: { checkin_id: "chk_sql1", style_id: "warm_watercolor", mode: "TEXT_ONLY", reference_image_count: 0 },
+      request_json: { checkin_id: "chk_sql1", style_id: "illustrated_travel_journal", mode: "TEXT_ONLY", reference_image_count: 0 },
       client_request_id: "req-sql-0001"
     };
     const reserve = async (overrides = {}) => (await db.query(
@@ -47,7 +47,7 @@ test("Phase 3 SQL migration applies and RPCs enforce atomic reservation, favorit
       svg_object_key: "users/a/postcards/pc_sql_test1.svg", duration_ms: 123
     })]);
     const favorite = await db.query("select public.fp_postcard_set_favorite($1,$2,$3,$4,$5,$6,$7,$8,$9) v", [
-      user, "visit_sql1", "pc_sql_test1", "rest1", "warm_watercolor", "TEXT_ONLY", 0, "{}", true
+      user, "visit_sql1", "pc_sql_test1", "rest1", "illustrated_travel_journal", "TEXT_ONLY", 0, "{}", true
     ]);
     assert.equal(Boolean(favorite.rows[0].v.favorite), true);
     assert.equal((await db.query("select public.fp_postcard_list_favorites($1) v", [user])).rows[0].v.length, 1);
@@ -63,7 +63,30 @@ test("Phase 3 SQL migration applies and RPCs enforce atomic reservation, favorit
     assert.deepEqual(deleted.object_keys, ["users/a/postcards/pc_sql_test1.svg"]);
     const tombstone = (await db.query("select * from fp_postcards.jobs where job_id = 'pc_sql_test1'")).rows[0];
     assert.ok(tombstone.deleted_at);
-    assert.deepEqual(tombstone.request_json, { checkin_id: "chk_sql1", style_id: "warm_watercolor", mode: "TEXT_ONLY" });
+    assert.deepEqual(tombstone.request_json, { checkin_id: "chk_sql1", style_id: "illustrated_travel_journal", mode: "TEXT_ONLY" });
+    // Phase 4 isolated test station state and admin console state use separate tables/RPCs.
+    assert.deepEqual((await db.query("select public.fp_postcard_test_state_read('station-a') v")).rows[0].v, { revision: 0, snapshot: null });
+    const snap1 = { schemaVersion: 3, visits: [] };
+    assert.deepEqual((await db.query("select public.fp_postcard_test_state_write('station-a', 0, $1) v", [JSON.stringify(snap1)])).rows[0].v, { conflict: false, revision: 1 });
+    const conflict = (await db.query("select public.fp_postcard_test_state_write('station-a', 0, $1) v", [JSON.stringify({ schemaVersion: 3, visits: [{ id: "x" }] })])).rows[0].v;
+    assert.equal(conflict.conflict, true);
+    assert.equal(conflict.revision, 1);
+    assert.deepEqual((await db.query("select public.fp_postcard_test_state_write('station-a', 1, $1) v", [JSON.stringify({ schemaVersion: 3, visits: [{ id: "x" }] })])).rows[0].v, { conflict: false, revision: 2 });
+    assert.equal((await db.query("select public.fp_postcard_test_state_read('station-a') v")).rows[0].v.snapshot.visits[0].id, "x");
+    assert.deepEqual((await db.query("select public.fp_postcard_test_state_read('station-b') v")).rows[0].v, { revision: 0, snapshot: null });
+    assert.equal((await db.query("select public.fp_postcard_test_state_write('station-a', 2, null) v")).rows[0].v.error, "invalid_snapshot");
+    const consoleBefore = (await db.query("select public.fp_postcard_test_console_read() v")).rows[0].v;
+    assert.equal(consoleBefore.version, 0);
+    const consoleState = { ...consoleBefore.state, audit: [{ at: "2027-01-03T00:00:00Z", action: "postcards.config" }] };
+    assert.equal((await db.query("select public.fp_postcard_test_console_write($1, $2) v", [0, JSON.stringify(consoleState)])).rows[0].v, true);
+    assert.equal((await db.query("select public.fp_postcard_test_console_write($1, $2) v", [0, JSON.stringify(consoleState)])).rows[0].v, false);
+    const consoleAfter = (await db.query("select public.fp_postcard_test_console_read() v")).rows[0].v;
+    assert.equal(consoleAfter.version, 1);
+    assert.equal(consoleAfter.state.audit[0].action, "postcards.config");
+    for (const fn of ["fp_postcard_test_state_read(text)", "fp_postcard_test_state_write(text,bigint,jsonb)", "fp_postcard_test_console_read()", "fp_postcard_test_console_write(bigint,jsonb)", "fp_postcard_reserve_job(uuid,jsonb,integer,integer,numeric,boolean)"]) {
+      assert.equal((await db.query("select has_function_privilege('anon', $1, 'execute') ok", [fn])).rows[0].ok, false, `anon must not execute ${fn}`);
+      assert.equal((await db.query("select has_function_privilege('service_role', $1, 'execute') ok", [fn])).rows[0].ok, true, `service_role must execute ${fn}`);
+    }
     // Deleting the account cascades database rows (object cleanup is handled by the Worker purge helper).
     await db.query("delete from auth.users where id = $1", [user]);
     assert.equal((await db.query("select count(*)::int n from fp_postcards.jobs")).rows[0].n, 0);

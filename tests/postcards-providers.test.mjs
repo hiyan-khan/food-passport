@@ -29,7 +29,7 @@ function request(method, path, body) {
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 }
-function providerInput(styleId = "warm_watercolor", mode = POSTCARD_MODES.IMAGE_AND_TEXT, text = "Warm dinner 東京") {
+function providerInput(styleId = "illustrated_travel_journal", mode = POSTCARD_MODES.IMAGE_AND_TEXT, text = "Warm dinner 東京") {
   return { style_id: styleId, mode, user_text_raw: text, images: [{ role: "food", url: DATA_URL, order: 1 }] };
 }
 async function rejection(promise) {
@@ -188,6 +188,27 @@ test("Gemini adapter uses Nano Banana 2.1 defaults, header authentication and ex
   }
 });
 
+test("POSTCARDS_NO_AUTO_RETRY disables Gemini transport and empty-image retries for controlled test budgets", async () => {
+  const calls = [];
+  const delays = [];
+  const error = await rejection(generateGeminiPostcardImage({
+    env: { POSTCARDS_IMAGE_ENABLED: "true", GEMINI_API_KEY: "secret-test-key", POSTCARDS_NO_AUTO_RETRY: "true" },
+    fetchImpl: async (url, init) => { calls.push({ url: String(url), body: JSON.parse(init.body) }); return new Response("{}", { status: 503 }); },
+    sleep: async (ms) => { delays.push(ms); }, input: providerInput()
+  }));
+  assert.equal(error.code, "provider_unavailable");
+  assert.equal(calls.length, 1, "one failed provider call, no automatic retry");
+  assert.deepEqual(delays, []);
+  const emptyCalls = [];
+  const emptyError = await rejection(generateGeminiPostcardImage({
+    env: { POSTCARDS_IMAGE_ENABLED: "true", GEMINI_API_KEY: "secret-test-key", POSTCARDS_NO_AUTO_RETRY: "true" },
+    fetchImpl: async (url) => { emptyCalls.push(String(url)); return Response.json({ candidates: [{ finishReason: "NO_IMAGE_RETURNED", content: { parts: [] } }] }); },
+    sleep: async () => {}, input: providerInput()
+  }));
+  assert.equal(emptyError.code, "provider_no_image");
+  assert.equal(emptyCalls.length, 1, "one empty-image attempt, no automatic retry");
+});
+
 test("Qwen-Image 2.1 Turbo adapter sends all reference photos through the OpenAI-compatible endpoint", async () => {
   const calls = [];
   const fetchImpl = async (url, init) => {
@@ -210,7 +231,8 @@ test("Qwen-Image 2.1 Turbo adapter sends all reference photos through the OpenAI
   assert.equal(calls[0].body.watermark, false);
   assert.deepEqual(calls[0].body.image, [DATA_URL]);
   assert.match(calls[0].body.prompt, /Do NOT render ANY text/);
-  assert.match(calls[0].body.prompt, /Hand-tinted 19th-century copperplate engraving/);
+  assert.match(calls[0].body.prompt, /Culipassia signature Illustrated Travel Journal/);
+  assert.match(calls[0].body.prompt, /30–40%/);
 
   const calls2K = [];
   const result2K = await generateQwenPostcardImage({
@@ -271,8 +293,9 @@ test("Wan 2.7 image adapter uses DashScope multimodal endpoint, downloads output
   assert.equal(calls[0].body.parameters.watermark, false);
   assert.equal(calls[0].body.input.messages[0].role, "user");
   assert.equal(calls[0].body.input.messages[0].content[0].image, DATA_URL);
-  assert.match(calls[0].body.input.messages[0].content[1].text, /Style: Contemporary illustrated picture-book artwork/);
-  assert.match(calls[0].body.input.messages[0].content[1].text, /lower 30%/);
+  assert.match(calls[0].body.input.messages[0].content[1].text, /Culipassia signature Illustrated Travel Journal/);
+  assert.match(calls[0].body.input.messages[0].content[1].text, /upper 36% of the height MUST stay 100% empty/);
+  assert.match(calls[0].body.input.messages[0].content[1].text, /lower-right corner for the programmatic three-tier brand signature/);
   assert.equal(calls[1].url, "https://cdn.example.com/wan.png");
 
   const calls2K = [];
@@ -470,10 +493,7 @@ test("dry-run preflight prints the Phase 2 plan without keys, photos, network ca
   assert.match(stdout, /gemini-nano-banana-2\.1/);
   assert.match(stdout, /qwen-image-2\.1-turbo/);
   assert.match(stdout, /wan2\.7-image/);
-  assert.match(stdout, /warm_watercolor \(温暖水彩\)/);
-  assert.match(stdout, /japanese_manga \(日系漫画\)/);
-  assert.match(stdout, /vintage_engraving \(复古版画\)/);
-  assert.match(stdout, /modern_storybook \(现代绘本\)/);
+  assert.match(stdout, /illustrated_travel_journal \(手绘旅行手账\)/);
   assert.match(stdout, /300 JPY/);
   assert.match(stdout, /No automatic cross-provider retry/);
   assert.match(stdout, /Tokyo/);

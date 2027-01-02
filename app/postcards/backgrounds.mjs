@@ -1,9 +1,10 @@
-// Deterministic paper-texture / abstract decoration pool for TEXT_ONLY
-// postcards. Each style has four independently composed variants (16 total).
-// The same descriptors drive both the committed SVG asset pool and the
-// isomorphic SVG renderer. No AI image is fabricated for TEXT_ONLY.
+// Deterministic paper-texture / hand-drawn decoration pool for TEXT_ONLY
+// postcards in the single Culipassia "Illustrated Travel Journal" style.
+// Four independently composed variants; the same descriptors drive both the
+// committed SVG asset pool and the isomorphic SVG renderer. No AI image is
+// fabricated for TEXT_ONLY.
 
-import { TARGET_CANVAS, normalizeStyleId, styleById } from "./contract.mjs";
+import { POSTCARD_STYLE_ID, TARGET_CANVAS, styleById } from "./contract.mjs";
 
 export const BACKGROUND_VARIANTS_PER_STYLE = 4;
 
@@ -14,14 +15,13 @@ function prng(seed) {
     return state / 4294967296;
   };
 }
-function seedFor(styleId, variant) {
-  const order = styleById(styleId)?.order || 1;
-  return (order * 2654435761 + (variant + 1) * 40503) >>> 0;
+function seedFor(variant) {
+  return (2654435761 + (variant + 1) * 40503) >>> 0;
 }
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 export function backgroundVariantFor(styleId, seedText = "") {
-  const text = `${normalizeStyleId(styleId)}|${String(seedText ?? "")}`;
+  const text = `${POSTCARD_STYLE_ID}|${String(seedText ?? "")}`;
   let hash = 2166136261;
   for (let index = 0; index < text.length; index++) {
     hash ^= text.charCodeAt(index);
@@ -31,50 +31,50 @@ export function backgroundVariantFor(styleId, seedText = "") {
 }
 
 export function renderPaperBackground(styleId, variant = 0, { width = TARGET_CANVAS.width, height = TARGET_CANVAS.height } = {}) {
-  const style = styleById(normalizeStyleId(styleId));
+  const style = styleById(styleId) || styleById(POSTCARD_STYLE_ID);
   const v = ((Number(variant) || 0) % BACKGROUND_VARIANTS_PER_STYLE + BACKGROUND_VARIANTS_PER_STYLE) % BACKGROUND_VARIANTS_PER_STYLE;
-  const random = prng(seedFor(style.id, v));
+  const random = prng(seedFor(v));
   const parts = [];
   parts.push(`<rect width="${width}" height="${height}" fill="${style.paper}"/>`);
-  parts.push(`<rect width="${width}" height="${height}" fill="url(#paper-wash)" opacity="0.85"/>`);
-  // Deterministic paper fibres / speckles.
+  parts.push(`<rect width="${width}" height="${height}" fill="url(#paper-wash)" opacity="0.88"/>`);
+  // Subtle paper fibres / speckles.
   const dots = [];
-  for (let index = 0; index < 140; index++) {
+  for (let index = 0; index < 120; index++) {
     const x = Math.round(random() * width);
     const y = Math.round(random() * height);
-    const r = (random() * 2.1 + 0.5).toFixed(1);
-    dots.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${index % 3 ? style.deep : style.accent}" opacity="${(random() * 0.055 + 0.025).toFixed(2)}"/>`);
+    const r = (random() * 1.9 + 0.5).toFixed(1);
+    dots.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${index % 3 ? style.ink : style.accent}" opacity="${(random() * 0.04 + 0.02).toFixed(2)}"/>`);
   }
   parts.push(`<g>${dots.join("")}</g>`);
-  if (style.id === "warm_watercolor") {
-    const centers = [[170 + v * 35, 240 + v * 30], [860 - v * 28, 420 + v * 25], [280 + v * 22, 990 - v * 34], [820 - v * 30, 1120 - v * 18]];
-    parts.push(`<g filter="url(#soft-blur)">${centers.map(([cx, cy], index) => {
-      const rx = 210 + ((v + index) % 3) * 55, ry = 145 + ((v * 2 + index) % 3) * 38;
-      const fill = index % 2 ? style.accentSoft : style.accent;
-      return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" opacity="${(0.11 + (index % 2) * 0.035).toFixed(2)}"/>`;
-    }).join("")}</g>`);
-    parts.push(`<path d="M 60 ${760 + v * 32} C 280 ${680 + v * 20}, 520 ${840 - v * 22}, 1020 ${720 + v * 18}" fill="none" stroke="${style.deep}" stroke-width="3" opacity="0.09" stroke-linecap="round"/>`);
-  } else if (style.id === "japanese_manga") {
-    parts.push(`<defs><pattern id="manga-dots" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(${18 + v * 9})"><circle cx="4" cy="4" r="1.7" fill="${style.deep}" opacity="0.12"/></pattern></defs>`);
-    parts.push(`<rect x="${v % 2 ? 0 : 620}" y="${v % 2 ? 780 : 0}" width="460" height="570" fill="url(#manga-dots)" opacity="0.6"/>`);
-    parts.push(`<path d="M ${760 - v * 50} -40 L ${500 - v * 35} 1390 L ${650 - v * 35} 1390 L ${900 - v * 50} -40 Z" fill="${style.accent}" opacity="0.075"/>`);
-    parts.push(`<path d="M 80 ${180 + v * 70} L 390 ${120 + v * 58} L 360 ${235 + v * 58} L 60 ${290 + v * 70} Z" fill="${style.accentSoft}" opacity="0.2"/>`);
-    parts.push(`<g stroke="${style.deep}" stroke-width="3" opacity="0.11" stroke-linecap="round"><path d="M 90 1120 L 300 ${1030 - v * 20}"/><path d="M 60 1190 L 250 ${1110 - v * 20}"/><path d="M 930 250 L 1020 205"/><path d="M 900 320 L 1000 275"/></g>`);
-  } else if (style.id === "vintage_engraving") {
-    parts.push(`<defs><pattern id="engrave-lines" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(${28 + v * 10})"><line x1="0" y1="0" x2="0" y2="12" stroke="${style.deep}" stroke-width="1" opacity="0.09"/></pattern><pattern id="engrave-cross" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="${style.accent}" stroke-width="0.7" opacity="0.07"/></pattern></defs>`);
-    parts.push(`<rect x="${v % 2 ? 0 : 580}" y="${v % 2 ? 720 : 0}" width="500" height="630" fill="url(#engrave-lines)"/>`);
-    parts.push(`<rect x="${v % 2 ? 0 : 580}" y="${v % 2 ? 720 : 0}" width="500" height="630" fill="url(#engrave-cross)"/>`);
-    parts.push(`<g fill="none" stroke="${style.deep}" stroke-width="2" opacity="0.13"><circle cx="${180 + v * 55}" cy="${240 + v * 45}" r="${105 + v * 12}"/><circle cx="${180 + v * 55}" cy="${240 + v * 45}" r="${58 + v * 7}"/><path d="M ${740 - v * 30} 1180 Q 890 ${1080 - v * 25} 1040 1160"/></g>`);
+  // Soft watercolor blooms around the journal page, leaving the upper-left
+  // text area mostly calm.
+  const blooms = [
+    [[900 - v * 26, 960 + v * 18], [520 + v * 24, 250 + v * 14], 0.1],
+    [[640 + v * 32, 1110 + v * 12], [170 + v * 12, 120 + v * 8], 0.08],
+    [[120 + v * 18, 1100 - v * 24], [230 + v * 14, 115 + v * 6], 0.07],
+    [[820 - v * 20, 180 + v * 22], [210 + v * 10, 130 + v * 8], 0.055]
+  ];
+  parts.push(`<g filter="url(#soft-blur)">${blooms.map(([center, radii, opacity], index) =>
+    `<ellipse cx="${center[0]}" cy="${center[1]}" rx="${radii[0]}" ry="${radii[1]}" fill="${index % 2 ? style.accentSoft : style.accent}" opacity="${(opacity + (v % 2 ? 0.012 : 0)).toFixed(3)}"/>`).join("")}</g>`);
+  // Sparse hand-drawn sparkles, leaves, dotted arcs and little hearts near margins.
+  const dx = v * 16;
+  parts.push(`<g class="journal-paper-doodles" fill="none" stroke="${style.accent}" stroke-linecap="round" stroke-linejoin="round" opacity="0.34">`);
+  parts.push(`<path d="M ${880 - dx} ${1030 + v * 12} q 20 -18 34 -4 q -22 16 -34 4 Z" stroke-width="2"/>`);
+  parts.push(`<path d="M ${930 - dx} ${1070 + v * 10} q 18 -10 26 2 q -18 12 -26 -2 Z" stroke-width="2"/>`);
+  parts.push(`<path d="M ${100 + dx} ${1200 - v * 16} q 22 -12 36 2" stroke-width="2" stroke-dasharray="2 9"/>`);
+  parts.push(`<path d="M ${930 - dx} ${430 + v * 26} l 5 10 l 10 5 l -10 5 l -5 10 l -5 -10 l -10 -5 l 10 -5 Z" stroke-width="1.6" transform="rotate(${8 + v * 4} 935 445)"/>`);
+  parts.push(`<path d="M ${240 + dx} ${1250 - v * 12} l 4 8 l 8 4 l -8 4 l -4 8 l -4 -8 l -8 -4 l 8 -4 Z" stroke-width="1.4"/>`);
+  parts.push(`<path d="M ${850 - dx} ${1190 - v * 8} c -8 -12 -22 -2 -4 12 c 16 -14 4 -24 -4 -12 Z" fill="${style.accent}" opacity="0.55" stroke="none"/>`);
+  if (v % 2 === 0) {
+    parts.push(`<path d="M ${72 + dx} ${330 + v * 22} C ${220 + dx} ${290 + v * 20}, ${360 + dx} ${380 + v * 18}, ${520 + dx} ${320 + v * 14}" stroke="${style.ink}" stroke-width="1.8" opacity="0.3" stroke-dasharray="3 10"/>`);
   } else {
-    parts.push(`<path d="M 0 ${860 + v * 28} Q 270 ${790 - v * 25} 560 ${870 + v * 12} T 1080 ${810 + v * 24} L 1080 1350 L 0 1350 Z" fill="${style.accentSoft}" opacity="0.24"/>`);
-    parts.push(`<path d="M 0 ${1040 + v * 18} Q 330 ${960 - v * 22} 650 ${1050 + v * 8} T 1080 ${980 + v * 16} L 1080 1350 L 0 1350 Z" fill="${style.accent}" opacity="0.13"/>`);
-    parts.push(`<rect x="${70 + v * 45}" y="${130 + v * 28}" width="${190 + v * 24}" height="34" rx="17" fill="${style.deep}" opacity="0.1"/>`);
-    parts.push(`<circle cx="${880 - v * 55}" cy="${270 + v * 38}" r="${100 - v * 8}" fill="${style.accent}" opacity="0.14"/>`);
-    parts.push(`<rect x="${800 - v * 25}" y="${950 - v * 20}" width="190" height="120" rx="28" transform="rotate(${v % 2 ? -8 : 8} 895 1010)" fill="${style.deep}" opacity="0.08"/>`);
+    parts.push(`<path d="M ${700 - dx} ${560 + v * 18} q 24 -8 40 6" stroke="${style.ink}" stroke-width="1.8" opacity="0.3" stroke-dasharray="3 10"/>`);
+    parts.push(`<path d="M ${740 - dx} ${590 + v * 18} q 20 -10 34 4" stroke="${style.ink}" stroke-width="1.8" opacity="0.24" stroke-dasharray="3 10"/>`);
   }
+  parts.push(`</g>`);
   return {
     styleId: style.id, variant: v, width, height, ink: style.ink, paper: style.paper,
-    defs: `<defs><linearGradient id="paper-wash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${style.paper}"/><stop offset="0.55" stop-color="${style.paperEdge}" stop-opacity="0.5"/><stop offset="1" stop-color="${style.paper}"/></linearGradient><filter id="soft-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter></defs>`,
+    defs: `<defs><linearGradient id="paper-wash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${style.paper}"/><stop offset="0.55" stop-color="${style.paperEdge}" stop-opacity="0.45"/><stop offset="1" stop-color="${style.paper}"/></linearGradient><filter id="soft-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter></defs>`,
     markup: parts.join("")
   };
 }
@@ -85,9 +85,8 @@ export function renderBackgroundSvg(styleId, variant = 0, { width = TARGET_CANVA
 }
 
 export function backgroundPool() {
-  return ["warm_watercolor", "japanese_manga", "vintage_engraving", "modern_storybook"].flatMap((styleId) =>
-    Array.from({ length: BACKGROUND_VARIANTS_PER_STYLE }, (_, variant) => ({
-      styleId, variant,
-      path: `assets/postcards/backgrounds/${styleId}-${variant + 1}.svg`
-    })));
+  return Array.from({ length: BACKGROUND_VARIANTS_PER_STYLE }, (_, variant) => ({
+    styleId: POSTCARD_STYLE_ID, variant,
+    path: `assets/postcards/backgrounds/${POSTCARD_STYLE_ID}-${variant + 1}.svg`
+  }));
 }

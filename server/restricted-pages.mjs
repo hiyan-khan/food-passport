@@ -2,6 +2,7 @@ import { productionAdmin } from "../console/production.mjs";
 
 import { handleAccount, handleOAuthCallback } from "./account.mjs";
 import { handlePostcards } from "./postcards.mjs";
+import { handleTestStationRequest, isTestStationMode, testStationIdentity } from "./test-station.mjs";
 
 
 const BUILD = "worker-build-placeholder";
@@ -21,6 +22,31 @@ function blocked(message, status) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (isTestStationMode(env)) {
+      const gate = await handleTestStationRequest(request, env, ctx);
+      if (gate) return gate;
+      if (url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
+        return productionAdmin(request, env, ctx);
+      if (managementPath(url.pathname)) return blocked("Not found.", 404);
+      if (url.pathname === "/api/account/oauth-callback") return blocked("Not found.", 404);
+      if (url.pathname === "/api/v1/postcards" || url.pathname.startsWith("/api/v1/postcards/")) {
+        return handlePostcards(request, env, ctx, { authenticate: async () => testStationIdentity(env) });
+      }
+      if (url.pathname.startsWith("/api/")) return blocked("Not found.", 404);
+      if (!["GET", "HEAD"].includes(request.method)) return blocked("Method not allowed.", 405);
+      const headers = new Headers(request.headers);
+      headers.delete("Authorization");
+      headers.delete("Cookie");
+      const asset = await env.ASSETS.fetch(new Request(request, { headers }));
+      const protectedHeaders = new Headers(asset.headers);
+      protectedHeaders.set("Cache-Control", "no-store");
+      protectedHeaders.set("Vary", "Cookie");
+      protectedHeaders.set("X-Robots-Tag", noIndex);
+      protectedHeaders.set("X-Content-Type-Options", "nosniff");
+      protectedHeaders.set("Content-Security-Policy", "frame-ancestors 'none'");
+      protectedHeaders.set("X-Food-Passport-Build", BUILD);
+      return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers: protectedHeaders });
+    }
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
       return productionAdmin(request, env, ctx);
     if (managementPath(url.pathname)) return blocked("Not found.", 404);

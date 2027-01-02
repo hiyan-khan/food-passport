@@ -459,4 +459,89 @@ grant execute on function public.fp_postcard_admin_get_config() to service_role;
 grant execute on function public.fp_postcard_admin_set_config(jsonb, text) to service_role;
 grant execute on function public.fp_postcard_admin_set_user_limit(uuid, integer, integer, text) to service_role;
 grant execute on function public.fp_postcard_admin_stats(text, integer, integer) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Isolated test station state (single-password test identity, no production data)
+-- Only used when TEST_STATION_MODE=true on the independent test project.
+-- ---------------------------------------------------------------------------
+create table if not exists fp_postcards.test_state (
+  station_id text primary key,
+  revision bigint not null default 0 check (revision >= 0),
+  snapshot jsonb,
+  updated_at timestamptz not null default now()
+);
+revoke all on fp_postcards.test_state from public, anon, authenticated;
+grant select, insert, update, delete on fp_postcards.test_state to service_role;
+
+create table if not exists fp_postcards.test_console_state (
+  id text primary key,
+  version bigint not null default 0,
+  state jsonb not null default '{"invites":[],"drafts":[],"audit":[],"limits":{}}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+revoke all on fp_postcards.test_console_state from public, anon, authenticated;
+grant select, insert, update, delete on fp_postcards.test_console_state to service_role;
+insert into fp_postcards.test_console_state (id, version, state)
+values ('postcards-test-station', 0, '{"invites":[],"drafts":[],"audit":[],"limits":{}}'::jsonb)
+on conflict (id) do nothing;
+
+create or replace function public.fp_postcard_test_state_read(p_station_id text)
+returns jsonb language plpgsql security definer set search_path = pg_catalog as $fn$
+declare v_row fp_postcards.test_state%rowtype;
+begin
+  select * into v_row from fp_postcards.test_state where station_id = p_station_id;
+  if not found then return jsonb_build_object('revision', 0, 'snapshot', null); end if;
+  return jsonb_build_object('revision', v_row.revision, 'snapshot', v_row.snapshot);
+end $fn$;
+
+create or replace function public.fp_postcard_test_state_write(p_station_id text, p_expected bigint, p_snapshot jsonb)
+returns jsonb language plpgsql security definer set search_path = pg_catalog as $fn$
+declare v_rev bigint; v_changed integer;
+begin
+  if coalesce(p_station_id, '') = '' or p_expected is null or p_expected < 0 or p_snapshot is null or
+     jsonb_typeof(p_snapshot) <> 'object' or octet_length(p_snapshot::text) > 262144 then
+    return jsonb_build_object('conflict', true, 'error', 'invalid_snapshot');
+  end if;
+  if p_expected = 0 then
+    insert into fp_postcards.test_state (station_id, revision, snapshot, updated_at)
+      values (p_station_id, 1, p_snapshot, now()) on conflict (station_id) do nothing;
+    get diagnostics v_changed = row_count;
+    if v_changed = 1 then return jsonb_build_object('conflict', false, 'revision', 1); end if;
+  end if;
+  update fp_postcards.test_state set revision = revision + 1, snapshot = p_snapshot, updated_at = now()
+    where station_id = p_station_id and revision = p_expected returning revision into v_rev;
+  if found then return jsonb_build_object('conflict', false, 'revision', v_rev); end if;
+  select revision into v_rev from fp_postcards.test_state where station_id = p_station_id;
+  return jsonb_build_object('conflict', true, 'revision', coalesce(v_rev, 0));
+end $fn$;
+
+create or replace function public.fp_postcard_test_console_read()
+returns jsonb language sql security definer set search_path = pg_catalog as $fn$
+  select coalesce(
+    (select jsonb_build_object('version', version, 'state', state)
+      from fp_postcards.test_console_state where id = 'postcards-test-station'),
+    jsonb_build_object('version', 0, 'state', '{"invites":[],"drafts":[],"audit":[],"limits":{}}'::jsonb));
+$fn$;
+
+create or replace function public.fp_postcard_test_console_write(p_version bigint, p_state jsonb)
+returns boolean language plpgsql security definer set search_path = pg_catalog as $fn$
+declare v_changed integer;
+begin
+  if p_state is null or jsonb_typeof(p_state) <> 'object' or octet_length(p_state::text) > 10485760 then
+    raise exception 'invalid_state' using errcode = '22023';
+  end if;
+  update fp_postcards.test_console_state set version = version + 1, state = p_state, updated_at = now()
+    where id = 'postcards-test-station' and version = p_version;
+  get diagnostics v_changed = row_count;
+  return v_changed = 1;
+end $fn$;
+
+revoke all on function public.fp_postcard_test_state_read(text) from public, anon, authenticated;
+revoke all on function public.fp_postcard_test_state_write(text, bigint, jsonb) from public, anon, authenticated;
+revoke all on function public.fp_postcard_test_console_read() from public, anon, authenticated;
+revoke all on function public.fp_postcard_test_console_write(bigint, jsonb) from public, anon, authenticated;
+grant execute on function public.fp_postcard_test_state_read(text) to service_role;
+grant execute on function public.fp_postcard_test_state_write(text, bigint, jsonb) to service_role;
+grant execute on function public.fp_postcard_test_console_read() to service_role;
+grant execute on function public.fp_postcard_test_console_write(bigint, jsonb) to service_role;
 commit;

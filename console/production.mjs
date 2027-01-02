@@ -5,6 +5,7 @@ import {readOperations} from './operations.mjs';
 import {consoleInviteAction} from '../server/invites.mjs';
 import {adminReview} from '../server/alpha-review.mjs';
 import {createPostcardAdminService} from '../server/postcards/admin.mjs';
+import {createTestStationConsoleStore, isTestStationMode} from '../server/test-station.mjs';
 import geography from '../data/global/geography.json' with {type:'json'};
 import cuisines from '../data/global/cuisines.json' with {type:'json'};
 import catalog from '../data/cities/tokyo/restaurants.json' with {type:'json'};
@@ -14,27 +15,59 @@ const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nos
   'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
 const deny=(status,error)=>Response.json({error},{status,headers});
 
+function hostList(value){return String(value||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);}
+function testStationAdminAllowed(env,url){
+  if(!isTestStationMode(env))return false;
+  const hostname=url.hostname.toLowerCase();
+  if(['culipassia.com','www.culipassia.com','foodpassport.net','www.foodpassport.net','food-passport-dyk.pages.dev'].includes(hostname)||
+    hostname==='food-passport-demo-preview.pages.dev'||hostname.endsWith('.food-passport-demo-preview.pages.dev'))return false;
+  return hostList(env.TEST_STATION_ALLOWED_HOSTS).includes(url.host.toLowerCase());
+}
+function unavailable(reason){return {state:'unavailable',value:null,reason};}
+function testStationOperations(env){
+  return {
+    checkedAt:new Date().toISOString(),cacheSeconds:300,timezone:'Asia/Tokyo',
+    account:unavailable('test_station_isolation'),cloudflare:unavailable('test_station_isolation'),
+    repositories:[],mail:unavailable('test_station_isolation'),mailUsage:unavailable('test_station_isolation'),
+    catalog:{total:0,searchable:0,complete:0,brands:[],states:[],countries:[],regions:[],cuisines:[],dietary:[],methods:[],missing:[],duplicates:[]},
+    version:null,traffic:unavailable('test_station_isolation'),webAnalytics:unavailable('test_station_isolation'),
+    functions:unavailable('test_station_isolation'),activity:unavailable('test_station_isolation'),
+    search:unavailable('test_station_isolation'),storage:unavailable('test_station_isolation'),billing:unavailable('test_station_isolation')
+  };
+}
+
 export async function productionAdmin(request,env,ctx){
   const url=new URL(request.url);
-  if(url.protocol!=='https:' || url.hostname!=='culipassia.com' || env.ADMIN_ENABLED!=='true' ||
-    typeof env.ADMIN_PASSWORD!=='string' || env.ADMIN_PASSWORD.length<8 || env.ADMIN_PASSWORD.length>256 ||
-    typeof env.ADMIN_SECRET!=='string' || env.ADMIN_SECRET.length<32 || env.ADMIN_SECRET===env.ADMIN_PASSWORD)
+  const productionHost=url.hostname.toLowerCase()==='culipassia.com';
+  const testStation=testStationAdminAllowed(env,url);
+  if(url.protocol!=='https:'||(!productionHost&&!testStation)||env.ADMIN_ENABLED!=='true'||
+    typeof env.ADMIN_PASSWORD!=='string'||env.ADMIN_PASSWORD.length<8||env.ADMIN_PASSWORD.length>256||
+    typeof env.ADMIN_SECRET!=='string'||env.ADMIN_SECRET.length<32||env.ADMIN_SECRET===env.ADMIN_PASSWORD)
     return deny(503,'admin_not_configured');
-  const store=await createAdminStore(env);if(!store)return deny(503,'store_not_configured');
+  const store=testStation?createTestStationConsoleStore(env):await createAdminStore(env);
+  if(!store)return deny(503,'store_not_configured');
   if(url.pathname==='/admin')return new Response(null,{status:308,headers:{...headers,Location:'/admin/'}});
   if(url.pathname.startsWith('/admin/api/')){
     url.pathname=url.pathname.slice('/admin'.length);
     const inner=new Request(url,request);
-    const businessAction=env.ADMIN_INVITE_WRITES_ENABLED==='true'
+    const businessAction=!testStation&&env.ADMIN_INVITE_WRITES_ENABLED==='true'
       ? (action,input,who)=>consoleInviteAction(env,action,input,who,fetch,ctx) : undefined;
     const postcardAdmin=createPostcardAdminService({env,fetchImpl:fetch});
+    const operations=testStation?async()=>testStationOperations(env):
+      ()=>readOperations(env,catalog.restaurants,()=>env.ASSETS.fetch(new Request('https://culipassia.com/version.json')),
+        ['today','yesterday','week','month','all'].includes(url.searchParams.get('range'))?url.searchParams.get('range'):'month');
     const result=await createConsole({store,refs:{geography,cuisines,records:catalog.restaurants},
       identity:async()=> 'administrator',businessAction,legacyReview:adminReview,isolatedInvites:false,postcardAdmin,
-      operations:()=>readOperations(env,catalog.restaurants,()=>env.ASSETS.fetch(new Request('https://culipassia.com/version.json')),
-        ['today','yesterday','week','month','all'].includes(url.searchParams.get('range'))?url.searchParams.get('range'):'month')})(inner,env);
+      operations})(inner,env);
     if(url.pathname==='/api/bootstrap' && result.ok){
       try{
         const data=await result.json();
+        if(testStation){
+          data.mode='test-station';data.version=catalog.dataVersion;data.dev={heads:[]};
+          data.capabilities={inviteWrites:false,mail:false,revoke:false,postcards:true};
+          data.users=[];data.invites=Array.isArray(data.invites)?data.invites:[];data.audit=data.audit||[];
+          return Response.json(data,{headers});
+        }
         const business=await readRemoteBusiness({...env,BUSINESS_READ_ENABLED:'true',
           ACCOUNT_SUPABASE_URL:env.SUPABASE_URL,ACCOUNT_READ_KEY:env.SUPABASE_SERVICE_ROLE_KEY,
           DEV_SUPABASE_URL:'https://cvamoknezejnuqloxpat.supabase.co',DEV_READ_KEY:env.ADMIN_DEV_PUBLIC_KEY});

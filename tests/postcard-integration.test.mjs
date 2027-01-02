@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
-  BRAND_OVERLAY_ASSET, POSTCARD_BRAND_SLOGANS, POSTCARD_MODES, validateGenerateRequest
+  BRAND_OVERLAY_ASSET, POSTCARD_BRAND_SLOGANS, POSTCARD_MODES, POSTCARD_STYLE_ID, validateGenerateRequest
 } from "../app/postcards/contract.mjs";
 import { renderPostcardSvg } from "../app/postcards/render.mjs";
 import {
@@ -77,7 +77,7 @@ test("postcard collection persists locally, validates, survives backup and stays
     { now: "2027-01-02T10:01:00Z", idFactory: () => "postcard-fixed" });
   assert.equal(state.postcards.length, 1);
   assert.deepEqual(state.postcards[0], { id: "postcard-fixed", visitId, restaurantId: row.id,
-    styleId: "vintage_engraving", mode: POSTCARD_MODES.TEXT_ONLY, generation: 2, createdAt: "2027-01-02T10:01:00Z" });
+    styleId: POSTCARD_STYLE_ID, mode: POSTCARD_MODES.TEXT_ONLY, generation: 2, createdAt: "2027-01-02T10:01:00Z" });
   assert.equal(validateUserState(state).valid, true);
   state = upsertPostcardFavorite(state, { visitId, restaurantId: row.id, styleId: "vintage_engraving", mode: POSTCARD_MODES.TEXT_ONLY, generation: 3 });
   assert.equal(state.postcards.length, 1);
@@ -110,17 +110,18 @@ test("postcard collection persists locally, validates, survives backup and stays
 
 test("rendered postcards carry localized programmatic Logo + slogan and local simulation variants", () => {
   for (const locale of ["zh-CN", "ja-JP", "en-US"]) {
-    const rendered = renderPostcardSvg({ styleId: "warm_watercolor", mode: POSTCARD_MODES.TEXT_ONLY,
+    const rendered = renderPostcardSvg({ styleId: POSTCARD_STYLE_ID, mode: POSTCARD_MODES.TEXT_ONLY,
       userTextRaw: "A warm supper", brandSvg, locale, backgroundVariant: 0 });
     assert.equal(rendered.brandOverlay, true);
-    assert.match(rendered.svg, /class="postcard-brand-overlay"/);
+    assert.match(rendered.svg, /class="postcard-brand-overlay postcard-brand-logo"/);
+    assert.match(rendered.svg, /class="postcard-brand-wordmark"[^>]*>CULIPASSIA<\/text>/);
     assert.match(rendered.svg, /class="postcard-brand-slogan"/);
     assert.ok(rendered.svg.includes(POSTCARD_BRAND_SLOGANS[locale]));
     assert.match(rendered.svg, new RegExp(`data-postcard-locale="${locale}"`));
     assert.match(rendered.svg, /postcard-user-text/);
   }
   const base = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+X0nL6QAAAABJRU5ErkJggg==";
-  const variants = [0, 1, 2, 3].map((variant) => renderPostcardSvg({ styleId: "japanese_manga", mode: POSTCARD_MODES.IMAGE_ONLY,
+  const variants = [0, 1, 2, 3].map((variant) => renderPostcardSvg({ styleId: POSTCARD_STYLE_ID, mode: POSTCARD_MODES.IMAGE_ONLY,
     userTextRaw: "", baseImageUrl: base, brandSvg, locale: "ja-JP", simulationVariant: variant, backgroundVariant: variant }));
   assert.equal(new Set(variants.map((item) => item.svg)).size, 4);
   for (const rendered of variants) {

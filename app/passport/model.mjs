@@ -1,5 +1,5 @@
 import { clone } from "../catalog/domain.mjs";
-import { POSTCARD_DEFAULT_STYLE, POSTCARD_MAX_IMAGES, POSTCARD_MODES, POSTCARD_STYLE_IDS } from "../postcards/contract.mjs";
+import { LEGACY_POSTCARD_STYLE_IDS, POSTCARD_DEFAULT_STYLE, POSTCARD_MAX_IMAGES, POSTCARD_MODES, POSTCARD_STYLE_IDS } from "../postcards/contract.mjs";
 import { allCountries, allGeographicCountryMappings, isArchivedCountryId } from "../catalog/archive.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
@@ -324,7 +324,7 @@ export function toggleFavorite(state, restaurantId, { now = new Date().toISOStri
 }
 
 function postcardRecord(entry, { now, idFactory, existing = null }) {
-  const styleId = POSTCARD_STYLE_IDS.includes(entry?.styleId) ? entry.styleId : POSTCARD_DEFAULT_STYLE;
+  const styleId = POSTCARD_STYLE_IDS.includes(entry?.styleId) || LEGACY_POSTCARD_STYLE_IDS.includes(entry?.styleId) ? POSTCARD_DEFAULT_STYLE : POSTCARD_DEFAULT_STYLE;
   const mode = entry?.mode === POSTCARD_MODES.IMAGE_ONLY || entry?.mode === POSTCARD_MODES.IMAGE_AND_TEXT || entry?.mode === POSTCARD_MODES.TEXT_ONLY
     ? entry.mode : POSTCARD_MODES.TEXT_ONLY;
   const generation = Number.isInteger(entry?.generation) && entry.generation >= 0 ? entry.generation : 0;
@@ -400,7 +400,7 @@ export function validateUserState(value) {
         typeof record.id !== "string" || !record.id || record.id.length > 140 ||
         typeof record.visitId !== "string" || !record.visitId || record.visitId.length > 140 ||
         (record.restaurantId != null && (typeof record.restaurantId !== "string" || record.restaurantId.length > 140)) ||
-        !POSTCARD_STYLE_IDS.includes(record.styleId) ||
+        !(POSTCARD_STYLE_IDS.includes(record.styleId) || LEGACY_POSTCARD_STYLE_IDS.includes(record.styleId)) ||
         ![POSTCARD_MODES.TEXT_ONLY, POSTCARD_MODES.IMAGE_ONLY, POSTCARD_MODES.IMAGE_AND_TEXT].includes(record.mode) ||
         !Number.isInteger(record.generation) || record.generation < 0 || record.generation > 100000 ||
         (record.jobId !== undefined && (typeof record.jobId !== "string" || !/^[A-Za-z0-9._:-]{1,140}$/.test(record.jobId))) ||

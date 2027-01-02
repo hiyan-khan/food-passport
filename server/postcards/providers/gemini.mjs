@@ -16,8 +16,12 @@ const DEFAULT_TIMEOUT_MS = 30000;
 async function geminiRequestOnce({ fetchImpl, apiKey, prompt, images, model, resolution = "1K", timeoutMs = DEFAULT_TIMEOUT_MS }) {
   if (!apiKey) throw new PostcardProviderError("provider_unavailable", 503, "", { category: "config" });
   const refParts = images.map((image) => ({ inlineData: { mimeType: image.mimeType, data: image.base64 } }));
+  const layoutLock = prompt.mode === "IMAGE_AND_TEXT"
+    ? `LAYOUT LOCK: the top-left 78% width × ${Math.max(36, Math.min(50, Number(prompt.textRatio || 24) + 4))}% height rectangle must be completely blank cream paper — draw nothing inside it.`
+    : "";
   const userText = [
     prompt.combinedLayoutClause || "",
+    layoutLock,
     prompt.stylePrompt || "",
     `Input images: ${images.length}. Use each uploaded person/dish once; never add unuploaded people, dishes, scenery, text, logos or frames.`,
     "Return only the 4:5 illustration image."
@@ -93,9 +97,11 @@ export async function generateGeminiPostcardImage({
   const prompt = buildPostcardImagePrompt({ styleId: input.style_id, mode: input.mode, textRatio });
   const layoutClause = prompt.systemPrompt.split("3. Layout Adaptation Mode (injected by backend)").at(-1)?.trim() || "";
   const requestPrompt = { ...prompt, combinedLayoutClause: layoutClause };
+  const noAutoRetry = env?.POSTCARDS_NO_AUTO_RETRY === "true";
+  const maxAttempts = noAutoRetry ? 1 : 3;
   const tryWithRetry = async (targetModel, promptToUse) => {
     let lastError;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
         return await geminiRequestOnce({
           fetchImpl, apiKey: runtime.apiKey, prompt: promptToUse, images, model: targetModel,
@@ -105,7 +111,7 @@ export async function generateGeminiPostcardImage({
         lastError = error;
         const retryable = error instanceof PostcardProviderError && error.retryable;
         const noImage = error instanceof PostcardProviderError && ["no_image", "safety"].includes(error.category);
-        if (noImage && attempt === 0) {
+        if (noImage && attempt === 0 && !noAutoRetry) {
           promptToUse = {
             ...promptToUse,
             stylePrompt: sanitizeRetryPrompt(promptToUse.stylePrompt),
@@ -113,7 +119,7 @@ export async function generateGeminiPostcardImage({
           };
           continue;
         }
-        if (!retryable || attempt >= 2) break;
+        if (!retryable || noAutoRetry || attempt >= maxAttempts - 1) break;
         await sleep(attempt === 0 ? 1000 : 3000);
       }
     }

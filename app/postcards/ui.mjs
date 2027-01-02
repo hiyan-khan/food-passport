@@ -6,7 +6,7 @@
 
 import {
   BRAND_OVERLAY_ASSET, DEFAULT_BRAND_OVERLAY, POSTCARD_MAX_IMAGES, POSTCARD_MODES,
-  POSTCARD_STYLES, TARGET_CANVAS, derivePostcardMode, normalizeStyleId, styleById
+  TARGET_CANVAS, derivePostcardMode, normalizeStyleId, styleById
 } from "./contract.mjs";
 import { renderPostcardSvg, svgToDataUrl, backgroundVariantFor } from "./render.mjs";
 import { removePostcardFavorite, upsertPostcardFavorite } from "../passport/model.mjs";
@@ -876,9 +876,6 @@ export function openPostcardViewer({
 
 export function postcardCardMarkup({ user, visits = [], rows = [], locale, rowName = (row, id) => row?.name || id }) {
   const copy = postcardCopy(locale);
-  const styleId = normalizeStyleId(user?.settings?.postcardStyleId);
-  const options = POSTCARD_STYLES.slice().sort((a, b) => a.order - b.order).map((style) =>
-    `<option value="${style.id}"${style.id === styleId ? " selected" : ""}>${esc(style.name[locale] || style.name["zh-CN"])}</option>`).join("");
   const visitsById = new Map(visits.filter((visit) => visit?.id).map((visit) => [visit.id, visit]));
   const savedRecords = (user?.postcards || []).filter((record) => visitsById.has(record?.visitId));
   const gallery = savedRecords.map((record) => {
@@ -893,7 +890,6 @@ export function postcardCardMarkup({ user, visits = [], rows = [], locale, rowNa
     <div class="postcard-card-head"><div><span class="v02-kicker">FOOD TRAVEL POSTCARD</span><h2>${esc(copy.cardTitle)}</h2></div></div>
     <p class="postcard-card-help">${esc(copy.cardHelp)}</p>
     <p class="postcard-flow-hint">${esc(copy.flowHint)}</p>
-    <label class="postcard-style-label" for="postcard-style-select"><span>${esc(copy.defaultStyle)}</span><select id="postcard-style-select" data-postcard-style-select>${options}</select><small>${esc(copy.styleHint)}</small></label>
     <div class="postcard-gallery-head"><h3>${esc(copy.savedTitle)}</h3><span>${savedRecords.length}</span></div>
     ${gallery ? `<ul class="postcard-gallery">${gallery}</ul>` : `<p class="v02-empty postcard-gallery-empty">${esc(copy.galleryEmpty)}</p>`}
   </section>`;
@@ -905,15 +901,6 @@ export function bindPostcardCard({
 }) {
   if (!card) return;
   const copy = postcardCopy(locale);
-  const styleSelect = card.querySelector("[data-postcard-style-select]");
-  styleSelect?.addEventListener("change", async () => {
-    const styleId = normalizeStyleId(styleSelect.value);
-    try {
-      if (persist) await persist((current) => ({ ...current, settings: { ...(current.settings || {}), postcardStyleId: styleId } }));
-      toast?.(copy.savedStyle);
-      onStyleSaved?.(styleId);
-    } catch { /* preference save failure keeps the UI usable */ }
-  });
   const openVisit = (visit) => {
     if (!visit) return;
     const row = rows.find((item) => item.id === visit.restaurantId) || null;

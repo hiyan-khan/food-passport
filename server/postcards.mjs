@@ -528,7 +528,7 @@ export function createPostcardHandler({
         if (JSON.stringify(metadata).length > 2048) return json({ error: "invalid_favorite_metadata" }, 400);
         const favorite = await repo.upsertFavorite(user.id, {
           visitId, jobId, restaurantId: typeof body.restaurant_id === "string" ? body.restaurant_id.slice(0, 140) : null,
-          styleId: styleById(body.style_id)?.id || job.input?.style_id || "warm_watercolor",
+          styleId: styleById(body.style_id)?.id || job.input?.style_id || "illustrated_travel_journal",
           mode: [POSTCARD_MODES.TEXT_ONLY, POSTCARD_MODES.IMAGE_ONLY, POSTCARD_MODES.IMAGE_AND_TEXT].includes(body.mode) ? body.mode : job.mode,
           generation: Number.isInteger(body.generation) && body.generation >= 0 ? body.generation : 0,
           metadata

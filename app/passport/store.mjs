@@ -29,7 +29,7 @@ export function migrateUserState(input, fromVersion = Number(input?.schemaVersio
     });
   }
   state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
-  state.postcards = Array.isArray(state.postcards) ? state.postcards : [];
+  state.postcards = Array.isArray(state.postcards) ? state.postcards.map((record) => record && typeof record === "object" ? { ...record, styleId: normalizeStyleId(record.styleId) } : record) : [];
   state.visitTombstones = Array.isArray(state.visitTombstones) ? state.visitTombstones : [];
   state.locale = ["zh-CN", "ja-JP", "en-US"].includes(state.locale) ? state.locale : "zh-CN";
   state.passport = state.passport && typeof state.passport === "object" ? state.passport : null;

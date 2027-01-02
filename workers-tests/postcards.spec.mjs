@@ -47,9 +47,11 @@ describe("food travel postcards in workerd", () => {
     const svg = await image.text();
     expect(svg).toContain("Worker runtime 明信片 🍜");
     expect(svg).toContain("postcard-brand-overlay");
-    const embedded = svg.match(/postcard-brand-overlay" href="data:image\/svg\+xml;base64,([^"]+)"/);
+    const embedded = svg.match(/class="postcard-brand-overlay postcard-brand-logo" href="data:image\/svg\+xml;base64,([^"]+)"/);
     expect(embedded).not.toBeNull();
     expect(atob(embedded[1])).toContain("Culipassia");
+    expect(svg).toContain("postcard-brand-wordmark");
+    expect(svg).toContain("CULIPASSIA");
     const failed = await handle(req("POST", "/api/v1/postcards/generate", {
       checkin_id: "chk_worker_2", style_id: "warm_watercolor", mode: "IMAGE_ONLY",
       images: [{ role: "food", url: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+X0nL6QAAAABJRU5ErkJggg==", order: 1 }],

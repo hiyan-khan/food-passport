@@ -181,7 +181,7 @@ export function createMemoryPostcardRepository(store, { now = () => Date.now(), 
       const existing = store.favorites.get(key);
       const record = {
         userId, visitId: entry.visitId, jobId: entry.jobId,
-        restaurantId: entry.restaurantId || null, styleId: entry.styleId || job.input?.style_id || "warm_watercolor",
+        restaurantId: entry.restaurantId || null, styleId: entry.styleId || job.input?.style_id || "illustrated_travel_journal",
         mode: entry.mode || job.mode, generation: Number.isInteger(entry.generation) ? entry.generation : 0,
         metadata: entry.metadata && typeof entry.metadata === "object" ? entry.metadata : {},
         createdAt: existing?.createdAt || new Date(nowMs).toISOString(),
@@ -401,7 +401,7 @@ export function createSupabasePostcardRepository({ env = {}, fetchImpl = fetch, 
     async upsertFavorite(userId, entry) {
       const data = await callRpc(env, "fp_postcard_set_favorite", {
         p_user_id: userId, p_visit_id: entry.visitId, p_job_id: entry.jobId,
-        p_restaurant_id: entry.restaurantId || null, p_style_id: entry.styleId || "warm_watercolor",
+        p_restaurant_id: entry.restaurantId || null, p_style_id: entry.styleId || "illustrated_travel_journal",
         p_mode: entry.mode || "TEXT_ONLY", p_generation: Number.isInteger(entry.generation) ? entry.generation : 0,
         p_metadata: entry.metadata && typeof entry.metadata === "object" ? entry.metadata : {}, p_favorite: true
       }, fetchImpl);

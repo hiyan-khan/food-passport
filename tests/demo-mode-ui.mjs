@@ -202,10 +202,8 @@ try {
   assert.equal(await page.locator("#mine-settings").isVisible(), true);
   assert.equal(await page.locator("#backup-export").count(), 0);
   assert.equal(await page.locator(".v02-stats button strong").innerText(), "0");
-  assert.equal(await page.locator("#postcard-card select").count(), 1, "only the saved default style preference is present");
+  assert.equal(await page.locator("#postcard-card select, #postcard-style-select").count(), 0, "style selection is removed; single journal style is fixed");
   assert.equal(await page.locator("#postcard-card textarea, #postcard-card input[type=file]").count(), 0, "no standalone complex postcard editor entry");
-  await page.locator("#postcard-style-select").selectOption("vintage_engraving");
-  await waitForState(page, (state) => state.settings.postcardStyleId === "vintage_engraving");
   if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-demo-mine.png"), animations: "disabled" });
 
   // First-run passport claim works without signing in.
@@ -222,14 +220,14 @@ try {
   await waitForState(page, (state) => state.visits.length === 1);
   const visit = (await demoState(page)).visits[0];
   assert.match(visit.photoData || "", /^data:image\//);
-  const preview = await waitPreview(page, visit.id, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "vintage_engraving");
+  const preview = await waitPreview(page, visit.id, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "illustrated_travel_journal");
   assert.match(preview.svg, /class="postcard-illustration"/);
-  assert.match(preview.svg, /class="postcard-brand-overlay"/);
+  assert.match(preview.svg, /class="postcard-brand-overlay postcard-brand-logo"/);
   assert.match(preview.svg, /class="postcard-brand-slogan"/);
   assert.match(preview.svg, /从地球，找到下一餐/);
   const ceremonyText = await ceremony.innerText();
   assert.match(ceremonyText, /演示模式：本地排版模拟生成，未使用真实 AI/);
-  assert.doesNotMatch(ceremonyText, /TEXT_ONLY|IMAGE_ONLY|IMAGE_AND_TEXT|1080|1350|gemini|warm_watercolor|vintage_engraving/i, "no debug metadata in the ceremony");
+  assert.doesNotMatch(ceremonyText, /TEXT_ONLY|IMAGE_ONLY|IMAGE_AND_TEXT|1080|1350|gemini|illustrated_travel_journal|warm_watercolor|vintage_engraving/i, "no debug metadata in the ceremony");
   assert.equal(await ceremony.locator("select, textarea, input[type=file]").count(), 0, "ceremony is finished-product only");
   assert.deepEqual(await ceremony.locator("button:visible").allTextContents(), ["分享", "收藏", "完成", "盖章"], "ceremony keeps only four actions");
   assert.equal(await ceremony.locator("[data-postcard-save], [data-postcard-regenerate], [data-postcard-retry], [data-postcard-skip]").count(), 0);

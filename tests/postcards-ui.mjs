@@ -222,9 +222,8 @@ try {
   assert.equal(await page.locator("#postcard-demo-open").count(), 0, "standalone studio entry is removed");
   assert.equal(await page.locator("[data-postcard-open]").count(), 0);
   assert.match(await page.locator("#postcard-card").innerText(), /收藏的明信片/);
-  assert.equal(await page.locator("#postcard-style-select").inputValue(), "warm_watercolor");
-  await page.locator("#postcard-style-select").selectOption("vintage_engraving");
-  await waitForState(page, (state) => state.settings.postcardStyleId === "vintage_engraving");
+  assert.equal(await page.locator("#postcard-style-select, #postcard-card select").count(), 0, "user-facing style selection is removed");
+  assert.equal((await demoState(page)).settings.postcardStyleId, "illustrated_travel_journal");
 
   // A. Four-photo picker (multi-select, batch add, remove, count) + note, auto style, idempotent submit.
   await openRandomDetail(page);
@@ -263,7 +262,7 @@ try {
   assert.equal(mixedVisit.photos.length, 4, "all four photos are saved on the visit");
   assert.match(mixedVisit.photos[0], /^data:image\//);
   assert.match(mixedVisit.photoData || "", /^data:image\//);
-  const mixedPreview = await waitPreview(page, mixedVisit.id, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "vintage_engraving");
+  const mixedPreview = await waitPreview(page, mixedVisit.id, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "illustrated_travel_journal");
   assert.equal(mixedPreview.photoCount, 4);
   assert.equal((mixedPreview.svg.match(/class="postcard-illustration"/g) || []).length, 4, "the local postcard uses all four photos");
   assert.match(mixedPreview.svg, /data-photo-count="4"/);
@@ -272,7 +271,8 @@ try {
   assert.match(mixedPreview.svg, /今天的晚餐很温暖 🍜/);
   assert.match(mixedPreview.svg, /Café — 東京/);
   assert.match(mixedPreview.svg, /مرحبا/);
-  assert.match(mixedPreview.svg, /class="postcard-brand-overlay"/);
+  assert.match(mixedPreview.svg, /class="postcard-brand-overlay postcard-brand-logo"/);
+  assert.match(mixedPreview.svg, /class="postcard-brand-wordmark"[^>]*>CULIPASSIA<\/text>/);
   assert.match(mixedPreview.svg, /class="postcard-brand-slogan"/);
   assert.match(mixedPreview.svg, /从地球，找到下一餐/);
   assert.equal(mixedPreview.width, 1080);
@@ -356,20 +356,19 @@ try {
   await page.locator("#mine-visits-close").click();
 
   // B. Text-only check-in with long multilingual text: unchanged mode, no AI illustration, no truncation.
-  await page.locator("#postcard-style-select").selectOption("modern_storybook");
-  await waitForState(page, (state) => state.settings.postcardStyleId === "modern_storybook");
   await openRandomDetail(page);
   const longNote = "今天的晚餐很温暖 🍜\nCafé — 東京\nمرحبا بالعالم\n" + Array.from({ length: 18 }, (_, i) => `Line ${i + 1}: keep every character intact.`).join("\n");
   const textCeremony = await submitCheckIn(page, { note: longNote });
   const textVisitId = (await demoState(page)).visits.at(-1).id;
-  const textPreview = await waitPreview(page, textVisitId, (item) => item.mode === "TEXT_ONLY" && item.styleId === "modern_storybook");
+  const textPreview = await waitPreview(page, textVisitId, (item) => item.mode === "TEXT_ONLY" && item.styleId === "illustrated_travel_journal");
   assert.equal(textPreview.mode, "TEXT_ONLY");
   assert.ok(!textPreview.svg.includes("postcard-illustration"));
   assert.ok(!textPreview.svg.includes("postcard-local-simulation"));
   assert.match(textPreview.svg, /postcard-user-text/);
   assert.match(textPreview.svg, /Line 18: keep every character intact\./);
   assert.match(textPreview.svg, /مرحبا/);
-  assert.match(textPreview.svg, /class="postcard-brand-overlay"/);
+  assert.match(textPreview.svg, /class="postcard-brand-overlay postcard-brand-logo"/);
+  assert.match(textPreview.svg, /class="postcard-brand-wordmark"[^>]*>CULIPASSIA<\/text>/);
   assert.match(textPreview.svg, /class="postcard-brand-slogan"/);
   assert.ok(textPreview.height > 1350, "long text extends paper height without truncation");
   await textCeremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
@@ -392,7 +391,7 @@ try {
   assert.equal((imagePreview.svg.match(/class="postcard-illustration"/g) || []).length, 2);
   assert.match(imagePreview.svg, /class="postcard-local-simulation"/);
   assert.ok(!imagePreview.svg.includes("postcard-user-text"));
-  assert.match(imagePreview.svg, /class="postcard-brand-overlay"/);
+  assert.match(imagePreview.svg, /class="postcard-brand-overlay postcard-brand-logo"/);
   assert.match(imagePreview.svg, /class="postcard-brand-slogan"/);
   await imageCeremony.locator("[data-postcard-actions]").waitFor({ state: "visible" });
   assert.deepEqual(await visibleButtons(imageCeremony), ["分享", "收藏", "完成", "盖章"]);
@@ -545,12 +544,10 @@ try {
   await switchLanguage(enPage, "en-US");
   await chooseTheme(enPage, "light");
   await openMine(enPage);
-  await enPage.locator("#postcard-style-select").selectOption("japanese_manga");
-  await waitForState(enPage, (state) => state.settings.postcardStyleId === "japanese_manga");
   await openRandomDetail(enPage);
   const enCeremony = await submitCheckIn(enPage, { note: "A quiet supper in Tokyo", photo: true });
   const enVisitId = (await demoState(enPage)).visits.at(-1).id;
-  const enPreview = await waitPreview(enPage, enVisitId, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "japanese_manga");
+  const enPreview = await waitPreview(enPage, enVisitId, (item) => item.mode === "IMAGE_AND_TEXT" && item.styleId === "illustrated_travel_journal");
   assert.match(enPreview.svg, /Find your next meal around the globe/);
   assert.match(enPreview.svg, /A quiet supper in Tokyo/);
   assert.match(await enCeremony.locator("#postcard-ceremony-title").innerText(), /Check-in complete!/);

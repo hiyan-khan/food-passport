@@ -26,121 +26,83 @@ export const POSTCARD_MAX_TEXT_LENGTH = 8000;
 export const POSTCARD_PROVIDER_DEFAULT_MODEL = "gemini-nano-banana-2.1";
 export const POSTCARD_PROVIDER_FALLBACK_MODEL = "gemini-3-pro-image";
 export const POSTCARD_CONSENT_VERSION = "2027-01-03";
+export const POSTCARD_STYLE_ID = "illustrated_travel_journal";
+export const LEGACY_POSTCARD_STYLE_IDS = Object.freeze(["warm_watercolor", "japanese_manga", "vintage_engraving", "modern_storybook"]);
+export const POSTCARD_BRAND_SIZES = Object.freeze({ logo: 72, wordmark: 18, slogan: 16, margin: 52 });
 export const POSTCARD_TEXT_STYLES = Object.freeze({
-  warm_watercolor: Object.freeze({ align: "center", paddingX: 96, fontSize: 44, lineHeight: 72, letterSpacing: 0.15, fontWeight: 500, inkOpacity: 0.9, ornament: "watercolor-rule" }),
-  japanese_manga: Object.freeze({ align: "left", paddingX: 84, fontSize: 42, lineHeight: 64, letterSpacing: 0.35, fontWeight: 400, inkOpacity: 0.94, ornament: "manga-bar" }),
-  vintage_engraving: Object.freeze({ align: "center", paddingX: 106, fontSize: 40, lineHeight: 64, letterSpacing: 1.1, fontWeight: 500, inkOpacity: 0.9, ornament: "engraving-rules" }),
-  modern_storybook: Object.freeze({ align: "left", paddingX: 88, fontSize: 44, lineHeight: 70, letterSpacing: 0.1, fontWeight: 400, inkOpacity: 0.92, ornament: "storybook-block" })
+  illustrated_travel_journal: Object.freeze({
+    align: "left", paddingX: 78, maxWidth: 760, fontSize: 38, lineHeight: 66,
+    letterSpacing: 0.3, fontWeight: 400, inkOpacity: 0.94, topPad: 82,
+    ornament: "none"
+  })
 });
 export const POSTCARD_FONT_STACKS = Object.freeze({
-  warm_watercolor: '"LXGW WenKai", "Klee One", "Noto Serif CJK SC", "Noto Serif CJK JP", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif',
-  japanese_manga: '"M PLUS Rounded 1c", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", sans-serif',
-  vintage_engraving: '"Cormorant Garamond", "Noto Serif CJK SC", "Noto Serif CJK JP", "Amiri", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif',
-  modern_storybook: '"Plus Jakarta Sans", "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", sans-serif'
+  illustrated_travel_journal: '"LXGW WenKai", "Klee One", "Ma Shan Zheng", "KaiTi", "Kaiti SC", "STKaiti", "Cormorant Garamond", "Noto Serif CJK SC", "Noto Serif CJK JP", "Noto Serif", "Amiri", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif'
+});
+export const POSTCARD_BRAND_FONT_STACKS = Object.freeze({
+  wordmark: '"Cormorant Garamond", "Noto Serif", Georgia, serif',
+  slogan: '"LXGW WenKai", "Klee One", "KaiTi", "Kaiti SC", "STKaiti", "Noto Serif CJK SC", "Noto Serif CJK JP", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Sans Thai", "Noto Color Emoji", serif'
 });
 
 export const POSTCARD_STYLES = Object.freeze([
   Object.freeze({
-    id: "warm_watercolor",
+    id: POSTCARD_STYLE_ID,
     order: 1,
-    name: { "zh-CN": "温暖水彩", "ja-JP": "温かな水彩", "en-US": "Warm Watercolor" },
+    name: { "zh-CN": "手绘旅行手账", "ja-JP": "手描き旅ノート", "en-US": "Illustrated Travel Journal" },
     description: {
-      "zh-CN": "柔和透明水彩与奶油棉纸，默认风格",
-      "ja-JP": "やわらかな透明水彩とクリーム色のコットン紙（標準）",
-      "en-US": "Soft transparent watercolor on cream cotton paper (default)"
+      "zh-CN": "Culipassia 专属手绘旅行手账风格：独立可爱人物与美食插画，错落留白，柔和咖啡色手写感排版",
+      "ja-JP": "Culipassia 独自の手描き旅ノート：可愛い人物と料理の独立したイラストを余白のある手帳レイアウトで",
+      "en-US": "Culipassia signature Illustrated Travel Journal style: independent cute character and food vignettes in an airy hand-drawn journal layout"
     },
-    prompt: "Style: Warm transparent hand-painted watercolor illustration on textured cream cold-press cotton paper (travel journal aesthetic). Freely reimagine all reference photos as ONE newly composed cohesive narrative scene—never a photo collage, panel grid, simple filter, or pasted realistic photo cutout. Delicate sepia-brown ink contours, luminous layered washes, soft wet-on-wet pigment blooms, gentle rosy warmth on stylized comic-illustrated characters with recognizable features, clothing, and interactions, finely detailed appetizing food brushwork. Dissolve edges organically into untouched cream paper and leave calm paper negative space for programmatic text and brand signature.",
-    paper: "#F6EFE1",
-    paperEdge: "#EADDC7",
-    ink: "#3A2F2A",
-    accent: "#D9A45E",
-    accentSoft: "#E8C99B",
-    deep: "#164C43"
-  }),
-  Object.freeze({
-    id: "japanese_manga",
-    order: 2,
-    name: { "zh-CN": "日系漫画", "ja-JP": "日本的マンガ", "en-US": "Japanese Manga" },
-    description: {
-      "zh-CN": "鲜活日常美食漫画与清晰墨线",
-      "ja-JP": "色鮮やかな日常グルメマンガとシャープな線画",
-      "en-US": "Full-color slice-of-life gourmet manga with crisp ink linework"
-    },
-    prompt: "Style: Full-color Japanese slice-of-life gourmet manga illustration on crisp warm-white drawing paper (chapter-opener aesthetic), freshly composed from all reference photos as ONE unified narrative scene—never a photo collage, panel grid, storyboard stitching, simple filter, or realistic photo cutout. Expressive varied-weight black G-pen ink linework, clean cel-shading with subtle halftone accents, vibrant marker-like colors, charismatic stylized manga expressions, glistening specular food highlights, delicate curling steam lines. Dynamic asymmetric narrative flow without panel boxes, speech bubbles, or sound effects; distinct manga drawing language rather than a recolored watercolor or engraving. Leave breathing paper space for programmatic text and brand signature.",
-    paper: "#FFFDF7",
-    paperEdge: "#F0ECE1",
-    ink: "#2B2A29",
-    accent: "#E86A5A",
-    accentSoft: "#F6C8B9",
-    deep: "#24323D"
-  }),
-  Object.freeze({
-    id: "vintage_engraving",
-    order: 3,
-    name: { "zh-CN": "复古版画", "ja-JP": "ヴィンテージ版画", "en-US": "Vintage Engraving" },
-    description: {
-      "zh-CN": "铜版雕线与古典旅行图鉴质感",
-      "ja-JP": "銅版画の線と古典的な旅の図譜の質感",
-      "en-US": "Copperplate etching and antique travelogue texture"
-    },
-    prompt: "Style: Hand-tinted 19th-century copperplate engraving and fine intaglio etching on warm antique cream archival paper (classic travelogue and culinary plate aesthetic), freely recomposed from all reference photos as ONE unified narrative illustration—never a photo collage, fixed grid, simple filter, or realistic photo cutout. Crisp dark sepia-black engraved lines, intricate parallel/cross-hatching and stippling, restrained appetizing vintage watercolor tints (ochre, terracotta, sage, faded indigo, claret). Stylized etched portraits (not photorealistic). Unframed collector's composition—no ornamental borders, certificate styling, or filigree; distinct etching and linecraft language rather than a color or paper-texture swap. Leave calm archival paper space for programmatic text and brand signature.",
-    paper: "#F1E6D0",
-    paperEdge: "#E4D4B8",
-    ink: "#2F2620",
-    accent: "#A65E42",
-    accentSoft: "#C9A779",
-    deep: "#364A4A"
-  }),
-  Object.freeze({
-    id: "modern_storybook",
-    order: 4,
-    name: { "zh-CN": "现代绘本", "ja-JP": "モダン絵本", "en-US": "Modern Storybook" },
-    description: {
-      "zh-CN": "柔和哑光水粉色块与圆润绘本插画",
-      "ja-JP": "やわらかなマットガッシュの色面と丸みのある絵本表現",
-      "en-US": "Soft matte gouache color blocks and rounded picture-book illustration"
-    },
-    prompt: "Style: Contemporary illustrated picture-book artwork in soft matte gouache and dry-brush pastel on warm off-white art paper, freely recomposed from all reference photos as ONE unified narrative scene—never a photo collage, fixed grid, simple filter, or realistic photo cutout. Soft rounded silhouettes and simplified, tender picture-book character shapes with gentle rounded contours and warm approachable expressions—clearly simplified and storybook-like, not manga linework or sharp G-pen ink. Broad velvety soft color blocks (soft mustard, terracotta, dusty teal, sage, warm charcoal), subtle paper grain and dry-brush pastel texture, sparse loose colored-pencil accents, rounded appetizing dishes simplified into soft shapes, playful asymmetric rhythm with soft abstract gouache swatches. Gentle independent picture-book print feel—not children's clipart, commercial posters, or manga; distinct soft flat-gouache picture-book language with rounded shapes and tender texture rather than a recolored watercolor or engraving. Leave quiet paper space for programmatic text and brand signature.",
-    paper: "#F7F1E5",
-    paperEdge: "#EBE0CC",
-    ink: "#2B3331",
-    accent: "#C97845",
-    accentSoft: "#7D9B8D",
-    deep: "#23403B"
+    prompt: "Style: Culipassia signature Illustrated Travel Journal / 手绘旅行手账 / 手描き旅ノート. Hand-drawn travel-journal page on warm cream textured cotton paper: delicate sepia-brown ink and colored-pencil outlines, soft transparent watercolor and matte gouache washes, gentle rosy cheeks, cute charming stylized character illustrations with recognizable features, appetizing hand-painted food illustrations with realistic ingredients and tableware, subtle paper grain, light unpolished pencil marks, and a few small hand-drawn decorative doodles (tiny leaves, sparkles, steam curls, little hearts, dotted arcs). Re-draw the uploaded photos as separate, independent cute character illustration(s) and food illustration(s) arranged in a natural, staggered, airy journal layout across the page with generous untouched paper whitespace (about 30–40% of the canvas). Do NOT force all subjects into one continuous full dining-table scene, and never create a photo collage, mechanical grid, storyboard/panel layout, simple photo filter, or pasted realistic photo cutout. Do not invent major people, dishes, venues or experiences. Leave calm clean paper breathing space for programmatic text and signature. No text, letters, numbers, logo, brand name, slogan, watermark, stamp or seal.",
+    paper: "#F7F1E3",
+    paperEdge: "#EDE3CF",
+    ink: "#3D2F28",
+    accent: "#D8B48A",
+    accentSoft: "#EAD8BC",
+    deep: "#2F5149"
   })
 ]);
 export const POSTCARD_STYLE_IDS = Object.freeze(POSTCARD_STYLES.map((style) => style.id));
-export const POSTCARD_DEFAULT_STYLE = "warm_watercolor";
+export const POSTCARD_DEFAULT_STYLE = POSTCARD_STYLE_ID;
 
-export const POSTCARD_SYSTEM_INSTRUCTION_BASE = `You are the illustration engine for Culipassia Food Travel Postcards.
-Culipassia Food Travel Postcards are original AI-created illustration artworks—not AI photo collages, photo filters, or photo beautification tools. Photos are material; the illustration is the artwork; the postcard is the memory.
-Your job is to transform 1-4 user-uploaded dining photos into ONE cohesive, flat, front-facing vertical (4:5) hand-crafted narrative illustration—NOT a photo collage, fixed grid, storyboard/panel stitching, simple photo filter, or realistic photo cutout pasted into a picture.
+export const POSTCARD_SYSTEM_INSTRUCTION_BASE = `You are the illustration engine for Culipassia Food Travel Postcards, creating original "Illustrated Travel Journal" (手绘旅行手账 / 手描き旅ノート) illustrations.
+Culipassia postcards are hand-drawn travel-journal art pages—not AI photo collages, photo filters, or photo beautification tools. Photos are reference material; the illustration is the artwork; the postcard is the memory.
 
-1. Visual Faithfulness & Subject Rules
-- Photos Are Reference Material Only: Autonomously understand the people, dishes, restaurant environment, and the emotions expressed across the uploaded photos. Freely redesign composition, viewpoint/perspective, lighting, color palette, and spatial relationships; fuse all reference material into one complete, cohesive illustration with artistic narrative. Do not mechanically copy each photo's original camera angle or layout.
-- People: Include all main people from uploaded portraits/group photos ONCE each (never duplicate a person appearing across multiple images). Render them as artistic, stylized, comic/illustrated characters that preserve recognizable features, hairstyles, clothing, poses, expressions, natural body proportions, and interaction relationships—avoid photorealistic likenesses, excessive beautification, or chibi distortion. Omit background strangers and clutter. Never invent extra main people or unrelated content. If no people are uploaded, do NOT invent any.
-- Food & Tableware: Faithfully keep every distinct uploaded dish's ingredients, colors, presentation, and recognizable tableware. Never add unuploaded dishes, duplicate the same dish, change dish categories, or invent locations/scenery. If no food is uploaded, do NOT invent any.
-- Multiple Photos & Automatic Understanding: The user never classifies photos or assigns roles. Analyze every uploaded photo yourself; infer people, food, tableware, and environment automatically, use all uploaded photos, and recompose all subjects into one unified scene. Never ask for or require manual photo categories.
-- Composition: Freely recompose subjects across photos into one unified perspective, lighting, and artistic language. Vary layout naturally rather than repeating a rigid grid. Do not mechanically replicate the reference photos' angles or layouts.
-- Forbidden Shortcuts: Never create a photo collage, fixed grid, comic-panel/storyboard stitching, simple filter or color-grade transformation, or partially realistic photo cutouts mixed into the illustration. Never add major people, dishes, or content unrelated to the real experience.
+1. Art Direction & Visual Rules — Illustrated Travel Journal
+- Photos Are Reference Material Only: Autonomously understand the people, dishes, restaurant atmosphere, and emotions across the uploaded photos. Re-draw them as charming, independent illustrated vignettes: separate cute character illustration(s) and food illustration(s) like hand-painted sketches arranged in a traveler's journal page. Never force all subjects into one continuous full dining-table scene, and do not mechanically copy each photo's camera angle or layout.
+- Hand-Drawn Journal Composition: Use a natural, staggered, airy layout with generous untouched warm-cream paper breathing room (about 30–40% of the canvas as clean whitespace). Let character vignette(s), individual dish illustrations, and a few tiny hand-drawn decorative doodles (little leaves, sparkles, steam curls, hearts, dotted arcs) float naturally with varied visual rhythm. Avoid rigid symmetry and mechanical grids.
+- People: Include all main people from the uploaded photos ONCE each (never duplicate a person appearing across multiple images). Render them as artistic, cute, stylized hand-drawn characters with recognizable facial features, hairstyles, clothing, poses, expressions, natural body proportions, and interaction relationships—warm and appealing, not photorealistic, not over-beautified, not chibi-distorted. Omit background strangers and clutter. Never invent extra main people or unrelated content; if no people are uploaded, do NOT invent any.
+- Food & Tableware: Include every distinct uploaded dish ONCE, keeping its recognizable ingredients, colors, presentation, and characteristic tableware as an appetizing hand-painted food illustration. Never add unuploaded dishes, duplicate the same dish, change dish categories, or invent venues/experiences. If no food is uploaded, do NOT invent any.
+- Multiple Photos & Automatic Understanding: The user never classifies photos or assigns roles. Analyze every uploaded photo yourself; infer people, food, tableware and environment automatically, use all uploaded photos, and recompose them into a cohesive journal page. Never ask for or require manual photo categories.
+- Distinctive Style: Soft watercolor/gouache washes, warm sepia-brown ink and colored-pencil linework, gentle paper texture, cute storybook warmth. Do not turn the artwork into realistic photography, a mechanical collage, a fixed comic-panel grid, or a forced single-table scene.
+- Forbidden Shortcuts: Never create a photo collage, fixed grid, storyboard/panel stitching, simple filter or color-grade transformation, or partially realistic photo cutouts mixed into the illustration.
 
-2. Layer Separation (Strict Zero-Text Rule)
-- Do NOT render ANY text, letters, numbers, dates, restaurant names, slogans, ratings, titles, captions, gibberish, logos, watermarks, QR codes, postage stamps, postmarks, or official seals anywhere in the image.
+2. Layer Separation (Strict Zero-Text & Zero-Brand Rule)
+- Do NOT render ANY text, letters, numbers, dates, restaurant names, slogans, ratings, titles, captions, gibberish, logos, brand names, watermarks, QR codes, postage stamps, postmarks, or official seals anywhere in the image.
+- Do NOT draw or imitate the Culipassia logo, CULIPASSIA wordmark, or brand signature lockup—even though reference cards contain official branding, never copy it.
 - Do NOT draw placeholder text boxes, dashed borders, ruled lines, UI buttons, phone/card mockups, or drop shadows around the canvas.
-- User text, official Logo, and Slogan are added later by program code—never by the image model.
+- User text, official Logo, CULIPASSIA wordmark, and official Slogan are added later by program code—never by the image model.
 
 3. Layout Adaptation Mode (injected by backend)`;
 
 export const POSTCARD_LAYOUT_CLAUSE = Object.freeze({
-  IMAGE_ONLY: "Mode: IMAGE_ONLY. Fill the 4:5 canvas harmoniously with breathable natural paper margins, reserving subtle quiet space near one bottom corner for programmatic brand signature placement.",
-  IMAGE_AND_TEXT: (illustRatio, textRatio) => `Mode: IMAGE_AND_TEXT. Arrange all illustrated subjects cleanly inside the upper ${illustRatio}% of the 4:5 canvas, smoothly fading background washes into a bright, unobstructed, low-contrast textured paper negative-space zone covering the lower ${textRatio}% (plus a quiet clean corner for programmatic brand signature placement).`
+  IMAGE_ONLY: "Mode: IMAGE_ONLY. Create an airy, staggered Illustrated Travel Journal page on the full 4:5 canvas with about 30–40% clean cream-paper whitespace. Arrange the independent cute character and food vignettes naturally across the page. Keep a quiet, clean cream-paper area in the lower-right corner (about 340x180px) for the programmatic three-tier brand signature. No text, logo or brand marks.",
+  IMAGE_AND_TEXT: (illustRatio, textRatio) => {
+    const zoneHeight = Math.max(36, Math.min(50, Math.round(Number(textRatio) || 24) + 4));
+    return `Mode: IMAGE_AND_TEXT. CRITICAL EMPTY TEXT ZONE: the complete upper-left rectangle of the 4:5 canvas covering 0–78% of the width and the upper ${zoneHeight}% of the height MUST stay 100% empty, plain, clean cream paper for programmatic user text. Nothing may enter, cross or touch this rectangle: no people, dishes, plates, tableware, steam, doodles, sparkles, washes, shadows, text or logos. Keep a quiet clean cream-paper area in the lower-right corner for the programmatic three-tier brand signature. Arrange the separate cute character and food vignettes strictly outside the empty text rectangle—below it and/or along the far right side—in a natural, staggered, airy hand-journal layout, keeping about 30–40% of the page as untouched paper whitespace. Never make a photo collage, grid, or forced full-table scene. No text, logo or brand marks.`;
+  }
 });
 
 export function styleById(styleId) {
-  return POSTCARD_STYLES.find((style) => style.id === styleId) || null;
+  if (styleId === POSTCARD_STYLE_ID || LEGACY_POSTCARD_STYLE_IDS.includes(styleId)) return POSTCARD_STYLES[0];
+  return null;
 }
 export function normalizeStyleId(value) {
-  return POSTCARD_STYLE_IDS.includes(value) ? value : POSTCARD_DEFAULT_STYLE;
+  return POSTCARD_STYLE_ID;
+}
+export function isLegacyStyleId(value) {
+  return LEGACY_POSTCARD_STYLE_IDS.includes(value);
 }
 
 export function normalizeUserText(raw) {
@@ -182,7 +144,7 @@ function widthOf(text, fontSize) {
   return splitGraphemes(text).reduce((sum, cluster) => sum + graphemeClusterWidth(cluster), 0) * fontSize;
 }
 
-export function wrapPostcardText(raw, { maxWidth = 888, fontSize = 44 } = {}) {
+export function wrapPostcardText(raw, { maxWidth = 760, fontSize = 38 } = {}) {
   const text = normalizeUserText(raw);
   if (!text.trim()) return [];
   const lines = [];
@@ -224,14 +186,15 @@ export function textRatioForLines(lineCount) {
   return 40;
 }
 
-export function estimatePostcardLayout(rawText, { width = TARGET_CANVAS.width, height = TARGET_CANVAS.height, paddingX = 96, fontSize = 44 } = {}) {
+export function estimatePostcardLayout(rawText, { width = TARGET_CANVAS.width, height = TARGET_CANVAS.height, paddingX = 78, fontSize = 38, lineHeight = 66, maxWidth = 760 } = {}) {
   const text = normalizeUserText(rawText);
   const hasText = text.trim().length > 0;
-  const lines = wrapPostcardText(text, { maxWidth: width - paddingX * 2, fontSize });
+  const lines = wrapPostcardText(text, { maxWidth, fontSize });
   const lineCount = lines.length;
   const textRatio = hasText ? textRatioForLines(lineCount) : 0;
   const illustRatio = hasText ? 100 - textRatio : 100;
-  return { hasText, lines, lineCount, textRatio, illustRatio, fontSize, lineHeight: Math.round(fontSize * 1.5), paddingX,
+  const textHeight = lines.length ? Math.round(fontSize * 1.02) + Math.max(0, lines.length - 1) * lineHeight + Math.round(fontSize * 0.25) : 0;
+  return { hasText, lines, lineCount, textRatio, illustRatio, fontSize, lineHeight, paddingX, maxWidth, textHeight,
     baseWidth: width, baseHeight: height };
 }
 
@@ -323,7 +286,7 @@ export function buildPostcardImagePrompt({ styleId, mode, textRatio = 24 }) {
   if (mode !== POSTCARD_MODES.IMAGE_ONLY && mode !== POSTCARD_MODES.IMAGE_AND_TEXT) {
     throw new Error("image_mode_required");
   }
-  const ratio = Math.max(22, Math.min(42, Number(textRatio) || 24));
+  const ratio = Math.max(22, Math.min(45, Number(textRatio) || 24));
   const layoutClause = mode === POSTCARD_MODES.IMAGE_ONLY
     ? POSTCARD_LAYOUT_CLAUSE.IMAGE_ONLY
     : POSTCARD_LAYOUT_CLAUSE.IMAGE_AND_TEXT(100 - ratio, ratio);
