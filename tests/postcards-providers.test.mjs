@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { execFile, spawn } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,8 +20,8 @@ import {
 const brandSvg = await readFile(new URL(`../${BRAND_OVERLAY_ASSET}`, import.meta.url), "utf8");
 const ORIGIN = "https://preview.example.test";
 const DATA_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+X0nL6QAAAABJRU5ErkJggg==";
-const QWEN_BASE = "https://ws-1.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1";
-const WAN_BASE = "https://ws-1.ap-southeast-1.maas.aliyuncs.com";
+const QWEN_BASE = "https://ws-1.ap-northeast-1.maas.aliyuncs.com/compatible-mode/v1";
+const WAN_BASE = "https://ws-1.ap-northeast-1.maas.aliyuncs.com";
 
 function request(method, path, body) {
   return new Request(`${ORIGIN}${path}`, {
@@ -121,6 +121,9 @@ test("Phase 2 provider catalog and runtime config keep secrets private and suppo
   assert.equal(inspected.find((item) => item.provider === "gemini").models[0].resolutions.join(","), "1K,2K,4K");
   assert.equal(inspected.find((item) => item.provider === "qwen").models[0].sizes["1K"], "896x1120");
   assert.equal(inspected.find((item) => item.provider === "wan").models[0].sizes["1K"], "896*1120");
+  assert.match(inspected.find((item) => item.provider === "qwen").notes, /Tokyo/);
+  assert.match(inspected.find((item) => item.provider === "qwen").notes, /does not apply to the Tokyo workspace/);
+  assert.match(inspected.find((item) => item.provider === "wan").notes, /Tokyo/);
 });
 
 test("Phase 2 budget guard reserves estimates in JPY and stops when exhausted", () => {
@@ -400,6 +403,62 @@ test("postcard handler enforces total budget, exposes safe config, and accepts a
   assert.equal(overrideList.budget_spent_jpy, 2.4);
 });
 
+test("local Gemini key intake is one-time, localhost-only, never echoes the key and preserves existing config", async () => {
+  const script = fileURLToPath(new URL("../scripts/postcards-key-intake.mjs", import.meta.url));
+  const temp = await mkdtemp(join(tmpdir(), "postcards-key-intake-"));
+  const target = join(temp, "postcards-phase2.env");
+  await writeFile(target, "# existing local config\nQWEN_API_KEY=keep-qwen-test\nGEMINI_IMAGE_MODEL=gemini-nano-banana-2.1\n", "utf8");
+  const child = spawn(process.execPath, [script], {
+    cwd: process.cwd(), env: { ...process.env, FOOD_PASSPORT_POSTCARDS_ENV_FILE: target, FOOD_PASSPORT_INTAKE_HOST: "0.0.0.0" }, stdio: ["ignore", "pipe", "pipe"]
+  });
+  let stdout = "", stderr = "";
+  let exitResolve;
+  const exited = new Promise((resolve) => { exitResolve = resolve; });
+  child.stdout.on("data", (chunk) => { stdout += chunk.toString("utf8"); });
+  child.stderr.on("data", (chunk) => { stderr += chunk.toString("utf8"); });
+  child.on("exit", (code) => exitResolve(code));
+  try {
+    const deadline = Date.now() + 10000;
+    let match = null;
+    while (Date.now() < deadline && !(match = stdout.match(/OPEN_ON_THIS_COMPUTER: (http:\/\/127\.0\.0\.1:\d+\/\S+)/))) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    assert.ok(match, `intake URL was not printed: ${stdout} ${stderr}`);
+    const url = match[1];
+    assert.equal(url.includes("0.0.0.0"), false, "intake must bind 127.0.0.1 only");
+    const page = await fetch(url);
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    assert.match(html, /Gemini API Key/);
+    assert.match(html, /confirm_probe/);
+    const rejected = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ GEMINI_API_KEY: "test-only-fake-key-123456", confirm_probe: "no" }) });
+    assert.equal(rejected.status, 400);
+    assert.equal((await readFile(target, "utf8")).includes("test-only-fake-key-123456"), false);
+    const saved = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ GEMINI_API_KEY: "test-only-fake-key-123456", confirm_probe: "yes" }) });
+    assert.equal(saved.status, 200);
+    const savedHtml = await saved.text();
+    assert.match(savedHtml, /已安全保存/);
+    assert.equal(savedHtml.includes("test-only-fake-key-123456"), false, "the key is never echoed");
+    const code = await Promise.race([exited, new Promise((resolve) => setTimeout(() => resolve("timeout"), 5000))]);
+    assert.equal(code, 0);
+    const content = await readFile(target, "utf8");
+    assert.match(content, /GEMINI_API_KEY=test-only-fake-key-123456/);
+    assert.match(content, /POSTCARDS_IMAGE_ENABLED=true/);
+    assert.match(content, /POSTCARDS_PROVIDER=gemini/);
+    assert.match(content, /POSTCARDS_RESOLUTION=1K/);
+    assert.match(content, /POSTCARDS_TOTAL_BUDGET_JPY=300/);
+    assert.match(content, /POSTCARDS_FX_USD_JPY=150/);
+    assert.match(content, /QWEN_API_KEY=keep-qwen-test/, "existing non-Gemini lines are preserved");
+    assert.match(content, /GEMINI_IMAGE_MODEL=gemini-nano-banana-2\.1/);
+    assert.equal(stdout.includes("test-only-fake-key-123456"), false);
+  } finally {
+    if (child.exitCode == null) child.kill();
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
 test("dry-run preflight prints the Phase 2 plan without keys, photos, network calls or real spending", async () => {
   const script = fileURLToPath(new URL("../scripts/postcards-provider-benchmark.mjs", import.meta.url));
   const missingEnv = join(tmpdir(), `no-such-postcards-env-${Date.now()}.env`);
@@ -416,7 +475,9 @@ test("dry-run preflight prints the Phase 2 plan without keys, photos, network ca
   assert.match(stdout, /modern_storybook \(现代绘本\)/);
   assert.match(stdout, /300 JPY/);
   assert.match(stdout, /No automatic cross-provider retry/);
-  assert.match(stdout, /no calls made/i);
+  assert.match(stdout, /Tokyo/);
+  assert.match(stdout, /does not apply to Tokyo/);
+  assert.match(stdout, /no real calls made/i);
 
   const failure = await promisify(execFile)(process.execPath, [script, "--execute", "--provider", "gemini"], {
     cwd: process.cwd(), env: { ...process.env, POSTCARDS_IMAGE_ENABLED: "", GEMINI_API_KEY: "" }

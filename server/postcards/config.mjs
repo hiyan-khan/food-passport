@@ -8,6 +8,7 @@ export const POSTCARD_PHASE2_DEFAULT_FX_USD_JPY = 150;
 export const POSTCARD_PHASE2_GEMINI_BUDGET_JPY = 300;
 export const POSTCARD_PHASE2_DEFAULT_DAILY_LIMIT = 5;
 export const POSTCARD_PHASE2_DEFAULT_RESOLUTION = "1K";
+export const POSTCARD_PHASE2_ALIYUN_REGION = "ap-northeast-1";
 
 export const POSTCARD_PROVIDER_CATALOG = Object.freeze({
   gemini: Object.freeze({
@@ -42,7 +43,7 @@ export const POSTCARD_PROVIDER_CATALOG = Object.freeze({
     baseUrlEnv: "QWEN_BASE_URL",
     requiresBaseUrl: true,
     defaultTimeoutMs: 120000,
-    notes: "OpenAI-compatible Model Studio endpoint. Qwen-Image 2.1 accepts 1-10 reference images. Free quota (if eligible) is region/model-specific; use China (Beijing) and enable Free Quota Only in Model Studio.",
+    notes: "OpenAI-compatible Model Studio endpoint. Alibaba Cloud region is Japan (Tokyo, ap-northeast-1). Qwen-Image 2.1 accepts 1-10 reference images. Model Studio new-user free quota is China (Beijing) only, so it does not apply to the Tokyo workspace; adapter retained for independent owner art testing, paid calls blocked unless explicitly budgeted.",
     models: Object.freeze({
       "qwen-image-2.1-turbo": Object.freeze({
         id: "qwen-image-2.1-turbo",
@@ -53,7 +54,7 @@ export const POSTCARD_PROVIDER_CATALOG = Object.freeze({
         priceUsdByResolution: Object.freeze({ "1K": 0.016, "2K": 0.016 }),
         inputAllowanceUsd: 0,
         referenceImageLimit: 10,
-        notes: "Reference price: $0.016/image Singapore (Beijing list ~$0.014133/image; verify Model Studio bill). 4:5 size mapping is provisional and configurable."
+        notes: "Reference price: public lists around $0.014-$0.016/image by region; verify the Japan (Tokyo) workspace bill. 4:5 size mapping is provisional and configurable."
       })
     })
   }),
@@ -66,7 +67,7 @@ export const POSTCARD_PROVIDER_CATALOG = Object.freeze({
     baseUrlEnv: "WAN_BASE_URL",
     requiresBaseUrl: true,
     defaultTimeoutMs: 120000,
-    notes: "DashScope synchronous multimodal endpoint. wan2.7-image supports 1K/2K with reference photos (4K is not supported by the standard model). Free quota (if eligible) is China (Beijing) only; enable Free Quota Only in Model Studio.",
+    notes: "DashScope synchronous multimodal endpoint. Alibaba Cloud region is Japan (Tokyo, ap-northeast-1). wan2.7-image supports 1K/2K with reference photos (4K is not supported by the standard model). Tokyo workspaces do not have the China (Beijing) new-user free quota; adapter retained for independent owner art testing, paid calls blocked unless explicitly budgeted.",
     models: Object.freeze({
       "wan2.7-image": Object.freeze({
         id: "wan2.7-image",
@@ -77,7 +78,7 @@ export const POSTCARD_PROVIDER_CATALOG = Object.freeze({
         priceUsdByResolution: Object.freeze({ "1K": 0.03, "2K": 0.03 }),
         inputAllowanceUsd: 0,
         referenceImageLimit: 9,
-        notes: "Reference price: ~$0.0275-$0.03/image (verify Model Studio bill). 4:5 pixel-size mapping is provisional and configurable."
+        notes: "Reference price: public lists around $0.0275-$0.03/image by region; verify the Japan (Tokyo) workspace bill. 4:5 pixel-size mapping is provisional and configurable."
       })
     })
   })

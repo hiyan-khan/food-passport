@@ -100,23 +100,24 @@ function dryRunReport(env, envFileLoaded) {
   lines.push("");
   lines.push("Phase 2 guardrails:");
   lines.push(`  - Gemini first real-test budget cap: ${POSTCARD_PHASE2_GEMINI_BUDGET_JPY} JPY (script refuses higher unless explicitly overridden).`);
-  lines.push("  - Qwen-Image 2.1 Turbo / Wan 2.7 default to 0 paid budget (free-trial-only run requires --confirm-free-trial after verifying Model Studio Free Quota Only).");
+  lines.push("  - Alibaba Cloud region: Japan (Tokyo, ap-northeast-1). Model Studio new-user free quota is China (Beijing) only and does not apply to Tokyo; Qwen/Wan adapters are retained for independent owner art testing and are blocked unless explicitly budgeted with --allow-paid --max-budget-jpy.");
   lines.push("  - No automatic cross-provider retry and no automatic recharge/credit purchase.");
   lines.push("  - Reference photos: 1-4 local PNG/JPG/WebP; all providers receive identical photos, text and four styles.");
   lines.push("  - Estimates use public list prices and configurable POSTCARDS_FX_USD_JPY; provider invoices remain authoritative.");
   lines.push("");
-  lines.push("Next steps (awaiting owner approval – no calls made):");
+  lines.push("Next steps (no real calls made by dry run):");
   if (!active.imageEnabled) lines.push("  - Set POSTCARDS_IMAGE_ENABLED=true only in an approved local env file before real tests.");
   for (const provider of inspectPostcardProviders(env)) {
     const missing = [];
     if (!provider.configured.apiKey) missing.push(`key (${provider.apiKeyEnv.join("/")})`);
     if (provider.configured.baseUrl === false) missing.push(`base URL (${provider.baseUrlEnv})`);
-    if (missing.length) lines.push(`  - ${provider.provider}: configure ${missing.join(", ")} before its real test.`);
+    if (missing.length) lines.push(`  - ${provider.provider}: ${provider.provider === "gemini" ? `configure ${missing.join(", ")} before the approved Gemini probe` : `optional/independent only: ${missing.join(", ")} (Tokyo has no free quota; not part of the approved Gemini probe)`}.`);
   }
   lines.push("  - Dry run: node scripts/postcards-provider-benchmark.mjs --dry-run");
   lines.push("  - Approved Gemini probe: node scripts/postcards-provider-benchmark.mjs --execute --approve --provider gemini --resolution 1K --styles warm_watercolor --max-budget-jpy 300 --photos <dir> --out <dir>");
   lines.push("  - Approved Gemini full comparison: same command without --styles (4 official styles, default cap 300 JPY).");
-  lines.push("  - Approved Qwen/Wan free-trial run: add --confirm-free-trial (after enabling Free Quota Only in Model Studio).");
+  lines.push("  - Gemini key intake: node scripts/postcards-key-intake.mjs (local one-time browser form; writes ~/.food-passport/postcards-phase2.env).");
+  lines.push("  - Qwen/Wan (Tokyo, no free quota): adapters retained for independent owner testing; not part of the current approved Gemini probe.");
   return lines.join("\n");
 }
 
@@ -190,7 +191,8 @@ async function runExecute(env, args) {
     if (!config.ready) {
       fail(`Provider ${providerId} is not ready (${errorsText(config)}). Configure the approved local env file first. No calls were made.`);
     }
-    let budgetCapJpy = 0, billingMode = "free_trial_claim";
+    let budgetCapJpy = 0;
+    const billingMode = "paid_budget_cap";
     if (providerId === "gemini") {
       const requested = args.value("max-budget-jpy") == null ? POSTCARD_PHASE2_GEMINI_BUDGET_JPY : Number(args.value("max-budget-jpy"));
       if (!Number.isFinite(requested) || requested <= 0) fail("Gemini --max-budget-jpy must be a positive number. No calls were made.");
@@ -198,20 +200,11 @@ async function runExecute(env, args) {
         fail(`First-round Gemini budget is capped at ${POSTCARD_PHASE2_GEMINI_BUDGET_JPY} JPY. Pass --allow-higher-budget only after separate approval. No calls were made.`);
       }
       budgetCapJpy = requested;
-      billingMode = "paid_budget_cap";
     } else {
       const requested = args.value("max-budget-jpy") == null ? 0 : Number(args.value("max-budget-jpy"));
-      if (!Number.isFinite(requested) || requested < 0) fail("Invalid --max-budget-jpy. No calls were made.");
-      if (requested > 0) {
-        if (!args.flag("allow-paid")) fail(`${providerId} defaults to 0 paid budget. Use --confirm-free-trial, or --allow-paid only after owner approval. No calls were made.`);
-        budgetCapJpy = requested;
-        billingMode = "paid_budget_cap";
-      } else {
-        if (!args.flag("confirm-free-trial")) {
-          fail(`${providerId} free-trial run requires --confirm-free-trial (after verifying the model's remaining free quota and enabling Free Quota Only in Model Studio). No calls were made.`);
-        }
-        billingMode = "free_trial_confirm";
-      }
+      if (!Number.isFinite(requested) || requested <= 0) fail(`${providerId} is retained for independent owner art testing in Tokyo (no free quota assumption). An explicit positive --max-budget-jpy is required. No calls were made.`);
+      if (!args.flag("allow-paid")) fail(`${providerId} paid comparison requires --allow-paid after separate owner approval. No calls were made.`);
+      budgetCapJpy = requested;
     }
     console.log(`[${providerId}] ${config.model} @ ${config.resolution} (${config.size || "4:5"}, ${billingMode}, cap=${fmtJpy(budgetCapJpy)}, estimate=${fmtJpy(config.estimateJpy)}/call)`);
     let spentJpy = 0;

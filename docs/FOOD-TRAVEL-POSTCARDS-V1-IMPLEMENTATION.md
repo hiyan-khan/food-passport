@@ -6,7 +6,7 @@
 
 > 2027-01-02 更新：已完成「美食旅行明信片 V1.0 打卡流程整合整改」，独立工作室入口已替换为打卡成功仪式 + 成品明信片流程；第四节的初始工作室说明为历史交付记录，第六节为整合整改记录。
 > 2027-01-02 微调更新：根据负责人体验反馈，打卡照片上限统一为 4 张（多选/分批添加/缩略图/单张删除），打卡成功页精简为「分享、收藏、完成、盖章」四个按钮并将保存图片整合到分享及其回退机制；最新实现、验收与 Demo 预览部署见第七节。
-> 2027-01-02 Phase 2 更新：已完成多供应商接入准备与配置说明（Gemini Nano Banana 2.1 优先、Qwen-Image 2.1 Turbo / Wan 2.7 候选适配、统一 Provider 接口、预算/额度守卫、后台切换预留与横向对比工具）；未配置密钥、未执行真实生成调用，等待负责人配置并批准。详见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md)。
+> 2027-01-02 Phase 2 更新：已完成多供应商接入准备、配置说明与本机安全密钥录入方式（Gemini Nano Banana 2.1 优先、Qwen-Image 2.1 Turbo / Wan 2.7 适配保留且阿里云区域为日本东京、统一 Provider 接口、预算/额度守卫、后台切换预留与横向对比工具）；负责人已批准 Gemini 首轮预算 ≤300 日元（先单张 1K 探针，再四种风格），Qwen/Wan 由负责人独立测试美术效果。未配置密钥、未执行真实生成调用。详见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md)。
 
 完整产品/技术规范已归档：[FOOD-TRAVEL-POSTCARDS-V1.md](./FOOD-TRAVEL-POSTCARDS-V1.md)（原 `culipassia_v1_0.md` 冻结版）。
 
@@ -196,5 +196,6 @@
 - 技术方案与配置说明已归档：[FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md)；本地配置模板：`docs/postcards-phase2.env.example`。
 - 已实现统一 Provider 接口与目录：`server/postcards/core.mjs`、`config.mjs`、`providers/{gemini,qwen,wan,index}.mjs`；Gemini 默认模型更新为 `gemini-nano-banana-2.1`（`x-goog-api-key` 请求头、默认禁用同供应商回退），新增 Qwen-Image 2.1 Turbo 与 Wan 2.7 Image 适配器。
 - 已实现运行时 Provider/模型/分辨率/每日额度/总预算配置解析（支持无密钥后台覆盖对象）、图片任务预算预占与 `budget_exhausted`（HTTP 402）守卫、不自动跨供应商重试；未改动前端交互、未配置任何真实密钥、未调用真实 API、未部署生产。
-- 已新增离线预检/受控对比脚本 `scripts/postcards-provider-benchmark.mjs`（默认 dry-run，无网络；真实执行需 `--execute --approve`、照片目录及 Gemini 300 日元上限或 Qwen/Wan `--confirm-free-trial`）及 `tests/postcards-providers.test.mjs` mock 测试。
-- 待负责人操作：核对 AI Studio 项目/Billing Tier 与 9,583 日元 Prepay 余额归属并保持 Auto-reload 关闭；按需准备 Qwen/Wan 北京区域免费额度并开启 Free Quota Only；填写本地 `%USERPROFILE%\.food-passport\postcards-phase2.env` 并明确批准真实测试。
+- 已新增离线预检/受控对比脚本 `scripts/postcards-provider-benchmark.mjs`（默认 dry-run，无网络；Gemini 真实执行需 `--execute --approve`、照片目录及 300 日元上限；Qwen/Wan 东京无免费额度假设，保留适配供负责人独立测试，仅显式 `--allow-paid --max-budget-jpy` 可运行）及 `tests/postcards-providers.test.mjs` mock 测试。
+- 已新增一次性本机 Gemini Key 录入脚本 `scripts/postcards-key-intake.mjs`：仅监听 `127.0.0.1`、30 分钟有效、提交即失效、密码框输入且不回显/记录 Key，写入仓库外 `%USERPROFILE%\.food-passport\postcards-phase2.env`（限制权限），并写入本机 Gemini 1K / 300 日元探针门禁。
+- 待负责人操作：核对 AI Studio 项目/Billing Tier 与 9,583 日元 Prepay 余额归属并保持 Auto-reload 关闭；运行本机 Key 录入脚本完成 Gemini Key 配置；随后先执行单张 1K 探针，确认调用成功、账单扣费与生成效果后再执行四种正式风格。Qwen/Wan 适配保留，由负责人独立测试美术效果。
