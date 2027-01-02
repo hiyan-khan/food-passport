@@ -151,7 +151,9 @@ function renderIllustrationMarkup(imageList, plan) {
   if (imageList.length <= 1) {
     const image = `<image class="postcard-illustration" href="${escAttr(imageList[0] || "")}" x="0" y="${plan.illustrationTop}" width="${plan.width}" height="${plan.baseHeight}" preserveAspectRatio="xMidYMid slice"/>`;
     if (plan.illustrationTop > 0) {
-      return `${image}<rect class="postcard-top-blend" x="0" y="${plan.illustrationTop}" width="${plan.width}" height="56" fill="url(#postcardTopBlend)"/>`;
+      const blendStart = Math.max(0, plan.illustrationTop - 32);
+      const blendHeight = plan.illustrationTop - blendStart + 64;
+      return `${image}<rect class="postcard-top-blend" x="0" y="${blendStart}" width="${plan.width}" height="${blendHeight}" fill="url(#postcardTopBlend)"/>`;
     }
     return image;
   }
@@ -257,7 +259,10 @@ export function renderPostcardSvg({
   const pageBackground = renderPaperBackground(style.id, variant, { width: plan.width, height: plan.height });
   defsContent += pageBackground.defs.replace(/^<defs>|<\/defs>$/g, "");
   if (isImageMode && plan.illustrationTop > 0) {
-    defsContent += `<linearGradient id="postcardTopBlend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${style.paper}" stop-opacity="1"/><stop offset="1" stop-color="${style.paper}" stop-opacity="0"/></linearGradient>`;
+    const start = Math.max(0, plan.illustrationTop - 32);
+    const height = plan.illustrationTop - start + 64;
+    const solidAt = ((plan.illustrationTop - start) / height).toFixed(4);
+    defsContent += `<linearGradient id="postcardTopBlend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${style.paper}" stop-opacity="0"/><stop offset="${solidAt}" stop-color="${style.paper}" stop-opacity="1"/><stop offset="1" stop-color="${style.paper}" stop-opacity="0"/></linearGradient>`;
   }
   parts.push(`<rect width="${plan.width}" height="${plan.height}" fill="${style.paper}"/>`);
   parts.push(pageBackground.markup);

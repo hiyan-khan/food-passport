@@ -144,6 +144,9 @@ function widthOf(text, fontSize) {
   return splitGraphemes(text).reduce((sum, cluster) => sum + graphemeClusterWidth(cluster), 0) * fontSize;
 }
 
+// CJK closing punctuation must never start a wrapped line; allow a one-glyph
+// hanging punctuation beyond the nominal measure (still inside the safe margin).
+const NO_LINE_START = new Set(Array.from("。、，．！？：；）］｝」』】》〉…—～ー,.!?;:%)]}»”’"));
 export function wrapPostcardText(raw, { maxWidth = 760, fontSize = 38 } = {}) {
   const text = normalizeUserText(raw);
   if (!text.trim()) return [];
@@ -156,6 +159,12 @@ export function wrapPostcardText(raw, { maxWidth = 760, fontSize = 38 } = {}) {
     for (const cluster of clusters) {
       const width = graphemeClusterWidth(cluster) * fontSize;
       if (current && currentWidth + width > maxWidth) {
+        if (NO_LINE_START.has(cluster) && currentWidth <= maxWidth + fontSize * 0.1) {
+          current += cluster;
+          currentWidth += width;
+          push();
+          continue;
+        }
         // Prefer breaking at the last whitespace when one is available, while
         // preserving the spaces themselves in the visible output.
         const breakAt = current.lastIndexOf(" ");

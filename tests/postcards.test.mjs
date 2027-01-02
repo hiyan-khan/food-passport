@@ -6,7 +6,7 @@ import {
   POSTCARD_DEFAULT_STYLE, POSTCARD_FONT_STACKS, POSTCARD_MAX_IMAGES, POSTCARD_MODES,
   POSTCARD_STYLE_ID, POSTCARD_STYLE_IDS, POSTCARD_STYLES, POSTCARD_TEXT_STYLES, TARGET_CANVAS,
   backgroundVariantIndex, buildPostcardImagePrompt, derivePostcardMode, estimatePostcardLayout,
-  isLegacyStyleId, normalizeStyleId, normalizeUserText, styleById, validateGenerateRequest
+  isLegacyStyleId, normalizeStyleId, normalizeUserText, styleById, validateGenerateRequest, wrapPostcardText
 } from "../app/postcards/contract.mjs";
 import { backgroundPool, renderBackgroundSvg, renderPaperBackground } from "../app/postcards/backgrounds.mjs";
 import { encodeUtf8Base64, planPostcardLayout, renderPostcardSvg, svgToDataUrl } from "../app/postcards/render.mjs";
@@ -199,6 +199,10 @@ test("programmatic typography preserves multilingual text, explicit line breaks,
   const wrapped = renderPostcardSvg({ styleId: POSTCARD_STYLE_ID, mode: POSTCARD_MODES.TEXT_ONLY, userTextRaw: longMultilingual, brandSvg });
   assert.ok(wrapped.lines.length > 1, "long CJK text wraps by grapheme boundary");
   assert.equal(wrapped.lines.join(""), longMultilingual, "wrapping never drops or rewrites CJK characters");
+  const punctuationLines = wrapPostcardText("谢谢这一晚的灯光、热汤，还有坐在对面的人。", { maxWidth: 760, fontSize: 38 });
+  assert.equal(punctuationLines.length, 1, "closing CJK punctuation hangs on the same line instead of starting a new line");
+  assert.equal(punctuationLines[0].endsWith("。"), true);
+  assert.equal(punctuationLines.join(""), "谢谢这一晚的灯光、热汤，还有坐在对面的人。");
 });
 
 test("TEXT_ONLY never fabricates an AI illustration and uses the four journal paper variants", async () => {
