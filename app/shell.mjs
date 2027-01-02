@@ -74,6 +74,8 @@ let user = initialUser;
 if (suppliedConfig) config = suppliedConfig;
 if (!user.locale) user.locale = localePreference();
 let activeTab = "explore", renderToken = 0, menuOpen = false, menuReturnFocus = null, passportOpen = false, passportOpening = false;
+const checkinDrafts = new Map();
+let appliedExploreLocale = null, detailToolsScrollFrame = 0;
 let readingArchive = null, paperTurn, switcher;
 let aboutCopy, aboutLoading = false;
 user.settings = { ...(user.settings || {}), postcardStyleId: normalizeStyleId(user.settings?.postcardStyleId), dietaryPreferences: { halal: user.settings?.dietaryPreferences?.halal === true, vegetarian: user.settings?.dietaryPreferences?.vegetarian === true } };
@@ -153,7 +155,7 @@ function syncCloudPostcards(force = false) {
   if (cloudPostcardSyncPromise) return cloudPostcardSyncPromise;
   if (!force && Date.now() - cloudPostcardSyncAt < 5000) return Promise.resolve(false);
   cloudPostcardSyncPromise = syncCloudPostcardFavorites({ getUser: () => user, persist, localOnly: demoMode })
-    .then((changed) => { cloudPostcardSyncAt = Date.now(); if (changed && activeTab === "mine") renderMine(); return changed; })
+    .then((changed) => { cloudPostcardSyncAt = Date.now(); if (changed && activeTab === "mine") refreshMineSafely(); return changed; })
     .catch(() => false)
     .finally(() => { cloudPostcardSyncPromise = null; });
   return cloudPostcardSyncPromise;
@@ -179,7 +181,10 @@ function applyShellLanguage() {
   window.__FOOD_PASSPORT_LOCALIZE_CATEGORY = (type,id,name,meta) => localizedTaxonomyLabel(user.locale,type,id,name,meta);
   const citySelect=q("#city-select");
   if(citySelect){const cities=window.foodPassportData?.getCities?.()||[];if(cities.length){citySelect.innerHTML=cities.map(city=>{const name=city.names?.[user.locale]||city.names?.["zh-CN"]||city.id;const status=city.status==="open"?t("cityAvailable"):t("cityNotYetAvailable");return `<option value="${esc(city.id)}"${city.status==="open"?"":" disabled"}>${esc(name)} · ${status}</option>`}).join("");}else citySelect.innerHTML='<option value="东京">'+esc(t("cityTokyo"))+'</option><option value="大阪" disabled>'+esc(t("cityOsaka"))+'</option>';citySelect.value=window.foodPassportData?.getCity?.()?.id||window.foodPassportExplore?.getCurrentCity?.()||"东京";const cityLabel=document.querySelector('label[for="city-select"]');if(cityLabel)cityLabel.textContent=t("city");}
-  window.foodPassportExplore?.setLocale?.();
+  if (window.foodPassportExplore?.setLocale && appliedExploreLocale !== user.locale) {
+    appliedExploreLocale = user.locale;
+    window.foodPassportExplore.setLocale();
+  }
   window.dispatchEvent(new Event("food-passport:language"));
   updatePassportNav();
   q("#global-menu-button")?.setAttribute("aria-label", t("globalMenu"));
@@ -817,6 +822,36 @@ function addDetailTools() {
   const privacyNoticeMarkup = demoMode ? "" : `<p class="postcard-photo-privacy">${esc(checkinPrivacy.photoPrivacyNotice)} <a href="./privacy.html" target="_blank" rel="noopener">${esc(checkinPrivacy.privacyLink)}</a></p>`;
   extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><div class="v02-checkin-photos"><div class="v02-checkin-photo-head"><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*" multiple></label><span class="v02-checkin-photo-count" data-checkin-photo-count>0/${POSTCARD_MAX_IMAGES}</span></div><ul class="v02-checkin-photo-list" data-checkin-photo-list hidden></ul></div>${privacyNoticeMarkup}<label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button><p>${esc(visitHelp)}</p><p class="v02-checkin-unlocked" role="status" hidden></p></form></details>` : ""}`;
   host.append(extra);
+  const detailsEl = q(".v02-checkin", extra);
+  const checkinForm = q("#v02-checkin-form", extra);
+  const dateInput = checkinForm?.elements.visitedOn || null;
+  const noteInput = checkinForm?.elements.note || null;
+  const today = new Date().toISOString().slice(0, 10);
+  const savedDraft = checkinDrafts.get(row.id);
+  const draft = savedDraft && typeof savedDraft === "object" ? {
+    open: savedDraft.open === true,
+    visitedOn: typeof savedDraft.visitedOn === "string" && savedDraft.visitedOn ? savedDraft.visitedOn : today,
+    note: typeof savedDraft.note === "string" ? savedDraft.note : "",
+    photos: Array.isArray(savedDraft.photos) ? savedDraft.photos.filter((url) => typeof url === "string" && url.startsWith("data:image/")).slice(0, POSTCARD_MAX_IMAGES) : []
+  } : { open: false, visitedOn: today, note: "", photos: [] };
+  if (detailsEl) detailsEl.open = draft.open;
+  if (dateInput) dateInput.value = draft.visitedOn;
+  if (noteInput) noteInput.value = draft.note;
+  let pendingPhotos = draft.photos.slice();
+  function saveCheckinDraft() {
+    if (!detailsEl) return;
+    const current = checkinDrafts.get(row.id) || draft;
+    current.open = detailsEl.open;
+    current.visitedOn = dateInput?.value || current.visitedOn || draft.visitedOn;
+    current.note = noteInput ? noteInput.value : (current.note || "");
+    current.photos = pendingPhotos.slice();
+    checkinDrafts.set(row.id, current);
+  }
+  detailsEl?.addEventListener("toggle", saveCheckinDraft);
+  q("summary", detailsEl)?.addEventListener("click", () => setTimeout(saveCheckinDraft, 0));
+  dateInput?.addEventListener("input", saveCheckinDraft);
+  dateInput?.addEventListener("change", saveCheckinDraft);
+  noteInput?.addEventListener("input", saveCheckinDraft);
   q("#v02-favorite-button", extra).addEventListener("click", async (event) => {
     if (!requireAccount()) return;
     const button = event.currentTarget;
@@ -828,12 +863,10 @@ function addDetailTools() {
       toast(t(isFavorite ? "favoriteAdded" : "favoriteRemoved"));
     } finally { button.disabled = false; }
   });
-  const checkinForm = q("#v02-checkin-form", extra);
   const photoInput = checkinForm?.elements.photo || null;
   const photoList = q("[data-checkin-photo-list]", extra);
   const photoCount = q("[data-checkin-photo-count]", extra);
   const photoCopy = postcardCopy(user.locale);
-  let pendingPhotos = [];
   let photoReadChain = Promise.resolve();
   function renderPendingPhotos() {
     if (photoCount) photoCount.textContent = `${pendingPhotos.length}/${POSTCARD_MAX_IMAGES}`;
@@ -864,6 +897,7 @@ function addDetailTools() {
         if (pendingPhotos.length >= POSTCARD_MAX_IMAGES) { overflow = true; continue; }
         pendingPhotos.push(dataUrl);
       }
+      saveCheckinDraft();
       renderPendingPhotos();
       if (overflow) toast(photoCopy.photoTooMany);
     }).catch(() => {});
@@ -874,6 +908,7 @@ function addDetailTools() {
     const index = Number(button.dataset.checkinPhotoRemove);
     if (!Number.isInteger(index) || index < 0 || index >= pendingPhotos.length) return;
     pendingPhotos.splice(index, 1);
+    saveCheckinDraft();
     renderPendingPhotos();
   });
   renderPendingPhotos();
@@ -907,7 +942,9 @@ function addDetailTools() {
       notice.textContent = unlocked;
       pendingPhotos = [];
       renderPendingPhotos();
-      form.elements.note.value = "";
+      if (noteInput) noteInput.value = "";
+      else form.elements.note.value = "";
+      checkinDrafts.delete(row.id);
       toast(t("checkInSaved"));
       openCheckInCeremony({
         visit: result.visit, row, newAwards: result.newAwards || [], unlocked: result.unlocked || [],
@@ -947,7 +984,7 @@ function renderMine(reopenVisits = false) {
   window.FoodPassportTheme?.sync?.();
   bindPostcardCard({ card: q("#postcard-card"), view: q("#placeholder-view"), user, locale: user.locale,
     visits: user.visits, rows: restaurantRows, getUser: () => user, persist, requireAccount, toast, localOnly: demoMode,
-    onCollectionChanged: () => { if (activeTab === "mine") renderMine(); } });
+    onCollectionChanged: () => { if (activeTab === "mine") refreshMineSafely(); } });
   void syncCloudPostcards();
   bindAdminEntry(q(".mine-brand-footer .brand-lockup"));
   q("#mine-about")?.addEventListener("click", openAbout);
@@ -1099,16 +1136,85 @@ const detailHost = q("#detail-content");
 if (detailHost && "MutationObserver" in globalThis) new MutationObserver(() => { if (!q("#detail-overlay").hidden) addDetailTools(); }).observe(detailHost, { childList: true });
 q("#detail-overlay")?.addEventListener("click", (event) => { if (event.target?.id === "detail-close") setTimeout(() => { window.__FOOD_ACTIVE_RESTAURANT = null; }, 0); });
 bindGlobalMenu();
-function displayProfile(target, profile) {
+function userStateSignature(state) {
+  return JSON.stringify({
+    locale: state.locale,
+    passport: state.passport ? [state.passport.id, state.passport.activeVolumeId, state.passport.starterContinentId, state.passport.claimedAt] : null,
+    volumes: (state.volumes || []).map((item) => [item.id, item.activePage, item.pageIds?.length || 0, item.unlockedAt]),
+    visits: (state.visits || []).map((item) => [item.id, item.restaurantId, item.visitedOn, item.note, item.createdAt]),
+    awards: (state.awards || []).map((item) => [item.id, item.status, item.placementId, item.continentId]),
+    placements: (state.placements || []).map((item) => [item.id, item.awardId, item.volumeId, item.pageId, item.pageIndex, item.x, item.y]),
+    favorites: (state.favorites || []).map((item) => [item.restaurantId, item.addedAt]),
+    postcards: (state.postcards || []).map((item) => [item.id, item.visitId, item.jobId, item.generation, item.mode, item.styleId]),
+    settings: [state.settings?.reminders === true, state.settings?.postcardStyleId, state.settings?.dietaryPreferences?.halal === true, state.settings?.dietaryPreferences?.vegetarian === true],
+    favoriteTombstones: state.favoriteTombstones || [],
+    visitTombstones: state.visitTombstones || []
+  });
+}
+function refreshMineSafely(reopenVisits = false) {
+  if (activeTab !== "mine") return;
+  const view = q("#placeholder-view");
+  const scrollTop = view?.scrollTop || 0;
+  const visitsOpen = Boolean(q("#mine-visits")?.open);
+  renderMine(reopenVisits || visitsOpen);
+  if (view) view.scrollTop = scrollTop;
+}
+function refreshPassportSafely() {
+  if (activeTab !== "passport" || document.querySelector("dialog[open]")) return;
+  const view = q("#placeholder-view");
+  const scrollTop = view?.scrollTop || 0;
+  renderPassport();
+  if (view) view.scrollTop = scrollTop;
+}
+function rebuildDetailToolsPreservingState(clearDrafts = false) {
+  const overlay = q("#detail-overlay");
+  const scrollTop = overlay && !overlay.hidden ? overlay.scrollTop : 0;
+  if (clearDrafts) checkinDrafts.clear();
+  q("#v02-detail-tools")?.remove();
+  if (overlay && !overlay.hidden) {
+    addDetailTools();
+    if (scrollTop > 0) {
+      cancelAnimationFrame(detailToolsScrollFrame);
+      overlay.scrollTop = scrollTop;
+      detailToolsScrollFrame = requestAnimationFrame(() => {
+        detailToolsScrollFrame = 0;
+        if (!overlay.hidden) overlay.scrollTop = Math.min(scrollTop, Math.max(0, overlay.scrollHeight - overlay.clientHeight));
+      });
+    }
+  }
+}
+function updateDetailFavoriteLabel() {
+  const row = window.__FOOD_ACTIVE_RESTAURANT, button = q("#v02-favorite-button");
+  if (!row || !button) return;
+  const favorite = user.favorites.some((item) => item.restaurantId === row.id);
+  button.textContent = t(favorite ? "favorited" : "favorite");
+}
+function displayProfile(target, profile, options = {}) {
+  const syncRefresh = options?.source === "sync" && store === target;
+  const previousStore = store, previousLocale = user.locale;
+  const beforeSignature = syncRefresh ? userStateSignature(user) : "";
   store = target;
   adoptUser(profile);
   void migrateSavedPassports().catch(console.error);
   if (target !== guestStore) void syncCloudPostcards(true);
-  window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
-  q("#v02-detail-tools")?.remove();
-  if (!q("#detail-overlay")?.hidden) addDetailTools();
-  if (activeTab === "mine") renderMine();
-  else if (activeTab === "passport") renderPassport();
+  window.foodPassportExplore?.setExplorationAwards(user.awards);
+  const preferences = user.settings?.dietaryPreferences || {};
+  const currentPreferences = window.foodPassportExplore?.getDietaryFilters?.();
+  const preferencesChanged = !currentPreferences || currentPreferences.halal !== (preferences.halal === true) || currentPreferences.vegetarian !== (preferences.vegetarian === true);
+  if (!syncRefresh || preferencesChanged) window.foodPassportExplore?.setDietaryFilters?.(preferences);
+  if (syncRefresh) {
+    updateDetailFavoriteLabel();
+    if (user.locale !== previousLocale) applyShellLanguage();
+    if (beforeSignature !== userStateSignature(user)) {
+      if (activeTab === "mine") refreshMineSafely();
+      else if (activeTab === "passport") refreshPassportSafely();
+    }
+    return;
+  }
+  if (previousStore !== target) checkinDrafts.clear();
+  rebuildDetailToolsPreservingState(false);
+  if (activeTab === "mine") refreshMineSafely();
+  else if (activeTab === "passport") refreshPassportSafely();
   applyShellLanguage();
 }
 async function resetDemoData() {
@@ -1124,6 +1230,7 @@ async function resetDemoData() {
   await persist(fresh);
   window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
   window.foodPassportExplore?.setExplorationAwards(user.awards || []);
+  checkinDrafts.clear();
   q("#v02-detail-tools")?.remove();
   document.querySelectorAll("dialog.postcard-ceremony, dialog.postcard-viewer").forEach((dialog) => { if (dialog.open) dialog.close(); dialog.remove(); });
   if (!q("#detail-overlay")?.hidden) addDetailTools();
@@ -1146,7 +1253,7 @@ if (demoMode) {
     enabled: accountPilot && !acceptanceNamespace, guestStore, locale: () => user.locale,
     useAccount: displayProfile, useGuest: (guest) => displayProfile(guestStore, guest),
     onHeaderChange: () => {
-      if (activeTab === "mine") renderMine();
+      if (activeTab === "mine") refreshMineSafely();
     }
   });
 }

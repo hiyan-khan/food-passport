@@ -396,7 +396,7 @@ export function createAccountController({ enabled, guestStore, locale, useAccoun
           accountGuestMerged: Boolean(current.accountGuestMerged) };
       });
       if (store !== target) return;
-      useAccount(target, saved);
+      useAccount(target, saved, { source: "sync" });
       setPending(dirty);
       if (dirty) scheduleSync();
     };

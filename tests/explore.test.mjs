@@ -228,7 +228,7 @@ test("map uses the same projection and selected-country ownership for raster bou
 test("directory random opens a filtered restaurant detail immediately and rerolls without repeats",async()=>{
  const js=await readFile(new URL("../app/explore.mjs",import.meta.url),"utf8");
  assert.match(js,/const pool=state\.directoryRows,chosen=chooseRandomRestaurant\(pool,state\.lastRandomRestaurant\);if\(!chosen\)\{toast\(t\("noRandom"\)\);return\}state\.lastRandomRestaurant=chosen\.id\|\|chosen\.name;state\.randomPool=\[\.\.\.pool\];openDetail\(chosen,\{random:true\}\)/);
- assert.match(js,/function rerollRandomRestaurant\(\)\{const chosen=chooseRandomRestaurant\(state\.randomPool,state\.lastRandomRestaurant\);if\(!chosen\)return;state\.lastRandomRestaurant=chosen\.id\|\|chosen\.name;state\.detail=\{\.\.\.chosen\};window\.__FOOD_ACTIVE_RESTAURANT=state\.detail;renderDetail\(chosen\);\$\("#detail-overlay"\)\.scrollTop=0\}/);
+ assert.match(js,/function rerollRandomRestaurant\(\)\{const chosen=chooseRandomRestaurant\(state\.randomPool,state\.lastRandomRestaurant\);if\(!chosen\)return;state\.lastRandomRestaurant=chosen\.id\|\|chosen\.name;state\.detail=\{\.\.\.chosen\};window\.__FOOD_ACTIVE_RESTAURANT=state\.detail;renderDetail\(chosen,\{preserveScroll:false\}\);\$\("#detail-overlay"\)\.scrollTop=0\}/);
  assert.match(js,/id="detail-reroll" class="detail-reroll" type="button"/);
  assert.ok(js.includes('state.randomMode=false;state.randomPool=[]'),"closing detail clears random mode while leaving directory filters intact");
  assert.ok(!js.includes("今天吃："),"random should no longer only show a toast");
