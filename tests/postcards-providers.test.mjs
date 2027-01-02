@@ -149,7 +149,7 @@ test("Gemini adapter uses Nano Banana 2.1 defaults, header authentication and ex
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({ url: String(url), headers: init.headers, body: JSON.parse(init.body) });
-    return Response.json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: "AAAA" } }] } }] });
+    return Response.json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: "AAAA" } }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 2, totalTokenCount: 12 } });
   };
   const result = await generateGeminiPostcardImage({
     env: { POSTCARDS_IMAGE_ENABLED: "true", GEMINI_API_KEY: "secret-gemini", POSTCARDS_RESOLUTION: "2K" },
@@ -158,6 +158,7 @@ test("Gemini adapter uses Nano Banana 2.1 defaults, header authentication and ex
   assert.equal(result.provider, "gemini");
   assert.equal(result.model, "gemini-nano-banana-2.1");
   assert.equal(result.resolution, "2K");
+  assert.deepEqual(result.usage, { promptTokenCount: 10, candidatesTokenCount: 2, totalTokenCount: 12 }, "Gemini usageMetadata is captured for audit");
   assert.match(calls[0].url, /models\/gemini-nano-banana-2\.1:generateContent$/);
   assert.equal(calls[0].url.includes("secret-gemini"), false);
   assert.equal(calls[0].headers["x-goog-api-key"], "secret-gemini");

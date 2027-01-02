@@ -150,7 +150,9 @@ generatePostcardImage({
 
 ---
 
-## 四、首轮真实测试计划（待批准，尚未执行）
+## 四、首轮真实测试计划与执行记录
+
+> **执行状态（2027-01-02 更新）**：本机 Gemini Key 已通过一次性 localhost 录入页写入仓库外安全文件（未进入聊天/日志/仓库）；首张 `warm_watercolor` 1K 探针已完成并通过负责人初步美术验收；随后按同一脚本、同一 4 张参考照片、同一原文、同一 `gemini-nano-banana-2.1` / 1K 对剩余 3 种风格各执行 1 次真实调用，无重试、无供应商切换、无充值。累计真实调用 **4 次**，估算列表价 **¥23.16**（`$0.1544`），远低于 300 日元上限。实际账单扣费仍需负责人在 AI Studio Billing 核实（约 10 分钟延迟）；完整用量、耗时、文件校验与视觉验收见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE2-VISUAL-ACCEPTANCE.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE2-VISUAL-ACCEPTANCE.md)。下方 4.1–4.5 保留为执行前固定条件与观察点，4.6 为实际执行结果。
 
 ### 4.1 参考素材与固定条件
 
@@ -199,9 +201,11 @@ generatePostcardImage({
    - 适配代码与东京工作空间 Base URL 配置保留；由负责人独立测试美术效果，后续如需真实调用再单独批准付费预算并配置 `QWEN_BASE_URL` / `WAN_BASE_URL`。
 4. **审批顺序**
    - 负责人已完成 Gemini 首轮预算（≤300 日元）与顺序批准：先执行 **单张 1K 探针** 验证调用成功、账单扣费与生成效果；确认后再执行四种艺术风格。
-   - 当前仍等待负责人完成本机 Key 录入；在 Key 录入完成前不执行任何真实调用。
+   - **当前状态**：本机 Key 录入与首张探针已完成；剩余 3 种风格已按批准顺序各调用 1 次完成。实际账单请负责人在 AI Studio Billing 核对，本项目不执行充值或额外调用。
 
-### 4.4 预检与受控执行命令（Key 录入前只可运行 dry-run）
+### 4.4 预检与受控执行命令（历史参考；**请勿重复执行付费命令**）
+
+> 警告：下方 `--execute --approve` 命令会发起真实付费调用。首轮 4 种风格已经全部生成；如需复核或重排成品，请使用无网络的 `--recompose`（见 4.6）。
 
 ```powershell
 # 离线预检（不读真实密钥也可运行；无网络调用、无费用）
@@ -230,15 +234,45 @@ node scripts/postcards-provider-benchmark.mjs --execute --approve --provider gem
 - 耗时、失败码、估算 vs 实际扣费差异。
 - 横向对比结论只基于同一参考图/原文/四种风格，不自动跨供应商替代；Qwen/Wan 仅保留适配，等待负责人独立测试美术效果。
 
+### 4.6 首轮真实执行结果（2027-01-02）
+
+固定条件：同一 4 张参考照片（`postcard-phase2-photos`）、同一固定原文（`今天的晚餐很温暖 🍜\nCafé — 東京\nA warm dinner worth remembering.`）、`IMAGE_AND_TEXT`、`1K`、`4:5`、模型 `gemini-nano-banana-2.1`。
+
+| 风格 | 调用次数 | 生成耗时 | 估算列表价 | Gemini `usageMetadata`（可核实响应用量） | 原始图尺寸 / 字节 | 成品 SVG / PNG |
+| :--- | :---: | :---: | :---: | :--- | :--- | :--- |
+| `warm_watercolor`（首张探针） | 1 | 未采集（探针脚本尚未记录） | ¥5.79 / $0.0386 | 未采集（首张响应未保存 `usageMetadata`，不补造） | 928×1152 / 846,015 B | 1080×1350，SVG 1,136,091 B；PNG 1,864,225 B |
+| `japanese_manga` | 1 | 22.209 秒 | ¥5.79 / $0.0386 | prompt 5,456；candidates 1,761；thoughts 1,875；total 9,092；输入图 4,480 tokens / 输出图 1,120 tokens | 928×1152 / 933,685 B | 1080×1350，SVG 1,252,528 B；PNG 2,103,006 B |
+| `vintage_engraving` | 1 | 19.303 秒 | ¥5.79 / $0.0386 | prompt 5,474；candidates 1,629；thoughts 1,452；total 8,555；输入图 4,480 tokens / 输出图 1,120 tokens | 928×1152 / 918,592 B | 1080×1350，SVG 1,233,178 B；PNG 2,047,140 B |
+| `modern_storybook` | 1 | 27.351 秒 | ¥5.79 / $0.0386 | prompt 5,463；candidates 2,198；thoughts 1,123；total 8,784；cached 1,791；输入图 4,480 tokens / 输出图 1,120 tokens | 928×1152 / 846,396 B | 1080×1350，SVG 1,136,024 B；PNG 1,832,377 B |
+| **合计** | **4** | 后 3 张合计 68.863 秒；首张未采集 | **¥23.16 / $0.1544** | 仅后 3 张有响应用量；实际余额变动以 AI Studio Billing 为准 | — | 全部 4:5 / 1080×1350 |
+
+- 真实调用命令仅执行：首张 `--styles warm_watercolor` 1 次；随后 `--styles japanese_manga,vintage_engraving,modern_storybook` 各 1 次。脚本在写入新记录前会把首张已提交的 ¥5.79 纳入累计预算校验（`prior committed=¥5.79`），4 次累计远低于 ¥300 上限。
+- **未发生**：自动重试、自动切换模型/供应商、额外探针、充值、生产/Demo 部署。
+- **可核实用量**：后 3 张的 `usage` 原样来自 Gemini 响应 `usageMetadata`，保存于 `comparison.json`；首张探针因脚本版本较早未采集响应用量与耗时，已如实标注为「未采集」，不伪造。
+- **实际扣费核对**：需负责人查看 <https://aistudio.google.com/billing> 项目 Prepay 变动（用量更新约 10 分钟延迟）；本仓库仅记录估算列表价，不宣称已核实实际扣费。
+- **程序合成层重排（0 次 AI 调用）**：
+  ```powershell
+  node scripts/postcards-provider-benchmark.mjs --recompose --out "$env:USERPROFILE\.food-passport\postcard-phase2-output"
+  ```
+  该命令读取现有 4 张原始插画，重新执行四风格程序排版、108px 官方 Logo + 本地化 Slogan 统一角落签名、底部留白/对比度采样与位置选择，并重写 `comparison.html` 四风格并排画廊与 `comparison.json`，不发起任何网络付费请求。
+- 输出文件均保存在仓库外：`%USERPROFILE%\.food-passport\postcard-phase2-output\`（4 张原始插画、4 张成品 SVG、4 张 1080×1350 PNG 预览、`comparison.json`、`comparison.html`）；仓库不提交 Key、参考照片或生成图片。
+
 ---
 
-## 五、已完成的本地验证（无真实 API 调用）
+## 五、已完成的本地验证
 
-- `npm test`：406/406 通过；`npm run test:workers`：7 文件 22 项通过；`npm run test:built`：4 项通过；`npm run test:postgres`：1 项通过。
-- `node --test tests/postcards-providers.test.mjs`：配置目录/密钥不泄露/管理后台覆盖、预算守卫、Gemini Nano Banana 2.1 默认与显式同供应商回退、Qwen OpenAI 兼容请求（东京 workspace）、Wan DashScope 请求与输出下载、统一调度不跨供应商、Handler 预算/覆盖集成、本机一次性 Gemini Key 录入（localhost/不回显/保留既有配置）、dry-run 脚本与未批准拒绝执行。
-- `node --test tests/postcards-server.test.mjs`：既有 BFF 路由、配额、鉴权、Gemini 重试/降级测试全部通过（已按新默认模型与请求头更新断言）。
+> 以下为 2027-01-02 首轮视觉验收整改后的最终本地验证结果（除已记录的真实 Gemini 调用外，其余测试均使用 mock/本地构建，无额外网络调用或费用）。
+
+- `npm test`：**408/408 通过**（含 `tests/postcards.test.mjs` 10 项、`tests/postcards-providers.test.mjs`、`tests/postcards-server.test.mjs`、`tests/postcard-integration.test.mjs` 等）。
+- `npm run test:workers`：7 个文件 / 22 项通过。
+- `npm run test:built`：4/4 通过（构建 `dist/` 后在 Workers 运行时冒烟）。
+- `npm run test:postgres`：1/1 通过。
+- `node scripts/validate-data.mjs` / `node scripts/generate-data.mjs`：通过（东京 238 条审核记录生成 232 家可检索门店，1 条纪念记录；manifest 246 个活跃国家）。
+- Demo 构建浏览器回归：`node tests/postcards-ui.mjs`（桌面 zh-CN、en-US、移动 Pixel 7 ja-JP 暗色等 5 项）与 `node tests/demo-mode-ui.mjs`（2 项）全部通过；保持冻结的四按钮布局、4 张照片上限、打卡/盖章/收藏流程与零 API 请求，未改动前端交互代码。
+- `node --test tests/postcards-providers.test.mjs`：配置目录/密钥不泄露/管理后台覆盖、预算守卫、Gemini Nano Banana 2.1 默认与显式同供应商回退、Gemini `usageMetadata` 采集、Qwen OpenAI 兼容请求（东京 workspace）、Wan DashScope 请求与输出下载、统一调度不跨供应商、Handler 预算/覆盖集成、本机一次性 Gemini Key 录入（localhost/不回显/保留既有配置）、dry-run 脚本与未批准拒绝执行。
+- `node --test tests/postcards.test.mjs`：四种风格独立提示词与永久美术规范断言、程序排版四风格对齐/行高/边距/装饰断言、108px 官方 Logo + Slogan 统一签名、左下/右下与背衬切换、长文延展不截断、图片/文字/混合模式、官方背景池 16 张，以及简体中文/日本語/繁體中文/한국어/العربية/עברית/हिन्दी/ไทย/Emoji/法语多语言原样保留测试。
 - 所有 provider 测试均使用注入的 mock `fetchImpl`，**未访问 Google/Alibaba 网络接口，未读取任何真实密钥，未产生费用**。
-- 前端 `app/` 交互代码与 Demo 站本地渲染未改动；`POSTCARDS_IMAGE_ENABLED` 保持关闭，未部署生产。
+- 前端 `app/` 交互代码与 Demo 站本地渲染未改动；`POSTCARDS_IMAGE_ENABLED` 在正式环境保持关闭，未部署生产或 Demo 预览站。
 
 ---
 

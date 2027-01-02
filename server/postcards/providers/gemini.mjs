@@ -68,7 +68,10 @@ async function geminiRequestOnce({ fetchImpl, apiKey, prompt, images, model, res
   if (!/^image\/(?:png|jpeg|webp)$/i.test(best.mimeType)) throw new PostcardProviderError("provider_invalid_image_type", 502, "", { category: "invalid_image" });
   const base64 = String(best.data).replace(/\s+/g, "");
   const mimeType = best.mimeType.toLowerCase();
-  return { mimeType, base64, dataUrl: `data:${mimeType};base64,${base64}`, model, provider: "gemini", resolution };
+  return {
+    mimeType, base64, dataUrl: `data:${mimeType};base64,${base64}`, model, provider: "gemini", resolution,
+    usage: data.usageMetadata || null
+  };
 }
 
 export async function generateGeminiPostcardImage({

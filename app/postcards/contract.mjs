@@ -25,6 +25,12 @@ export const POSTCARD_MAX_IMAGES = 4;
 export const POSTCARD_MAX_TEXT_LENGTH = 8000;
 export const POSTCARD_PROVIDER_DEFAULT_MODEL = "gemini-nano-banana-2.1";
 export const POSTCARD_PROVIDER_FALLBACK_MODEL = "gemini-3-pro-image";
+export const POSTCARD_TEXT_STYLES = Object.freeze({
+  warm_watercolor: Object.freeze({ align: "center", paddingX: 96, fontSize: 44, lineHeight: 72, letterSpacing: 0.15, fontWeight: 500, inkOpacity: 0.9, ornament: "watercolor-rule" }),
+  japanese_manga: Object.freeze({ align: "left", paddingX: 84, fontSize: 42, lineHeight: 64, letterSpacing: 0.35, fontWeight: 600, inkOpacity: 0.94, ornament: "manga-bar" }),
+  vintage_engraving: Object.freeze({ align: "center", paddingX: 106, fontSize: 40, lineHeight: 64, letterSpacing: 1.1, fontWeight: 500, inkOpacity: 0.9, ornament: "engraving-rules" }),
+  modern_storybook: Object.freeze({ align: "left", paddingX: 88, fontSize: 44, lineHeight: 70, letterSpacing: 0.1, fontWeight: 600, inkOpacity: 0.92, ornament: "storybook-block" })
+});
 export const POSTCARD_FONT_STACKS = Object.freeze({
   warm_watercolor: '"LXGW WenKai", "Klee One", "Noto Serif CJK SC", "Noto Serif CJK JP", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif',
   japanese_manga: '"M PLUS Rounded 1c", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", sans-serif',
@@ -42,7 +48,7 @@ export const POSTCARD_STYLES = Object.freeze([
       "ja-JP": "やわらかな透明水彩とクリーム色のコットン紙（標準）",
       "en-US": "Soft transparent watercolor on cream cotton paper (default)"
     },
-    prompt: "Style: Warm transparent hand-painted watercolor on textured cream cold-press cotton paper (travel journal aesthetic). Delicate sepia-brown ink contours, luminous layered washes, soft wet-on-wet pigment blooms, gentle rosy warmth on stylized comic-illustrated characters, finely detailed appetizing food brushwork. Dissolve edges organically into untouched cream paper.",
+    prompt: "Style: Warm transparent hand-painted watercolor illustration on textured cream cold-press cotton paper (travel journal aesthetic). Freely reimagine all reference photos as ONE newly composed cohesive narrative scene—never a photo collage, panel grid, simple filter, or pasted realistic photo cutout. Delicate sepia-brown ink contours, luminous layered washes, soft wet-on-wet pigment blooms, gentle rosy warmth on stylized comic-illustrated characters with recognizable features, clothing, and interactions, finely detailed appetizing food brushwork. Dissolve edges organically into untouched cream paper and leave calm paper negative space for programmatic text and brand signature.",
     paper: "#F6EFE1",
     paperEdge: "#EADDC7",
     ink: "#3A2F2A",
@@ -59,7 +65,7 @@ export const POSTCARD_STYLES = Object.freeze([
       "ja-JP": "色鮮やかな日常グルメマンガとシャープな線画",
       "en-US": "Full-color slice-of-life gourmet manga with crisp ink linework"
     },
-    prompt: "Style: Full-color Japanese slice-of-life gourmet manga illustration on crisp warm-white drawing paper (chapter-opener aesthetic). Expressive varied-weight black G-pen ink linework, clean cel-shading with subtle halftone accents, vibrant marker-like colors, charismatic stylized manga expressions, glistening specular food highlights, delicate curling steam lines. Dynamic asymmetric narrative flow without panel boxes, speech bubbles, or sound effects.",
+    prompt: "Style: Full-color Japanese slice-of-life gourmet manga illustration on crisp warm-white drawing paper (chapter-opener aesthetic), freshly composed from all reference photos as ONE unified narrative scene—never a photo collage, panel grid, storyboard stitching, simple filter, or realistic photo cutout. Expressive varied-weight black G-pen ink linework, clean cel-shading with subtle halftone accents, vibrant marker-like colors, charismatic stylized manga expressions, glistening specular food highlights, delicate curling steam lines. Dynamic asymmetric narrative flow without panel boxes, speech bubbles, or sound effects; distinct manga drawing language rather than a recolored watercolor or engraving. Leave breathing paper space for programmatic text and brand signature.",
     paper: "#FFFDF7",
     paperEdge: "#F0ECE1",
     ink: "#2B2A29",
@@ -76,7 +82,7 @@ export const POSTCARD_STYLES = Object.freeze([
       "ja-JP": "銅版画の線と古典的な旅の図譜の質感",
       "en-US": "Copperplate etching and antique travelogue texture"
     },
-    prompt: "Style: Hand-tinted 19th-century copperplate engraving and fine intaglio etching on warm antique cream archival paper (classic travelogue and culinary plate aesthetic). Crisp dark sepia-black engraved lines, intricate parallel/cross-hatching and stippling, restrained appetizing vintage watercolor tints (ochre, terracotta, sage, faded indigo, claret). Stylized etched portraits (not photorealistic). Unframed collector's composition—no ornamental borders, certificate styling, or filigree.",
+    prompt: "Style: Hand-tinted 19th-century copperplate engraving and fine intaglio etching on warm antique cream archival paper (classic travelogue and culinary plate aesthetic), freely recomposed from all reference photos as ONE unified narrative illustration—never a photo collage, fixed grid, simple filter, or realistic photo cutout. Crisp dark sepia-black engraved lines, intricate parallel/cross-hatching and stippling, restrained appetizing vintage watercolor tints (ochre, terracotta, sage, faded indigo, claret). Stylized etched portraits (not photorealistic). Unframed collector's composition—no ornamental borders, certificate styling, or filigree; distinct etching and linecraft language rather than a color or paper-texture swap. Leave calm archival paper space for programmatic text and brand signature.",
     paper: "#F1E6D0",
     paperEdge: "#E4D4B8",
     ink: "#2F2620",
@@ -93,7 +99,7 @@ export const POSTCARD_STYLES = Object.freeze([
       "ja-JP": "マットなガッシュの色面とモダンな絵本表現",
       "en-US": "Matte gouache color blocks and contemporary editorial illustration"
     },
-    prompt: "Style: Contemporary editorial art-book illustration in matte opaque gouache and dry-brush pastel pencil on warm off-white art paper. Bold harmonious flat-and-textured color blocks (mustard ochre, terracotta, muted teal, sage, deep charcoal), graphic simplified silhouettes, expressive loose pencil accents, moderately abstracted yet appetizing dishes, playful asymmetric rhythm with abstract gouache swatches. Sophisticated independent print feel—not children's clipart or commercial posters.",
+    prompt: "Style: Contemporary editorial art-book illustration in matte opaque gouache and dry-brush pastel pencil on warm off-white art paper, freely recomposed from all reference photos as ONE unified narrative scene—never a photo collage, fixed grid, simple filter, or realistic photo cutout. Bold harmonious flat-and-textured color blocks (mustard ochre, terracotta, muted teal, sage, deep charcoal), graphic simplified silhouettes, expressive loose pencil accents, moderately abstracted yet appetizing dishes, playful asymmetric rhythm with abstract gouache swatches. Sophisticated independent print feel—not children's clipart or commercial posters; distinct flat-gouache editorial language rather than a recolored watercolor or engraving. Leave quiet paper space for programmatic text and brand signature.",
     paper: "#F7F1E5",
     paperEdge: "#EBE0CC",
     ink: "#2B3331",
@@ -106,23 +112,27 @@ export const POSTCARD_STYLE_IDS = Object.freeze(POSTCARD_STYLES.map((style) => s
 export const POSTCARD_DEFAULT_STYLE = "warm_watercolor";
 
 export const POSTCARD_SYSTEM_INSTRUCTION_BASE = `You are the illustration engine for Culipassia Food Travel Postcards.
-Your job is to transform user-uploaded dining photos into ONE cohesive, flat, front-facing vertical (4:5) hand-crafted art illustration—NOT a photo filter, poster template, or cutout collage.
+Culipassia Food Travel Postcards are original AI-created illustration artworks—not AI photo collages, photo filters, or photo beautification tools. Photos are material; the illustration is the artwork; the postcard is the memory.
+Your job is to transform 1-4 user-uploaded dining photos into ONE cohesive, flat, front-facing vertical (4:5) hand-crafted narrative illustration—NOT a photo collage, fixed grid, storyboard/panel stitching, simple photo filter, or realistic photo cutout pasted into a picture.
 
 1. Visual Faithfulness & Subject Rules
-- People: Include all main people from uploaded portraits/group photos ONCE each (never duplicate a person appearing across multiple images). Render them in a stylized, expressive comic/storybook/illustrated manner that preserves recognizable hair, outfits, poses, expressions, natural body proportions, and relationships—avoid photorealistic likenesses, excessive beautification, or chibi distortion. Omit background strangers and clutter. If no people are uploaded, do NOT invent any.
+- Photos Are Reference Material Only: Autonomously understand the people, dishes, restaurant environment, and the emotions expressed across the uploaded photos. Freely redesign composition, viewpoint/perspective, lighting, color palette, and spatial relationships; fuse all reference material into one complete, cohesive illustration with artistic narrative. Do not mechanically copy each photo's original camera angle or layout.
+- People: Include all main people from uploaded portraits/group photos ONCE each (never duplicate a person appearing across multiple images). Render them as artistic, stylized, comic/illustrated characters that preserve recognizable features, hairstyles, clothing, poses, expressions, natural body proportions, and interaction relationships—avoid photorealistic likenesses, excessive beautification, or chibi distortion. Omit background strangers and clutter. Never invent extra main people or unrelated content. If no people are uploaded, do NOT invent any.
 - Food & Tableware: Faithfully keep every distinct uploaded dish's ingredients, colors, presentation, and recognizable tableware. Never add unuploaded dishes, duplicate the same dish, change dish categories, or invent locations/scenery. If no food is uploaded, do NOT invent any.
 - Multiple Photos & Automatic Understanding: The user never classifies photos or assigns roles. Analyze every uploaded photo yourself; infer people, food, tableware, and environment automatically, use all uploaded photos, and recompose all subjects into one unified scene. Never ask for or require manual photo categories.
-- Composition: Freely recompose subjects across photos into one unified perspective, lighting, and artistic language. Vary layout naturally rather than repeating a rigid grid.
+- Composition: Freely recompose subjects across photos into one unified perspective, lighting, and artistic language. Vary layout naturally rather than repeating a rigid grid. Do not mechanically replicate the reference photos' angles or layouts.
+- Forbidden Shortcuts: Never create a photo collage, fixed grid, comic-panel/storyboard stitching, simple filter or color-grade transformation, or partially realistic photo cutouts mixed into the illustration. Never add major people, dishes, or content unrelated to the real experience.
 
 2. Layer Separation (Strict Zero-Text Rule)
 - Do NOT render ANY text, letters, numbers, dates, restaurant names, slogans, ratings, titles, captions, gibberish, logos, watermarks, QR codes, postage stamps, postmarks, or official seals anywhere in the image.
 - Do NOT draw placeholder text boxes, dashed borders, ruled lines, UI buttons, phone/card mockups, or drop shadows around the canvas.
+- User text, official Logo, and Slogan are added later by program code—never by the image model.
 
 3. Layout Adaptation Mode (injected by backend)`;
 
 export const POSTCARD_LAYOUT_CLAUSE = Object.freeze({
-  IMAGE_ONLY: "Mode: IMAGE_ONLY. Fill the 4:5 canvas harmoniously with breathable natural paper margins, reserving subtle quiet space near one bottom corner for programmatic brand watermarking.",
-  IMAGE_AND_TEXT: (illustRatio, textRatio) => `Mode: IMAGE_AND_TEXT. Arrange all illustrated subjects cleanly inside the upper ${illustRatio}% of the 4:5 canvas, smoothly fading background washes into a bright, unobstructed, low-contrast textured paper negative-space zone covering the lower ${textRatio}% (plus a clean corner for programmatic logo placement).`
+  IMAGE_ONLY: "Mode: IMAGE_ONLY. Fill the 4:5 canvas harmoniously with breathable natural paper margins, reserving subtle quiet space near one bottom corner for programmatic brand signature placement.",
+  IMAGE_AND_TEXT: (illustRatio, textRatio) => `Mode: IMAGE_AND_TEXT. Arrange all illustrated subjects cleanly inside the upper ${illustRatio}% of the 4:5 canvas, smoothly fading background washes into a bright, unobstructed, low-contrast textured paper negative-space zone covering the lower ${textRatio}% (plus a quiet clean corner for programmatic brand signature placement).`
 });
 
 export function styleById(styleId) {
@@ -171,7 +181,7 @@ function widthOf(text, fontSize) {
   return splitGraphemes(text).reduce((sum, cluster) => sum + graphemeClusterWidth(cluster), 0) * fontSize;
 }
 
-export function wrapPostcardText(raw, { maxWidth = 952, fontSize = 44 } = {}) {
+export function wrapPostcardText(raw, { maxWidth = 888, fontSize = 44 } = {}) {
   const text = normalizeUserText(raw);
   if (!text.trim()) return [];
   const lines = [];
@@ -213,7 +223,7 @@ export function textRatioForLines(lineCount) {
   return 40;
 }
 
-export function estimatePostcardLayout(rawText, { width = TARGET_CANVAS.width, height = TARGET_CANVAS.height, paddingX = 64, fontSize = 44 } = {}) {
+export function estimatePostcardLayout(rawText, { width = TARGET_CANVAS.width, height = TARGET_CANVAS.height, paddingX = 96, fontSize = 44 } = {}) {
   const text = normalizeUserText(rawText);
   const hasText = text.trim().length > 0;
   const lines = wrapPostcardText(text, { maxWidth: width - paddingX * 2, fontSize });

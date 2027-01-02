@@ -24,7 +24,7 @@
 - 同构纯 SVG 渲染器同时用于 Pages Worker 与 Web 本地预览；文字为真实可选择的 Unicode `<text>`，设置 `direction="auto"`、`unicode-bidi="plaintext"`、各风格专用字体回退栈及暖墨色 `mix-blend-mode:multiply`。
 - **TEXT_ONLY**：不虚构 AI 插画，从 4 风格 × 4 变体（16 张）纸纹/抽象装饰素材池确定性选取底图（`assets/postcards/backgrounds/` + `manifest.json`，可重复导出）。
 - **IMAGE_ONLY / IMAGE_AND_TEXT**：AI 底图与文字、官方品牌资产严格分层；文字区溢出时在下方无缝延展同风格纸纹，原图保持 4:5 不拉伸。
-- 官方独立图形 Logo `assets/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg` 由程序嵌入右下/左下（宽度 20%，不透明度 0.62），不重绘、不变造。
+- 官方独立图形 Logo `assets/brand/v1.0/01_Standard_Logo/culipassia_icon_transparent.svg` 由程序嵌入右下/左下（首轮视觉验收整改后宽度 10% = 108px @ 1080w，为原 216px 的 50%，不透明度 0.62），并与官方本地化 Slogan 组成统一角落品牌签名；不重绘、不变造。
 - Worker/API 输出 SVG 中间结果（`image/svg+xml`）；Web 端用浏览器完整字体引擎栅格化为 **1080 × 动态高度 PNG** 下载（`svgImageToPngBlob`）。
 
 ### 3. 共用后端接口（`server/postcards.mjs`，已接入 `server/restricted-pages.mjs`）
@@ -115,7 +115,7 @@
 - 有照片/文字时按共享 `derivePostcardMode` 自动进入生成：仅有照片 → `IMAGE_ONLY`；仅有文字 → 程序排版 `TEXT_ONLY`（不调用 AI）；图文都有 → `IMAGE_AND_TEXT`；两者都没有 → 正常完成打卡，不生成空明信片。
 - Demo Mode (`localOnly: true`) 全程只做本地排版模拟，不调用 `/api/account/*` 或 `/api/v1/postcards/*`，并在仪式与成品查看器中明确标注「演示模式：本地排版模拟生成，未使用真实 AI」；图片模式以程序化边框/色调叠层模拟本地排版，不伪装成 AI 插画。
 - 成品区域以一张完整明信片为主，提供：保存 PNG（1080px 宽、长文动态高度）、分享（Web Share API 文件分享，不支持时给出保存后分享的明确提示）、收藏/取消收藏、重新生成（Demo 本地切换纸纹/模拟变体，云端路径保留原服务端幂等/额度逻辑；重新生成失败保留当前成品）。
-- 程序化品牌层在官方图形 Logo 旁叠加本地化官方 Slogan（中/日/英），不显示模型名、分辨率、内部模式名等调试信息。
+- 程序化品牌层在官方图形 Logo 旁叠加本地化官方 Slogan（中/日/英），Logo 108px 与 Slogan 组成低调统一的角落品牌签名；不显示模型名、分辨率、内部模式名等调试信息。
 - 收藏的明信片以轻量记录保存在本地用户状态 `postcards`（访问 ID、风格、模式、生成轮次），随备份/迁移校验并随删除打卡清理；按设备本地数据设计，不进入现有云账户快照体积/字段契约，跨设备同步时由 `attachLocalPhotos` 保留本机收藏，避免影响 `schemaVersion=3`/Postgres 校验。
 - 「我的」页面移除了原可视化编辑/示例工作室入口；改为默认风格偏好 + 收藏明信片列表，点击只打开成品查看器（无风格/文字/照片编辑控件）；到访历史只对含照片或文字的打卡提供「查看明信片」。
 

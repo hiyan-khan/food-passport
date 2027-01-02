@@ -142,20 +142,57 @@ async function loadReferencePhotos(directory) {
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
+function formatUsage(entry) {
+  const usage = entry.usage;
+  if (!usage) return "用量：未记录（首张探针）";
+  const parts = [];
+  if (usage.promptTokenCount != null) parts.push(`输入 ${usage.promptTokenCount}`);
+  if (usage.candidatesTokenCount != null) parts.push(`输出 ${usage.candidatesTokenCount}`);
+  if (usage.thoughtsTokenCount != null) parts.push(`思考 ${usage.thoughtsTokenCount}`);
+  if (usage.totalTokenCount != null) parts.push(`总计 ${usage.totalTokenCount}`);
+  if (usage.input_tokens != null) parts.push(`输入 ${usage.input_tokens}`);
+  if (usage.output_tokens != null) parts.push(`输出 ${usage.output_tokens}`);
+  if (usage.total_tokens != null) parts.push(`总计 ${usage.total_tokens}`);
+  if (usage.image_count != null) parts.push(`图片 ${usage.image_count}`);
+  if (!parts.length) return `用量：${JSON.stringify(usage).slice(0, 160)}`;
+  return `用量：${parts.join(" / ")}`;
+}
+function formatDuration(entry) {
+  return entry.duration_ms != null ? `${(Number(entry.duration_ms) / 1000).toFixed(2)} 秒` : "未记录（首张探针）";
+}
 function galleryHtml(entries) {
-  const styleOrder = POSTCARD_STYLES.map((style) => style.id);
-  const columns = [...new Map(entries.map((entry) => [`${entry.provider}|${entry.model}|${entry.resolution}`, entry])).values()];
-  const rows = styleOrder.map((styleId) => {
-    const style = POSTCARD_STYLES.find((item) => item.id === styleId);
-    const cells = columns.map((column) => {
-      const entry = entries.find((item) => item.provider === column.provider && item.model === column.model && item.resolution === column.resolution && item.style_id === styleId);
-      if (!entry) return "<td class=\"empty\">—</td>";
-      return `<td><figure><img src="${escapeHtml(entry.raw_file)}" alt="raw ${escapeHtml(styleId)} ${escapeHtml(entry.provider)}"><img src="${escapeHtml(entry.postcard_file)}" alt="postcard ${escapeHtml(styleId)} ${escapeHtml(entry.provider)}"><figcaption>${escapeHtml(entry.provider)} · ${escapeHtml(entry.model)} · ${escapeHtml(entry.resolution)} · ${fmtJpy(entry.estimated_cost_jpy)} <small>${escapeHtml(entry.billing_mode)}</small></figcaption></figure></td>`;
+  const groups = [];
+  for (const entry of entries) {
+    const key = `${entry.provider}|${entry.model}|${entry.resolution}`;
+    let group = groups.find((item) => item.key === key);
+    if (!group) { group = { key, provider: entry.provider, model: entry.model, resolution: entry.resolution, entries: new Map() }; groups.push(group); }
+    group.entries.set(entry.style_id, entry);
+  }
+  const styleHeaders = POSTCARD_STYLES.map((style) => `<th>${escapeHtml(style.name["zh-CN"])}<br><small>${escapeHtml(style.id)}</small></th>`).join("");
+  const sections = groups.map((group) => {
+    const entriesList = [...group.entries.values()];
+    const totalCalls = entriesList.reduce((sum, entry) => sum + (Number(entry.call_count) || 1), 0);
+    const totalCost = entriesList.reduce((sum, entry) => sum + (Number(entry.estimated_cost_jpy) || 0), 0);
+    const rawCells = POSTCARD_STYLES.map((style) => {
+      const entry = group.entries.get(style.id);
+      if (!entry) return "<td class=\"empty\">未生成</td>";
+      return `<td><figure><img src="${escapeHtml(entry.raw_file)}" alt="原始插画 ${escapeHtml(style.id)}"><figcaption><strong>AI 原始插画</strong><br>${escapeHtml(entry.provider)} · ${escapeHtml(entry.model)} · ${escapeHtml(entry.resolution)}<br>耗时 ${escapeHtml(formatDuration(entry))} · 调用 ${Number(entry.call_count) || 1} 次 · 估算 ${fmtJpy(entry.estimated_cost_jpy)}<br>${escapeHtml(formatUsage(entry))}</figcaption></figure></td>`;
     }).join("");
-    return `<tr><th>${escapeHtml(style.id)}<br><small>${escapeHtml(style.name["zh-CN"])}</small></th>${cells}</tr>`;
+    const postcardCells = POSTCARD_STYLES.map((style) => {
+      const entry = group.entries.get(style.id);
+      if (!entry) return "<td class=\"empty\">未生成</td>";
+      const image = entry.preview_file || entry.postcard_file;
+      return `<td><figure><img src="${escapeHtml(image)}" alt="完成明信片 ${escapeHtml(style.id)}"><figcaption><strong>完成明信片</strong><br>程序排版原文 + 官方 Logo/Slogan 品牌签名${entry.brand_placement ? ` · ${escapeHtml(entry.brand_placement.position)}` : ""}</figcaption></figure></td>`;
+    }).join("");
+    return `<section class="style-row"><h2>${escapeHtml(group.provider)} · ${escapeHtml(group.model)} · ${escapeHtml(group.resolution)} <small>调用 ${totalCalls} 次 · 估算累计 ${fmtJpy(totalCost)}</small></h2>
+      <table><thead><tr><th>AI 原始插画</th>${styleHeaders}</tr></thead><tbody><tr><th>原始生成</th>${rawCells}</tr><tr><th>程序合成成品</th>${postcardCells}</tr></tbody></table></section>`;
   }).join("\n");
-  const headers = columns.map((column) => `<th>${escapeHtml(column.provider)}<br><small>${escapeHtml(column.model)} · ${escapeHtml(column.resolution)}</small></th>`).join("");
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Culipassia Phase 2 Postcard Comparison</title><style>body{font-family:system-ui,sans-serif;margin:24px;background:#f7f2e8;color:#173a32}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d9cfba;padding:8px;vertical-align:top;text-align:center}figure{margin:0;display:grid;gap:6px}img{width:100%;max-width:180px;margin:0 auto;border-radius:4px;display:block}small{color:#6b6558;font-weight:400}.empty{color:#999}</style></head><body><h1>Culipassia｜Postcards Phase 2 comparison</h1><p>Same reference photos, same fixed text, four official styles. Left/top image = provider raw output; right/second image = programmatic text + official Logo/Slogan composition. Estimates only; provider invoices are authoritative.</p><table><thead><tr><th>Style</th>${headers}</tr></thead><tbody>${rows}</tbody></table></body></html>\n`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Culipassia Phase 2 Postcard Comparison</title><style>body{font-family:system-ui,sans-serif;margin:24px;background:#f7f2e8;color:#173a32;line-height:1.5}h1{font-size:24px;margin:0 0 8px}h2{font-size:16px;margin:26px 0 10px}h2 small{font-weight:400;color:#6b6558;font-size:12px}p{font-size:13px;color:#4f5f5a}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #d9cfba;padding:8px;vertical-align:top;text-align:center}th:first-child{width:110px;background:#efe6d3}thead th{background:#f0e8d6}figure{margin:0;display:grid;gap:6px}img{width:100%;height:auto;margin:0 auto;border-radius:4px;display:block;box-shadow:0 2px 8px rgba(32,40,30,.12)}figcaption{font-size:11px;color:#40504b}small{color:#6b6558;font-weight:400}.empty{color:#999;padding:40px 8px}.note{padding:12px 14px;border:1px solid #d9cfba;border-radius:10px;background:#fffaf0;font-size:12px;color:#5a4c2a}@media(max-width:900px){body{margin:12px}table{display:block;overflow-x:auto}th,td{min-width:210px}}</style></head><body>
+  <h1>Culipassia｜美食旅行明信片 Phase 2｜四种风格并排对比</h1>
+  <p>相同 4 张参考照片、相同用户原文、相同 1K 分辨率、相同 Gemini Nano Banana 2.1 模型。上排为 AI 原始插画；下排为程序排版原文与官方 Logo/Slogan 品牌签名后的完成明信片。费用为列表价估算，实际扣费以供应商账单为准。</p>
+  ${sections}
+  <p class="note">品牌签名由官方图形 Logo 与官方本地化 Slogan 组合，程序叠加，未由 AI 重绘；文字完全由程序排版，保留原文、语言、换行、标点与 Emoji。</p>
+  </body></html>\n`;
 }
 
 async function runExecute(env, args) {
@@ -206,12 +243,19 @@ async function runExecute(env, args) {
       if (!args.flag("allow-paid")) fail(`${providerId} paid comparison requires --allow-paid after separate owner approval. No calls were made.`);
       budgetCapJpy = requested;
     }
-    console.log(`[${providerId}] ${config.model} @ ${config.resolution} (${config.size || "4:5"}, ${billingMode}, cap=${fmtJpy(budgetCapJpy)}, estimate=${fmtJpy(config.estimateJpy)}/call)`);
+    const selectedKeys = new Set(selectedStyles.map((style) => `${providerId}|${config.model}|${config.resolution}|${style.id}`));
+    const priorCommittedJpy = providerId === "gemini"
+      ? Math.round(manifest.entries
+        .filter((entry) => entry.provider === "gemini" && entry.billing_mode === "paid_budget_cap" && !selectedKeys.has(`${entry.provider}|${entry.model}|${entry.resolution}|${entry.style_id}`))
+        .reduce((sum, entry) => sum + (Number(entry.estimated_cost_jpy) || 0), 0) * 100) / 100
+      : 0;
+    console.log(`[${providerId}] ${config.model} @ ${config.resolution} (${config.size || "4:5"}, ${billingMode}, cap=${fmtJpy(budgetCapJpy)}, estimate=${fmtJpy(config.estimateJpy)}/call${providerId === "gemini" ? `, prior committed=${fmtJpy(priorCommittedJpy)}` : ""})`);
     let spentJpy = 0;
     let estimatedListCostJpy = 0;
     for (const style of selectedStyles) {
-      if (billingMode === "paid_budget_cap" && spentJpy + config.estimateJpy > budgetCapJpy + 1e-9) {
-        fail(`Budget cap ${fmtJpy(budgetCapJpy)} would be exceeded before ${providerId}/${style.id} (spent ${fmtJpy(spentJpy)}, next ${fmtJpy(config.estimateJpy)}). Stopped without calling.`);
+      const committedBefore = providerId === "gemini" ? priorCommittedJpy + spentJpy : spentJpy;
+      if (billingMode === "paid_budget_cap" && committedBefore + config.estimateJpy > budgetCapJpy + 1e-9) {
+        fail(`Budget cap ${fmtJpy(budgetCapJpy)} would be exceeded before ${providerId}/${style.id} (committed ${fmtJpy(committedBefore)}, next ${fmtJpy(config.estimateJpy)}). Stopped without calling.`);
       }
       const validation = validateGenerateRequest({
         checkin_id: `phase2-${providerId}-${style.id}`,
@@ -225,12 +269,14 @@ async function runExecute(env, args) {
       });
       if (!validation.valid) fail(`Comparison input failed validation (${validation.error}). No calls were made.`);
       console.log(`  generating ${style.id} (${style.name["zh-CN"]})...`);
+      const startedAtMs = Date.now();
       let result;
       try {
         result = await generatePostcardImage({ env, config, input: validation.value, textRatio: layout.textRatio });
       } catch (error) {
         fail(`Provider ${providerId} failed for ${style.id}: ${error.code || error.name || "error"}${error.category ? ` (${error.category})` : ""}. No automatic cross-provider retry/fallback was attempted. Calls charged in this run: ~${fmtJpy(estimatedListCostJpy)} list estimate.`);
       }
+      const durationMs = Date.now() - startedAtMs;
       const ext = result.mimeType === "image/jpeg" ? "jpg" : result.mimeType === "image/webp" ? "webp" : "png";
       const rawFile = `raw-${providerId}-${resolution.toLowerCase()}-${style.id}.${ext}`;
       const postcardFile = `postcard-${providerId}-${resolution.toLowerCase()}-${style.id}.svg`;
@@ -245,12 +291,16 @@ async function runExecute(env, args) {
       spentJpy = Math.round((spentJpy + config.estimateJpy) * 100) / 100;
       estimatedListCostJpy = Math.round((estimatedListCostJpy + config.estimateJpy) * 100) / 100;
       const entry = {
-        provider: providerId, model: config.model, resolution: config.resolution,
+        provider: providerId, model: config.model, response_model: result.model || config.model, resolution: config.resolution,
         style_id: style.id, style_name: style.name["zh-CN"],
-        raw_file: rawFile, postcard_file: postcardFile,
+        raw_file: rawFile, postcard_file: postcardFile, preview_file: postcardFile.replace(/\.svg$/i, "-preview.png"),
         estimated_cost_jpy: config.estimateJpy, estimated_cost_usd: config.estimateUsd,
         billing_mode: billingMode, budget_cap_jpy: budgetCapJpy,
-        usage: result.usage || null, generated_at: new Date().toISOString()
+        call_count: 1, duration_ms: durationMs,
+        started_at: new Date(startedAtMs).toISOString(), completed_at: new Date().toISOString(),
+        usage: result.usage || null, usage_source: result.usage ? `${providerId}_response` : "not_returned",
+        request_meta: { mode: validation.value.mode, reference_photo_count: photos.length, style_id: style.id, resolution: config.resolution, model: config.model, text: sampleText },
+        generated_at: new Date().toISOString()
       };
       manifest.entries = manifest.entries.filter((item) => !(item.provider === entry.provider && item.model === entry.model && item.resolution === entry.resolution && item.style_id === entry.style_id));
       manifest.entries.push(entry);
@@ -264,8 +314,101 @@ async function runExecute(env, args) {
   console.log(`Done. Comparison files: ${outDir}`);
 }
 
+async function analyzeImagePlacement(browser, dataUrl) {
+  const page = await browser.newPage();
+  try {
+    await page.setContent("<canvas id='c'></canvas>");
+    return await page.evaluate(async (source) => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const canvas = document.getElementById("c");
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const width = image.naturalWidth, height = image.naturalHeight;
+      const boxWidth = Math.max(40, Math.round(width * 0.34));
+      const boxHeight = Math.max(24, Math.round(height * 0.12));
+      const stats = (x0) => {
+        const data = context.getImageData(x0, height - boxHeight, boxWidth, boxHeight).data;
+        let sum = 0, sumSquares = 0, count = 0;
+        for (let index = 0; index < data.length; index += 16) {
+          const luminance = 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2];
+          sum += luminance; sumSquares += luminance * luminance; count += 1;
+        }
+        const mean = sum / Math.max(1, count);
+        const variance = Math.max(0, sumSquares / Math.max(1, count) - mean * mean);
+        return { mean, variance };
+      };
+      const left = stats(0), right = stats(Math.max(0, width - boxWidth));
+      const score = (item) => item.mean - Math.sqrt(item.variance) * 0.9;
+      const position = score(right) >= score(left) ? "bottom_right" : "bottom_left";
+      const chosen = position === "bottom_right" ? right : left;
+      return { position, luminance: Math.round(chosen.mean), variance: Math.round(chosen.variance), backdrop: chosen.mean < 178 || Math.sqrt(chosen.variance) > 24 };
+    }, dataUrl);
+  } finally { await page.close(); }
+}
+
+async function runRecompose(args) {
+  const outDir = resolve(args.value("out", "postcards-phase2-output"));
+  const manifestPath = join(outDir, "comparison.json");
+  if (!existsSync(manifestPath)) fail("comparison.json not found in --out directory. No calls were made.");
+  let manifest;
+  try { manifest = JSON.parse(await readFile(manifestPath, "utf8")); } catch { fail("comparison.json is invalid. No calls were made."); }
+  if (!Array.isArray(manifest.entries) || !manifest.entries.length) fail("comparison.json has no entries to recompose.");
+  const brandSvg = await readFile(new URL(`../${BRAND_OVERLAY_ASSET}`, import.meta.url), "utf8");
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const entry of manifest.entries) {
+      const rawPath = join(outDir, entry.raw_file);
+      if (!existsSync(rawPath)) fail(`Missing raw image for ${entry.style_id}: ${entry.raw_file}`);
+      const lower = entry.raw_file.toLowerCase();
+      const mime = lower.endsWith(".png") ? "image/png" : lower.endsWith(".webp") ? "image/webp" : "image/jpeg";
+      const rawBytes = await readFile(rawPath);
+      const dataUrl = `data:${mime};base64,${rawBytes.toString("base64")}`;
+      const placement = await analyzeImagePlacement(browser, dataUrl);
+      const text = entry.request_meta?.text || entry.text || PHASE2_SAMPLE_TEXT;
+      const layout = estimatePostcardLayout(text);
+      const rendered = renderPostcardSvg({
+        styleId: entry.style_id,
+        mode: entry.request_meta?.mode || POSTCARD_MODES.IMAGE_AND_TEXT,
+        userTextRaw: text,
+        baseImageUrl: dataUrl,
+        brandSvg,
+        brandPosition: placement.position,
+        brandBackdrop: placement.backdrop,
+        locale: "zh-CN",
+        backgroundVariant: backgroundVariantFor(entry.style_id, `${entry.provider}|${entry.style_id}`),
+        seedText: `${entry.provider}|${entry.style_id}`,
+        targetTextRatio: layout.textRatio
+      });
+      const postcardFile = entry.postcard_file || `postcard-${entry.provider}-${entry.resolution.toLowerCase()}-${entry.style_id}.svg`;
+      const previewFile = (entry.preview_file || postcardFile.replace(/\.svg$/i, "-preview.png")).replace(/\\/g, "/");
+      await writeFile(join(outDir, postcardFile), rendered.svg, "utf8");
+      const previewPage = await browser.newPage({ viewport: { width: rendered.width, height: rendered.height }, deviceScaleFactor: 1 });
+      const svgUrl = "data:image/svg+xml;base64," + Buffer.from(rendered.svg, "utf8").toString("base64");
+      await previewPage.setContent(`<body style="margin:0;background:#fff"><img id="p" src="${svgUrl}" style="display:block;width:${rendered.width}px;height:${rendered.height}px"></body>`);
+      await previewPage.evaluate(() => document.getElementById("p").decode());
+      await previewPage.screenshot({ path: join(outDir, previewFile), timeout: 60000 });
+      await previewPage.close();
+      entry.postcard_file = postcardFile;
+      entry.preview_file = previewFile;
+      entry.brand_placement = placement;
+      entry.composition = { width: rendered.width, height: rendered.height, text_ratio: rendered.textRatio, line_count: rendered.lineCount, brand_position: rendered.brandPosition, brand_backdrop: placement.backdrop };
+      entry.composed_at = new Date().toISOString();
+      console.log(`[recompose] ${entry.provider}/${entry.style_id}: ${rendered.width}x${rendered.height}, signature=${placement.position}${placement.backdrop ? " + paper backing" : ""}`);
+    }
+    manifest.recomposed_at = new Date().toISOString();
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+    await writeFile(join(outDir, "comparison.html"), galleryHtml(manifest.entries), "utf8");
+    console.log(`Recomposed ${manifest.entries.length} postcard(s) using programmatic layout/branding only (no API calls): ${outDir}`);
+  } finally { await browser.close(); }
+}
+
 const args = parseArgs(process.argv.slice(2));
 const envFile = resolve(args.value("provider-env-file", join(homedir(), ".food-passport", "postcards-phase2.env")));
 const loaded = loadEnvFile(envFile);
 if (args.flag("execute")) await runExecute({ ...process.env }, args);
+else if (args.flag("recompose")) await runRecompose(args);
 else console.log(dryRunReport({ ...process.env }, loaded));
