@@ -44,6 +44,29 @@ test("recordVisit is idempotent for a repeated submit request id", () => {
   assert.equal(validateUserState(next.state).valid, true);
 });
 
+test("check-in stores up to four photos and restores them after account sync", () => {
+  const photo = (n) => `data:image/png;base64,AA${n}`;
+  const created = recordVisit(createUserState(), row, { visitedOn: "2027-01-02", note: "Four photos",
+    photos: [photo(1), photo(2), photo(3), photo(4), photo(5)], requestId: "req-photos" },
+    { taxonomy, config, now: "2027-01-02T10:00:00Z" });
+  assert.equal(created.state.visits[0].photos.length, 4);
+  assert.deepEqual(created.state.visits[0].photos, [photo(1), photo(2), photo(3), photo(4)]);
+  assert.equal(created.state.visits[0].photoData, photo(1));
+  assert.equal(validateUserState(created.state).valid, true);
+  const legacy = recordVisit(createUserState(), row, { visitedOn: "2027-01-02", photoData: photo(9), requestId: "req-legacy" },
+    { taxonomy, config, now: "2027-01-02T10:01:00Z" });
+  assert.deepEqual(legacy.state.visits[0].photos, [photo(9)]);
+  assert.equal(legacy.state.visits[0].photoData, photo(9));
+  const invalid = JSON.parse(JSON.stringify(created.state));
+  invalid.visits[0].photos = [photo(1), photo(2), photo(3), photo(4), photo(5)];
+  assert.ok(validateUserState(invalid).errors.includes("invalid_visit_photos"));
+  const snapshot = accountSnapshot(created.state);
+  assert.ok(!JSON.stringify(snapshot).includes("data:image"));
+  const restored = attachLocalPhotos(snapshot, created.state);
+  assert.deepEqual(restored.visits[0].photos, [photo(1), photo(2), photo(3), photo(4)]);
+  assert.equal(restored.visits[0].photoData, photo(1));
+});
+
 test("postcard collection persists locally, validates, survives backup and stays out of cloud snapshot", async () => {
   let state = recordVisit(createUserState(), row, { visitedOn: "2027-01-02", note: "Postcard note", requestId: "req-collection" },
     { taxonomy, config, now: "2027-01-02T10:00:00Z" }).state;

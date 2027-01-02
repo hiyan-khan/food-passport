@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import {
-  BRAND_OVERLAY_ASSET, POSTCARD_DEFAULT_STYLE, POSTCARD_MODES, POSTCARD_STYLE_IDS,
+  BRAND_OVERLAY_ASSET, POSTCARD_DEFAULT_STYLE, POSTCARD_MAX_IMAGES, POSTCARD_MODES, POSTCARD_STYLE_IDS,
   POSTCARD_STYLES, TARGET_CANVAS, backgroundVariantIndex, buildPostcardImagePrompt,
   derivePostcardMode, estimatePostcardLayout, normalizeStyleId, normalizeUserText,
   validateGenerateRequest
@@ -35,6 +35,8 @@ test("V1.0 defines four independent styles and exact zero-text system prompt", (
   const imageOnly = buildPostcardImagePrompt({ styleId: "warm_watercolor", mode: POSTCARD_MODES.IMAGE_ONLY });
   assert.match(imageOnly.systemPrompt, /Do NOT render ANY text, letters, numbers, dates/);
   assert.match(imageOnly.systemPrompt, /Do NOT render ANY text/);
+  assert.match(imageOnly.systemPrompt, /Multiple Photos & Automatic Understanding/);
+  assert.match(imageOnly.systemPrompt, /never classifies photos or assigns roles/);
   assert.match(imageOnly.systemPrompt, /Mode: IMAGE_ONLY/);
   assert.match(imageOnly.combinedPrompt, /Warm transparent hand-painted watercolor/);
   const mixed = buildPostcardImagePrompt({ styleId: "japanese_manga", mode: POSTCARD_MODES.IMAGE_AND_TEXT, textRatio: 32 });
@@ -68,7 +70,11 @@ test("generate request validation enforces the shared V1.0 JSON contract", () =>
   assert.equal(validateGenerateRequest({ ...base, images: [], user_text_raw: "" }).error, "empty_postcard");
   assert.equal(validateGenerateRequest({ ...base, style_id: "bad" }).error, "invalid_style_id");
   assert.equal(validateGenerateRequest({ ...base, mode: POSTCARD_MODES.IMAGE_ONLY }).error, "mode_mismatch");
-  assert.equal(validateGenerateRequest({ ...base, images: Array.from({ length: 11 }, (_, i) => ({ role: "food", url: pngDataUrl(), order: i + 1 })) }).error, "too_many_images");
+  assert.equal(POSTCARD_MAX_IMAGES, 4);
+  const fourImages = validateGenerateRequest({ ...base, images: Array.from({ length: 4 }, (_, i) => ({ role: "food", url: pngDataUrl(), order: i + 1 })) });
+  assert.equal(fourImages.valid, true);
+  assert.equal(fourImages.value.images.length, 4);
+  assert.equal(validateGenerateRequest({ ...base, images: Array.from({ length: 5 }, (_, i) => ({ role: "food", url: pngDataUrl(), order: i + 1 })) }).error, "too_many_images");
   assert.equal(validateGenerateRequest({ ...base, user_text_raw: "x".repeat(8001) }).error, "text_too_long");
   assert.equal(validateGenerateRequest({ ...base, images: [{ role: "food", url: "http://example.com/a.jpg" }] }).error, "invalid_image_url");
   assert.equal(validateGenerateRequest({ ...base, target_canvas: { width: 900, height: 1350, format: "png" } }).error, "invalid_target_canvas");
@@ -173,6 +179,13 @@ test("IMAGE_ONLY and IMAGE_AND_TEXT overlay text and official Logo separately fr
   assert.match(imageOnly.svg, /class="postcard-illustration"/);
   assert.ok(!imageOnly.svg.includes("postcard-user-text"));
   assert.match(imageOnly.svg, /class="postcard-brand-overlay"/);
+  for (const count of [2, 3, 4]) {
+    const collage = renderPostcardSvg({ styleId: "warm_watercolor", mode: POSTCARD_MODES.IMAGE_ONLY, userTextRaw: "",
+      baseImageUrls: Array.from({ length: count }, () => base), brandSvg });
+    assert.equal(collage.imageCount, count);
+    assert.equal((collage.svg.match(/class="postcard-illustration"/g) || []).length, count);
+    assert.match(collage.svg, new RegExp(`data-photo-count="${count}"`));
+  }
   const text = "短文本\n两行";
   const mixed = renderPostcardSvg({ styleId: "japanese_manga", mode: POSTCARD_MODES.IMAGE_AND_TEXT, userTextRaw: text, baseImageUrl: base, brandSvg, targetTextRatio: 24 });
   assert.equal(mixed.mode, "IMAGE_AND_TEXT");

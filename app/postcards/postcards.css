@@ -38,58 +38,53 @@ dialog.postcard-viewer {
 dialog.postcard-ceremony::backdrop,
 dialog.postcard-viewer::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(8px); }
 dialog.postcard-viewer { width: min(100%, 700px); padding: 18px 20px 22px; }
-.postcard-ceremony-shell { position: relative; min-width: 0; padding: 22px 22px 20px; }
-.postcard-ceremony-close { position: absolute; right: 14px; top: 12px; z-index: 3; }
+.postcard-ceremony-shell { position: relative; min-width: 0; padding: 14px 16px 12px; }
 .postcard-ceremony-hero {
-  position: relative; display: grid; justify-items: center; gap: 5px;
-  padding: 4px 34px 4px; text-align: center;
+  position: relative; display: grid; justify-items: center; gap: 3px;
+  padding: 2px 28px 0; text-align: center;
 }
 .postcard-ceremony-hero::before,
 .postcard-ceremony-hero::after {
-  content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%;
-  background: #e6c477; opacity: .75; pointer-events: none;
+  content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  background: #e6c477; opacity: .7; pointer-events: none;
   animation: postcard-sparkle 1.8s ease-in-out infinite;
 }
-.postcard-ceremony-hero::before { left: 19%; top: 32px; box-shadow: 38px 44px 0 -1px #e6c477, 120px -12px 0 -2px rgba(230, 196, 119, .7); }
-.postcard-ceremony-hero::after { right: 18%; top: 22px; box-shadow: -42px 52px 0 -1px #e6c477, -112px 8px 0 -2px rgba(230, 196, 119, .65); animation-delay: .7s; }
+.postcard-ceremony-hero::before { left: 17%; top: 20px; box-shadow: 30px 30px 0 -1px #e6c477, 88px -8px 0 -2px rgba(230, 196, 119, .65); }
+.postcard-ceremony-hero::after { right: 16%; top: 14px; box-shadow: -30px 34px 0 -1px #e6c477, -84px 6px 0 -2px rgba(230, 196, 119, .6); animation-delay: .7s; }
 .postcard-ceremony-emblem {
-  position: relative; display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 6px;
+  position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 2px;
   border-radius: 50%; background: radial-gradient(circle at 32% 26%, #f7e2a8, #cf9f4a 72%);
-  color: #10261e; font: 700 34px/1 Georgia, "Noto Serif SC", serif;
-  box-shadow: 0 0 0 7px rgba(217, 184, 109, .13), 0 14px 34px rgba(0, 0, 0, .38);
+  color: #10261e; font: 700 25px/1 Georgia, "Noto Serif SC", serif;
+  box-shadow: 0 0 0 6px rgba(217, 184, 109, .12), 0 10px 26px rgba(0, 0, 0, .34);
   animation: postcard-emblem-pop .55s cubic-bezier(.2, 1.35, .4, 1) both;
 }
 .postcard-ceremony-emblem::before,
 .postcard-ceremony-emblem::after {
-  content: ""; position: absolute; inset: -10px; border-radius: 50%;
-  border: 1px solid rgba(217, 184, 109, .55); animation: postcard-emblem-ripple 1.9s ease-out infinite;
+  content: ""; position: absolute; inset: -8px; border-radius: 50%;
+  border: 1px solid rgba(217, 184, 109, .52); animation: postcard-emblem-ripple 1.9s ease-out infinite;
 }
 .postcard-ceremony-emblem::after { animation-delay: .65s; }
-.postcard-ceremony-hero h2 { margin: 1px 0 0; font-family: Georgia, "Noto Serif SC", serif; font-size: 27px; font-weight: 500; line-height: 1.18; }
-.postcard-ceremony-subtitle { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
-.postcard-ceremony-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: 5px 0 0; font-size: 11px; color: #d8c9a5; overflow-wrap: anywhere; }
+.postcard-ceremony-hero h2 { margin: 0; font-family: Georgia, "Noto Serif SC", serif; font-size: 22px; font-weight: 500; line-height: 1.16; }
+.postcard-ceremony-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 8px; margin: 1px 0 0; font-size: 10px; color: #d8c9a5; overflow-wrap: anywhere; }
 .postcard-ceremony-meta strong { font-weight: 600; color: var(--cream); }
 .postcard-ceremony-meta span { color: var(--muted); }
+.postcard-ceremony-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 1px; }
 .postcard-ceremony-unlocked,
 .postcard-ceremony-awards {
-  margin: 2px 0 0; padding: 4px 11px; border-radius: 12px; font-size: 10px; line-height: 1.5;
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; font-size: 9px; line-height: 1.45;
   border: 1px solid rgba(217, 184, 109, .25); background: rgba(217, 184, 109, .08); color: #e2ce9d;
 }
-.postcard-ceremony-postcard { min-width: 0; margin-top: 13px; }
+.postcard-ceremony-postcard { min-width: 0; margin-top: 8px; }
 .postcard-ceremony-empty {
-  max-width: 540px; margin: 15px auto 2px; padding: 14px 16px; border: 1px solid rgba(217, 184, 109, .22);
-  border-radius: 14px; background: rgba(217, 184, 109, .06); color: var(--muted); font-size: 12px; line-height: 1.65; text-align: center;
+  max-width: 520px; margin: 9px auto 0; padding: 10px 12px; border: 1px solid rgba(217, 184, 109, .22);
+  border-radius: 12px; background: rgba(217, 184, 109, .06); color: var(--muted); font-size: 11px; line-height: 1.55; text-align: center;
 }
-.postcard-ceremony-skipped {
-  max-width: 520px; margin: 12px auto 0; padding: 11px 13px; border: 1px solid rgba(217, 184, 109, .22);
-  border-radius: 12px; background: rgba(217, 184, 109, .06); color: #d8c9a5; font-size: 11px; line-height: 1.6; text-align: center;
-}
-.postcard-ceremony-skipped[hidden] { display: none !important; }
 .postcard-ceremony-actions {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
-  margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(217, 184, 109, .16);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  width: 100%; max-width: 360px; margin: 10px auto 0; padding-top: 10px; border-top: 1px solid rgba(217, 184, 109, .16);
 }
-.postcard-ceremony-actions button { min-width: 118px; margin: 0; }
+.postcard-ceremony-actions > :only-child { grid-column: 1 / -1; }
+.postcard-ceremony-actions button { width: 100%; min-width: 0; min-height: 40px; margin: 0; }
 
 .postcard-viewer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .postcard-viewer-head h2 { margin: 3px 0 0; font-family: Georgia, "Noto Serif SC", serif; font-size: 20px; font-weight: 500; line-height: 1.25; }
@@ -120,24 +115,24 @@ dialog.postcard-viewer { width: min(100%, 700px); padding: 18px 20px 22px; }
   border: 3px solid rgba(217, 184, 109, .24); border-top-color: #e7c77a;
   animation: postcard-spin .9s linear infinite;
 }
-.postcard-result-note { margin: 0; color: #c3b184; font-size: 10px; line-height: 1.55; text-align: center; overflow-wrap: anywhere; }
+.postcard-result-note { margin: 0; color: #c3b184; font-size: 9.5px; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
 .postcard-result-note[hidden] { display: none !important; }
-.postcard-result-status { min-height: 1.2em; margin: 0; color: #a9b8c7; font-size: 11px; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
+.postcard-result-status { margin: 0; color: #a9b8c7; font-size: 10.5px; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.postcard-result-status:empty { display: none; }
 .postcard-result-status[data-state="error"] { color: #ffb09f; }
 .postcard-result-status[data-state="success"] { color: #bfe3c2; }
 .postcard-result-status[data-state="info"] { color: #e2ce9d; }
 .postcard-result-error {
-  display: grid; justify-items: center; gap: 10px; padding: 13px 14px; border: 1px solid rgba(226, 120, 96, .36);
-  border-radius: 14px; background: rgba(180, 58, 40, .1); color: #ffd7cb; font-size: 12px; line-height: 1.6; text-align: center;
+  display: grid; justify-items: center; padding: 10px 12px; border: 1px solid rgba(226, 120, 96, .36);
+  border-radius: 12px; background: rgba(180, 58, 40, .1); color: #ffd7cb; font-size: 11px; line-height: 1.5; text-align: center;
 }
 .postcard-result-error[hidden] { display: none !important; }
 .postcard-result-error p { margin: 0; }
 .postcard-result-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.postcard-result-actions.is-ceremony { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 360px; margin: 0 auto; }
 .postcard-result-actions[hidden] { display: none !important; }
 .postcard-result-actions button { margin: 0; min-width: 0; }
-.postcard-result-skip { text-align: center; }
-.postcard-result-skip[hidden] { display: none !important; }
-.postcard-result-skip button { min-height: 32px; font-size: 10px; }
+.postcard-result-actions.is-ceremony button { width: 100%; min-height: 40px; }
 
 html[data-theme="light"] .postcard-flow-hint { background: rgba(217, 184, 109, .1); border-color: rgba(141, 104, 34, .24); color: #5c4a22; }
 html[data-theme="light"] .postcard-style-label select { background: #fffdf8; color: var(--cream); border-color: var(--line); }
@@ -152,8 +147,7 @@ html[data-theme="light"] .postcard-ceremony-meta { color: #5c4a22; }
 html[data-theme="light"] .postcard-ceremony-meta strong { color: var(--cream); }
 html[data-theme="light"] .postcard-ceremony-unlocked,
 html[data-theme="light"] .postcard-ceremony-awards { color: #6b4b10; border-color: rgba(141, 104, 34, .26); background: rgba(217, 184, 109, .14); }
-html[data-theme="light"] .postcard-ceremony-empty,
-html[data-theme="light"] .postcard-ceremony-skipped { color: #5c4a22; border-color: rgba(141, 104, 34, .24); background: rgba(217, 184, 109, .12); }
+html[data-theme="light"] .postcard-ceremony-empty { color: #5c4a22; border-color: rgba(141, 104, 34, .24); background: rgba(217, 184, 109, .12); }
 html[data-theme="light"] .postcard-ceremony-actions { border-top-color: var(--line); }
 html[data-theme="light"] .postcard-result-frame { background: #efe6d5; border-color: var(--line); }
 html[data-theme="light"] .postcard-result-loading { background: rgba(255, 253, 247, .78); }
@@ -191,19 +185,17 @@ html[data-theme="light"] .postcard-result-status[data-state="info"] { color: #6b
   dialog.postcard-viewer {
     width: calc(100vw - 14px); max-width: calc(100vw - 14px); max-height: calc(100dvh - 14px); border-radius: 18px;
   }
-  .postcard-ceremony-shell { padding: 16px 12px 14px; }
-  .postcard-ceremony-hero { padding: 4px 18px 0; }
-  .postcard-ceremony-hero h2 { font-size: 21px; }
-  .postcard-ceremony-emblem { width: 64px; height: 64px; font-size: 28px; }
-  .postcard-ceremony-postcard { margin-top: 10px; }
-  .postcard-result-frame { padding: 6px; border-radius: 12px; min-height: 140px; }
+  .postcard-ceremony-shell { padding: 10px 10px 10px; }
+  .postcard-ceremony-hero { padding: 2px 18px 0; }
+  .postcard-ceremony-hero h2 { font-size: 20px; }
+  .postcard-ceremony-emblem { width: 48px; height: 48px; font-size: 22px; }
+  .postcard-ceremony-postcard { margin-top: 6px; }
+  .postcard-result-frame { padding: 6px; border-radius: 12px; min-height: 132px; }
   .postcard-result-frame img { max-height: 40dvh; }
-  .postcard-ceremony-postcard .postcard-result-frame img { max-height: 34dvh; }
+  .postcard-ceremony-postcard .postcard-result-frame img { max-height: 36dvh; }
   .postcard-result-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .postcard-result-actions button { width: 100%; min-height: 42px; }
-  .postcard-ceremony-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .postcard-ceremony-actions > :only-child { grid-column: 1 / -1; }
-  .postcard-ceremony-actions button { width: 100%; min-width: 0; }
+  .postcard-result-actions button { width: 100%; min-height: 40px; }
+  .postcard-ceremony-actions { margin-top: 8px; padding-top: 8px; }
   dialog.postcard-viewer { padding: 14px 12px 16px; }
   .postcard-viewer-head h2 { font-size: 17px; }
 }

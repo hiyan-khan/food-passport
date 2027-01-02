@@ -176,14 +176,26 @@ export function reconcileAccount(base, local, remote, context) {
 // Account records arrive without local-only photos. Retain photos for matching
 // visits on this device, including an explicitly merged guest copy.
 export function attachLocalPhotos(snapshot, ...localStates) {
-  const photos = new Map(localStates.flatMap((state) => state.visits)
-    .filter((visit) => visit.photoData).map((visit) => [visit.id, visit.photoData]));
+  const photos = new Map();
+  for (const state of localStates) for (const visit of state.visits || []) {
+    if (!visit?.id || photos.has(visit.id)) continue;
+    const list = Array.isArray(visit.photos)
+      ? visit.photos.filter((photo) => typeof photo === "string" && photo.startsWith("data:image/"))
+      : [];
+    if (!list.length && typeof visit.photoData === "string" && visit.photoData.startsWith("data:image/")) list.push(visit.photoData);
+    if (list.length) photos.set(visit.id, { list, hadPhotos: Array.isArray(visit.photos) || list.length > 1 });
+  }
   const postcards = new Map();
   for (const state of localStates) for (const item of state.postcards || []) {
     if (item?.visitId && !postcards.has(item.visitId)) postcards.set(item.visitId, item);
   }
-  const next = { ...snapshot, visits: snapshot.visits.map((visit) => photos.has(visit.id)
-    ? { ...visit, photoData: photos.get(visit.id) } : visit) };
+  const next = { ...snapshot, visits: snapshot.visits.map((visit) => {
+    const entry = photos.get(visit.id);
+    if (!entry) return visit;
+    const restored = { ...visit, photoData: entry.list[0] };
+    if (entry.hadPhotos) restored.photos = entry.list;
+    return restored;
+  }) };
   if (postcards.size) next.postcards = [...postcards.values()];
   else if (Array.isArray(snapshot.postcards)) next.postcards = snapshot.postcards;
   return next;

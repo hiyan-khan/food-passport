@@ -16,7 +16,7 @@ import { bindPassportSwitcher } from "./passport/switcher.mjs";
 import { bindPaperTurn } from "./passport/paper-turn.mjs";
 import { createAccountController } from "./account/controller.mjs";
 import { accountCopy } from "./account/copy.mjs";
-import { normalizeStyleId } from "./postcards/contract.mjs";
+import { normalizeStyleId, POSTCARD_MAX_IMAGES } from "./postcards/contract.mjs";
 import { bindPostcardCard, openCheckInCeremony, postcardCardMarkup, postcardCopy } from "./postcards/ui.mjs";
 
 const q = (selector, root = document) => root.querySelector(selector);
@@ -802,7 +802,7 @@ function addDetailTools() {
   const canCheckIn = isPublicRestaurant(row);
   const extra = document.createElement("div"); extra.id = "v02-detail-tools"; extra.className = "v02-detail-tools";
   const visitHelp = store === guestStore && !demoMode ? t("guestVisitHelp") : demoMode ? demoText("visitHelp") : t("accountVisitHelp");
-  extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*"></label><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button><p>${esc(visitHelp)}</p><p class="v02-checkin-unlocked" role="status" hidden></p></form></details>` : ""}`;
+  extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><div class="v02-checkin-photos"><div class="v02-checkin-photo-head"><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*" multiple></label><span class="v02-checkin-photo-count" data-checkin-photo-count>0/${POSTCARD_MAX_IMAGES}</span></div><ul class="v02-checkin-photo-list" data-checkin-photo-list hidden></ul></div><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button><p>${esc(visitHelp)}</p><p class="v02-checkin-unlocked" role="status" hidden></p></form></details>` : ""}`;
   host.append(extra);
   q("#v02-favorite-button", extra).addEventListener("click", async (event) => {
     if (!requireAccount()) return;
@@ -815,8 +815,57 @@ function addDetailTools() {
       toast(t(isFavorite ? "favoriteAdded" : "favoriteRemoved"));
     } finally { button.disabled = false; }
   });
+  const checkinForm = q("#v02-checkin-form", extra);
+  const photoInput = checkinForm?.elements.photo || null;
+  const photoList = q("[data-checkin-photo-list]", extra);
+  const photoCount = q("[data-checkin-photo-count]", extra);
+  const photoCopy = postcardCopy(user.locale);
+  let pendingPhotos = [];
+  let photoReadChain = Promise.resolve();
+  function renderPendingPhotos() {
+    if (photoCount) photoCount.textContent = `${pendingPhotos.length}/${POSTCARD_MAX_IMAGES}`;
+    if (!photoList) return;
+    photoList.hidden = !pendingPhotos.length;
+    photoList.innerHTML = pendingPhotos.map((url, index) =>
+      `<li class="v02-checkin-photo-item"><img src="${esc(url)}" alt=""><button type="button" class="v02-checkin-photo-remove" data-checkin-photo-remove="${index}" aria-label="${esc(photoCopy.photoRemove)}">×</button></li>`).join("");
+  }
+  function readCheckinPhoto(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+  photoInput?.addEventListener("change", () => {
+    const files = [...(photoInput.files || [])];
+    photoInput.value = "";
+    if (!files.length) return;
+    photoReadChain = photoReadChain.then(async () => {
+      let overflow = false;
+      for (const file of files) {
+        if (!file || !file.type?.startsWith("image/")) continue;
+        if (pendingPhotos.length >= POSTCARD_MAX_IMAGES) { overflow = true; continue; }
+        const dataUrl = await readCheckinPhoto(file);
+        if (!dataUrl || !dataUrl.startsWith("data:image/")) continue;
+        if (pendingPhotos.length >= POSTCARD_MAX_IMAGES) { overflow = true; continue; }
+        pendingPhotos.push(dataUrl);
+      }
+      renderPendingPhotos();
+      if (overflow) toast(photoCopy.photoTooMany);
+    }).catch(() => {});
+  });
+  photoList?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-checkin-photo-remove]");
+    if (!button) return;
+    const index = Number(button.dataset.checkinPhotoRemove);
+    if (!Number.isInteger(index) || index < 0 || index >= pendingPhotos.length) return;
+    pendingPhotos.splice(index, 1);
+    renderPendingPhotos();
+  });
+  renderPendingPhotos();
   let pendingRequestId = null;
-  q("#v02-checkin-form", extra)?.addEventListener("submit", async (event) => {
+  checkinForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!requireAccount()) return;
     const form = event.currentTarget, date = form.elements.visitedOn.value, note = form.elements.note.value;
@@ -827,12 +876,12 @@ function addDetailTools() {
     const target = store;
     const requestId = pendingRequestId || (pendingRequestId = (globalThis.crypto?.randomUUID?.() || `checkin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`));
     try {
-      let photoData = null; const file = form.elements.photo.files?.[0];
-      if (file && file.type.startsWith("image/")) photoData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(file); });
+      await photoReadChain;
+      const photos = pendingPhotos.slice(0, POSTCARD_MAX_IMAGES);
       if (target !== store) throw new Error("profile_changed");
       let result;
       await persist(current => {
-        result = recordVisit(current, row, { visitedOn: date, note, photoData, requestId }, { config, taxonomy: window.__FOOD_TAXONOMY, rows: restaurantRows });
+        result = recordVisit(current, row, { visitedOn: date, note, photos, requestId }, { config, taxonomy: window.__FOOD_TAXONOMY, rows: restaurantRows });
         return result.state;
       });
       if (!result?.visit) throw new Error("checkin_not_saved");
@@ -843,8 +892,9 @@ function addDetailTools() {
       const notice = q(".v02-checkin-unlocked", form);
       notice.hidden = !unlocked;
       notice.textContent = unlocked;
+      pendingPhotos = [];
+      renderPendingPhotos();
       form.elements.note.value = "";
-      form.elements.photo.value = "";
       toast(t("checkInSaved"));
       openCheckInCeremony({
         visit: result.visit, row, newAwards: result.newAwards || [], unlocked: result.unlocked || [],
@@ -865,7 +915,7 @@ function renderFavorites() {
 }
 function renderVisits() {
   const postcardLabel = postcardCopy(user.locale).openPostcard;
-  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); const hasPostcard = Boolean(visit.photoData || (typeof visit.note === "string" && visit.note.trim())); return `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${visit.photoData ? ` · ${esc(t("photoOptional"))}` : ""}</small>${hasPostcard ? `<button type="button" class="v02-secondary" data-postcard-visit="${esc(visit.id)}">${esc(postcardLabel)}</button>` : ""}${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}<button type="button" class="v02-quiet" data-delete-visit="${esc(visit.id)}">${esc(t("deleteVisit"))}</button></li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
+  return user.visits.length ? `<ul class="v02-record-list">${[...user.visits].reverse().map((visit) => { const row = restaurantRows.find((item) => item.id === visit.restaurantId); const hasPhotos = (Array.isArray(visit.photos) && visit.photos.length > 0) || Boolean(visit.photoData); const hasPostcard = Boolean(hasPhotos || (typeof visit.note === "string" && visit.note.trim())); return `<li><strong>${esc(localizedRestaurantField(row, "name", user.locale, row?.name || visit.restaurantId))}</strong><small>${esc(visit.visitedOn)}${visit.note ? ` · ${esc(visit.note)}` : ""}${hasPhotos ? ` · ${esc(t("photoOptional"))}` : ""}</small>${hasPostcard ? `<button type="button" class="v02-secondary" data-postcard-visit="${esc(visit.id)}">${esc(postcardLabel)}</button>` : ""}${acceptance && visit.acceptanceNamespace === acceptanceNamespace ? `<button type="button" class="v02-secondary" data-undo-visit="${esc(visit.id)}">${esc(acceptance.acceptanceText(user.locale).undo)}</button>` : ""}<button type="button" class="v02-quiet" data-delete-visit="${esc(visit.id)}">${esc(t("deleteVisit"))}</button></li>`; }).join("")}</ul>` : `<p class="v02-empty">${esc(t("noRecords"))}</p>`;
 }
 
 function renderMine(reopenVisits = false) {

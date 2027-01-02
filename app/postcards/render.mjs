@@ -4,7 +4,7 @@
 // engine. The worker never asks an image model to draw text, dates or logos.
 
 import {
-  POSTCARD_BRAND_SLOGANS, POSTCARD_MODES, POSTCARD_FONT_STACKS, TARGET_CANVAS, normalizeStyleId,
+  POSTCARD_BRAND_SLOGANS, POSTCARD_MAX_IMAGES, POSTCARD_MODES, POSTCARD_FONT_STACKS, TARGET_CANVAS, normalizeStyleId,
   normalizeUserText, wrapPostcardText, textRatioForLines, styleById, derivePostcardMode
 } from "./contract.mjs";
 import { backgroundVariantFor, renderPaperBackground } from "./backgrounds.mjs";
@@ -118,11 +118,45 @@ function renderSimulationOverlay(style, width, height, variant) {
   return `<path d="M 0 0 H ${width} V 156 Q ${width * 0.72} 78 0 184 Z" fill="${style.paper}" opacity="0.84"/><path d="M ${width} ${height} H 0 V ${height - 142} Q ${width * 0.28} ${height - 70} ${width} ${height - 172} Z" fill="${style.paper}" opacity="0.84"/><path d="M 0 184 Q ${width * 0.72} 78 ${width} 156" fill="none" stroke="${style.accent}" stroke-width="4" opacity="0.62"/><circle cx="108" cy="${height - 104}" r="34" fill="${style.accentSoft}" opacity="0.55"/>`;
 }
 
+function renderIllustrationMarkup(imageList, plan) {
+  const escImage = (url, x, y, width, height) =>
+    `<image class="postcard-illustration" href="${escAttr(url)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice"/>`;
+  if (imageList.length <= 1) {
+    return `<image class="postcard-illustration" href="${escAttr(imageList[0] || "")}" x="0" y="0" width="${plan.width}" height="${plan.baseHeight}" preserveAspectRatio="xMidYMid slice"/>`;
+  }
+  const width = plan.width, height = plan.baseHeight, margin = 18, gap = 14;
+  const cells = [];
+  if (imageList.length === 2) {
+    const cellWidth = Math.floor((width - margin * 2 - gap) / 2);
+    const rightWidth = width - margin * 2 - gap - cellWidth;
+    cells.push(escImage(imageList[0], margin, margin, cellWidth, height - margin * 2));
+    cells.push(escImage(imageList[1], margin + cellWidth + gap, margin, rightWidth, height - margin * 2));
+  } else if (imageList.length === 3) {
+    const leftWidth = Math.floor((width - margin * 2 - gap) * 0.58);
+    const rightWidth = width - margin * 2 - gap - leftWidth;
+    const rightHeight = Math.floor((height - margin * 2 - gap) / 2);
+    cells.push(escImage(imageList[0], margin, margin, leftWidth, height - margin * 2));
+    cells.push(escImage(imageList[1], margin + leftWidth + gap, margin, rightWidth, rightHeight));
+    cells.push(escImage(imageList[2], margin + leftWidth + gap, margin + rightHeight + gap, rightWidth, height - margin * 2 - rightHeight - gap));
+  } else {
+    const cellWidth = Math.floor((width - margin * 2 - gap) / 2);
+    const cellHeight = Math.floor((height - margin * 2 - gap) / 2);
+    const rightWidth = width - margin * 2 - gap - cellWidth;
+    const bottomHeight = height - margin * 2 - gap - cellHeight;
+    cells.push(escImage(imageList[0], margin, margin, cellWidth, cellHeight));
+    cells.push(escImage(imageList[1], margin + cellWidth + gap, margin, rightWidth, cellHeight));
+    cells.push(escImage(imageList[2], margin, margin + cellHeight + gap, cellWidth, bottomHeight));
+    cells.push(escImage(imageList[3], margin + cellWidth + gap, margin + cellHeight + gap, rightWidth, bottomHeight));
+  }
+  return `<g class="postcard-illustrations" data-photo-count="${imageList.length}">${cells.join("")}</g>`;
+}
+
 export function renderPostcardSvg({
   styleId = "warm_watercolor",
   mode = "TEXT_ONLY",
   userTextRaw = "",
   baseImageUrl = "",
+  baseImageUrls = null,
   brandSvg = "",
   brandPosition = "bottom_right",
   brandSlogan = null,
@@ -140,17 +174,19 @@ export function renderPostcardSvg({
   const variant = backgroundVariant == null
     ? backgroundVariantFor(style.id, seedText || plan.text || style.id)
     : ((Number(backgroundVariant) || 0) % 4 + 4) % 4;
-  const baseImage = safeImageUrl(baseImageUrl);
+  const sourceImages = Array.isArray(baseImageUrls) ? baseImageUrls : (baseImageUrl ? [baseImageUrl] : []);
+  const baseImages = sourceImages.map(safeImageUrl).filter(Boolean).slice(0, POSTCARD_MAX_IMAGES);
   const isImageMode = plan.mode === POSTCARD_MODES.IMAGE_ONLY || plan.mode === POSTCARD_MODES.IMAGE_AND_TEXT;
-  if (isImageMode && !baseImage) throw new Error("base_image_required");
+  if (isImageMode && !baseImages.length) throw new Error("base_image_required");
 
   const parts = [];
   let defs = "";
   if (isImageMode) {
     parts.push(`<rect width="${plan.width}" height="${plan.height}" fill="${style.paper}"/>`);
-    // Keep the AI illustration in its 4:5 frame; overflow extends the paper
-    // zone below without stretching, cropping or shrinking the user's text.
-    parts.push(`<image class="postcard-illustration" href="${escAttr(baseImage)}" x="0" y="0" width="${plan.width}" height="${plan.baseHeight}" preserveAspectRatio="xMidYMid slice"/>`);
+    // Keep the AI illustration (or the local multi-photo simulation composite)
+    // in its 4:5 frame; overflow extends the paper zone below without stretching,
+    // cropping or shrinking the user's text.
+    parts.push(renderIllustrationMarkup(baseImages, plan));
     if (plan.height > plan.baseHeight) {
       const ext = renderPaperBackground(style.id, variant, { width: plan.width, height: plan.height });
       defs = ext.defs;
@@ -206,7 +242,8 @@ export function renderPostcardSvg({
     svg, width: plan.width, height: plan.height, mode: plan.mode, styleId: style.id,
     lines: plan.lines, lineCount: plan.lineCount, textRatio: plan.textRatio, illustRatio: plan.illustRatio,
     fontSize: plan.fontSize, lineHeight: plan.lineHeight, textTop: plan.textTop,
-    backgroundVariant: variant, brandOverlay: Boolean(brandData), brandPosition, brandSlogan: slogan
+    backgroundVariant: variant, brandOverlay: Boolean(brandData), brandPosition, brandSlogan: slogan,
+    imageCount: isImageMode ? baseImages.length : 0
   };
 }
 

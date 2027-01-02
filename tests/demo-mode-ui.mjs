@@ -231,27 +231,23 @@ try {
   assert.match(ceremonyText, /演示模式：本地排版模拟生成，未使用真实 AI/);
   assert.doesNotMatch(ceremonyText, /TEXT_ONLY|IMAGE_ONLY|IMAGE_AND_TEXT|1080|1350|gemini|warm_watercolor|vintage_engraving/i, "no debug metadata in the ceremony");
   assert.equal(await ceremony.locator("select, textarea, input[type=file]").count(), 0, "ceremony is finished-product only");
+  assert.deepEqual(await ceremony.locator("button:visible").allTextContents(), ["分享", "收藏", "完成", "盖章"], "ceremony keeps only four actions");
+  assert.equal(await ceremony.locator("[data-postcard-save], [data-postcard-regenerate], [data-postcard-retry], [data-postcard-skip]").count(), 0);
   assert.equal(await page.evaluate(() => localStorage.getItem("food-passport-demo-preview:food-passport-user-state-v3")), null,
     "demo state persists in IndexedDB rather than the unprefixed fallback key");
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("food-passport-user-state-v3")).visits[0].id), "formal-visit",
     "demo writes must not touch the formal local profile");
   const downloadPromise = page.waitForEvent("download");
-  await ceremony.locator("[data-postcard-save]").click();
+  await ceremony.locator("[data-postcard-share]").click();
   const download = await downloadPromise;
   assert.match(download.suggestedFilename(), /^culipassia-postcard-.*\.png$/);
   const png = await readFile(await download.path());
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.equal(png.readUInt32BE(16), 1080);
   assert.ok(png.readUInt32BE(20) >= 1350);
+  assert.match(await ceremony.locator("[data-postcard-status]").innerText(), /已为你保存图片/);
   await ceremony.locator("[data-postcard-favorite]").click();
   await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id), visit.id);
-  const beforeRegenerate = preview.svg;
-  await ceremony.locator("[data-postcard-regenerate]").click();
-  await page.waitForFunction(({ visitId, previous }) => {
-    const item = window.__FOOD_PASSPORT_POSTCARD_PREVIEW__;
-    return item?.visitId === visitId && item.svg && item.generation > 0 && item.svg !== previous;
-  }, { visitId: visit.id, previous: beforeRegenerate });
-  await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id && item.generation === 1), visit.id);
   if (screenshots) await page.screenshot({ path: resolve(screenshots, "desktop-demo-ceremony.png"), animations: "disabled" });
 
   // Claim stamp -> immersive passport stamp placement; duplicate confirm cannot duplicate placement.
@@ -282,6 +278,10 @@ try {
   assert.equal(await viewer.locator("[data-postcard-share]").isVisible(), true);
   assert.equal(await viewer.locator("[data-postcard-regenerate]").isVisible(), true);
   assert.match(await viewer.locator("[data-postcard-favorite]").innerText(), /已收藏/);
+  const beforeRegenerate = await page.evaluate(() => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__.svg);
+  await viewer.locator("[data-postcard-regenerate]").click();
+  await page.waitForFunction((previous) => window.__FOOD_PASSPORT_POSTCARD_PREVIEW__?.generation === 1 && window.__FOOD_PASSPORT_POSTCARD_PREVIEW__.svg !== previous, beforeRegenerate);
+  await waitForState(page, (state, id) => state.postcards?.some((item) => item.visitId === id && item.generation === 1), visit.id);
   await viewer.locator("[data-postcard-viewer-close]").click();
   await viewer.waitFor({ state: "detached" });
 
@@ -343,7 +343,7 @@ try {
   const secondVisit = (await demoState(page)).visits.at(-1);
   await waitPreview(page, secondVisit.id, (item) => item.mode === "TEXT_ONLY");
   assert.match(await secondCeremony.locator("[data-postcard-note]").innerText(), /演示模式：本地排版模拟生成，未使用真实 AI/);
-  await closeCeremony(page, "[data-ceremony-close]");
+  await closeCeremony(page);
   await closeDetail(page);
   await page.locator('[data-tab="passport"]').click();
   await openPassportDrawer(page);

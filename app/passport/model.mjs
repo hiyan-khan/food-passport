@@ -1,5 +1,5 @@
 import { clone } from "../catalog/domain.mjs";
-import { POSTCARD_DEFAULT_STYLE, POSTCARD_MODES, POSTCARD_STYLE_IDS } from "../postcards/contract.mjs";
+import { POSTCARD_DEFAULT_STYLE, POSTCARD_MAX_IMAGES, POSTCARD_MODES, POSTCARD_STYLE_IDS } from "../postcards/contract.mjs";
 import { allCountries, allGeographicCountryMappings, isArchivedCountryId } from "../catalog/archive.mjs";
 import { isPublicRestaurant } from "../catalog/eligibility.mjs";
 
@@ -149,6 +149,11 @@ export function enabledAwardCandidates(row, config = {}) {
   });
 }
 
+function visitPhotos(details = {}) {
+  const raw = Array.isArray(details.photos) ? details.photos : (typeof details.photoData === "string" ? [details.photoData] : []);
+  return raw.filter((value) => typeof value === "string" && value.startsWith("data:image/")).slice(0, POSTCARD_MAX_IMAGES);
+}
+
 export function recordVisit(state, row, details = {}, { now = new Date().toISOString(), idFactory = defaultId, config = {}, taxonomy, rows = [] } = {}) {
   if (!isPublicRestaurant(row) || typeof row.id !== "string" || !row.id) throw new Error("restaurant_not_eligible_for_checkin");
   const base = state || createUserState();
@@ -160,7 +165,9 @@ export function recordVisit(state, row, details = {}, { now = new Date().toISOSt
   const next = clone(base);
   next.postcards = Array.isArray(next.postcards) ? next.postcards : [];
   const visitId = idFactory("visit"), date = /^\d{4}-\d{2}-\d{2}$/.test(details.visitedOn || "") ? details.visitedOn : now.slice(0, 10);
-  const visit = { id: visitId, restaurantId: row.id, visitedOn: date, note: typeof details.note === "string" ? details.note.trim().slice(0, 2000) : "", photoData: typeof details.photoData === "string" && details.photoData.startsWith("data:image/") ? details.photoData : null, createdAt: now, storage: "device-only" };
+  const photos = visitPhotos(details);
+  const visit = { id: visitId, restaurantId: row.id, visitedOn: date, note: typeof details.note === "string" ? details.note.trim().slice(0, 2000) : "", photoData: photos[0] || null, createdAt: now, storage: "device-only" };
+  if (photos.length) visit.photos = photos;
   if (requestId) visit.clientRequestId = requestId;
   next.visits.push(visit);
   const resolve = continentResolver(taxonomy);
@@ -382,6 +389,9 @@ export function validateUserState(value) {
       value.visitTombstones.some((id) => typeof id !== "string" || !id || id.length > 140))) errors.push("invalid_visit_tombstones");
   if (value.memorialRevocations !== undefined && (!Array.isArray(value.memorialRevocations) ||
       value.memorialRevocations.some(record => !validMemorialRevocation(record, value.visitTombstones || [])))) errors.push("invalid_memorial_revocations");
+  if (value.visits.some((visit) => visit?.photos !== undefined && (!Array.isArray(visit.photos) ||
+      visit.photos.length > POSTCARD_MAX_IMAGES ||
+      visit.photos.some((photo) => typeof photo !== "string" || !photo.startsWith("data:image/"))))) errors.push("invalid_visit_photos");
   if (value.postcards !== undefined && (!Array.isArray(value.postcards) ||
       value.postcards.some((record) => !record || typeof record !== "object" ||
         typeof record.id !== "string" || !record.id || record.id.length > 140 ||

@@ -243,6 +243,8 @@ html[data-theme="light"] .v02-checkin {
   background: rgba(217, 184, 109, .1);
 }
 html[data-theme="light"] .v02-checkin summary { color: #6b4b10; }
+html[data-theme="light"] .v02-checkin-photo-item { background: #fffdf8; border-color: var(--line); }
+html[data-theme="light"] .v02-checkin-photo-remove { background: rgba(255, 253, 247, .92); color: var(--cream); border-color: var(--line); }
 html[data-theme="light"] .mine-brand-footer .brand-lockup { max-width: 180px; }
 html[data-theme="light"] #about-page .brand-lockup { width: min(190px, 70%); height: auto; }
 html[data-theme="light"] .about-feedback textarea { background: #fffdf8; }

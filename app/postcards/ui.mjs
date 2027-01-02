@@ -5,7 +5,7 @@
 // states that no real AI image generation was used.
 
 import {
-  BRAND_OVERLAY_ASSET, DEFAULT_BRAND_OVERLAY, POSTCARD_MODES,
+  BRAND_OVERLAY_ASSET, DEFAULT_BRAND_OVERLAY, POSTCARD_MAX_IMAGES, POSTCARD_MODES,
   POSTCARD_STYLES, TARGET_CANVAS, derivePostcardMode, normalizeStyleId, styleById
 } from "./contract.mjs";
 import { renderPostcardSvg, svgToDataUrl, backgroundVariantFor } from "./render.mjs";
@@ -33,10 +33,11 @@ const COPY = {
     ceremonyTitle: "打卡成功！",
     ceremonySubtitle: "这一刻已经收进你的美食护照。",
     ceremonyUnlocked: "已解锁新的护照册",
-    ceremonyStamps: "获得 {count} 枚新印章，可前往护照领取。",
+    ceremonyStamps: "获得 {count} 枚新印章",
     ceremonyEmpty: "这次没有添加照片或感想，因此不生成明信片；打卡与印章权益已保存。",
-    ceremonySkipped: "已跳过明信片。你的打卡记录与印章权益都已保存。",
-    claimStamp: "领取印章",
+    claimStamp: "盖章",
+    photoRemove: "移除这张照片",
+    photoTooMany: "最多可添加 4 张照片。",
     done: "完成",
     preparing: "正在为你制作明信片…",
     regenerating: "正在重新生成…",
@@ -56,10 +57,10 @@ const COPY = {
     shareTitle: "我的 Culipassia 美食旅行明信片",
     shareText: "来自 Culipassia 的美食旅行明信片。",
     shareDone: "已打开系统分享。",
-    shareFallback: "当前浏览器不支持直接分享图片，请先保存图片再分享。",
+    shareFallback: "当前浏览器不支持系统分享，已为你保存图片，可用于分享。",
     saveFailed: "保存图片失败，请重试。",
     errorDaily: "今日生成次数已达上限，请稍后再试；打卡与印章权益不受影响。",
-    errorGeneration: "本次未能生成明信片，打卡与印章权益已保存。你可以重试或跳过。",
+    errorGeneration: "本次未能生成明信片，打卡与印章权益已保存。",
     errorRegenerate: "重新生成失败，已保留当前明信片。",
     errorEmpty: "没有可生成明信片的内容。"
   },
@@ -84,10 +85,11 @@ const COPY = {
     ceremonyTitle: "チェックイン完了！",
     ceremonySubtitle: "この瞬間をフードパスポートに記録しました。",
     ceremonyUnlocked: "新しいパスポートを獲得しました",
-    ceremonyStamps: "新しいスタンプを {count} 個獲得しました。パスポートから押せます。",
+    ceremonyStamps: "新しいスタンプを {count} 個獲得",
     ceremonyEmpty: "写真も感想もないため、ポストカードは生成しません。訪問記録とスタンプの権利は保存されています。",
-    ceremonySkipped: "ポストカードをスキップしました。訪問記録とスタンプの権利は保存されています。",
-    claimStamp: "スタンプを受け取る",
+    claimStamp: "押印",
+    photoRemove: "この写真を削除",
+    photoTooMany: "写真は最大 4 枚まで追加できます。",
     done: "完了",
     preparing: "ポストカードを作成しています…",
     regenerating: "再生成しています…",
@@ -107,10 +109,10 @@ const COPY = {
     shareTitle: "Culipassia フードトラベル ポストカード",
     shareText: "Culipassia のフードトラベル ポストカードです。",
     shareDone: "共有画面を開きました。",
-    shareFallback: "このブラウザは画像の直接共有に対応していません。画像を保存してから共有してください。",
+    shareFallback: "このブラウザはシステム共有に対応していないため、画像を保存しました。保存した画像を共有できます。",
     saveFailed: "画像を保存できませんでした。もう一度お試しください。",
     errorDaily: "本日の生成回数上限に達しました。後でもう一度お試しください。訪問記録とスタンプの権利は影響を受けません。",
-    errorGeneration: "今回はポストカードを生成できませんでした。訪問記録とスタンプの権利は保存されています。再試行するかスキップできます。",
+    errorGeneration: "今回はポストカードを生成できませんでした。訪問記録とスタンプの権利は保存されています。",
     errorRegenerate: "再生成に失敗しました。現在のポストカードを保持しています。",
     errorEmpty: "生成できる内容がありません。"
   },
@@ -135,10 +137,11 @@ const COPY = {
     ceremonyTitle: "Check-in complete!",
     ceremonySubtitle: "This moment is now part of your food passport.",
     ceremonyUnlocked: "A new passport was unlocked",
-    ceremonyStamps: "{count} new stamp(s) earned — claim them in your passport.",
+    ceremonyStamps: "{count} new stamp(s) earned",
     ceremonyEmpty: "No photo or note was added, so no postcard is created. Your check-in and stamp rights are saved.",
-    ceremonySkipped: "Postcard skipped. Your check-in and stamp rights are safely saved.",
-    claimStamp: "Claim stamp",
+    claimStamp: "Stamp",
+    photoRemove: "Remove this photo",
+    photoTooMany: "You can add up to 4 photos.",
     done: "Done",
     preparing: "Preparing your postcard…",
     regenerating: "Regenerating…",
@@ -158,10 +161,10 @@ const COPY = {
     shareTitle: "My Culipassia Food Travel Postcard",
     shareText: "A Food Travel Postcard from Culipassia.",
     shareDone: "System share opened.",
-    shareFallback: "This browser cannot share images directly. Save the image first, then share it.",
+    shareFallback: "System sharing isn't available, so the image was saved for you to share.",
     saveFailed: "Could not save the image. Please try again.",
     errorDaily: "Today's generation limit has been reached. Please try later; your check-in and stamp rights are unaffected.",
-    errorGeneration: "The postcard could not be generated this time. Your check-in and stamp rights are saved. You can retry or skip.",
+    errorGeneration: "The postcard could not be generated this time. Your check-in and stamp rights are saved.",
     errorRegenerate: "Regeneration failed. The current postcard was kept.",
     errorEmpty: "There is nothing to generate a postcard from."
   }
@@ -221,12 +224,19 @@ export async function svgImageToPngBlob(imageSource, width, height) {
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("png_encode_failed")), "image/png"));
 }
 
+function visitPhotos(visit) {
+  const list = Array.isArray(visit?.photos) && visit.photos.length
+    ? visit.photos
+    : (visit?.photoData ? [visit.photoData] : []);
+  return list.filter((photo) => typeof photo === "string" && photo.startsWith("data:image/")).slice(0, POSTCARD_MAX_IMAGES);
+}
 function visitMode(visit) {
-  const images = visit?.photoData ? [{ role: "food", url: visit.photoData }] : [];
+  const images = visitPhotos(visit).map((url) => ({ role: "food", url }));
   return derivePostcardMode({ images, userTextRaw: visit?.note || "" });
 }
 
-function resultPaneMarkup(copy, { allowSkip = true } = {}) {
+function resultPaneMarkup(copy, { variant = "viewer" } = {}) {
+  const ceremony = variant === "ceremony";
   return `<section class="postcard-result-pane" data-postcard-pane>
     <div class="postcard-result-frame" data-postcard-frame>
       <img data-postcard-preview alt="${esc(copy.previewAlt)}" hidden>
@@ -239,22 +249,19 @@ function resultPaneMarkup(copy, { allowSkip = true } = {}) {
     <p class="postcard-result-status" data-postcard-status role="status"></p>
     <div class="postcard-result-error" data-postcard-error hidden>
       <p data-postcard-error-text></p>
-      <button type="button" class="v02-primary" data-postcard-retry>${esc(copy.retry)}</button>
     </div>
-    <div class="postcard-result-actions" data-postcard-actions hidden>
-      <button type="button" class="v02-primary" data-postcard-save>${esc(copy.saveImage)}</button>
-      <button type="button" class="v02-secondary" data-postcard-share>${esc(copy.share)}</button>
+    <div class="postcard-result-actions${ceremony ? " is-ceremony" : ""}" data-postcard-actions hidden>
+      ${ceremony ? "" : `<button type="button" class="v02-primary" data-postcard-save>${esc(copy.saveImage)}</button>`}
+      <button type="button" class="${ceremony ? "v02-secondary" : "v02-secondary"}" data-postcard-share>${esc(copy.share)}</button>
       <button type="button" class="v02-secondary" data-postcard-favorite aria-pressed="false">${esc(copy.favorite)}</button>
-      <button type="button" class="v02-secondary" data-postcard-regenerate>${esc(copy.regenerate)}</button>
+      ${ceremony ? "" : `<button type="button" class="v02-secondary" data-postcard-regenerate>${esc(copy.regenerate)}</button>`}
     </div>
-    ${allowSkip ? `<div class="postcard-result-skip" data-postcard-skip-wrap><button type="button" class="v02-quiet" data-postcard-skip>${esc(copy.skipPostcard)}</button></div>` : ""}
   </section>`;
 }
 
 function createPostcardResultController({
   root, visit, row = null, locale, getUser, persist, toast = () => {},
-  localOnly = false, initialStyleId = null, initialGeneration = 0,
-  allowSkip = true, onSkipped = null, onCollectionChanged = null
+  localOnly = false, initialStyleId = null, initialGeneration = 0, onCollectionChanged = null
 }) {
   const copy = postcardCopy(locale);
   const styleId = normalizeStyleId(initialStyleId || getUser()?.settings?.postcardStyleId);
@@ -271,13 +278,10 @@ function createPostcardResultController({
   const shareButton = root.querySelector("[data-postcard-share]");
   const favoriteButton = root.querySelector("[data-postcard-favorite]");
   const regenerateButton = root.querySelector("[data-postcard-regenerate]");
-  const retryButton = root.querySelector("[data-postcard-retry]");
-  const skipWrap = root.querySelector("[data-postcard-skip-wrap]");
-  const skipButton = root.querySelector("[data-postcard-skip]");
 
   let mode = visitMode(visit);
   let generation = Number.isInteger(initialGeneration) && initialGeneration >= 0 ? initialGeneration : 0;
-  let destroyed = false, token = 0, loading = false, hasResult = false, skipped = false;
+  let destroyed = false, token = 0, loading = false, hasResult = false;
   let errorState = false, errorMessage = "", statusMessage = "", statusKind = "";
   let previewSvg = "", previewWidth = TARGET_CANVAS.width, previewHeight = TARGET_CANVAS.height;
   let previewLines = [], textRatio = null, illustRatio = null;
@@ -297,7 +301,7 @@ function createPostcardResultController({
     window.__FOOD_PASSPORT_POSTCARD_PREVIEW__ = {
       svg: previewSvg, width: previewWidth, height: previewHeight, mode, styleId,
       lines: previewLines, textRatio, illustRatio, source: source || (localOnly ? "local" : "cloud"),
-      visitId: visit.id, generation, favorite: isFavorite()
+      visitId: visit.id, generation, favorite: isFavorite(), photoCount: visitPhotos(visit).length
     };
   }
   function renderState() {
@@ -317,10 +321,9 @@ function createPostcardResultController({
       favoriteButton.textContent = favorite ? copy.favorited : copy.favorite;
       favoriteButton.setAttribute("aria-pressed", String(favorite));
     }
-    if (skipWrap) skipWrap.hidden = !allowSkip || (!loading && (hasResult || !errorState));
     if (noteNode) {
-      const note = localOnly ? copy.localSimulationNote
-        : (hasResult ? (localFallback ? copy.localFallbackNote : copy.resultReadyNote) : "");
+      const note = !hasResult ? "" : (localOnly ? copy.localSimulationNote
+        : (localFallback ? copy.localFallbackNote : copy.resultReadyNote));
       noteNode.hidden = !note;
       noteNode.textContent = note;
     }
@@ -346,17 +349,20 @@ function createPostcardResultController({
     if (globalThis.__FOOD_PASSPORT_POSTCARD_FORCE_ERROR__ === true) throw new Error("forced_postcard_error");
     const brandSvg = await loadBrandSvg();
     if (myToken !== token || destroyed) return;
-    let photoUrl = "";
-    if (visit.photoData) photoUrl = await compressImageDataUrl(visit.photoData).catch(() => visit.photoData);
-    if (myToken !== token || destroyed) return;
-    const images = photoUrl ? [{ role: "food", url: photoUrl }] : [];
+    const photoUrls = [];
+    for (const photo of visitPhotos(visit)) {
+      const url = await compressImageDataUrl(photo).catch(() => photo);
+      if (myToken !== token || destroyed) return;
+      if (typeof url === "string" && url.startsWith("data:image/")) photoUrls.push(url);
+    }
+    const images = photoUrls.map((url) => ({ role: "food", url }));
     mode = derivePostcardMode({ images, userTextRaw: visit.note || "" });
     if (mode === POSTCARD_MODES.EMPTY) throw new Error("empty_postcard");
     const baseVariant = backgroundVariantFor(styleId, visit.id);
     const backgroundVariant = (baseVariant + generation) % 4;
     const rendered = renderPostcardSvg({
       styleId, mode, userTextRaw: visit.note || "",
-      baseImageUrl: mode === POSTCARD_MODES.TEXT_ONLY ? "" : photoUrl,
+      baseImageUrls: mode === POSTCARD_MODES.TEXT_ONLY ? [] : photoUrls,
       brandSvg, brandPosition: DEFAULT_BRAND_OVERLAY.position,
       locale, backgroundVariant, seedText: `${visit.id}|${generation}`,
       simulationVariant: mode === POSTCARD_MODES.TEXT_ONLY ? null : generation
@@ -387,10 +393,11 @@ function createPostcardResultController({
 
   async function requestServerGeneration(regenerate, myToken) {
     const images = [];
-    if (visit.photoData) {
-      const url = await compressImageDataUrl(visit.photoData).catch(() => visit.photoData);
+    const photos = visitPhotos(visit);
+    for (let index = 0; index < photos.length; index++) {
+      const url = await compressImageDataUrl(photos[index]).catch(() => photos[index]);
       if (myToken !== token || destroyed) return;
-      images.push({ role: "food", url, order: 1 });
+      if (typeof url === "string" && url.startsWith("data:image/")) images.push({ role: "food", url, order: index + 1 });
     }
     mode = derivePostcardMode({ images, userTextRaw: visit.note || "" });
     if (mode === POSTCARD_MODES.EMPTY) throw new Error("empty_postcard");
@@ -507,6 +514,14 @@ function createPostcardResultController({
     finally { saveBusy = false; renderState(); }
   }
 
+  function downloadBlob(blob) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = filename();
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  }
+
   async function shareImage() {
     if (loading || shareBusy || !hasResult) return;
     shareBusy = true; renderState();
@@ -515,7 +530,7 @@ function createPostcardResultController({
       const file = new File([blob], filename(), { type: "image/png" });
       const title = copy.shareTitle;
       const text = [row?.name, visit.visitedOn, copy.shareText].filter(Boolean).join(" · ");
-      let shared = false;
+      let shared = false, cancelled = false;
       if (typeof navigator.share === "function") {
         try {
           const data = { files: [file], title, text };
@@ -524,39 +539,29 @@ function createPostcardResultController({
             shared = true;
           }
         } catch (error) {
-          if (error?.name === "AbortError") return;
+          if (error?.name === "AbortError") cancelled = true;
         }
       }
-      setStatus(shared ? copy.shareDone : copy.shareFallback, shared ? "success" : "info");
+      if (cancelled) return;
+      if (shared) { setStatus(copy.shareDone, "success"); return; }
+      // Share fallback doubles as the save-image path for browsers without system share.
+      downloadBlob(blob);
+      setStatus(copy.shareFallback, "success");
     } catch {
-      setStatus(copy.shareFallback, "info");
+      setStatus(copy.saveFailed, "error");
     } finally {
       shareBusy = false; renderState();
     }
-  }
-
-  function skip() {
-    if (!allowSkip || skipped || destroyed) return;
-    skipped = true;
-    token += 1;
-    loading = false;
-    hasResult = false;
-    errorState = false;
-    root.hidden = true;
-    onSkipped?.();
   }
 
   saveButton?.addEventListener("click", () => void saveImage());
   shareButton?.addEventListener("click", () => void shareImage());
   favoriteButton?.addEventListener("click", () => void toggleFavorite());
   regenerateButton?.addEventListener("click", () => { if (!loading) void requestGeneration(true); });
-  retryButton?.addEventListener("click", () => { if (!loading) void requestGeneration(false); });
-  skipButton?.addEventListener("click", () => skip());
   renderState();
   return {
     start() { return requestGeneration(false); },
     regenerate() { return requestGeneration(true); },
-    skip,
     toggleFavorite,
     saveImage,
     shareImage,
@@ -582,19 +587,15 @@ export function openCheckInCeremony({
   dialog.className = "postcard-ceremony";
   dialog.setAttribute("aria-labelledby", "postcard-ceremony-title");
   dialog.innerHTML = `<div class="postcard-ceremony-shell">
-    <button type="button" class="icon-button postcard-ceremony-close" data-ceremony-close aria-label="${esc(copy.close)}">×</button>
     <header class="postcard-ceremony-hero">
       <div class="postcard-ceremony-emblem" aria-hidden="true"><span>✓</span></div>
-      <span class="v02-kicker">${esc(copy.ceremonyKicker)}</span>
       <h2 id="postcard-ceremony-title">${esc(copy.ceremonyTitle)}</h2>
-      <p class="postcard-ceremony-subtitle">${esc(copy.ceremonySubtitle)}</p>
       <p class="postcard-ceremony-meta"><strong>${esc(row?.name || visit.restaurantId || "")}</strong><span>${esc(visit.visitedOn || "")}</span></p>
-      ${unlocked.length ? `<p class="postcard-ceremony-unlocked">${esc(copy.ceremonyUnlocked)}</p>` : ""}
-      ${newAwardCount ? `<p class="postcard-ceremony-awards">${esc(fmt(copy.ceremonyStamps, { count: newAwardCount }))}</p>` : ""}
+      ${(unlocked.length || newAwardCount) ? `<div class="postcard-ceremony-badges">${unlocked.length ? `<span class="postcard-ceremony-unlocked">${esc(copy.ceremonyUnlocked)}</span>` : ""}${newAwardCount ? `<span class="postcard-ceremony-awards">${esc(fmt(copy.ceremonyStamps, { count: newAwardCount }))}</span>` : ""}</div>` : ""}
     </header>
     ${mode === POSTCARD_MODES.EMPTY
       ? `<p class="postcard-ceremony-empty" data-ceremony-empty>${esc(copy.ceremonyEmpty)}</p>`
-      : `<div class="postcard-ceremony-postcard" data-ceremony-postcard>${resultPaneMarkup(copy, { allowSkip: true })}<p class="postcard-ceremony-skipped" data-ceremony-skipped role="status" hidden>${esc(copy.ceremonySkipped)}</p></div>`}
+      : `<div class="postcard-ceremony-postcard" data-ceremony-postcard>${resultPaneMarkup(copy, { variant: "ceremony" })}</div>`}
     <footer class="postcard-ceremony-actions">
       <button type="button" class="v02-quiet" data-ceremony-done>${esc(copy.done)}</button>
       ${preferred ? `<button type="button" class="v02-primary" data-ceremony-claim data-award-id="${esc(preferred.id)}">${esc(copy.claimStamp)}</button>` : ""}
@@ -603,16 +604,13 @@ export function openCheckInCeremony({
   document.body.append(dialog);
   let controller = null;
   if (mode !== POSTCARD_MODES.EMPTY) {
-    const skipped = dialog.querySelector("[data-ceremony-skipped]");
     controller = createPostcardResultController({
       root: dialog.querySelector("[data-postcard-pane]"), visit, row, locale, getUser, persist, toast,
-      localOnly, allowSkip: true,
-      onSkipped: () => { if (skipped) skipped.hidden = false; }
+      localOnly
     });
   }
   let claimRequested = false, claimedAwardId = null;
   const close = () => { if (dialog.open) dialog.close(); };
-  dialog.querySelector("[data-ceremony-close]")?.addEventListener("click", close);
   dialog.querySelector("[data-ceremony-done]")?.addEventListener("click", close);
   dialog.querySelector("[data-ceremony-claim]")?.addEventListener("click", (event) => {
     if (claimRequested) return;
@@ -657,13 +655,13 @@ export function openPostcardViewer({
       <button type="button" class="icon-button" data-postcard-viewer-close aria-label="${esc(copy.close)}">×</button>
     </header>
     <p class="postcard-viewer-meta"><strong>${esc(row?.name || visit.restaurantId || "")}</strong><span>${esc(visit.visitedOn || "")}</span></p>
-    ${resultPaneMarkup(copy, { allowSkip: false })}
+    ${resultPaneMarkup(copy, { variant: "viewer" })}
   </dialog>`;
   document.body.append(dialog);
   let collectionDirty = false;
   const controller = createPostcardResultController({
     root: dialog, visit, row, locale, getUser, persist, toast, localOnly,
-    initialStyleId: styleId, initialGeneration: generation, allowSkip: false,
+    initialStyleId: styleId, initialGeneration: generation,
     onCollectionChanged: () => { collectionDirty = true; }
   });
   const close = () => { if (dialog.open) dialog.close(); };

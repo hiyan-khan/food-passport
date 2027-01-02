@@ -21,7 +21,7 @@ export const POSTCARD_MODES = Object.freeze({
   EMPTY: "EMPTY"
 });
 export const POSTCARD_IMAGE_ROLES = Object.freeze(["person_group", "food", "environment"]);
-export const POSTCARD_MAX_IMAGES = 10;
+export const POSTCARD_MAX_IMAGES = 4;
 export const POSTCARD_MAX_TEXT_LENGTH = 8000;
 export const POSTCARD_PROVIDER_DEFAULT_MODEL = "gemini-3.1-flash-image";
 export const POSTCARD_PROVIDER_FALLBACK_MODEL = "gemini-3-pro-image";
@@ -111,6 +111,7 @@ Your job is to transform user-uploaded dining photos into ONE cohesive, flat, fr
 1. Visual Faithfulness & Subject Rules
 - People: Include all main people from uploaded portraits/group photos ONCE each (never duplicate a person appearing across multiple images). Render them in a stylized, expressive comic/storybook/illustrated manner that preserves recognizable hair, outfits, poses, expressions, natural body proportions, and relationships—avoid photorealistic likenesses, excessive beautification, or chibi distortion. Omit background strangers and clutter. If no people are uploaded, do NOT invent any.
 - Food & Tableware: Faithfully keep every distinct uploaded dish's ingredients, colors, presentation, and recognizable tableware. Never add unuploaded dishes, duplicate the same dish, change dish categories, or invent locations/scenery. If no food is uploaded, do NOT invent any.
+- Multiple Photos & Automatic Understanding: The user never classifies photos or assigns roles. Analyze every uploaded photo yourself; infer people, food, tableware, and environment automatically, use all uploaded photos, and recompose all subjects into one unified scene. Never ask for or require manual photo categories.
 - Composition: Freely recompose subjects across photos into one unified perspective, lighting, and artistic language. Vary layout naturally rather than repeating a rigid grid.
 
 2. Layer Separation (Strict Zero-Text Rule)
