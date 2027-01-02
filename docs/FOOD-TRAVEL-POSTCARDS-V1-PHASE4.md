@@ -15,7 +15,7 @@
 | Cloudflare Pages 项目 | `food-passport-postcards-test`（独立项目；未触碰 `food-passport`、`food-passport-preview`、`food-passport-demo-preview`） |
 | 单密码门禁页 | `https://food-passport-postcards-test.pages.dev/test-access`（未登录访问任意页面/接口会跳转或返回 401） |
 | 管理后台 | `https://food-passport-postcards-test.pages.dev/admin/`（需先通过测试站门禁，再输入独立管理密码；无生产账户/邀请/邮件/Google 登录入口） |
-| 最新功能部署 | `https://705c5821.food-passport-postcards-test.pages.dev`（别名同上；`version.json` sourceCommit `cae3474`；最终文档提交后已再次以同一运行代码重建部署，见文末记录） |
+| 最终交付部署 | `0ea35505-e2b8-4ecf-b4bf-691906ad7ec2` · `https://0ea35505.food-passport-postcards-test.pages.dev`（别名 `https://food-passport-postcards-test.pages.dev`；`version.json` sourceCommit `07db686`，含全部运行代码、测试、文档与截图；创建于 2027-01-02T15:35:44Z） |
 | 测试身份 | `Test Traveler` / UID `3405897075` / `test-station@local.invalid`（隔离测试 UUID `11111111-1111-4111-8111-111111111111`） |
 | 测试数据库 | 隔离旧 dev Supabase `cvamoknezejnuqloxpat`（Tokyo / Free；**不是**生产账户库 `ntlovpzuiurbhfnxgbql`）；数据库大小迁移前 14.56 MB → 迁移后 14.97 MB |
 
@@ -218,7 +218,7 @@
 * **Cloudflare Pages 部署（仅测试项目 `food-passport-postcards-test`）**：每次均从 `dist/` 复制到独立临时目录后使用官方 Wrangler CLI `--no-bundle` 直传（未使用手动上传，未从仓库根目录部署）：
   * 初始部署 `5901a400-b6ca-4103-9b4f-046cfba2b5a0`（Phase 4 测试站首版）
   * 后续运行代码部署：`7b61954a`（提示词/关闭自动重试）→ `e037b441`（品牌角锁）→ `eec3ca3e`（标点/接缝）→ `946c180f`（AI 统计/纯文字零成本）→ `705c5821`（运行时后台配置修复，sourceCommit `cae3474`）
-  * 最终文档提交后以同一运行时（含全部代码与文档）再部署一次，最终部署 ID/提交见下节记录。
+  * 最终交付部署 `0ea35505-e2b8-4ecf-b4bf-691906ad7ec2`（`https://0ea35505.food-passport-postcards-test.pages.dev`，2027-01-02T15:35:44Z，sourceCommit `07db686`，`--commit-dirty=false --no-bundle`），含全部运行代码、文档与截图。部署后复核：匿名 `/` 302 `/test-access` 且 `no-store`；`version.json` sourceCommit `07db686`；公共接口 `daily_limit: 20`、`used_today: 10`、`budget_spent_jpy: 34.74`、`budget_remaining_jpy: 65.26`；管理后台 `fp_postcard_admin_stats` 返回 AI 生图 6（成功 5 / 失败 1，成功率 83.3%，平均 21,150 ms）、纯文字 4、费用 ¥34.74；隔离库迁移函数已再次幂等应用以包含 `used_today` 别名。
 * **回滚**：测试站无生产数据；如需停用，可在 Cloudflare Pages 项目关闭 `POSTCARDS_IMAGE_ENABLED` / `POSTCARDS_AI_ENABLED` 或删除/回退测试项目部署；代码可通过分支历史回退（不合并 `main`、不影响正式站）；数据库仅做加性 schema/表/函数/私有桶，旧 dev 原有表与 `culi_console_state` 未修改，无需逆向迁移。
 * **未触碰**：生产站（`food-passport` / `culipassia.com` / `foodpassport.net`）、Demo 预览项目、生产 Supabase `ntlovpzuiurbhfnxgbql`、正式账户/邀请/邮件、旧 dev `culi_console_state`、Android/iOS、`main` 分支。
 
@@ -233,4 +233,7 @@
 
 ## 附：部署记录（最终）
 
-- 最终运行代码提交：`cae3474`（`Apply admin runtime postcard config to handler and report used_today`）；文档提交与最终部署 ID 记录于 Git 提交历史（部署源提交以 `dist/version.json.sourceCommit` 为准）。
+- 运行代码提交：`cae3474`（`Apply admin runtime postcard config to handler and report used_today`）；文档/截图提交：`07db686`（`Document Phase 4 single style, test station delivery and real test report`）。
+- 最终交付部署：`0ea35505-e2b8-4ecf-b4bf-691906ad7ec2`（`https://0ea35505.food-passport-postcards-test.pages.dev`，别名 `https://food-passport-postcards-test.pages.dev`），由提交 `07db686` 的非 Demo 构建产物从独立临时目录以 Wrangler `--no-bundle` 直传；`dist/version.json.sourceCommit = 07db6869158d7336446a69d7029011538559a914`。
+- 远端隔离数据库在最终部署后再次幂等应用迁移文件（仅更新 `fp_postcard_*` 函数以包含统计 `used_today` 别名；未改任何生产库）。
+- 本附记的后续文档提交仅更新部署记录，不改变运行代码。
