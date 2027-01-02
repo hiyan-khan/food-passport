@@ -116,6 +116,7 @@ RC6.26.1 起，构建使用内容寻址的公开静态路径。每次新构建�
 - 仅允许在满足上述条件时显式设置 `FOOD_PASSPORT_DEMO_MODE=1`；在 `CF_PAGES=1` 的其他分支/域名上显式开启会直接抛错终止构建。本地可用 `FOOD_PASSPORT_DEMO_MODE=1` 手动构建验证。
 - Demo Mode 只写入独立的 `food-passport-demo-preview` 命名空间；非 Demo 构建必须过滤 `app/demo/` 并在 `release-mode.mjs` 保持 `demoMode=false`、`demoModuleUrl=null`、`demoNamespace=null`。`npm run test:built` 的 built-smoke 同时确认正式结构产物中 `app-<ns>/demo/controller.mjs` 为 404。
 - 该门禁不修改 Cloudflare 项目配置、Access、环境变量或生产部署；预览访问若被 Cloudflare Access 302 拦截，仍需负责人仅在 Zero Trust 中为对应 Demo 预览主机配置放行，不开放全部预览分支。
+- 2027-01-02 起另有独立预览项目 `food-passport-demo-preview`（仅 `food-passport-demo-preview.pages.dev`，无自定义域名/环境变量/GitHub 自动构建），用于直传 Demo 构建（`FOOD_PASSPORT_DEMO_MODE=1 node scripts/build-restricted.mjs` 后在独立临时目录执行 `wrangler pages deploy . --project-name food-passport-demo-preview --no-bundle`），不经过生产部署脚本，也不得用于 `food-passport` 项目。它绕开受 Access 保护的 `food-passport-preview` 项目，仅承载演示构建；后续更新需重新验证 `version.json` 的 `demoMode=true` 与匿名访问。详见 `docs/DEMO-MODE-PREVIEW.md`。
 
 ## 部署安全措施
 

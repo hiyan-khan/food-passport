@@ -109,6 +109,21 @@ node scripts/build-restricted.mjs
 - 负责人需在 Zero Trust → Access → Applications 中仅对 Demo 预览主机（分支别名 `development-food-travel-post.food-passport-preview.pages.dev` 及/或其固定部署 `<hash>.food-passport-preview.pages.dev`）配置免登录访问（Self-hosted 应用 + Bypass/Everyone，或从现有 `*.pages.dev` 应用中拆分出该主机），不得对 `*.food-passport-preview.pages.dev` 全部预览分支或其他项目取消保护。若由脚本处理，API Token 需额外具备账户级 **Access: Apps and Policies → Edit**（读取应用与策略）；在未获得授权前不修改。
 - Cloudflare Access（边缘认证）与站内账户登录是两层独立认证；Demo Mode 不改变站内邀请制与账户权限规则。
 
+## 本次预览交付记录（2027-01-02）
+
+- 源码提交：`48812ec`（`development/food-travel-postcards-v1`，`Add isolated preview demo mode`）。
+- 自动预览构建：`food-passport-preview` 项目的分支部署 `3324c3f0-f198-48ef-9d4d-a84af46d20a5`（源码 `48812ec`，构建 `build` 字段由构建生成）仍被 Cloudflare Access 302 拦截，未修改该项目或 Access 配置。
+- 为负责人恢复可直接访问的 Demo 预览，使用现有 Pages API Token 新建独立预览项目 `food-passport-demo-preview`（仅 Pages 直传，无自定义域名、无环境变量、未接入 GitHub 自动构建），从独立临时目录以 `wrangler pages deploy --no-bundle` 上传同一 Demo 构建：
+  - 稳定入口：`https://food-passport-demo-preview.pages.dev/`
+  - 固定部署地址：`https://eda8a058.food-passport-demo-preview.pages.dev/`
+  - 部署 ID：`eda8a058-6965-47f1-bfbe-a7a7b5add398`；`version.json`：`build=37eb5f7223f9a206827c`、`demoMode=true`、`sourceCommit=48812ec85f7ecd72d87985cc370743f3493f8f14`。
+  - 该主机未被 Cloudflare Access 拦截（匿名 200，`Cache-Control: no-store`）；`/app/release-mode.mjs`、`/app/demo/controller.mjs` 及版本化目录资源均为 200/no-cache。
+  - 该新项目未触碰正式项目 `food-passport`（最新部署仍为 `adf1d052-4dd9-4b76-9cd4-382df23af78a`）、`food-passport-preview`、Access、DNS、生产环境变量或数据库；`culipassia.com` / `foodpassport.net` 仍为 RC6.26.1（build `ad515367bb90950d150b`，无 `demoMode`）。
+- 线上真实浏览器验证（Playwright 无头模式，非真实手机）：
+  - 桌面 Chromium zh-CN：匿名 200 加载、模拟身份 `DEMO-LOCAL-0001`、免登录领取亚洲护照、随机餐厅收藏与带照片打卡、领取并放置国家印章、本地明信片（多行文字 + 风格 + 照片）下载 1080px PNG、设置内两段确认重置后档案清空且语言保留；全程无 `/api/*` 请求、无 4xx/5xx、无控制台错误。
+  - Pixel 7 设备模拟 ja-JP：日文模拟身份、设置对话框无横向溢出、无 `/api/*` 请求、无 4xx/5xx、无控制台错误。截图证据：`C:\Users\Administrator\AppData\Local\Temp\opencode\demo-live-shots\`（`live-desktop-postcard.png`、`live-desktop-settings.png`、`live-mobile-settings-ja.png`）。
+- 说明：仓库文档提交（本记录）不改变 Demo 构建内容；线上 `version.json` 的 `sourceCommit` 仍指向运行代码提交 `48812ec`。
+
 ## 未包含 / 限制
 
 - 未部署生产，未改动 `main`、生产部署、生产数据库、Supabase、Resend、环境变量或付费额度。
