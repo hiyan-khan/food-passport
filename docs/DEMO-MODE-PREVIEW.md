@@ -6,7 +6,7 @@
 
 ## 目标
 
-在隔离的预览环境中，无需真实账户登录即可体验完整个人流程：浏览、从餐厅详情打卡（照片/感想可选）、成功仪式、自动本地明信片（图文/纯图/纯文/空内容）、保存/分享/收藏/重新生成、领取印章并进入沉浸式护照盖章、首次领取护照、重印、成品查看器以及在设置中「重置演示数据」。所有个人数据只写入本浏览器的独立演示存储，不连接、不写入正式数据库，不调用真实账户或明信片写接口，不启用真实 AI 生图或付费服务。
+在隔离的预览环境中，无需真实账户登录即可体验完整个人流程：浏览、从餐厅详情打卡（最多 4 张照片多选/缩略图/单张删除，感想可选）、四按钮成功仪式（分享/收藏/完成/盖章）、自动本地明信片（图文/纯图/纯文/空内容，使用全部已选照片）、分享（系统分享或回退自动保存图片）、收藏、盖章并进入沉浸式护照、首次领取护照、重印、成品查看器以及在设置中「重置演示数据」。所有个人数据只写入本浏览器的独立演示存储，不连接、不写入正式数据库，不调用真实账户或明信片写接口，不启用真实 AI 生图或付费服务。
 
 实现复用现有页面、业务模型、动画、存储结构与三语文案；没有单独的简化版测试界面。
 
@@ -58,11 +58,12 @@
 
 `app/shell.mjs` 在 Demo Mode 传入 `localOnly: demoMode`，`app/postcards/ui.mjs` 实现打卡整合流程：
 
-- 打卡表单只保留日期、可选照片与可选感想，不展示风格选择或照片角色分类；默认风格读取「我的」中的 `user.settings.postcardStyleId`。
-- 打卡成功后弹出成功仪式页（含「领取印章」直达沉浸式护照盖章）；有照片/文字时自动生成：纯文字为程序排版 `TEXT_ONLY`、纯照片为本地模拟 `IMAGE_ONLY`、图文为 `IMAGE_AND_TEXT`、空内容不生成明信片。
-- 成品以完整明信片展示，提供保存 1080px 宽 PNG、系统文件分享（不支持时回退提示）、收藏/取消收藏、重新生成；不显示模型名、分辨率或内部模式名等调试信息。
-- 官方 Logo 与本地化 Slogan 由程序叠加；Demo 本地图片模式使用程序化边框/色调叠层模拟，不伪装成 AI 插画，并在仪式/查看器中明确标注「演示模式：本地排版模拟生成，未使用真实 AI」。
-- `localOnly` 分支只执行 `renderLocalPreview()`，不请求 `/api/v1/postcards/*` 或 `/api/account/*`；共享请求幂等键与 `placeAward` 防重复发放。生成失败、跳过、关闭仪式或关闭页面均保留已保存的打卡与印章权益。
+- 打卡表单只保留日期、可选照片与可选感想，不展示风格选择或照片角色分类；照片最多 4 张，支持一次多选、分批添加、缩略图预览、单张删除与 `N/4` 数量提示；默认风格读取「我的」中的 `user.settings.postcardStyleId`。
+- 打卡记录以 `photos`（最多 4 张）保存全部照片，同时保留 `photoData` 首张兼容既有记录；合同 `POSTCARD_MAX_IMAGES=4`、前端与后端校验统一。
+- 打卡成功后弹出精简成功仪式页，仅保留「分享、收藏、完成、盖章」四个按钮：分享与收藏并排，完成与盖章位于底部；有照片/文字时自动生成：纯文字为程序排版 `TEXT_ONLY`、纯照片为本地模拟 `IMAGE_ONLY`、图文为 `IMAGE_AND_TEXT`、空内容不生成明信片。无明信片时仅显示完成与盖章（或仅完成），无可领取印章时不展示盖章按钮。
+- 分享整合图片保存：支持系统文件分享时调用 Web Share；不支持时自动下载保存 1080px 宽 PNG 并显示提示；查看器保留原有保存/分享/收藏/重新生成入口。官方 Logo 与本地化 Slogan 由程序叠加，不显示模型名、分辨率或内部模式名等调试信息。
+- Demo 本地图片模式使用程序化边框/色调叠层与多图排版（2 张并排、3 张左大右双格、4 张 2×2 网格）模拟，不伪装成 AI 插画，并在仪式/查看器中明确标注「演示模式：本地排版模拟生成，未使用真实 AI」。
+- `localOnly` 分支只执行 `renderLocalPreview()`，不请求 `/api/v1/postcards/*` 或 `/api/account/*`；共享请求幂等键与 `placeAward` 防重复发放。生成失败、加载中关闭仪式或关闭页面均保留已保存的打卡与印章权益；点击「盖章」仍直达沉浸式护照定位盖章。
 - 收藏的明信片以本地轻量记录保存在用户状态 `postcards` 中，不进入云账户快照契约；随演示重置清空。
 - 真实 AI 生图仍由服务端两道开关（`POSTCARDS_IMAGE_ENABLED=true` 且配置 `GEMINI_API_KEY`）控制，本轮未开启、未调用、未产生费用。
 - 非 Demo 构建保留服务端 `/api/v1/postcards/*` 路径与本地降级路径。
@@ -90,16 +91,16 @@ node scripts/build-restricted.mjs
 
 `tests/demo-mode-ui.mjs` 与 `tests/postcards-ui.mjs` 使用 Playwright 对本地 Demo 构建进行验收（非真实手机测试）：
 
-- `demo-mode-ui.mjs` 桌面 zh-CN + en-US：预置正式站 localStorage 档案以证明命名空间隔离；免登录「我的」模拟身份；领取首本护照；随机餐厅收藏、带照片打卡（双重提交仅 1 条访问）；成功仪式自动读取默认风格、生成图文本地明信片；保存 PNG、收藏、重新生成；领取国家印章并沉浸式放置（重复确认不重复）；成品查看器无编辑器控件；本地反馈不提交；切换语言与主题后重置并确认保留、`postcards` 清空；再次完成首次领取护照、盖章与打卡；全程无 `/api/account/*` 与 `/api/v1/postcards/*` 请求、无控制台错误、正式站本地键未被改动。
+- `demo-mode-ui.mjs` 桌面 zh-CN + en-US：预置正式站 localStorage 档案以证明命名空间隔离；免登录「我的」模拟身份；领取首本护照；随机餐厅收藏、带照片打卡（双重提交仅 1 条访问）；成功仪式自动读取默认风格、生成图文本地明信片、仅四个按钮（分享/收藏/完成/盖章）、分享回退保存 PNG；收藏、查看器重新生成；领取国家印章并沉浸式放置（重复确认不重复）；成品查看器无编辑器控件；本地反馈不提交；切换语言与主题后重置并确认保留、`postcards` 清空；再次完成首次领取护照、盖章与打卡；全程无 `/api/account/*` 与 `/api/v1/postcards/*` 请求、无控制台错误、正式站本地键未被改动。
 - `demo-mode-ui.mjs` Pixel 7 设备模拟 ja-JP：日文模拟身份、首次领取护照与印章、带照片打卡与日文仪式/本地明信片、无横向溢出、重置保留语言、重置后可再次领取护照、零账户/明信片 API 请求。
-- `postcards-ui.mjs` 桌面 zh-CN 深色：从餐厅详情出发，覆盖纯图/纯文（长文本多语言不截断）/图文/空内容，真实 PNG 下载、Web Share 文件分享（stub）、收藏/取消收藏、重新生成、领取印章与沉浸式护照盖章、收藏与历史打卡成品查看器；另有失败重试、加载中跳过/关闭仪式/直接关闭页面场景，验证打卡与印章权益保留。
-- `postcards-ui.mjs` 桌面 en-US 浅色与 Pixel 7 设备模拟 ja-JP 深色：英文/日文 Slogan、仪式与本地模拟标注、分享不支持回退、无横向溢出、零 API 请求。
+- `postcards-ui.mjs` 桌面 zh-CN 深色：从餐厅详情出发，验证 4 张照片多选/分批添加/缩略图/单张删除/计数、全部照片进入本地明信片、纯图/纯文（长文本多语言不截断）/图文/空内容、成功页仅四按钮及布局、Web Share（stub）与不支持时自动保存 PNG、收藏/取消收藏、盖章与沉浸式护照放置、无印章隐藏盖章、成品查看器、失败/加载中关闭/直接关闭页面。
+- `postcards-ui.mjs` 独立空内容场景（仅有完成+盖章、无可领取印章时仅有完成）、桌面 en-US 浅色与 Pixel 7 设备模拟 ja-JP 深色（2 张照片计数与缩略图、四按钮布局、分享回退保存 PNG、无横向溢出、零 API 请求）。
 
-最近一次本地验证结果（2027-01-02，代码提交 `d483eea`）：
+最近一次本地验证结果（2027-01-02，代码提交 `3fef104`）：
 
-- `node --test tests/postcard-integration.test.mjs`：4/4 通过；`node --test tests/demo-mode.test.mjs`：6/6 通过。
+- `node --test tests/postcard-integration.test.mjs`：5/5 通过；`node --test tests/postcards.test.mjs`、`tests/account.test.mjs` 通过。
 - `node tests/demo-mode-ui.mjs`、`node tests/postcards-ui.mjs`：桌面/Pixel 7 模拟全部通过。
-- `npm test`：396/396 通过。
+- `npm test`：397/397 通过。
 - `npm run test:workers`：7 个文件 22 项通过。
 - `npm run test:built`：4 项通过（含非 Demo 产物不含 `demo/`）。
 - `npm run test:postgres`：1 项通过。
@@ -117,7 +118,23 @@ node scripts/build-restricted.mjs
 
 ## 本次预览交付记录（2027-01-02）
 
-### 最新交付：明信片打卡流程整合整改
+### 最新交付：照片上限 4 张与成功页精简
+
+- 源码提交：`3fef104bfa3998f439c71e12fb877c50331424b4`（`development/food-travel-postcards-v1`，`Refine check-in photos and ceremony actions`）。
+- 构建：`FOOD_PASSPORT_DEMO_MODE=1 node scripts/build-restricted.mjs`；`build=f97143068687061b4974`、`demoMode=true`、`sourceCommit=3fef104bfa3998f439c71e12fb877c50331424b4`，937 个文件；临时静态包 ZIP SHA-256：`f782b5cc0f689779764470cac22b287fc76f8bf93cbe0a219a5d04e2a545f7b2`。
+- 以现有 Pages 直传项目 `food-passport-demo-preview` 从独立临时目录执行 `wrangler pages deploy . --no-bundle` 更新：
+  - 稳定入口：`https://food-passport-demo-preview.pages.dev/`
+  - 固定部署地址：`https://a2a6fa62.food-passport-demo-preview.pages.dev/`
+  - Deployment ID：`a2a6fa62-645e-40e4-abd5-c61651fdefa7`；`version.json` 为 `build=f97143068687061b4974`、`demoMode=true`、`sourceCommit=3fef104bfa3998f439c71e12fb877c50331424b4`。
+  - 该主机匿名返回 200 且 `Cache-Control: no-store`；未改动 `food-passport-preview`、Access、DNS、环境变量或正式项目。
+- 线上 Playwright 无头验收（真实站点，非真实手机）：
+  - 桌面 Chromium zh-CN：从餐厅详情选择 4 张照片（多选/分批/缩略图/单张删除/计数）→ 成功页四按钮（分享/收藏/完成/盖章）→ 系统分享（stub）与回退自动保存 1080px PNG → 收藏 → 盖章进入沉浸式护照放置 → 「我的」成品查看器无编辑器控件；全程无 `/api/*` 请求、无 4xx/5xx、无控制台错误。
+  - Pixel 7 设备模拟 ja-JP（浅色）：2 张照片计数/缩略图 → 日文四按钮成功页（共有/お気に入り/完了/押印）与本地模拟标注 → 分享回退保存 PNG → 盖章放置 → 成品查看器无溢出；无 `/api/*` 请求、无 4xx/5xx、无控制台错误。
+  - 截图证据：`C:\Users\Administrator\AppData\Local\Temp\opencode\demo-live-micro-shots\`（`live-desktop-checkin-photos.png`、`live-desktop-ceremony.png`、`live-desktop-viewer.png`、`live-mobile-ceremony-ja.png`、`live-mobile-viewer-ja.png`）。
+- 回滚基线：上一 Demo 部署 `2ceb0f77-add0-4577-b44f-a75a8a37ec73`（`https://2ceb0f77.food-passport-demo-preview.pages.dev/`，源码 `d483eea`）；正式项目 `food-passport` 最新生产部署仍为 `adf1d052-4dd9-4b76-9cd4-382df23af78a`，`culipassia.com` / `foodpassport.net` 仍为 RC6.26.1 build `ad515367bb90950d150b` 且无 `demoMode`。
+- 说明：本记录所在的文档提交不改变 Demo 构建内容；线上 `version.json` 的 `sourceCommit` 仍指向运行代码提交 `3fef104`。
+
+### 上一轮交付：明信片打卡流程整合整改
 
 - 源码提交：`d483eea970161dade7919148f859458967e3b577`（`development/food-travel-postcards-v1`，`Integrate postcard ceremony into check-in flow`）。
 - 构建：`FOOD_PASSPORT_DEMO_MODE=1 node scripts/build-restricted.mjs`；`build=b4dad2b7dbae5b49763f`、`demoMode=true`、`sourceCommit=d483eea970161dade7919148f859458967e3b577`，937 个文件；临时静态包 ZIP SHA-256：`5d9171d18c5c352521b573b3e821f5bdf8b5a21a81162304c728c41e21688557`。

@@ -4,7 +4,8 @@
 分支：`development/food-travel-postcards-v1`（从已冻结的 `main` / RC6.26.1 基线 `55a99f09888ac42ef3159c2fc2a73abbf5016616` 创建）
 状态：**Web 开发、自动化测试与本地预览已完成，待负责人统一验收；未合并 `main`、未部署生产、未调用付费生图 API、未迁移数据库。**
 
-> 2027-01-02 更新：已完成「美食旅行明信片 V1.0 打卡流程整合整改」，独立工作室入口已替换为打卡成功仪式 + 成品明信片流程；第四节的初始工作室说明为历史交付记录，最新实现、验收与 Demo 预览部署见第六节。
+> 2027-01-02 更新：已完成「美食旅行明信片 V1.0 打卡流程整合整改」，独立工作室入口已替换为打卡成功仪式 + 成品明信片流程；第四节的初始工作室说明为历史交付记录，第六节为整合整改记录。
+> 2027-01-02 微调更新：根据负责人体验反馈，打卡照片上限统一为 4 张（多选/分批添加/缩略图/单张删除），打卡成功页精简为「分享、收藏、完成、盖章」四个按钮并将保存图片整合到分享及其回退机制；最新实现、验收与 Demo 预览部署见第七节。
 
 完整产品/技术规范已归档：[FOOD-TRAVEL-POSTCARDS-V1.md](./FOOD-TRAVEL-POSTCARDS-V1.md)（原 `culipassia_v1_0.md` 冻结版）。
 
@@ -142,3 +143,49 @@
   - 上一 Demo 回滚部署：`eda8a058-6965-47f1-bfbe-a7a7b5add398`（固定地址 `https://eda8a058.food-passport-demo-preview.pages.dev/`）
 - 线上 Playwright 无头验收（真实站点、桌面 zh-CN 与 Pixel 7 模拟 ja-JP）：从餐厅详情打卡 → 成功仪式 → 本地模拟明信片 → 保存 PNG/分享/收藏/重新生成 → 领取印章并进入沉浸式护照盖章 → 成品查看器；全程无 `/api/*` 请求、无 4xx/5xx、无控制台错误，截图见 `C:\Users\Administrator\AppData\Local\Temp\opencode\demo-live-integration-shots\`。
 - 正式项目 `food-passport` 未改动，最新生产部署仍为 `adf1d052-4dd9-4b76-9cd4-382df23af78a`；`culipassia.com` / `foodpassport.net` 仍为 RC6.26.1 build `ad515367bb90950d150b` 且无 `demoMode`。
+
+## 七、负责人体验微调：照片上限 4 张与成功页精简（2027-01-02）
+
+代码提交：`3fef104bfa3998f439c71e12fb877c50331424b4`（`Refine check-in photos and ceremony actions`）。本轮仅调整以下两项，未重构其他已验收功能。
+
+### 1. 打卡照片最多 4 张
+- 打卡照片输入改为 `multiple`，支持一次多选、分批添加、最多 4 张；显示 `N/4` 简洁数量提示，缩略图网格预览并支持单张删除；超过上限时忽略多余照片并提示「最多可添加 4 张照片。」。
+- 访问记录新增 `photos` 数组（最多 4 张本地 data URL），保留 `photoData` 首张字段兼容既有打卡记录与旧逻辑；`validateUserState` 校验 `photos` 上限与格式；账户云快照仍不包含照片，同步时 `attachLocalPhotos` 恢复本机全部照片。
+- 明信片合同 `POSTCARD_MAX_IMAGES` 统一为 **4**，前端请求、后端请求校验与相关测试统一为最多 4 张；系统提示词明确由 AI 自主理解全部已选照片中的人物、料理与环境并重新构图，不要求用户手动分类。
+- Demo 本地模拟生成使用全部已选照片：1 张保持原单图布局；2 张并排；3 张左大右双格；4 张 2×2 网格，由程序化矢量排版模拟，仍清楚标注未使用真实 AI。
+- 三语打卡照片标签更新为最多 4 张（`照片（可选，最多 4 张…）` / `写真（任意、最大 4 枚…）` / `Photos (optional, up to 4…)`），新增缩略图移除 aria 与超限提示三语文案。
+
+### 2. 打卡成功页面精简
+- 成功页仅保留四个按钮：**分享**、**收藏**、**完成**、**盖章**；移除独立的「保存图片」「重新生成」「重试」「跳过」按钮与右上角关闭按钮（保留 Esc/点击遮罩关闭，底部「完成」关闭）。
+- 分享与收藏并排；完成与盖章固定于底部；「领取印章」改名「盖章」并作为金色主要操作按钮。无明信片时仅显示完成与盖章；无可领取印章时不渲染盖章按钮（仅有完成）。
+- 图片保存能力整合进分享流程：系统 Web Share 可用时分享 PNG 文件；不支持系统分享（或分享调用失败且非用户取消）时自动下载保存 PNG 并给出明确提示。查看器保留原有保存/分享/收藏/重新生成按钮，不影响已有收藏查看流程。
+- 精简成功页纵向空间与冗余文案：移除副标题与顶部 kicker、缩小徽章与间距、精简印章提示文案、收紧结果框与按钮高度/网格，优先保证手机端一屏内完成操作。
+- 生成失败、加载中关闭仪式或直接关闭页面仍完整保留已保存的打卡与印章权益；点击「盖章」仍直接进入沉浸式护照定位盖章，`placeAward` 防重复发放逻辑不变。
+
+### 3. 本轮验证结果
+
+| 项目 | 结果 |
+| --- | --- |
+| `npm test` | **397/397 通过**（新增多照片存储/备份/同步恢复校验用例） |
+| `npm run test:workers` | 7 文件 / **22 项通过** |
+| `npm run test:built` | **4 项通过** |
+| `npm run test:postgres` | **1 项通过** |
+| `npm run data:validate` / `data:build` | 通过 |
+| `node tests/postcards-ui.mjs`（Demo 构建） | **全通过**：桌面 zh-CN 深色（4 张照片多选/分批/缩略图/删除/计数、全部照片进入本地明信片、成功页仅 4 按钮及布局、系统分享 stub 与保存回退 PNG、收藏、盖章/沉浸式护照放置、查看器、无印章时隐藏盖章按钮、失败/加载中关闭/关闭页面）、空内容独立场景、en-US 浅色与 Pixel 7 ja-JP 深色（2 张照片计数与缩略图、四按钮布局、分享回退保存 PNG、无横向溢出）；全部零 `/api` 请求与错误 |
+| `node tests/demo-mode-ui.mjs`（Demo 构建） | **全通过**：隔离档案、模拟身份、免登录护照、打卡成功仪式四按钮、分享回退保存 PNG、收藏、查看器重生成、盖章放置、重置保留语言/主题与清空状态；Pixel 7 日文布局；零 API 请求 |
+| `node --test tests/postcards.test.mjs tests/postcard-integration.test.mjs tests/account.test.mjs` | 通过（含 `POSTCARD_MAX_IMAGES=4`、4 张合法/5 张拒绝、2/3/4 张渲染、旧单图兼容与云同步恢复） |
+| `node tests/menu-theme-ui.mjs` / `tests/account-brand-ui.mjs` / `tests/alpha-ui.mjs` | 均通过 |
+
+### 4. Demo 预览站更新（不涉及生产）
+
+- 构建：`FOOD_PASSPORT_DEMO_MODE=1 node scripts/build-restricted.mjs`；`build=f97143068687061b4974`、`demoMode=true`、`sourceCommit=3fef104bfa3998f439c71e12fb877c50331424b4`，937 个文件；临时静态包 ZIP SHA-256：`f782b5cc0f689779764470cac22b287fc76f8bf93cbe0a219a5d04e2a545f7b2`。
+- 使用现有 Pages 直传项目 `food-passport-demo-preview` 从独立临时目录执行 `wrangler pages deploy . --no-bundle` 更新（未改项目配置/Access/环境变量/生产项目）：
+  - 稳定入口：`https://food-passport-demo-preview.pages.dev/`
+  - 固定部署：`https://a2a6fa62.food-passport-demo-preview.pages.dev/`
+  - Deployment ID：`a2a6fa62-645e-40e4-abd5-c61651fdefa7`
+  - 回滚基线：上一 Demo 部署 `2ceb0f77-add0-4577-b44f-a75a8a37ec73`（固定地址 `https://2ceb0f77.food-passport-demo-preview.pages.dev/`，源码 `d483eea`）
+- 线上 Playwright 无头验收（真实站点，非真实手机）：
+  - 桌面 zh-CN：从餐厅详情选择 4 张照片（多选/分批/删除/计数）→ 成功页四按钮与分享回退保存 1080px PNG / 收藏 / 盖章并进入沉浸式护照放置 → 「我的」成品查看器；无 `/api/*` 请求、无 4xx/5xx、无控制台错误。
+  - Pixel 7 设备模拟 ja-JP 浅色：2 张照片计数与缩略图 → 日文成功页四按钮与本地模拟标注 → 分享回退保存 PNG → 盖章放置 → 成品查看器无溢出；无 `/api/*` 请求、无 4xx/5xx、无控制台错误。
+  - 截图证据：`C:\Users\Administrator\AppData\Local\Temp\opencode\demo-live-micro-shots\`（`live-desktop-checkin-photos.png`、`live-desktop-ceremony.png`、`live-desktop-viewer.png`、`live-mobile-ceremony-ja.png`、`live-mobile-viewer-ja.png`）。
+- 正式项目 `food-passport` 与生产域名未改动：最新生产部署仍为 `adf1d052-4dd9-4b76-9cd4-382df23af78a`，`culipassia.com` / `foodpassport.net` 仍为 build `ad515367bb90950d150b` 且无 `demoMode`。
