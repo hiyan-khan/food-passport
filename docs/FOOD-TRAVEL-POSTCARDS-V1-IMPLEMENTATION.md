@@ -4,6 +4,8 @@
 分支：`development/food-travel-postcards-v1`（从已冻结的 `main` / RC6.26.1 基线 `55a99f09888ac42ef3159c2fc2a73abbf5016616` 创建）
 状态：**Web 开发、自动化测试与本地预览已完成，待负责人统一验收；未合并 `main`、未部署生产、未调用付费生图 API、未迁移数据库。**
 
+> 2027-01-02 更新：已完成「美食旅行明信片 V1.0 打卡流程整合整改」，独立工作室入口已替换为打卡成功仪式 + 成品明信片流程；第四节的初始工作室说明为历史交付记录，最新实现、验收与 Demo 预览部署见第六节。
+
 完整产品/技术规范已归档：[FOOD-TRAVEL-POSTCARDS-V1.md](./FOOD-TRAVEL-POSTCARDS-V1.md)（原 `culipassia_v1_0.md` 冻结版）。
 
 ## 一、已实现范围
@@ -96,3 +98,47 @@
 3. **服务端输出 SVG、Web 栅格化 PNG**：Cloudflare Worker 运行时无法直接运行 Playwright/Pango；V1 Web 以 SVG 为排版中间件并由浏览器生成 1080px PNG。Android/iOS 若需服务端直出 PNG，需要另行批准独立渲染服务。
 4. **预览环境**：分支自动预览 `food-passport-preview` 的现有 Preview 配置不含图像 Provider，账户开关仍为 `false`；游客可在「我的」使用本地示例预览与 TEXT_ONLY PNG；真实云端生成路径需本地 mock/单元测试或后续配置隔离账户预览后验收。
 5. 未合并 `main`、未部署生产、未冻结为本发布版本；待负责人统一验收。
+
+## 六、V1.0 打卡流程整合整改（2027-01-02）
+
+代码提交：`d483eea970161dade7919148f859458967e3b577`（`Integrate postcard ceremony into check-in flow`，分支 `development/food-travel-postcards-v1`）。
+
+### 1. 打卡与成功仪式
+- 餐厅详情打卡表单保留日期、可选照片与可选感想；不再出现艺术风格选择、照片角色/内容分类或独立复杂工作室入口。默认风格仍在「我的」明信片卡片的偏好项中设置，打卡时自动读取 `user.settings.postcardStyleId`。
+- 打卡成功后立即弹出成功仪式页（徽章/光环/星点简洁动画，遵循 `prefers-reduced-motion`），展示餐厅、日期、解锁护照与新印章数量，并始终提供「领取印章」入口（存在待领取印章时）。
+- 新增请求级幂等键：同一提交使用 `requestId`，`recordVisit` 对重复请求返回原打卡记录而不重复新增访问、印章或护照；`placeAward` 继续只允许 `pending` 印章放置，重复确认不会重复发放。
+- 点击「领取印章」会关闭仪式与餐厅详情，进入沉浸式护照并直接打开待领取印章的定位盖章对话框；盖章、关闭/跳过或生成失败均不回滚已成功的打卡及印章权益。
+
+### 2. 自动明信片与成品展示（`app/postcards/`）
+- 有照片/文字时按共享 `derivePostcardMode` 自动进入生成：仅有照片 → `IMAGE_ONLY`；仅有文字 → 程序排版 `TEXT_ONLY`（不调用 AI）；图文都有 → `IMAGE_AND_TEXT`；两者都没有 → 正常完成打卡，不生成空明信片。
+- Demo Mode (`localOnly: true`) 全程只做本地排版模拟，不调用 `/api/account/*` 或 `/api/v1/postcards/*`，并在仪式与成品查看器中明确标注「演示模式：本地排版模拟生成，未使用真实 AI」；图片模式以程序化边框/色调叠层模拟本地排版，不伪装成 AI 插画。
+- 成品区域以一张完整明信片为主，提供：保存 PNG（1080px 宽、长文动态高度）、分享（Web Share API 文件分享，不支持时给出保存后分享的明确提示）、收藏/取消收藏、重新生成（Demo 本地切换纸纹/模拟变体，云端路径保留原服务端幂等/额度逻辑；重新生成失败保留当前成品）。
+- 程序化品牌层在官方图形 Logo 旁叠加本地化官方 Slogan（中/日/英），不显示模型名、分辨率、内部模式名等调试信息。
+- 收藏的明信片以轻量记录保存在本地用户状态 `postcards`（访问 ID、风格、模式、生成轮次），随备份/迁移校验并随删除打卡清理；按设备本地数据设计，不进入现有云账户快照体积/字段契约，跨设备同步时由 `attachLocalPhotos` 保留本机收藏，避免影响 `schemaVersion=3`/Postgres 校验。
+- 「我的」页面移除了原可视化编辑/示例工作室入口；改为默认风格偏好 + 收藏明信片列表，点击只打开成品查看器（无风格/文字/照片编辑控件）；到访历史只对含照片或文字的打卡提供「查看明信片」。
+
+### 3. 本轮回归结果
+
+| 项目 | 结果 |
+| --- | --- |
+| `npm test` | **396/396 通过**（含新增 `tests/postcard-integration.test.mjs` 4 项：打卡幂等、收藏/备份/云快照隔离、Logo+Slogan 与本地模拟变体、重复盖章防护） |
+| `npm run test:workers` | 7 文件 / **22 项通过** |
+| `npm run test:built` | **4 项通过**（非 Demo 结构产物，无 `demo/`） |
+| `npm run test:postgres` | **1 项通过** |
+| `npm run data:validate` / `data:build` | 通过（238 unique stable IDs；232 可搜索门店） |
+| `node tests/postcards-ui.mjs`（Demo 构建） | **全通过**：真实浏览器从餐厅详情开始，覆盖自动默认风格、图文/纯图/纯文/空内容、重复提交、保存 PNG、文件分享（stub）与不支持回退、收藏/取消收藏、重新生成、领取印章并完成沉浸式护照盖章、复制单确认、成品查看器、失败重试、加载中跳过/关闭仪式/直接关闭页面、en-US 浅色与 ja-JP Pixel 7 深色；全程无 `/api` 请求与错误 |
+| `node tests/demo-mode-ui.mjs`（Demo 构建） | **全通过**：隔离正式本地档案、模拟身份、免登录首本护照、打卡+成功仪式+本地明信片、领取/放置/重印、重置清空 postcards 且保留语言/主题、Pixel 7 日文布局；零账户/明信片 API 请求 |
+| `node tests/menu-theme-ui.mjs` / `tests/account-brand-ui.mjs` / `tests/alpha-ui.mjs` | 均通过 |
+
+> 浏览器测试中的 Web Share 为脚本 stub，移动端为 Playwright Pixel 7 设备模拟，不等同真实 iPhone/Android 实机；真实 Gemini 生图与付费 API 保持关闭。
+
+### 4. Demo 预览站更新（不涉及生产）
+
+- 构建：`FOOD_PASSPORT_DEMO_MODE=1 node scripts/build-restricted.mjs`；`build=b4dad2b7dbae5b49763f`、`demoMode=true`、`sourceCommit=d483eea970161dade7919148f859458967e3b577`，937 个文件；临时静态包 ZIP SHA-256：`5d9171d18c5c352521b573b3e821f5bdf8b5a21a81162304c728c41e21688557`。
+- 以现有 Pages 直传项目 `food-passport-demo-preview` 更新（临时目录、`wrangler pages deploy . --no-bundle`、未改项目配置/Access/环境变量/生产项目）：
+  - 稳定入口：`https://food-passport-demo-preview.pages.dev/`
+  - 固定部署：`https://2ceb0f77.food-passport-demo-preview.pages.dev/`
+  - Deployment ID：`2ceb0f77-add0-4577-b44f-a75a8a37ec73`
+  - 上一 Demo 回滚部署：`eda8a058-6965-47f1-bfbe-a7a7b5add398`（固定地址 `https://eda8a058.food-passport-demo-preview.pages.dev/`）
+- 线上 Playwright 无头验收（真实站点、桌面 zh-CN 与 Pixel 7 模拟 ja-JP）：从餐厅详情打卡 → 成功仪式 → 本地模拟明信片 → 保存 PNG/分享/收藏/重新生成 → 领取印章并进入沉浸式护照盖章 → 成品查看器；全程无 `/api/*` 请求、无 4xx/5xx、无控制台错误，截图见 `C:\Users\Administrator\AppData\Local\Temp\opencode\demo-live-integration-shots\`。
+- 正式项目 `food-passport` 未改动，最新生产部署仍为 `adf1d052-4dd9-4b76-9cd4-382df23af78a`；`culipassia.com` / `foodpassport.net` 仍为 RC6.26.1 build `ad515367bb90950d150b` 且无 `demoMode`。

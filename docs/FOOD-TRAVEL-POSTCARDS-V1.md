@@ -112,6 +112,7 @@ Your job is to transform user-uploaded dining photos into ONE cohesive, flat, fr
 * **资产来源**：严格使用 Culipassia 官方审核通过的矢量 SVG 或高分辨率透明 PNG 资产，**严禁 AI 重绘或变造**。
 * **位置与克制感**：默认置于画布**右下角**（若右下角存在深色/高密度内容，程序可自动切换至左下角或使用高对比度反色版资产）；安全边距建议 `36px–48px @ 1080w`，水印宽度不超过画布宽度的 `18%–22%`，推荐不透明度 `0.55–0.70`。
 * **扩展能力**：未来可支持在同一合成层叠加用户真实获得的正式美食印章资产，禁止由 AI 虚构印章或邮戳。
+* **V1.0 Web/Demo 实现**：`app/postcards/render.mjs` 由程序叠加官方图形 Logo（默认右下角，宽 20%，不透明度 0.62）与本地化品牌 Slogan（`从地球，找到下一餐` / `地球から、次の一食へ` / `Find your next meal around the globe`），均不交给图像模型绘制；Demo Mode 的本地模拟排版另以程序化装饰明确标注未使用真实 AI。
 
 ---
 
