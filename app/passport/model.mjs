@@ -328,11 +328,14 @@ function postcardRecord(entry, { now, idFactory, existing = null }) {
   const mode = entry?.mode === POSTCARD_MODES.IMAGE_ONLY || entry?.mode === POSTCARD_MODES.IMAGE_AND_TEXT || entry?.mode === POSTCARD_MODES.TEXT_ONLY
     ? entry.mode : POSTCARD_MODES.TEXT_ONLY;
   const generation = Number.isInteger(entry?.generation) && entry.generation >= 0 ? entry.generation : 0;
+  const requestedJobId = typeof entry.jobId === "string" && /^[A-Za-z0-9._:-]{1,140}$/.test(entry.jobId) ? entry.jobId : null;
+  const jobId = requestedJobId || (typeof existing?.jobId === "string" && /^[A-Za-z0-9._:-]{1,140}$/.test(existing.jobId) ? existing.jobId : null);
   return {
     id: existing?.id || idFactory("postcard"),
     visitId: String(entry.visitId),
     restaurantId: typeof entry.restaurantId === "string" && entry.restaurantId ? entry.restaurantId.slice(0, 140) : null,
     styleId, mode, generation,
+    ...(jobId ? { jobId } : {}),
     createdAt: existing?.createdAt || now
   };
 }
@@ -400,6 +403,7 @@ export function validateUserState(value) {
         !POSTCARD_STYLE_IDS.includes(record.styleId) ||
         ![POSTCARD_MODES.TEXT_ONLY, POSTCARD_MODES.IMAGE_ONLY, POSTCARD_MODES.IMAGE_AND_TEXT].includes(record.mode) ||
         !Number.isInteger(record.generation) || record.generation < 0 || record.generation > 100000 ||
+        (record.jobId !== undefined && (typeof record.jobId !== "string" || !/^[A-Za-z0-9._:-]{1,140}$/.test(record.jobId))) ||
         typeof record.createdAt !== "string" || !Number.isFinite(Date.parse(record.createdAt))))) errors.push("invalid_postcards");
   if (errors.length) return { valid: false, errors };
   const volumes = new Map(value.volumes.map((item) => [item?.id, item]));

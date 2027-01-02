@@ -19,7 +19,10 @@
 .postcard-gallery-item > div { display: grid; gap: 2px; min-width: 0; }
 .postcard-gallery-item strong { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .postcard-gallery-item small { color: var(--muted); font-size: 9px; }
+.postcard-gallery-actions { display: flex !important; align-items: center; gap: 4px; flex: 0 0 auto; }
 .postcard-mini-button { min-height: 28px; padding: 5px 9px; font-size: 9px; flex: 0 0 auto; }
+.postcard-photo-privacy { margin: 2px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+.postcard-photo-privacy a { color: var(--gold-soft); text-decoration: underline; text-underline-offset: 2px; }
 .postcard-gallery-empty { margin: 0; }
 
 dialog.postcard-ceremony,

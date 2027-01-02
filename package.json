@@ -18,6 +18,7 @@
     "cloudflare:token": "node scripts/cloudflare-token-intake.mjs",
     "cloudflare:check": "node scripts/cloudflare-config-check.mjs",
     "test:postgres": "node --test tests/first-write-postgres.mjs",
+    "test:postcards-phase3-ui": "node scripts/build-restricted.mjs && node tests/postcards-phase3-ui.mjs",
     "test:admin-ui": "node tests/admin-ui/run.mjs"
   },
   "engines": {

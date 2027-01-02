@@ -25,11 +25,12 @@ export const POSTCARD_MAX_IMAGES = 4;
 export const POSTCARD_MAX_TEXT_LENGTH = 8000;
 export const POSTCARD_PROVIDER_DEFAULT_MODEL = "gemini-nano-banana-2.1";
 export const POSTCARD_PROVIDER_FALLBACK_MODEL = "gemini-3-pro-image";
+export const POSTCARD_CONSENT_VERSION = "2027-01-03";
 export const POSTCARD_TEXT_STYLES = Object.freeze({
   warm_watercolor: Object.freeze({ align: "center", paddingX: 96, fontSize: 44, lineHeight: 72, letterSpacing: 0.15, fontWeight: 500, inkOpacity: 0.9, ornament: "watercolor-rule" }),
-  japanese_manga: Object.freeze({ align: "left", paddingX: 84, fontSize: 42, lineHeight: 64, letterSpacing: 0.35, fontWeight: 600, inkOpacity: 0.94, ornament: "manga-bar" }),
+  japanese_manga: Object.freeze({ align: "left", paddingX: 84, fontSize: 42, lineHeight: 64, letterSpacing: 0.35, fontWeight: 400, inkOpacity: 0.94, ornament: "manga-bar" }),
   vintage_engraving: Object.freeze({ align: "center", paddingX: 106, fontSize: 40, lineHeight: 64, letterSpacing: 1.1, fontWeight: 500, inkOpacity: 0.9, ornament: "engraving-rules" }),
-  modern_storybook: Object.freeze({ align: "left", paddingX: 88, fontSize: 44, lineHeight: 70, letterSpacing: 0.1, fontWeight: 600, inkOpacity: 0.92, ornament: "storybook-block" })
+  modern_storybook: Object.freeze({ align: "left", paddingX: 88, fontSize: 44, lineHeight: 70, letterSpacing: 0.1, fontWeight: 400, inkOpacity: 0.92, ornament: "storybook-block" })
 });
 export const POSTCARD_FONT_STACKS = Object.freeze({
   warm_watercolor: '"LXGW WenKai", "Klee One", "Noto Serif CJK SC", "Noto Serif CJK JP", "Noto Serif", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans Thai", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Color Emoji", serif',
@@ -95,11 +96,11 @@ export const POSTCARD_STYLES = Object.freeze([
     order: 4,
     name: { "zh-CN": "现代绘本", "ja-JP": "モダン絵本", "en-US": "Modern Storybook" },
     description: {
-      "zh-CN": "水粉平涂色块与现代编辑插画",
-      "ja-JP": "マットなガッシュの色面とモダンな絵本表現",
-      "en-US": "Matte gouache color blocks and contemporary editorial illustration"
+      "zh-CN": "柔和哑光水粉色块与圆润绘本插画",
+      "ja-JP": "やわらかなマットガッシュの色面と丸みのある絵本表現",
+      "en-US": "Soft matte gouache color blocks and rounded picture-book illustration"
     },
-    prompt: "Style: Contemporary editorial art-book illustration in matte opaque gouache and dry-brush pastel pencil on warm off-white art paper, freely recomposed from all reference photos as ONE unified narrative scene—never a photo collage, fixed grid, simple filter, or realistic photo cutout. Bold harmonious flat-and-textured color blocks (mustard ochre, terracotta, muted teal, sage, deep charcoal), graphic simplified silhouettes, expressive loose pencil accents, moderately abstracted yet appetizing dishes, playful asymmetric rhythm with abstract gouache swatches. Sophisticated independent print feel—not children's clipart or commercial posters; distinct flat-gouache editorial language rather than a recolored watercolor or engraving. Leave quiet paper space for programmatic text and brand signature.",
+    prompt: "Style: Contemporary illustrated picture-book artwork in soft matte gouache and dry-brush pastel on warm off-white art paper, freely recomposed from all reference photos as ONE unified narrative scene—never a photo collage, fixed grid, simple filter, or realistic photo cutout. Soft rounded silhouettes and simplified, tender picture-book character shapes with gentle rounded contours and warm approachable expressions—clearly simplified and storybook-like, not manga linework or sharp G-pen ink. Broad velvety soft color blocks (soft mustard, terracotta, dusty teal, sage, warm charcoal), subtle paper grain and dry-brush pastel texture, sparse loose colored-pencil accents, rounded appetizing dishes simplified into soft shapes, playful asymmetric rhythm with soft abstract gouache swatches. Gentle independent picture-book print feel—not children's clipart, commercial posters, or manga; distinct soft flat-gouache picture-book language with rounded shapes and tender texture rather than a recolored watercolor or engraving. Leave quiet paper space for programmatic text and brand signature.",
     paper: "#F7F1E5",
     paperEdge: "#EBE0CC",
     ink: "#2B3331",
@@ -291,6 +292,13 @@ export function validateGenerateRequest(input, { requireCheckin = true } = {}) {
   }
   const locale = input.locale == null ? "zh-CN" : input.locale;
   if (!POSTCARD_LOCALES.includes(locale)) return { valid: false, error: "invalid_locale" };
+  if (input.photo_processing_consent != null && typeof input.photo_processing_consent !== "boolean") {
+    return { valid: false, error: "invalid_photo_consent" };
+  }
+  const clientRequestId = input.client_request_id == null ? null : input.client_request_id;
+  if (clientRequestId != null && (typeof clientRequestId !== "string" || !/^[A-Za-z0-9._:-]{8,100}$/.test(clientRequestId))) {
+    return { valid: false, error: "invalid_client_request_id" };
+  }
   return {
     valid: true,
     value: {
@@ -301,7 +309,10 @@ export function validateGenerateRequest(input, { requireCheckin = true } = {}) {
       images: images.sort((left, right) => left.order - right.order),
       user_text_raw: text,
       brand_overlay: { asset_id: overlay.asset_id, position: overlay.position || "bottom_right" },
-      locale
+      locale,
+      photo_processing_consent: input.photo_processing_consent === true,
+      consent_version: input.photo_processing_consent === true ? POSTCARD_CONSENT_VERSION : null,
+      client_request_id: clientRequestId
     }
   };
 }

@@ -17,7 +17,7 @@ import { bindPaperTurn } from "./passport/paper-turn.mjs";
 import { createAccountController } from "./account/controller.mjs";
 import { accountCopy } from "./account/copy.mjs";
 import { normalizeStyleId, POSTCARD_MAX_IMAGES } from "./postcards/contract.mjs";
-import { bindPostcardCard, openCheckInCeremony, postcardCardMarkup, postcardCopy } from "./postcards/ui.mjs";
+import { bindPostcardCard, deleteCloudPostcard, openCheckInCeremony, postcardCardMarkup, postcardCopy, syncCloudPostcardFavorites } from "./postcards/ui.mjs";
 
 const q = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -146,6 +146,17 @@ async function persist(next = user) {
     if (error.message === "profile_changed_after_import") window.alert(t("backupProfileUpdated"));
     throw error;
   } finally { writesInFlight--; }
+}
+let cloudPostcardSyncPromise = null, cloudPostcardSyncAt = 0;
+function syncCloudPostcards(force = false) {
+  if (demoMode || store === guestStore || typeof fetch !== "function") return Promise.resolve(false);
+  if (cloudPostcardSyncPromise) return cloudPostcardSyncPromise;
+  if (!force && Date.now() - cloudPostcardSyncAt < 5000) return Promise.resolve(false);
+  cloudPostcardSyncPromise = syncCloudPostcardFavorites({ getUser: () => user, persist, localOnly: demoMode })
+    .then((changed) => { cloudPostcardSyncAt = Date.now(); if (changed && activeTab === "mine") renderMine(); return changed; })
+    .catch(() => false)
+    .finally(() => { cloudPostcardSyncPromise = null; });
+  return cloudPostcardSyncPromise;
 }
 // Guests can browse everything public and preview passport/stamp styles, but
 // personal records need an account. The standalone acceptance preview build is
@@ -802,7 +813,9 @@ function addDetailTools() {
   const canCheckIn = isPublicRestaurant(row);
   const extra = document.createElement("div"); extra.id = "v02-detail-tools"; extra.className = "v02-detail-tools";
   const visitHelp = store === guestStore && !demoMode ? t("guestVisitHelp") : demoMode ? demoText("visitHelp") : t("accountVisitHelp");
-  extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><div class="v02-checkin-photos"><div class="v02-checkin-photo-head"><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*" multiple></label><span class="v02-checkin-photo-count" data-checkin-photo-count>0/${POSTCARD_MAX_IMAGES}</span></div><ul class="v02-checkin-photo-list" data-checkin-photo-list hidden></ul></div><label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button><p>${esc(visitHelp)}</p><p class="v02-checkin-unlocked" role="status" hidden></p></form></details>` : ""}`;
+  const checkinPrivacy = postcardCopy(user.locale);
+  const privacyNoticeMarkup = demoMode ? "" : `<p class="postcard-photo-privacy">${esc(checkinPrivacy.photoPrivacyNotice)} <a href="./privacy.html" target="_blank" rel="noopener">${esc(checkinPrivacy.privacyLink)}</a></p>`;
+  extra.innerHTML = `<button class="v02-secondary" id="v02-favorite-button" type="button">${isFavorite ? esc(t("favorited")) : esc(t("favorite"))}</button>${canCheckIn ? `<details class="v02-checkin"><summary>${esc(t("checkIn"))}</summary><form id="v02-checkin-form"><h2>${esc(t("checkInTitle"))}</h2><label>${esc(t("visitDate"))}<input name="visitedOn" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label><div class="v02-checkin-photos"><div class="v02-checkin-photo-head"><label>${esc(t("photoOptional"))}<input name="photo" type="file" accept="image/*" multiple></label><span class="v02-checkin-photo-count" data-checkin-photo-count>0/${POSTCARD_MAX_IMAGES}</span></div><ul class="v02-checkin-photo-list" data-checkin-photo-list hidden></ul></div>${privacyNoticeMarkup}<label>${esc(t("noteOptional"))}<textarea name="note" maxlength="2000" rows="3"></textarea></label><button class="v02-primary" type="submit">${esc(t("saveCheckIn"))}</button><p>${esc(visitHelp)}</p><p class="v02-checkin-unlocked" role="status" hidden></p></form></details>` : ""}`;
   host.append(extra);
   q("#v02-favorite-button", extra).addEventListener("click", async (event) => {
     if (!requireAccount()) return;
@@ -935,6 +948,7 @@ function renderMine(reopenVisits = false) {
   bindPostcardCard({ card: q("#postcard-card"), view: q("#placeholder-view"), user, locale: user.locale,
     visits: user.visits, rows: restaurantRows, getUser: () => user, persist, requireAccount, toast, localOnly: demoMode,
     onCollectionChanged: () => { if (activeTab === "mine") renderMine(); } });
+  void syncCloudPostcards();
   bindAdminEntry(q(".mine-brand-footer .brand-lockup"));
   q("#mine-about")?.addEventListener("click", openAbout);
   q("#mine-settings")?.addEventListener("click", () => accountController.openSettings());
@@ -976,7 +990,9 @@ function renderMine(reopenVisits = false) {
   for (const button of q("#placeholder-view").querySelectorAll("[data-delete-visit]")) {
     button.onclick = async () => {
       if (!requireAccount()) return;
-      const result = removeVisit(user, button.dataset.deleteVisit,
+      const visitId = button.dataset.deleteVisit;
+      const cloudJobId = (user.postcards || []).find((item) => item?.visitId === visitId)?.jobId || null;
+      const result = removeVisit(user, visitId,
         { rows: restaurantRows, config, taxonomy: window.__FOOD_TAXONOMY });
       if (!result.removed) return;
       const impact = [...result.removedAwards.map(stampTitle), ...result.removedVolumes.map(bookName)]
@@ -987,6 +1003,7 @@ function renderMine(reopenVisits = false) {
       button.disabled = true;
       try {
         await persist(result.state);
+        if (cloudJobId && !demoMode) { try { await deleteCloudPostcard(cloudJobId); } catch { /* best-effort cloud cleanup; local visit is already removed */ } }
         renderMine(true);
         toast(t("visitDeleted"));
       } catch { toast(t("deleteVisitFailed")); }
@@ -1086,6 +1103,7 @@ function displayProfile(target, profile) {
   store = target;
   adoptUser(profile);
   void migrateSavedPassports().catch(console.error);
+  if (target !== guestStore) void syncCloudPostcards(true);
   window.foodPassportExplore?.setDietaryFilters(user.settings?.dietaryPreferences || {});
   q("#v02-detail-tools")?.remove();
   if (!q("#detail-overlay")?.hidden) addDetailTools();

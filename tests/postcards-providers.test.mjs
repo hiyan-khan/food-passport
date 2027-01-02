@@ -271,7 +271,7 @@ test("Wan 2.7 image adapter uses DashScope multimodal endpoint, downloads output
   assert.equal(calls[0].body.parameters.watermark, false);
   assert.equal(calls[0].body.input.messages[0].role, "user");
   assert.equal(calls[0].body.input.messages[0].content[0].image, DATA_URL);
-  assert.match(calls[0].body.input.messages[0].content[1].text, /Style: Contemporary editorial art-book illustration/);
+  assert.match(calls[0].body.input.messages[0].content[1].text, /Style: Contemporary illustrated picture-book artwork/);
   assert.match(calls[0].body.input.messages[0].content[1].text, /lower 30%/);
   assert.equal(calls[1].url, "https://cdn.example.com/wan.png");
 

@@ -22,7 +22,7 @@ release_registry_only:['仅有 GitHub 发布登记，实时 Pages 健康未授�
 resend_read_permission:['邮件密钥未配置或缺少读取权限。','メールキー未設定、または読み取り権限がありません。','Mail key is missing or lacks read permission.'],
 catalogSource:['正式目录 · 现有营业规则','正式カタログ · 既存の営業条件','Production catalog · existing eligibility rules'],
 operations:['运营工作台','運営ワークスペース','Operations workspace'],
-overview:['运营总览','運営概要','Overview'],traffic:['网站流量','アクセス解析','Traffic'],users:['用户管理','ユーザー管理','Users'],catalog:['目录分析','カタログ分析','Catalog insights'],passports:['护照与印章','パスポートとスタンプ','Passports & stamps'],infrastructure:['基础设施','インフラ','Infrastructure'],costs:['费用及额度','料金と利用枠','Costs & quotas'],versions:['版本与系统日志','バージョンとログ','Versions & logs'],
+overview:['运营总览','運営概要','Overview'],traffic:['网站流量','アクセス解析','Traffic'],users:['用户管理','ユーザー管理','Users'],postcards:['明信片 AI','ポストカード AI','Postcard AI'],catalog:['目录分析','カタログ分析','Catalog insights'],passports:['护照与印章','パスポートとスタンプ','Passports & stamps'],infrastructure:['基础设施','インフラ','Infrastructure'],costs:['费用及额度','料金と利用枠','Costs & quotas'],versions:['版本与系统日志','バージョンとログ','Versions & logs'],
 invites:['内测邀请','招待管理','Invitations'],restaurants:['餐厅资料','レストラン情報','Restaurants'],review:['资料审核','情報審査','Review'],audit:['操作日志','操作ログ','Audit log'],
 today:['今日','今日','Today'],yesterday:['昨日','昨日','Yesterday'],week:['最近7天','過去7日','Last 7 days'],month:['最近30天','過去30日','Last 30 days'],all:['累计','累計','All time'],
 normal:['正常','正常','Healthy'],error:['异常','異常','Error'],unavailable:['不可用','利用不可','Unavailable'],not_connected:['未接入','未接続','Not connected'],

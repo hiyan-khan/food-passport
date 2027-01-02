@@ -4,6 +4,7 @@ import {readRemoteBusiness} from './business-reader.mjs';
 import {readOperations} from './operations.mjs';
 import {consoleInviteAction} from '../server/invites.mjs';
 import {adminReview} from '../server/alpha-review.mjs';
+import {createPostcardAdminService} from '../server/postcards/admin.mjs';
 import geography from '../data/global/geography.json' with {type:'json'};
 import cuisines from '../data/global/cuisines.json' with {type:'json'};
 import catalog from '../data/cities/tokyo/restaurants.json' with {type:'json'};
@@ -26,8 +27,9 @@ export async function productionAdmin(request,env,ctx){
     const inner=new Request(url,request);
     const businessAction=env.ADMIN_INVITE_WRITES_ENABLED==='true'
       ? (action,input,who)=>consoleInviteAction(env,action,input,who,fetch,ctx) : undefined;
+    const postcardAdmin=createPostcardAdminService({env,fetchImpl:fetch});
     const result=await createConsole({store,refs:{geography,cuisines,records:catalog.restaurants},
-      identity:async()=> 'administrator',businessAction,legacyReview:adminReview,isolatedInvites:false,
+      identity:async()=> 'administrator',businessAction,legacyReview:adminReview,isolatedInvites:false,postcardAdmin,
       operations:()=>readOperations(env,catalog.restaurants,()=>env.ASSETS.fetch(new Request('https://culipassia.com/version.json')),
         ['today','yesterday','week','month','all'].includes(url.searchParams.get('range'))?url.searchParams.get('range'):'month')})(inner,env);
     if(url.pathname==='/api/bootstrap' && result.ok){
@@ -49,7 +51,7 @@ export async function productionAdmin(request,env,ctx){
     return result;
   }
   const name=url.pathname.slice('/admin/'.length)||'index.html';
-  if(!['GET','HEAD'].includes(request.method)||!['index.html','ui.mjs','ui.css','logo.svg','operations-ui.mjs','i18n.mjs'].includes(name))return deny(404,'not_found');
+  if(!['GET','HEAD'].includes(request.method)||!['index.html','ui.mjs','ui.css','logo.svg','operations-ui.mjs','postcards-ui.mjs','i18n.mjs'].includes(name))return deny(404,'not_found');
   url.pathname=name==='index.html'?'/admin/':'/admin/'+name;
   const clean=new Headers(request.headers);clean.delete('Cookie');clean.delete('Authorization');
   const asset=await env.ASSETS.fetch(new Request(url,{method:request.method,headers:clean}));

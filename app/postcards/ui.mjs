@@ -62,7 +62,18 @@ const COPY = {
     errorDaily: "今日生成次数已达上限，请稍后再试；打卡与印章权益不受影响。",
     errorGeneration: "本次未能生成明信片，打卡与印章权益已保存。",
     errorRegenerate: "重新生成失败，已保留当前明信片。",
-    errorEmpty: "没有可生成明信片的内容。"
+    errorEmpty: "没有可生成明信片的内容。",
+    errorBudget: "今日明信片服务额度已用完，请稍后再试。",
+    errorConcurrency: "已有一张明信片正在生成，请稍候完成后再试。",
+    errorRestricted: "当前测试环境尚未向此账户开放 AI 明信片生成。",
+    errorConsent: "请先阅读照片处理说明后再生成明信片。",
+    errorBusy: "明信片生成任务暂时不可用，请稍后再试。",
+    deleteSaved: "删除",
+    deleteConfirm: "确定删除这张云端明信片？删除后其他设备也将无法查看，且无法恢复。",
+    deleteFailed: "删除失败，请稍后重试。",
+    deletedToast: "明信片已删除。",
+    photoPrivacyNotice: "照片仅保存在本设备；生成明信片时会临时发送至 AI 服务绘制插画，不会保存原始照片。收藏的成品将私密保存到账户云端，可随时删除。",
+    privacyLink: "隐私政策"
   },
   "ja-JP": {
     cardTitle: "フードトラベル ポストカード",
@@ -114,7 +125,18 @@ const COPY = {
     errorDaily: "本日の生成回数上限に達しました。後でもう一度お試しください。訪問記録とスタンプの権利は影響を受けません。",
     errorGeneration: "今回はポストカードを生成できませんでした。訪問記録とスタンプの権利は保存されています。",
     errorRegenerate: "再生成に失敗しました。現在のポストカードを保持しています。",
-    errorEmpty: "生成できる内容がありません。"
+    errorEmpty: "生成できる内容がありません。",
+    errorBudget: "本日のポストカード生成枠を使い切りました。後でもう一度お試しください。",
+    errorConcurrency: "別のポストカードを生成中です。完了してから再度お試しください。",
+    errorRestricted: "このテスト環境では、このアカウントの AI ポストカード生成はまだ許可されていません。",
+    errorConsent: "写真の取り扱いについて確認してから生成してください。",
+    errorBusy: "ポストカード生成を一時的に利用できません。後でもう一度お試しください。",
+    deleteSaved: "削除",
+    deleteConfirm: "このクラウドのポストカードを削除しますか？他の端末からも表示できなくなり、元に戻せません。",
+    deleteFailed: "削除に失敗しました。後でもう一度お試しください。",
+    deletedToast: "ポストカードを削除しました。",
+    photoPrivacyNotice: "写真はこの端末にのみ保存されます。ポストカード生成時のみ AI サービスへ一時的に送信し、元の写真は保存しません。お気に入りの完成品はアカウントのクラウドに非公開で保存され、いつでも削除できます。",
+    privacyLink: "プライバシーポリシー"
   },
   "en-US": {
     cardTitle: "Food Travel Postcards",
@@ -166,7 +188,18 @@ const COPY = {
     errorDaily: "Today's generation limit has been reached. Please try later; your check-in and stamp rights are unaffected.",
     errorGeneration: "The postcard could not be generated this time. Your check-in and stamp rights are saved.",
     errorRegenerate: "Regeneration failed. The current postcard was kept.",
-    errorEmpty: "There is nothing to generate a postcard from."
+    errorEmpty: "There is nothing to generate a postcard from.",
+    errorBudget: "Today's postcard service budget is exhausted. Please try again later.",
+    errorConcurrency: "Another postcard is already being generated. Please wait for it to finish.",
+    errorRestricted: "AI postcard generation is not enabled for this account in the current test environment.",
+    errorConsent: "Please review the photo processing notice before generating a postcard.",
+    errorBusy: "Postcard generation is temporarily unavailable. Please try again later.",
+    deleteSaved: "Delete",
+    deleteConfirm: "Delete this cloud postcard? It will disappear on other devices and cannot be recovered.",
+    deleteFailed: "Could not delete the postcard. Please try again.",
+    deletedToast: "Postcard deleted.",
+    photoPrivacyNotice: "Photos stay on this device. During postcard creation they are sent temporarily to the AI service to paint the illustration; original photos are not stored. Saved postcards are kept privately in your account cloud and can be deleted at any time.",
+    privacyLink: "Privacy policy"
   }
 };
 export function postcardCopy(locale) { return COPY[locale] || COPY["zh-CN"]; }
@@ -286,6 +319,7 @@ function createPostcardResultController({
   let previewSvg = "", previewWidth = TARGET_CANVAS.width, previewHeight = TARGET_CANVAS.height;
   let previewLines = [], textRatio = null, illustRatio = null;
   let serverPreviewUrl = "", previewSourceUrl = "", activeJob = null, localFallback = false;
+  let pendingClientRequestId = null, cloudJobId = null;
   let shareBusy = false, saveBusy = false, completedGeneration = -1;
 
   function isFavorite() {
@@ -331,7 +365,13 @@ function createPostcardResultController({
     if (root) root.dataset.state = loading ? "loading" : errorState ? "error" : hasResult ? "ready" : "idle";
   }
   function failGeneration(code, regenerate) {
-    const message = code === "daily_limit_reached" ? copy.errorDaily : copy.errorGeneration;
+    const messages = {
+      daily_limit_reached: copy.errorDaily, concurrency_limit_reached: copy.errorConcurrency,
+      image_generation_restricted: copy.errorRestricted, photo_consent_required: copy.errorConsent,
+      budget_exhausted: copy.errorBudget, postcards_unavailable: copy.errorBusy,
+      postcard_storage_unavailable: copy.errorBusy, generation_failed: copy.errorGeneration
+    };
+    const message = messages[code] || copy.errorGeneration;
     if (hasResult && regenerate) {
       setStatus(copy.errorRegenerate, "error");
       return;
@@ -391,7 +431,71 @@ function createPostcardResultController({
     throw Object.assign(new Error("poll_timeout"), { status: 408 });
   }
 
+  function applyCompletedJob(job) {
+    if (!job || job.status !== "SUCCEEDED") throw new Error(job?.error || "generation_failed");
+    activeJob = job;
+    cloudJobId = job.job_id || job.jobId || null;
+    const result = job.result || {};
+    if (!result.image_url) throw new Error("missing_result_image");
+    serverPreviewUrl = `${result.image_url}?t=${encodeURIComponent(job.job_id || Date.now())}`;
+    previewSourceUrl = serverPreviewUrl;
+    previewWidth = result.width || TARGET_CANVAS.width;
+    previewHeight = result.height || TARGET_CANVAS.height;
+    previewSvg = ""; previewLines = []; textRatio = result.text_ratio ?? null; illustRatio = result.illust_ratio ?? null;
+    mode = result.mode || mode;
+    previewImage.src = serverPreviewUrl;
+    hasResult = true; errorState = false; errorMessage = ""; localFallback = false; completedGeneration = generation;
+    setStatus("", "");
+    publishPreview("cloud");
+  }
+
+  async function fetchCloudJob(jobId, myToken) {
+    const response = await fetch(`/api/v1/postcards/${encodeURIComponent(jobId)}`, { credentials: "same-origin", cache: "no-store" });
+    if (myToken !== token || destroyed) return null;
+    if (response.status === 404) return null;
+    if (!response.ok) throw Object.assign(new Error("job_poll_failed"), { status: response.status });
+    return response.json();
+  }
+
+  async function recoverExistingJob(myToken) {
+    // Reconnect recovery: reuse a saved job, an in-flight job, or a finished
+    // job for this visit instead of charging for a duplicate generation.
+    const savedJobId = (getUser()?.postcards || []).find((item) => item?.visitId === visit.id)?.jobId || null;
+    if (savedJobId) {
+      const existing = await fetchCloudJob(savedJobId, myToken);
+      if (myToken !== token || destroyed) return true;
+      if (existing) {
+        let job = existing;
+        if (["PENDING", "PROCESSING"].includes(job.status)) job = await pollJob(savedJobId, myToken);
+        if (myToken !== token || destroyed) return true;
+        if (job.status === "SUCCEEDED") { applyCompletedJob(job); return true; }
+      }
+    }
+    const response = await fetch(`/api/v1/postcards?checkin_id=${encodeURIComponent(visit.id)}&limit=10`, {
+      credentials: "same-origin", cache: "no-store"
+    });
+    if (myToken !== token || destroyed) return true;
+    if (!response.ok) return false;
+    const data = await response.json().catch(() => ({}));
+    if (myToken !== token || destroyed) return true;
+    const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+    const active = jobs.find((job) => ["PENDING", "PROCESSING"].includes(job.status));
+    if (active?.job_id) {
+      const done = await pollJob(active.job_id, myToken);
+      if (myToken !== token || destroyed) return true;
+      if (done.status === "SUCCEEDED") { applyCompletedJob(done); return true; }
+      throw new Error(done.error || "generation_failed");
+    }
+    const succeeded = jobs.find((job) => job.status === "SUCCEEDED" && job.result?.image_url);
+    if (succeeded) { applyCompletedJob(succeeded); return true; }
+    return false;
+  }
+
   async function requestServerGeneration(regenerate, myToken) {
+    if (!regenerate) {
+      const recovered = await recoverExistingJob(myToken);
+      if (myToken !== token || destroyed || recovered) return;
+    }
     const images = [];
     const photos = visitPhotos(visit);
     for (let index = 0; index < photos.length; index++) {
@@ -401,27 +505,45 @@ function createPostcardResultController({
     }
     mode = derivePostcardMode({ images, userTextRaw: visit.note || "" });
     if (mode === POSTCARD_MODES.EMPTY) throw new Error("empty_postcard");
+    if (regenerate) pendingClientRequestId = null;
+    if (!pendingClientRequestId) {
+      const suffix = globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      pendingClientRequestId = `req-${String(visit.id).replace(/[^A-Za-z0-9._:-]/g, "-").slice(0, 48)}-${generation}-${suffix}`.slice(0, 100);
+    }
     const payload = {
       checkin_id: visit.id, style_id: styleId, mode,
       target_canvas: { ...TARGET_CANVAS }, images, user_text_raw: visit.note || "",
-      brand_overlay: { ...DEFAULT_BRAND_OVERLAY }, locale
+      brand_overlay: { ...DEFAULT_BRAND_OVERLAY }, locale,
+      photo_processing_consent: images.length > 0 ? true : undefined,
+      client_request_id: pendingClientRequestId
     };
     const url = regenerate && activeJob?.job_id
       ? `/api/v1/postcards/${encodeURIComponent(activeJob.job_id)}/regenerate`
       : "/api/v1/postcards/generate";
-    const response = await fetch(url, {
-      method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-    });
+    let response;
+    try {
+      response = await fetch(url, {
+        method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+    } catch (error) {
+      // Keep pendingClientRequestId so a retry can be idempotent.
+      throw error;
+    }
     const data = await response.json().catch(() => ({}));
     if (myToken !== token || destroyed) return;
-    if ([401, 403, 501, 503].includes(response.status) || data?.error === "postcards_unavailable" || data?.error === "authentication_required") {
+    const code = data?.error;
+    if (response.status === 403 && code === "image_generation_restricted") throw new Error(code);
+    if (response.status === 400 && ["photo_consent_required", "reference_images_required"].includes(code)) throw new Error(code);
+    if (response.status === 429 || ["daily_limit_reached", "concurrency_limit_reached"].includes(code)) throw new Error(code || "daily_limit_reached");
+    if (response.status === 402 || code === "budget_exhausted") throw new Error("budget_exhausted");
+    if ([401, 501, 503].includes(response.status) || ["postcards_unavailable", "authentication_required", "postcards_not_configured"].includes(code)) {
       localFallback = true;
       await renderLocalPreview({ immediate: true });
       return;
     }
-    if (response.status === 429 || data?.error === "daily_limit_reached") throw new Error("daily_limit_reached");
-    if (!response.ok && data?.status !== "FAILED") throw new Error(data?.error || "generation_failed");
+    if (code === "postcard_storage_unavailable") throw new Error(code);
+    if (!response.ok && data?.status !== "FAILED") throw new Error(code || "generation_failed");
     let job = data;
     if (!job.status || job.status === "PENDING" || job.status === "PROCESSING") {
       const jobId = job.job_id || job.jobId;
@@ -429,18 +551,8 @@ function createPostcardResultController({
     }
     if (myToken !== token || destroyed) return;
     if (job.status !== "SUCCEEDED") throw new Error(job.error || "generation_failed");
-    activeJob = job;
-    const result = job.result || {};
-    if (!result.image_url) throw new Error("missing_result_image");
-    serverPreviewUrl = `${result.image_url}?t=${encodeURIComponent(job.job_id || Date.now())}`;
-    previewSourceUrl = serverPreviewUrl;
-    previewWidth = result.width || TARGET_CANVAS.width;
-    previewHeight = result.height || TARGET_CANVAS.height;
-    previewSvg = ""; previewLines = []; textRatio = result.text_ratio ?? null; illustRatio = result.illust_ratio ?? null;
-    previewImage.src = serverPreviewUrl;
-    hasResult = true; errorState = false; errorMessage = ""; completedGeneration = generation;
-    setStatus("", "");
-    publishPreview("cloud");
+    pendingClientRequestId = null;
+    applyCompletedJob(job);
   }
 
   async function requestGeneration(regenerate = false) {
@@ -464,10 +576,28 @@ function createPostcardResultController({
     }
   }
 
+  async function syncFavoriteToCloud(jobId) {
+    if (localOnly || !jobId) return jobId || null;
+    const response = await fetch(`/api/v1/postcards/${encodeURIComponent(jobId)}/favorite`, {
+      method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visit_id: visit.id, restaurant_id: visit.restaurantId || null, style_id: styleId, mode, generation })
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data?.error || "favorite_failed");
+    }
+    return jobId;
+  }
+
   async function syncFavoriteRecord() {
     try {
+      let jobId = cloudJobId || activeJob?.job_id || null;
+      if (jobId) {
+        try { await syncFavoriteToCloud(jobId); } catch { /* local favorite still records the moment */ }
+      }
       await persist((current) => upsertPostcardFavorite(current, {
-        visitId: visit.id, restaurantId: visit.restaurantId, styleId, mode, generation
+        visitId: visit.id, restaurantId: visit.restaurantId, styleId, mode, generation, jobId: jobId || undefined
       }));
       onCollectionChanged?.();
     } catch { /* favorite metadata failure never blocks the postcard */ }
@@ -477,15 +607,31 @@ function createPostcardResultController({
     if (loading || destroyed) return;
     const favorite = isFavorite();
     try {
-      await persist((current) => favorite
-        ? removePostcardFavorite(current, visit.id)
-        : upsertPostcardFavorite(current, {
-          visitId: visit.id, restaurantId: visit.restaurantId, styleId, mode, generation
+      const jobId = cloudJobId || activeJob?.job_id || activeJob?.jobId || null;
+      if (favorite) {
+        if (!localOnly && jobId) {
+          const response = await fetch(`/api/v1/postcards/${encodeURIComponent(jobId)}`, {
+            method: "DELETE", credentials: "same-origin", cache: "no-store", redirect: "error"
+          });
+          if (!response.ok && response.status !== 404) {
+            const data = await response.json().catch(() => ({}));
+            throw new Error(data?.error || "delete_failed");
+          }
+        }
+        await persist((current) => removePostcardFavorite(current, visit.id));
+        cloudJobId = null;
+      } else {
+        if (!localOnly && jobId) {
+          try { await syncFavoriteToCloud(jobId); } catch { /* keep local favorite when cloud sync is temporarily unavailable */ }
+        }
+        await persist((current) => upsertPostcardFavorite(current, {
+          visitId: visit.id, restaurantId: visit.restaurantId, styleId, mode, generation, jobId: jobId || undefined
         }));
+      }
       onCollectionChanged?.();
       toast(favorite ? copy.removedToast : copy.savedToast);
       publishPreview(localOnly ? "local" : (serverPreviewUrl ? "cloud" : "local"));
-    } catch { setStatus(copy.saveFailed, "error"); }
+    } catch (error) { setStatus(error?.message === "delete_failed" || error?.message?.includes("storage") ? copy.deleteFailed : copy.saveFailed, "error"); }
     renderState();
   }
 
@@ -569,6 +715,55 @@ function createPostcardResultController({
     destroy() { destroyed = true; token += 1; },
     get result() { return { hasResult, generation, mode, styleId }; }
   };
+}
+
+export async function syncCloudPostcardFavorites({ getUser, persist, localOnly = false }) {
+  if (localOnly || typeof fetch !== "function") return false;
+  let response;
+  try {
+    response = await fetch("/api/v1/postcards/favorites", { credentials: "same-origin", cache: "no-store" });
+  } catch { return false; }
+  if (!response.ok) return false;
+  const data = await response.json().catch(() => ({}));
+  if (!Array.isArray(data.favorites)) return false;
+  const cloudByVisit = new Map(data.favorites.filter((item) => item?.visit_id && item?.job_id).map((item) => [item.visit_id, item]));
+  const mergeInto = (current) => {
+    const before = JSON.stringify(current?.postcards || []);
+    let next = current;
+    for (const item of Array.isArray(current?.postcards) ? current.postcards : []) {
+      if (item?.jobId && !cloudByVisit.has(item.visitId)) next = removePostcardFavorite(next, item.visitId);
+    }
+    for (const favorite of cloudByVisit.values()) {
+      const existing = (next.postcards || []).find((item) => item?.visitId === favorite.visit_id) || null;
+      const desired = {
+        visitId: favorite.visit_id,
+        restaurantId: favorite.restaurant_id || existing?.restaurantId || null,
+        styleId: normalizeStyleId(favorite.style_id),
+        mode: [POSTCARD_MODES.TEXT_ONLY, POSTCARD_MODES.IMAGE_ONLY, POSTCARD_MODES.IMAGE_AND_TEXT].includes(favorite.mode) ? favorite.mode : (existing?.mode || POSTCARD_MODES.TEXT_ONLY),
+        generation: Number.isInteger(favorite.generation) && favorite.generation >= 0 ? favorite.generation : 0,
+        jobId: favorite.job_id
+      };
+      if (!existing || existing.jobId !== desired.jobId || existing.styleId !== desired.styleId || existing.mode !== desired.mode || existing.generation !== desired.generation) {
+        next = upsertPostcardFavorite(next, desired);
+      }
+    }
+    const changed = JSON.stringify(next?.postcards || []) !== before;
+    return { next: changed ? next : current, changed };
+  };
+  if (!mergeInto(getUser()).changed) return false;
+  let updated = false;
+  await persist((current) => { const result = mergeInto(current); updated = result.changed; return result.next; });
+  return updated;
+}
+
+export async function deleteCloudPostcard(jobId) {
+  if (!jobId || typeof fetch !== "function") return true;
+  const response = await fetch(`/api/v1/postcards/${encodeURIComponent(jobId)}`, {
+    method: "DELETE", credentials: "same-origin", cache: "no-store", redirect: "error"
+  });
+  if (response.ok || response.status === 404) return true;
+  const data = await response.json().catch(() => ({}));
+  throw new Error(data?.error || "delete_failed");
 }
 
 export function openCheckInCeremony({
@@ -691,7 +886,7 @@ export function postcardCardMarkup({ user, visits = [], rows = [], locale, rowNa
     const row = rows.find((item) => item.id === visit.restaurantId);
     return `<li class="postcard-gallery-item" data-postcard-record="${esc(visit.id)}">
       <div><strong>${esc(rowName(row, visit.restaurantId))}</strong><small>${esc(visit.visitedOn || "")}</small></div>
-      <button type="button" class="v02-secondary postcard-mini-button" data-postcard-saved="${esc(visit.id)}">${esc(copy.viewPostcard)}</button>
+      <div class="postcard-gallery-actions"><button type="button" class="v02-secondary postcard-mini-button" data-postcard-saved="${esc(visit.id)}">${esc(copy.viewPostcard)}</button><button type="button" class="v02-quiet postcard-mini-button" data-postcard-delete="${esc(visit.id)}">${esc(copy.deleteSaved)}</button></div>
     </li>`;
   }).join("");
   return `<section id="postcard-card" class="v02-card postcard-card" data-postcard-card>
@@ -728,6 +923,21 @@ export function bindPostcardCard({
     });
   };
   const findVisit = (id) => visits.find((item) => item.id === id);
+  for (const button of card.querySelectorAll("[data-postcard-delete]")) {
+    button.addEventListener("click", async () => {
+      const visitId = button.dataset.postcardDelete;
+      if (requireAccount && !requireAccount()) return;
+      if (!window.confirm(copy.deleteConfirm)) return;
+      const record = (getUser()?.postcards || []).find((item) => item?.visitId === visitId) || null;
+      button.disabled = true;
+      try {
+        if (!localOnly && record?.jobId) await deleteCloudPostcard(record.jobId);
+        if (persist) await persist((current) => removePostcardFavorite(current, visitId));
+        toast?.(copy.deletedToast);
+        onCollectionChanged?.();
+      } catch { toast?.(copy.deleteFailed); button.disabled = false; }
+    });
+  }
   for (const button of card.querySelectorAll("[data-postcard-saved], [data-postcard-visit]")) {
     button.addEventListener("click", () => {
       const visit = findVisit(button.dataset.postcardSaved || button.dataset.postcardVisit);

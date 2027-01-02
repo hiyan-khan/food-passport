@@ -9,6 +9,11 @@ export const POSTCARD_PHASE2_GEMINI_BUDGET_JPY = 300;
 export const POSTCARD_PHASE2_DEFAULT_DAILY_LIMIT = 5;
 export const POSTCARD_PHASE2_DEFAULT_RESOLUTION = "1K";
 export const POSTCARD_PHASE2_ALIYUN_REGION = "ap-northeast-1";
+export const POSTCARD_PHASE3_DEFAULT_MAX_CONCURRENT = 1;
+export const POSTCARD_PHASE3_MAX_CONCURRENT_LIMIT = 10;
+export const POSTCARD_PHASE3_STALE_JOB_MS = 5 * 60 * 1000;
+export const POSTCARD_PHASE3_STORAGE_BUCKET = "culipassia-postcards-private";
+export const POSTCARD_PHASE3_DEFAULT_PROVIDERS = Object.freeze(["gemini"]);
 
 export const POSTCARD_PROVIDER_CATALOG = Object.freeze({
   gemini: Object.freeze({
@@ -145,14 +150,25 @@ export function resolvePostcardConfig(env = {}, overrides = null) {
     else dailyLimit = dailyRaw;
   }
 
+  const concurrentRaw = readNumber(control.maxConcurrent ?? env.POSTCARDS_MAX_CONCURRENT ?? POSTCARD_PHASE3_DEFAULT_MAX_CONCURRENT);
+  let maxConcurrent = POSTCARD_PHASE3_DEFAULT_MAX_CONCURRENT;
+  if (!Number.isInteger(concurrentRaw) || concurrentRaw < 1 || concurrentRaw > POSTCARD_PHASE3_MAX_CONCURRENT_LIMIT) {
+    errors.push("invalid_max_concurrent");
+  } else {
+    maxConcurrent = concurrentRaw;
+  }
+
   const apiKey = definition ? pickApiKey(env, definition) : "";
   const baseUrl = definition?.baseUrlEnv
     ? String(control.baseUrl ?? env[definition.baseUrlEnv] ?? "").trim().replace(/\/+$/, "")
     : "";
-  const imageEnabled = env.POSTCARDS_IMAGE_ENABLED === "true";
+  const aiEnabled = control.aiEnabled !== false && env.POSTCARDS_AI_ENABLED !== "false";
+  const envImageEnabled = env.POSTCARDS_IMAGE_ENABLED === "true";
+  const imageEnabled = envImageEnabled && aiEnabled;
   if (definition && !apiKey) errors.push("missing_api_key");
   if (definition && definition.requiresBaseUrl && !baseUrl) errors.push("missing_base_url");
-  if (!imageEnabled) errors.push("image_generation_disabled");
+  if (!envImageEnabled) errors.push("image_generation_disabled");
+  if (envImageEnabled && !aiEnabled) errors.push("ai_service_disabled");
 
   const imagePrice = modelDefinition?.priceUsdByResolution?.[resolution] ?? null;
   const estimateUsd = imagePrice == null ? null : roundUsd(imagePrice + (modelDefinition?.inputAllowanceUsd || 0));
@@ -177,15 +193,17 @@ export function resolvePostcardConfig(env = {}, overrides = null) {
     referenceImageLimit: modelDefinition?.referenceImageLimit ?? null,
     mode: "4:5",
     dailyLimit,
+    maxConcurrent,
     totalBudgetJpy,
     fxUsdJpy,
     estimateUsd,
     estimateJpy,
     pricingKnown,
+    aiEnabled,
     imageEnabled,
     credentialsConfigured: Boolean(apiKey),
     configurationValid: Boolean(definition && modelDefinition && modelDefinition.resolutions.includes(resolution) &&
-      !uniqueErrors.some((code) => ["invalid_provider", "invalid_model", "unsupported_resolution", "invalid_fx_rate", "invalid_total_budget", "invalid_daily_limit", "missing_base_url"].includes(code))),
+      !uniqueErrors.some((code) => ["invalid_provider", "invalid_model", "unsupported_resolution", "invalid_fx_rate", "invalid_total_budget", "invalid_daily_limit", "invalid_max_concurrent", "missing_base_url"].includes(code))),
     ready: uniqueErrors.length === 0,
     errors: uniqueErrors,
     fallbackModel,
@@ -204,11 +222,13 @@ export function publicPostcardConfig(config) {
     size: config.size,
     aspect_ratio: config.aspectRatio,
     daily_limit: config.dailyLimit,
+    max_concurrent_jobs: config.maxConcurrent,
     total_budget_jpy: config.totalBudgetJpy,
     fx_usd_jpy: config.fxUsdJpy,
     estimated_cost_jpy: config.estimateJpy,
     estimated_cost_usd: config.estimateUsd,
     pricing_known: config.pricingKnown,
+    ai_enabled: config.aiEnabled,
     image_enabled: config.imageEnabled,
     configured: config.ready
   };

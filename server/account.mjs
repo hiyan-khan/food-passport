@@ -3,6 +3,7 @@ import { accountSnapshot } from "../app/account/sync.mjs";
 import { accountEmailLocale } from "./account-locale.mjs";
 import { accountEmail, accountMailProfile } from "./account-email.mjs";
 import { GoogleIdTokenError, verifyGoogleIdToken } from "./google-id-token.mjs";
+import { purgeUserPostcardObjects } from "./postcards/persistence.mjs";
 
 const COOKIE = { access: "__Host-fp-access", refresh: "__Host-fp-refresh", delete: "__Host-fp-delete", password: "__Host-fp-password", setup: "__Host-fp-setup", reset: "__Host-fp-reset", oauth: "__Host-fp-oauth" };
 const DAY = 86400;
@@ -1378,6 +1379,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
         const result = await upstream(`/auth/v1/admin/users/${user.id}`,
           { method: "DELETE", admin: true, requestStage: "delete_user" });
         if (!result.ok) throw new AccountFailure("delete_user", "upstream_rejected", result.status);
+        if (env.POSTCARDS_CLOUD_STORAGE_ENABLED === "true") await purgeUserPostcardObjects(env, user.id, fetcher).catch(() => {});
         return respond({ deleted: true }, 200, []);
       }
       if (!await validDeletionChallenge(env.ACCOUNT_RATE_SECRET, request, user.id, user.email, input.code))
@@ -1388,6 +1390,7 @@ export async function handleAccount(request, env, action, fetcher = fetch) {
       const result = await upstream(`/auth/v1/admin/users/${user.id}`,
         { method: "DELETE", admin: true, requestStage: "delete_user" });
       if (!result.ok) throw new AccountFailure("delete_user", "upstream_rejected", result.status);
+      if (env.POSTCARDS_CLOUD_STORAGE_ENABLED === "true") await purgeUserPostcardObjects(env, user.id, fetcher).catch(() => {});
       return respond({ deleted: true }, 200, clearedCookies);
     }
     if (action === "session" || action === "state" && read) {

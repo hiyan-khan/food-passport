@@ -8,6 +8,8 @@
 > 2027-01-02 微调更新：根据负责人体验反馈，打卡照片上限统一为 4 张（多选/分批添加/缩略图/单张删除），打卡成功页精简为「分享、收藏、完成、盖章」四个按钮并将保存图片整合到分享及其回退机制；最新实现、验收与 Demo 预览部署见第七节。
 > 2027-01-02 Phase 2 更新：已完成多供应商接入准备、配置说明与本机安全密钥录入方式（Gemini Nano Banana 2.1 优先、Qwen-Image 2.1 Turbo / Wan 2.7 适配保留且阿里云区域为日本东京、统一 Provider 接口、预算/额度守卫、后台切换预留与横向对比工具）；负责人已批准 Gemini 首轮预算 ≤300 日元（先单张 1K 探针，再四种风格），Qwen/Wan 由负责人独立测试美术效果。未配置密钥、未执行真实生成调用。详见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE2.md)。
 
+> 2027-01-02 Phase 3 更新：负责人已初步通过四种样稿并批准 Gemini Nano Banana 2.1 为默认模型；两项视觉微调（现代绘本柔和绘本化提示词、漫画/现代绘本正文降字重）已纳入；正式服务候选（任务持久化/断线恢复、私有云存储/收藏/删除/跨设备同步、额度/并发/预算、管理后台 AI 配置与统计、照片隐私授权、受保护测试环境与防 Demo 消耗）已实现并本地验证，**未执行迁移/部署/新的付费调用**，配置方案与预算见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE3.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE3.md)。
+
 完整产品/技术规范已归档：[FOOD-TRAVEL-POSTCARDS-V1.md](./FOOD-TRAVEL-POSTCARDS-V1.md)（原 `culipassia_v1_0.md` 冻结版）。
 
 ## 一、已实现范围

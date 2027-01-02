@@ -2,7 +2,7 @@
 
 日期：2027-01-02（日本时间）
 分支：`development/food-travel-postcards-v1`
-状态：**接入准备、配置说明与本机安全密钥录入方式已完成；负责人已批准 Gemini 首轮真实测试预算 ≤300 日元（先单张 1K 探针，确认成功、账单扣费与生成效果后再测四种风格）。尚未配置任何真实密钥、尚未执行任何真实生成调用、未产生费用。等待负责人完成本机 Gemini Key 录入后，再执行单张 1K 探针。**
+状态：**Phase 2 首轮真实生成与视觉验收已完成：累计 4 次 Gemini Nano Banana 2.1 1K 调用（估算 ¥23.16 / 上限 ¥300），无重试/无跨供应商/无充值；负责人已初步通过四种样稿并批准 Gemini Nano Banana 2.1 为 V1.0 默认生图模型。实际账单需负责人在 AI Studio Billing 核对。Phase 3 正式服务候选方案与审批清单见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE3.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE3.md)。**
 
 > 前端交互（打卡成功页、成品查看器、收藏等）保持已冻结状态不变；本文档所述变更仅涉及后端正片 Provider 接入、配置、预算守卫、测试与离线对比工具。
 

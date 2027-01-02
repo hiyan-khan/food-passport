@@ -199,3 +199,13 @@ node scripts/postcards-provider-benchmark.mjs --recompose --out "$env:USERPROFIL
 1. **实际账单**：请在 AI Studio Billing 核对此轮 4 次调用的真实 Prepay 扣费与余额变动（更新约 10 分钟延迟），确认无异常。首张探针未采集响应 `usageMetadata`/耗时，后 3 张响应级用量已记录在 `comparison.json`。
 2. **最终美术验收**：请查看 `comparison.html` 或 4 张 `*-preview.png`，确认四种风格原始插画与程序排版成品；特别确认 `modern_storybook` 的人物概括程度与四风格区分度是否需要下一轮微调。
 3. **范围保持**：Qwen/Wan 适配保留未进行真实调用；未部署正式站/Demo，未修改账户、数据库或移动端。收到最终美术验收意见后再决定是否进入下一轮或部署评估。
+
+---
+
+## 九、负责人初步视觉验收结论与 Phase 3 微调记录（2027-01-02）
+
+- 负责人已完成四种明信片样稿的初步视觉验收，**批准 Gemini Nano Banana 2.1 作为 V1.0 默认生图模型**；四种风格原则上通过，**现有四张原始插画与成品全部保留、未重新生成**。
+- 两项微调已纳入 Phase 3 开发（代码与正式文档同步，旧样稿不重排）：
+  1. **现代绘本**：提示词强化柔和哑光水粉/干刷色块、概括化且圆润的人物造型、温柔绘本质感，并明确区别于日系漫画线稿（`not manga linework or sharp G-pen ink`）。
+  2. **日系漫画 / 现代绘本程序正文降字重**：`app/postcards/contract.mjs` 中两种风格正文 `fontWeight` 均由 `600` 调整为 `400`，避免宣传海报式排版；其他排版基线保持不变。
+- 详细 Phase 3 服务建设、配置方案与审批预算见 [FOOD-TRAVEL-POSTCARDS-V1-PHASE3.md](./FOOD-TRAVEL-POSTCARDS-V1-PHASE3.md)。

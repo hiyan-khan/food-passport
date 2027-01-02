@@ -91,7 +91,7 @@ function candidateFor(draft, refs) {
 }
 
 // Store implements read() -> {version,state}, write(version,state) -> boolean (atomic CAS).
-export function createConsole({store,refs,identity=async()=>'administrator',sendMail,businessAction,legacyReview,operations,passwordRequired=true,isolatedInvites=true}) {
+export function createConsole({store,refs,identity=async()=>'administrator',sendMail,businessAction,legacyReview,operations,postcardAdmin=null,passwordRequired=true,isolatedInvites=true}) {
   return async function handle(request,env) {
     try {
       if(typeof env.ADMIN_SECRET!=='string' || env.ADMIN_SECRET.length<32) fail(503,'admin_not_configured');
@@ -155,6 +155,28 @@ export function createConsole({store,refs,identity=async()=>'administrator',send
       if(!session) fail(401,'session_expired');
       if(request.method!=='GET' && !await equalMac(env.ADMIN_SECRET,'csrf:'+session.nonce,request.headers.get('X-CSRF-Token')||'')) fail(403,'invalid_csrf');
       if(path==='/api/legacy/reviews' && legacyReview) return await legacyReview(request,env);
+      if(path==='/api/postcards/overview' && request.method==='GET'){
+        if(!postcardAdmin)fail(503,'postcard_admin_unavailable');
+        let result;try{result=await postcardAdmin.getOverview({range:url.searchParams.get('range')||'month'});}
+        catch(error){fail(error?.status||503,error?.message||'postcard_admin_unavailable');}
+        return response(result);
+      }
+      if(path==='/api/postcards/config' && request.method==='POST'){
+        if(!postcardAdmin)fail(503,'postcard_admin_unavailable');
+        const input=await body(request);
+        let outcome;try{outcome=await postcardAdmin.updateConfig(input,actor);}
+        catch(error){fail(error?.status||503,error?.message||'postcard_admin_unavailable');}
+        if(!outcome?.ok)return response({error:'invalid_config',errors:outcome?.errors||[]},outcome?.status||422);
+        return response(outcome);
+      }
+      if(path==='/api/postcards/limits' && request.method==='POST'){
+        if(!postcardAdmin)fail(503,'postcard_admin_unavailable');
+        const input=await body(request);
+        let outcome;try{outcome=await postcardAdmin.setUserLimit(input,actor);}
+        catch(error){fail(error?.status||503,error?.message||'postcard_admin_unavailable');}
+        if(!outcome?.ok)return response({error:'invalid_limit',errors:outcome?.errors||[]},outcome?.status||400);
+        return response(outcome);
+      }
       if(!isolatedInvites && /^\/api\/invites(?:\/|$)/.test(path)) fail(404,'not_found');
       if(path==='/api/logout' && request.method==='POST') {
         for(let n=0;n<6;n++){const current=await store.read();

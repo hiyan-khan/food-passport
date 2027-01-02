@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import {
   BRAND_OVERLAY_ASSET, POSTCARD_DEFAULT_STYLE, POSTCARD_MAX_IMAGES, POSTCARD_MODES, POSTCARD_STYLE_IDS,
-  POSTCARD_STYLES, TARGET_CANVAS, backgroundVariantIndex, buildPostcardImagePrompt,
+  POSTCARD_STYLES, POSTCARD_TEXT_STYLES, TARGET_CANVAS, backgroundVariantIndex, buildPostcardImagePrompt,
   derivePostcardMode, estimatePostcardLayout, normalizeStyleId, normalizeUserText,
   validateGenerateRequest
 } from "../app/postcards/contract.mjs";
@@ -61,7 +61,12 @@ test("V1.0 defines four independent styles and exact zero-text system prompt", (
   assert.notEqual(POSTCARD_STYLES[0].prompt, POSTCARD_STYLES[1].prompt);
   assert.match(POSTCARD_STYLES[1].prompt, /manga drawing language/);
   assert.match(POSTCARD_STYLES[2].prompt, /etching and linecraft language/);
-  assert.match(POSTCARD_STYLES[3].prompt, /flat-gouache editorial language/);
+  assert.match(POSTCARD_STYLES[3].prompt, /soft flat-gouache picture-book language/);
+  assert.match(POSTCARD_STYLES[3].prompt, /Soft rounded silhouettes and simplified, tender picture-book character shapes/);
+  assert.match(POSTCARD_STYLES[3].prompt, /rounded contours/);
+  assert.match(POSTCARD_STYLES[3].prompt, /not manga linework/);
+  assert.equal(POSTCARD_TEXT_STYLES.japanese_manga.fontWeight, 400, "manga body text is lighter than poster weight");
+  assert.equal(POSTCARD_TEXT_STYLES.modern_storybook.fontWeight, 400, "storybook body text avoids poster weight");
   assert.throws(() => buildPostcardImagePrompt({ styleId: "warm_watercolor", mode: POSTCARD_MODES.TEXT_ONLY }), /image_mode_required/);
 });
 

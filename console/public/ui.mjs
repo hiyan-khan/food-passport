@@ -1,5 +1,6 @@
 import {t,tr,setLocale,locale} from './i18n.mjs';
 import {renderOperations,selectedRange} from './operations-ui.mjs';
+import {renderPostcardsAdmin} from './postcards-ui.mjs';
 const $=s=>document.querySelector(s);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let csrf='',data=null,page='overview',editing=null,noticeTimer,ops=null;
@@ -37,6 +38,9 @@ function go(p){page=p;document.body.classList.remove('nav-open');document.queryS
 function render(){
   root.replaceChildren();if(!data)return;
   if(real())$('.pill').textContent='● '+t('verified');
+  if(page==='postcards'){
+    void renderPostcardsAdmin({root,api,notice});return;
+  }
   if(['overview','traffic','users','catalog','passports','infrastructure','costs','versions'].includes(page)){
     if(!ops){root.append(el('p','…','muted'));return;}
     renderOperations({root,page,ops,data,refresh:async()=>{try{ops=await api('/api/operations?range='+selectedRange());await refresh();render();}catch(e){notice(e.message);}}});return;
